@@ -369,6 +369,41 @@ PROFILES: dict[str, dict[str, Any]] = {
                              / "self_minted_gate_40278460732_producer_"
                                "40283048553.QUARANTINED.json",
     },
+    "46231806790": {
+        "resumed_run_id": "46231640262",
+        # The failed run was dispatched from the accepted lab/product head,
+        # which is also the durable-delta baseline (accept cycle 40284658455).
+        "predecessor_run_id": "40284658455",
+        "raw": ORCH / "CYCLE_46231640262_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_46231640262_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_40284658455.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_46231806790.md",
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        # Job logs are HTTP 403 unauthenticated for this run.  The public
+        # run/jobs snapshot proves the stop and the skipped audit/integrate
+        # jobs; it does not prove a provider, auth, token or quantum cause.
+        "mechanism_kind": "unobserved_with_raw",
+        "delta_kind": "zero",
+        "failed_job": "team",
+        "quantum_seconds": None,
+        "exit_code": None,
+        "changed_files": 0,
+        "changed_paths_include": (),
+        "cycle_test": "product/tests/test_cycle_46231806790.py",
+        "state_block": "cycle_46231806790",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
+    "46231640262": {"alias_of": "46231806790"},
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -689,6 +724,40 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                 problems.append("raw_scope_step_not_failure")
         else:
             problems.append("raw_snapshot_missing")
+    elif mechanism_kind == "unobserved_with_raw":
+        # Fifth real mode: the public run/jobs snapshot IS committed, but job
+        # logs need auth.  The stop and skipped audit are observed; the cause
+        # is not.  Do not erase the mechanism block (as the raw-free profile
+        # requires) and do not invent an exit code or quantum.
+        quantum_seconds = None
+        exit_code = None
+        mechanism = orch.get("mechanism") or {}
+        if mechanism.get("status") != "UNOBSERVED":
+            problems.append("mechanism_status")
+        if mechanism.get("logs_available") is not False:
+            problems.append("logs_available")
+        if mechanism.get("quantum_expired") is not False:
+            problems.append("quantum_expired")
+        if (orch.get("audit") or {}).get("gate_file_written") is not False:
+            problems.append("gate_file_written")
+        if raw is None or not raw.is_file():
+            problems.append("raw_snapshot_missing")
+        else:
+            raw_doc = _load(raw)
+            if str(raw_doc.get("run", {}).get("id")) != str(resumed_id):
+                problems.append("raw_run_id")
+            if raw_doc.get("run", {}).get("conclusion") != "failure":
+                problems.append("raw_run_conclusion")
+            team = next((j for j in raw_doc.get("jobs") or []
+                         if j.get("name") == "team"), None)
+            failed = next((s.get("name") for s in (team or {}).get("steps") or []
+                           if s.get("conclusion") == "failure"), None)
+            if failed != "Run lane cycle":
+                problems.append("raw_failed_step")
+            jobs = {j.get("name"): j for j in raw_doc.get("jobs") or []}
+            for name in ("audit", "integrate"):
+                if (jobs.get(name) or {}).get("conclusion") != "skipped":
+                    problems.append(f"raw_{name}_not_skipped")
     else:
         # Raw-free resume: the public run/jobs snapshot is unavailable. The
         # only honest record is that the mechanism is unobserved; asserting a
@@ -743,6 +812,12 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                    "on a producer-minted auditor-namespace gate file (no "
                    "work quantum reached, audit skipped), durable delta "
                    "present, run unadjudicated")
+    elif mechanism_kind == "unobserved_with_raw":
+        summary = (f"Resumed run {resumed_id}: team 'Run lane cycle' step "
+                   "failed and audit/integrate skipped in the public run/jobs "
+                   "snapshot; job logs require auth so the mechanism is "
+                   "UNOBSERVED, team ref carries zero durable delta over its "
+                   "predecessor, run unadjudicated")
     else:
         summary = (f"Resumed run {resumed_id}: raw run/jobs snapshot "
                    "unavailable (mechanism unobserved), team ref carries zero "
@@ -1149,6 +1224,18 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
             f"{p('exit_code', 78)}) before an independent gate could "
             "be written; observed from the public check-run "
             "annotations, not inferred.")
+        c1_artifacts = (
+            ([str(raw.relative_to(ROOT))] if raw is not None else [])
+            + [str(resume_diag.relative_to(ROOT))])
+    elif mechanism_kind == "unobserved_with_raw":
+        c1_claim = (
+            f"Run {resumed_id}'s public run/jobs snapshot is committed: team "
+            "job step 'Run lane cycle' failed after "
+            f"{((resumed.get('orchestration') or {}).get('team') or {}).get('failed_step_seconds')} s, the "
+            "always-run persist step succeeded, and audit/integrate were "
+            "skipped. Job logs return HTTP 403 unauthenticated, so the "
+            "provider/auth/timeout mechanism is UNOBSERVED and no cause is "
+            "asserted; the durable delta is proven from git refs alone.")
         c1_artifacts = (
             ([str(raw.relative_to(ROOT))] if raw is not None else [])
             + [str(resume_diag.relative_to(ROOT))])

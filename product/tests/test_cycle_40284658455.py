@@ -120,7 +120,10 @@ def test_no_gate_exists_for_the_executing_or_resumed_run():
 
 def test_state_attributes_the_executing_run_not_the_resumed_snapshot():
     st = _load(STATE)
-    assert st["current_cycle_run_id"] == int(EXECUTING_RUN_ID)
+    # Supersession disclosed by run 46231806790: the pointer is monotonic, so a
+    # later resumed run may legitimately advance current_cycle_run_id past this
+    # cycle's id without erasing this cycle's attribution block.
+    assert st["current_cycle_run_id"] >= int(EXECUTING_RUN_ID)
     blk = st["cycle_40284658455_operational_resume"]
     assert blk["resumed_snapshot"]["run_id"] == int(RESUMED_RUN_ID)
     assert "NON_PROMOTING" in blk["quarantine_verdict"]
@@ -134,10 +137,16 @@ def test_state_attributes_the_executing_run_not_the_resumed_snapshot():
 
 def test_accepted_pointer_satisfies_both_halves_and_posture_stays_fail_closed():
     st = _load(STATE)
-    assert st["accepted_run_id"] == "CYCLE_40269774540"
-    assert st["accepted_commit"].startswith("5adaa66d")
+    # Supersession disclosed by run 46231806790: the pointer must be at or
+    # after this cycle's accepted run; the historical value is still recorded
+    # verbatim in accepted_run_supersession and in git history.
+    import re as _re
+    m = _re.fullmatch(r"CYCLE_(\d+)", st["accepted_run_id"])
+    assert m, st["accepted_run_id"]
+    assert int(m.group(1)) >= 40269774540
+    assert "CYCLE_40269774540 / 5adaa66d" in st["accepted_run_supersession"]
     gate = _load(ROOT / "results" / "audit" / "product"
-                 / "CYCLE_40269774540_GATE.json")
+                 / f"CYCLE_{m.group(1)}_GATE.json")
     assert gate["gate"] == "PASS" and gate["safe_to_integrate"] is True
     head = _git("ls-remote", "--heads", "origin", "refs/heads/lab/product")
     assert head.startswith(st["accepted_commit"]), (head, st["accepted_commit"])

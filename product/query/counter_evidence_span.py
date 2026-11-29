@@ -820,13 +820,20 @@ def _content_rejection_sweep(out: dict) -> list[dict[str, Any]]:
     for d in out.get("decisions") or []:
         if d.get("counter_evidence_verified") is not True:
             continue
-        if d.get("counter_evidence_span"):
-            continue  # handled by the span-selection loop above
+        # A counter_evidence_span RECORD is audit history, not proof that the
+        # incumbent still in the row is content-sound.  In particular a stale
+        # abstention record (selected=false, e.g. pivot_absent) used to skip the
+        # sweep entirely, leaving a verified D2/D3/D4 incumbent in the bundle.
+        # Apply the same frozen D1-D4 predicates to every verified incumbent:
+        # spans selected by select_span already passed those exact predicates,
+        # so re-checking a live confirmed span is a no-op and cannot falsely
+        # reject a frozen-confirmed substantive span.
+        span_record = d.get("counter_evidence_span")
         ev = str(d.get("counter_evidence") or "")
         ok, cf_reason = passes_content_filter(ev, d)
         if ok:
             continue
-        downgrades.append({
+        record = {
             "decision_id": str(d.get("decision_id") or ""),
             "leg": "incumbent_sweep",
             "before": {
@@ -841,7 +848,17 @@ def _content_rejection_sweep(out: dict) -> list[dict[str, Any]]:
             },
             "reason_code": cf_reason,
             "defects": frozen_content_defects(ev, d),
-        })
+        }
+        if isinstance(span_record, dict):
+            # Publish why the record did not protect the incumbent, instead of
+            # silently ignoring it.
+            record["span_record"] = {
+                "selected": span_record.get("selected"),
+                "verified": span_record.get("verified"),
+                "reason_code": span_record.get("reason_code"),
+                "quote_head": str(span_record.get("quote") or "")[:160],
+            }
+        downgrades.append(record)
         d["counter_evidence_verified"] = False
         d["counter_evidence_unevidenced"] = True
         d["counter_evidence_unevidenced_reason"] = cf_reason
