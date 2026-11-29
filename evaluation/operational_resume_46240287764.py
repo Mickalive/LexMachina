@@ -602,12 +602,76 @@ def write_report(summary, state_update_) -> str:
     return REPORT.relative_to(REPO).as_posix()
 
 
+# ----------------------------------------- finalize override (aggregation only)
+_ORIG_FINALIZE = p.finalize
+_EXPECTED_REQS = {"R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9"}
+
+
+def finalize() -> dict:
+    """The reused module's aggregator tests `len(req_a) == 8`, but the declared
+    requirement set is R1..R9 (9 ids) once R8 and the R9 replay are included.
+    This override requires the exact declared id set and every check PASS;
+    no individual check's pass criteria, threshold or success rule is changed."""
+    OUT.mkdir(parents=True, exist_ok=True)
+    CORRECTION_DIR.mkdir(parents=True, exist_ok=True)
+    p.write_correction_record()
+    prev = p._load_verify()
+    prior_results = dict(prev.get("results") or {})
+
+    st_a = state_update(extra_refs=[])
+    r4 = p.r4_state_integrity()
+    r5 = p.r5_nested_refs()
+    results_a = dict(prior_results)
+    results_a.update({"R4": r4, "R5": r5})
+    req_a = {k: {"requirement": v.get("requirement"), "passed": v.get("passed")}
+             for k, v in results_a.items()}
+    ok_a = set(req_a) == _EXPECTED_REQS and all(v["passed"] for v in req_a.values())
+
+    summary = {"schema": "lex-evaluation-operational-resume-summary/1",
+               "run": RUN_ID, "resumed_run_id": RESUME_FROM,
+               "direction_version": p.DIRECTION_VERSION, "phase": "final",
+               "generated_at_utc": p.now(), "requirements": req_a,
+               "final_verdict": "SNAPSHOT_AUDIT_READY" if ok_a else "NOT_AUDIT_READY",
+               "ready_for_independent_audit": ok_a,
+               "expected_requirement_ids": sorted(_EXPECTED_REQS),
+               "aggregator_disclosure": ("reused module's len(req)==8 constant replaced by an "
+                                         "exact R1..R9 id-set check; no per-check criteria changed"),
+               "state_update": {"phase_a": st_a}, "results": results_a}
+    p.write(OUT / f"summary_{RUN_ID}.json", summary)
+    rep = write_report(summary, st_a)
+
+    st_b = state_update(extra_refs=[
+        f"results/evaluation/operational_resume_{RUN_ID}/summary_{RUN_ID}.json",
+        f"results/evaluation/operational_resume_{RUN_ID}/{RUN_ID}_nested_evidence_refs.json",
+        rep,
+        f"results/evaluation/evidence_index_correction_{RUN_ID}/correction.json",
+    ])
+    r4b = p.r4_state_integrity()
+    r5b = p.r5_nested_refs()
+    results_a["R4"], results_a["R5"] = r4b, r5b
+    req_a["R4"] = {"requirement": r4b.get("requirement"), "passed": r4b.get("passed")}
+    req_a["R5"] = {"requirement": r5b.get("requirement"), "passed": r5b.get("passed")}
+    ok = set(req_a) == _EXPECTED_REQS and all(v["passed"] for v in req_a.values())
+    summary["requirements"] = req_a
+    summary["results"] = results_a
+    summary["state_update"] = {"phase_a": st_a, "phase_b": st_b}
+    summary["final_verdict"] = "SNAPSHOT_AUDIT_READY" if ok else "NOT_AUDIT_READY"
+    summary["ready_for_independent_audit"] = ok
+    summary["report"] = rep
+    p.write(OUT / f"summary_{RUN_ID}.json", summary)
+    write_report(summary, {"phase_a": st_a, "phase_b": st_b})
+    print(json.dumps({"phase": "final", "final_verdict": summary["final_verdict"],
+                      **{k: v.get("passed") for k, v in req_a.items()}}, indent=1))
+    return summary
+
+
 p.r1_snapshot_inventory = r1_snapshot_inventory
 p.r8_diagnosis = r8_diagnosis
 p.r7_lane_suite = r7_lane_suite
 p.verify = verify
 p.state_update = state_update
 p.write_report = write_report
+p.finalize = finalize
 
 
 def main() -> int:
