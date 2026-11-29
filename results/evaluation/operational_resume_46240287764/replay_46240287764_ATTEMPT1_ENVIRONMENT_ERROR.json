@@ -1,0 +1,99 @@
+{
+  "schema": "lex-evaluation-fast-mvp-retrieval-recall-benchmark/1",
+  "run_id": "46240287764",
+  "lane": "evaluation",
+  "direction_version": 68,
+  "generated_at_utc": "2026-11-29T08:01:55Z",
+  "entry_point": "python -m evaluation.fast_mvp_retrieval_recall_benchmark",
+  "frozen_hypothesis": "evaluation/FAST_MVP_RETRIEVAL_RECALL_BENCHMARK_40149704173_HYPOTHESIS_V1.json",
+  "frozen_hypothesis_sha256": "a9fe256cea627c0bbc9ecd8e316f68b00b1911ab4e99bf0c294576b60cafe4f7",
+  "amendments": [
+    {
+      "file": "evaluation/FAST_MVP_RETRIEVAL_RECALL_BENCHMARK_40149704173_HYPOTHESIS_V1_1_AMENDMENT.json",
+      "sha256": "ce1a481d18048af5aadaceff4e00a3e23bf3968f4f30d4e0dcaabef009a50e47"
+    },
+    {
+      "file": "evaluation/FAST_MVP_RETRIEVAL_RECALL_BENCHMARK_40149704173_HYPOTHESIS_V1_2_AMENDMENT.json",
+      "sha256": "13f2eca1de6b85614f69d625f806656756399023fd0e13d147a56c8a4c30e710"
+    }
+  ],
+  "code_fix_after_freeze": [
+    "AUTHORING (between freeze commit a8186ae7 and the first execution): the instrument source was written at all - the freeze pins the hypothesis and its digest, never the code; during that authoring the oracle-ordering expression was corrected to a present-rows-first permutation, corpus docs gained _src_index so a ranked item maps back to its input row independently of duplicate decision_ids, and controls_ok was moved after the last control append. None of these touch a frozen predicate.",
+    "AFTER THE DEBUGGING EXECUTION disclosed in the V1_2 amendment: C7 was split into blocking C7a (source validity) and reported-only C7b (duplicate alnum cores), and the record gained verdict_under_original_v1_c7_blocking plus pre_amendment_debug_run_disclosure so both readings are published. That change is authorised by, and fully described in, evaluation/FAST_MVP_RETRIEVAL_RECALL_BENCHMARK_40149704173_HYPOTHESIS_V1_2_AMENDMENT.json",
+    "REPAIR (run 40153908549, operational resume of producer run 40153096228): the two nested disclosure helpers c3_ok_check / c4_ok_check were DEFINED AFTER their call site, so the committed instrument raised UnboundLocalError at fast_mvp_retrieval_recall_benchmark.py:689 and could not re-derive its own committed record. Reproduced verbatim before the fix: `python -m evaluation.fast_mvp_retrieval_recall_benchmark --run-id 40153908549 --out /tmp/opencode/prefix_commit_40153908549.json --product-root /tmp/lex_accepted/product` -> rc=1, UnboundLocalError on c3_ok_check. The fix only reorders the two def statements above their use. No frozen predicate, k, population, ground-truth set, control definition, success rule, verdict vocabulary or claim ceiling changed; the hypothesis file stays byte-identical to its freeze pin."
+  ],
+  "pre_amendment_debug_run_disclosure": {
+    "executed": true,
+    "command": "/tmp/opencode/venv_eval/bin/python -m evaluation.fast_mvp_retrieval_recall_benchmark --run-id 40149704173 --out /tmp/opencode/dryrun_40149704173.json --product-root /tmp/lex_accepted/product",
+    "output_path": "/tmp/opencode/dryrun_40149704173.json (OUTSIDE the repository; never committed; not a claim-bearing artifact)",
+    "outcome": "NOT_MEASURED_VACUOUS exit 2, 7/8 controls passed; the only failure was C7_source_validity_and_duplicates because gates.unique_ids passed=false for all four questions (citation-field/core alias collisions, published as a known property of this cache by the benchmark of record in reports/evaluation/CYCLE_38945976309.md and reports/evaluation/CYCLE_38951152192.md)",
+    "claim_numbers_observed_then": {
+      "n_discriminating_cells": 10,
+      "n_cells": 24,
+      "input_hits": 17,
+      "product_hits": 15,
+      "present_denominator": 18,
+      "input_retention": 0.9444444444444444,
+      "product_retention": 0.8333333333333334,
+      "losses": [
+        "baseline:business-judgment-rule:de (1.0 -> 0.0; bger_4A_219_2015, bger_4A_603_2014)",
+        "counter:petty-theft-dismissal:fr (1.0 -> 0.667; ge_gerichte_CAPH_107_2004)"
+      ],
+      "language_leg": "fr 4->3 holds=false; de 12->11 holds=false; it 1->1 holds=true",
+      "rule_a": false,
+      "rule_b": false,
+      "rule_c": false
+    },
+    "why_published": "The V1_2 amendment was written after these numbers were known. They are reproduced here so an auditor can verify that the amendment changed only the blocking status of C7 and left every claim-side number and rule untouched."
+  },
+  "freeze_record": "evaluation/FAST_MVP_RETRIEVAL_RECALL_BENCHMARK_40149704173_FREEZE_V1.json",
+  "frozen_spec": "evaluation/retrieval_gate/frozen_retrieval_benchmark.json",
+  "frozen_spec_sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72",
+  "accepted_test_file": "tests/evaluation/test_retrieval_benchmark.py",
+  "accepted_protocol_digest": "e1a0b18d23d18bd1aafe54a66329fd0b04cd6f95f794d3d0336e0d867af41b7e",
+  "primary_k": 20,
+  "secondary_k_reported_only": 10,
+  "no_new_thresholds": true,
+  "no_universal_174k_benchmarks": true,
+  "network_calls": 0,
+  "deterministic_offline_only": true,
+  "human_gate_ready": false,
+  "claim_ceiling": "One relative, non-calibrated claim: on these 24 cached OpenCaseLaw cells, with these frozen id sets at k=20, the product reranker does or does not lose ground-truth authorities that its own input order kept. It does not claim absolute retrieval quality, any bar met, serving readiness, human_gate_ready (stays false), jurist utility, calibrated uncertainty, answer correctness, or any property of live network retrieval (network_calls=0). Coverage limitation is part of the claim: a PASS means 'no loss observed on the discriminating cells', never 'retrieval works'. Corpus docs use gates.row_text (title+regeste+snippet), not the product's production full_text pipeline; the corpus is the per-cell OCL response, not the product's unioned deduped pipeline.",
+  "numeric_environment": {
+    "python": "3.14.4",
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+    "executable": "/usr/bin/python3",
+    "sklearn": "UNAVAILABLE: ModuleNotFoundError: No module named 'sklearn'",
+    "numpy": "UNAVAILABLE: ModuleNotFoundError: No module named 'numpy'",
+    "scipy": "UNAVAILABLE: ModuleNotFoundError: No module named 'scipy'"
+  },
+  "controls": [
+    {
+      "gate": "C1_frozen_spec_digest",
+      "passed": true,
+      "detail": "frozen.load_frozen() accepted the spec and the on-disk sha matches the pre-execution pin",
+      "measured": {
+        "spec_sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72",
+        "expected": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72"
+      }
+    }
+  ],
+  "cells": [],
+  "claim": {},
+  "rehash_before_execution": {
+    "hypothesis_sha256": "a9fe256cea627c0bbc9ecd8e316f68b00b1911ab4e99bf0c294576b60cafe4f7",
+    "spec_sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72",
+    "hypothesis_matches_freeze_pin": true,
+    "spec_matches_pin": true,
+    "freeze_record_present": true
+  },
+  "rehash_after_execution": {},
+  "has_v1_1_amendment": true,
+  "has_v1_2_amendment": true,
+  "product_mount": "/tmp/lex_accepted/product",
+  "product_mount_head": "7be4480ed3ca623b77ea082404ca3b5b7ac5ee83",
+  "product_import_error": "ModuleNotFoundError: No module named 'numpy'",
+  "verdict": "ENVIRONMENT_ERROR",
+  "exit_code": 2,
+  "error": "product import failed: ModuleNotFoundError: No module named 'numpy'"
+}
