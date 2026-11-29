@@ -4,7 +4,7 @@
   "evidence_tier": "ACCEPTED",
   "cycle_status": "COMPLETE",
   "continue_recommended": false,
-  "accepted_run_id": 40258497460,
+  "accepted_run_id": 40265377500,
   "evidence_refs": [
     "tests/evaluation/test_retrieval_benchmark.py",
     "results/evaluation/test_retrieval_benchmark_40143419165.json",
@@ -260,7 +260,15 @@
     "results/evaluation/lane_suite/40261335674.json",
     "results/audit/evaluation/CYCLE_40258497460_GATE.json",
     "results/audit/evaluation/CYCLE_40256546455_GATE.json",
-    "results/evaluation/orchestration/40261335674_state_integrity_gate.json"
+    "results/evaluation/orchestration/40261335674_state_integrity_gate.json",
+    "evaluation/OPERATIONAL_RESUME_46211343191_HYPOTHESIS_V1.json",
+    "evaluation/OPERATIONAL_RESUME_46211343191_FREEZE_V1.json",
+    "evaluation/operational_resume_46211343191.py",
+    "results/evaluation/operational_resume_46211343191/diagnosis_46211184448.json",
+    "results/evaluation/operational_resume_46211343191/run_46211343191.json",
+    "results/evaluation/operational_resume_46211343191/state_integrity_gate_before_46211343191.json",
+    "reports/evaluation/OPERATIONAL_RESUME_46211343191.md",
+    "tests/evaluation/test_operational_resume_46211343191.py"
   ],
   "evidence_refs_resolution": {
     "repaired_in_run": 40153908549,
@@ -417,9 +425,9 @@
     },
     "why": "the removal left tests/evaluation/test_disclosure_provenance_crosscheck.py failing with KeyError 'open_items' on the pinned text-sha convention test; this is a byte-exact restoration of frozen-pinned content, not a re-wording."
   },
-  "evidence_refs_n": 255,
-  "github_run": 40261335674,
-  "proposed_run_id": 40261335674,
+  "evidence_refs_n": 263,
+  "github_run": 46211343191,
+  "proposed_run_id": 46211343191,
   "audit_status": "PENDING_INDEPENDENT_AUDIT",
   "resumed_run_id": 40232590665,
   "pin_drift_fix": {
@@ -1739,5 +1747,69 @@
       "surfaces_read": "BOTH halves; neither the /tmp/lex_accepted mount nor results/accepted-state alone was used (factory-wide requirement 39)"
     },
     "why": "state/evaluation.json still pointed at 40159747851 although two later cycles are accepted on both halves; the pointer is corrected here without touching any historical artifact."
+  },
+  "pending_independent_audit": true,
+  "accepted_run_id_advance_46211343191": {
+    "schema": "lex-evaluation-accepted-run-advance/1",
+    "from": 40258497460,
+    "to": 40265377500,
+    "direction_version": 68,
+    "both_halves_of_requirement_4": {
+      "half_i_audit_gate": "results/audit/evaluation/CYCLE_40265377500_GATE.json gate=PASS safe_to_integrate=true required_fixes=[] (in snapshot tree at ea98384e)",
+      "half_ii_accept_commit": "ea98384e54d31d2e694c418a1d1ce5769fc6c32f 'accept evaluation cycle 40265377500' is origin/lab/evaluation HEAD (verified via git ls-remote)",
+      "not_used": "run 40261335674 has neither a gate file nor an accept commit and is NOT advanced to",
+      "surfaces_read": "both halves; neither /tmp/lex_accepted nor results/accepted-state alone"
+    },
+    "historical_bytes": "no claim-bearing artifact edited; only this additive state update"
+  },
+  "operational_resumes": {
+    "46211343191": {
+      "resumed_run_id": 46211184448,
+      "failure_class": "ORCHESTRATION_PRODUCER_ZERO_DELTA",
+      "diagnosis": "results/evaluation/operational_resume_46211343191/diagnosis_46211184448.json",
+      "measurement": "results/evaluation/operational_resume_46211343191/run_46211343191.json",
+      "report": "reports/evaluation/OPERATIONAL_RESUME_46211343191.md",
+      "verdict": "SOUND_COUNTER_ROW_PRESENT",
+      "item_2": "NOT_YET_DISCRIMINATING (14/15 named-family members)"
+    }
+  },
+  "operational_resume_46211343191": {
+    "schema": "lex-evaluation-operational-resume-state/1",
+    "run": 46211343191,
+    "direction_version": 68,
+    "resumed_run_id": 46211184448,
+    "base_snapshot_commit": "ea98384e54d31d2e694c418a1d1ce5769fc6c32f",
+    "producer_work_preserved": true,
+    "failure_class": "ORCHESTRATION_PRODUCER_ZERO_DELTA",
+    "failure_summary": "Producer step 6 failed with LEX_ZERO_DELTA_REPAIR (rc 67) after 61s; steps 7 and 9 skipped; snapshot persisted unchanged; audit and integrate skipped; no verdict issued.",
+    "hypothesis": {
+      "path": "evaluation/OPERATIONAL_RESUME_46211343191_HYPOTHESIS_V1.json",
+      "sha256": "271dbb26f0a448b4261296bba835c3d063d179b1f3382df3c9da07e1afaad09b"
+    },
+    "freeze": {
+      "path": "evaluation/OPERATIONAL_RESUME_46211343191_FREEZE_V1.json",
+      "sha256": "18a271beac04d85e2a4954efd914c9cbde900bccae422040c69939ec8d36f781"
+    },
+    "result": {
+      "path": "results/evaluation/operational_resume_46211343191/run_46211343191.json",
+      "sha256": "fdf7e5ceaa57fa0b464bebccd52d5ea772433d29f37a4b0e3ea8ee57b0c50cef"
+    },
+    "report": {
+      "path": "reports/evaluation/OPERATIONAL_RESUME_46211343191.md",
+      "sha256": "904a7cf82d04bfdfd28c159b74234bc26d9551380fbc2ad61ad43c23217a67fc"
+    },
+    "verdict": "SOUND_COUNTER_ROW_PRESENT",
+    "exit_code": 0,
+    "product_head": "7be4480ed3ca623b77ea082404ca3b5b7ac5ee83",
+    "product_accepted_cycle": 40284658455,
+    "defect_histogram": {},
+    "verified_scored_rows": 55,
+    "false_rejects": 0,
+    "path_scope_residual_cleared": true,
+    "sound_row_preserved": true,
+    "item_2_status": "NOT_YET_DISCRIMINATING (named frozen family 14/15; product role-level 4+1 claim is a different set)",
+    "audit_status": "AUDIT_READY_PENDING_INDEPENDENT_AUDIT",
+    "accepted_as_evidence": false,
+    "evidence_tier": "EXPLORATORY"
   }
 }

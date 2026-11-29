@@ -1,0 +1,68 @@
+{
+  "schema": "lex-evaluation-github-run-diagnosis/1",
+  "lane": "evaluation",
+  "diagnosed_run_id": 46211184448,
+  "diagnosed_by_run_id": 46211343191,
+  "direction_version": 68,
+  "source": "public GitHub REST API, unauthenticated GET; fetched during producer run 46211343191; GH_TOKEN and GITHUB_TOKEN were empty, so no authenticated job-log endpoint was read",
+  "source_urls": [
+    "https://api.github.com/repos/Mickalive/LexMachina/actions/runs/46211184448",
+    "https://api.github.com/repos/Mickalive/LexMachina/actions/runs/46211184448/jobs",
+    "https://api.github.com/repos/Mickalive/LexMachina/check-runs/141185037930/annotations"
+  ],
+  "run": {
+    "id": 46211184448,
+    "name": "Core evaluation dirV68 repair0",
+    "run_number": 26458,
+    "event": "workflow_dispatch",
+    "status": "completed",
+    "conclusion": "failure",
+    "run_attempt": 1,
+    "created_at": "2026-11-29T01:26:18Z",
+    "updated_at": "2026-11-29T01:28:34Z",
+    "head_branch": "main",
+    "head_sha": "e15ece06fa3a069ed69634c670fbac8c45adbd9c",
+    "head_commit_message": "control: refresh free model health 46210577855"
+  },
+  "jobs": {
+    "team": {
+      "id": 141185037930,
+      "conclusion": "failure",
+      "started_at": "2026-11-29T01:26:25Z",
+      "completed_at": "2026-11-29T01:28:22Z",
+      "failed_step": {"number": 6, "name": "Run lane cycle", "conclusion": "failure", "started_at": "2026-11-29T01:27:09Z", "completed_at": "2026-11-29T01:28:10Z", "duration_seconds": 61},
+      "skipped_steps": [
+        {"number": 7, "name": "Validate active MVP producer state", "conclusion": "skipped"},
+        {"number": 9, "name": "Enforce lane write scope", "conclusion": "skipped"}
+      ],
+      "succeeded_steps": [1, 2, 3, 4, 5, 8, 10, 20, 21],
+      "step_10": {"name": "Persist team snapshot", "conclusion": "success", "started_at": "2026-11-29T01:28:10Z", "completed_at": "2026-11-29T01:28:20Z"},
+      "annotations": [
+        {"path": ".github", "start_line": 710, "annotation_level": "failure", "message": "Process completed with exit code 67."},
+        {"path": ".github", "start_line": 709, "annotation_level": "failure", "message": "LEX_ZERO_DELTA_REPAIR"}
+      ]
+    },
+    "resilience": {"id": 141185507944, "conclusion": "success", "failed_step": null, "note": "Recover failed chain and wake supervisor; dispatched run 46211343191."},
+    "audit": {"id": 141185509068, "conclusion": "skipped"},
+    "integrate": {"id": 141185509335, "conclusion": "skipped"}
+  },
+  "failure_class": "ORCHESTRATION_PRODUCER_ZERO_DELTA",
+  "failure_summary": "The producer job completed steps 1-5 and failed at step 6 'Run lane cycle' after 61 seconds with the wrapper guard LEX_ZERO_DELTA_REPAIR (exit 67). The two later validation steps (7 'Validate active MVP producer state' and 9 'Enforce lane write scope') were SKIPPED, so this was NOT a write-scope or state-validation verdict. The 'Persist team snapshot' step ran afterwards with if: always() and force-pushed the UNCHANGED base tree; audit and integrate were skipped and no audit branch or gate exists for this run, so run 46211184448 issued NO audit verdict.",
+  "failure_does_not_mean": [
+    "not a gate REVISE or BLOCKED verdict (the audit job was skipped)",
+    "not a write-scope violation (step 9 was skipped, not failed)",
+    "not an audit-provider death or work-quantum expiry (the producer step lasted 61 seconds, far below the 2700s quantum)",
+    "not a product defect or a human-gate problem",
+    "not evidence against the accepted FAST-MVP benchmarks"
+  ],
+  "governing_factory_requirement": "factory-wide requirement 10: the rc-67 LEX_ZERO_DELTA_REPAIR guard means the producer found nothing to do; route-around is to give the cycle a concrete deliverable, never to re-dispatch the identical repair and never to treat rc 67/78 as a product, evidence or human-gate problem.",
+  "snapshot_after_failure": {
+    "branch": "cycle/core/evaluation/46211184448/team",
+    "head_sha": "ea98384e54d31d2e694c418a1d1ce5769fc6c32f",
+    "head_subject": "accept evaluation cycle 40265377500",
+    "identical_to_lab_evaluation_head": true,
+    "new_commits_authored_by_failed_run": 0
+  },
+  "log_availability": "Unauthenticated check-run annotations were readable and quote exit 67 and LEX_ZERO_DELTA_REPAIR verbatim. Full job logs require authentication and were not read; no mechanism beyond the quoted annotation and step metadata is asserted.",
+  "control_plane_edits": "none; .github/** is control-plane scope and is recorded, not edited, from this lane"
+}
