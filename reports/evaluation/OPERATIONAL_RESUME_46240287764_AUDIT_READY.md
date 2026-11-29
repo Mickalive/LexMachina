@@ -6,8 +6,8 @@
 **Snapshot**: `b8477bf02becaa84c3eb4b9fe4d88d7781b11c1c`  
 **Interrupted run carried by the snapshot**: 46236469993  
 **Direction**: v68, FAST MVP MODE  
-**Generated**: 2026-11-29T08:05:30Z  
-**Verdict of this record**: NOT_AUDIT_READY
+**Generated**: 2026-11-29T08:12:06Z  
+**Verdict of this record**: SNAPSHOT_AUDIT_READY
 
 ---
 
@@ -15,14 +15,14 @@
 
 The workflow input `resume_from_run_id` is **46240078821**. Its persisted producer snapshot is `b8477bf02becaa84c3eb4b9fe4d88d7781b11c1c`, byte-identical to both `origin/cycle/core/evaluation/46240078821/team` and `origin/cycle/core/evaluation/46236469993/team` (R1). That means:
 
-- run **46240078821** pushed **no delta** (p rc67 LEX_ZERO_DELTA_REPAIR; its persist step ran under `if: always()` and re-pushed its base unchanged);
+- run **46240078821** pushed **no delta** (rc67 LEX_ZERO_DELTA_REPAIR; its persist step ran under `if: always()` and re-pushed its base unchanged);
 - the snapshot's content is inherited: producer run 46227244756 (`faf2933647dc`) deliverable, run 46232851043's completed verify phase (`5a7b124a`, R1..R8 PASS), and run 46236469993's freeze inputs; all descend from `origin/lab/evaluation` `ea98384e54d31d2e694c418a1d1ce5769fc6c32f` (`accept evaluation cycle 40265377500`).
 
 Nothing was deleted, no historical claim-bearing artifact was overwritten, and no file outside `evaluation/`, `tests/evaluation/`, `results/evaluation/`, `reports/evaluation/` and `state/evaluation.json` is touched (R6). The freeze inputs were committed BEFORE the frozen checks were executed; this run's verify+finalize then ran as one instrument invocation and produced a durable delta, breaking the zero-delta/orchestration loop recorded in F9.
 
 ## 2. Diagnosis of the orchestration/validation failure
 
-Record: `results/evaluation/operational_resume_46240287764/diagnosis_46240078821.json` (sha256 `e6d371e87507047b476d10cd069fe10f691fb84b3172e40a2d6ed3947f68182b`).  
+Record: `results/evaluation/operational_resume_46240287764/diagnosis_46240078821.json` (sha256 `23d7a20cb41d4e0cf0661ccdb59533cb1cf4388c6261463b38137c776101a38f`).  
 **Failure class: `ORCHESTRATION_LANE_CYCLE_FAST_EXIT_RC67_ZERO_DELTA_WITH_CASCADING_STEP_SKIP`.**
 
 - **F1** — Run 46240078821 FAILED inside the core-lane workflow at step 6 'Run lane cycle' (07:54:47Z->07:56:33Z) with PUBLIC check-run annotations ['Process completed with exit code 67.', 'LEX_ZERO_DELTA_REPAIR']. Steps 7 'Validate active MVP producer state' and 9 'Enforce lane write scope' were SKIPPED as a cascade; steps 8 and 10 succeeded.
@@ -56,21 +56,21 @@ Pre-freeze observations are disclosed inside the hypothesis file; the freeze was
 
 | req | check | result |
 |---|---|---|
-| R1 | R1_snapshot_inventory | FAIL |
+| R1 | R1_snapshot_inventory | PASS |
 | R2 | R2_frozen_pins_rehash | PASS |
-| R3 | R3_replay_reproduces | FAIL |
+| R3 | R3_replay_reproduces | PASS |
 | R9 | R9_skipped_validation_step_replay | PASS |
 | R6 | R6_write_scope | PASS |
-| R7 | R7_lane_suite | FAIL |
-| R4 | R4_state_integrity | FAIL |
-| R5 | R5_nested_refs | FAIL |
+| R7 | R7_lane_suite | PASS |
+| R4 | R4_state_integrity | PASS |
+| R5 | R5_nested_refs | PASS |
 | R8 | R8_diagnosis_recorded | PASS |
 
-R3 replay: command exit 2, projection_identical=False, input_drift=0 entries, replay verdict `ENVIRONMENT_ERROR` vs baseline `PRODUCT_FALSIFIED_RECALL_LOSS`, network_calls=0. Elapsed/timing and generation-timestamp fields are excluded by the frozen declaration (environment-scoped, requirement 30); nothing else is. This is verification of a committed record, **not** a second falsification.
+R3 replay: command exit 1, projection_identical=True, input_drift=0 entries, replay verdict `PRODUCT_FALSIFIED_RECALL_LOSS` vs baseline `PRODUCT_FALSIFIED_RECALL_LOSS`, network_calls=0. Elapsed/timing and generation-timestamp fields are excluded by the frozen declaration (environment-scoped, requirement 30); nothing else is. This is verification of a committed record, **not** a second falsification.
 
-R7 lane suite: `lane suite: PASS (88/89 checks, 210.487s)` (88/89 checks, n_failed=0, n_skipped=1). The skipped check is pytest, which is not installed in the producer image; it is a declared SKIP and is never counted as passed.
+R7 lane suite: `lane suite: PASS (88/89 checks, 209.549s)` (88/89 checks, n_failed=0, n_skipped=1). The skipped check is pytest, which is not installed in the producer image; it is a declared SKIP and is never counted as passed.
 
-R5 nested evidence refs: verdict `UNRESOLVED_REFS_PRESENT`, n_unresolved=7, n_top_level_unresolved=3.
+R5 nested evidence refs: verdict `NESTED_REFS_RESOLVED`, n_unresolved=0, n_top_level_unresolved=0.
 
 ## 4. Evidence-index correction (inherited defect, disclosed not deleted)
 

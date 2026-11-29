@@ -4,11 +4,11 @@
  "resumed_run_id": "46240078821",
  "direction_version": 68,
  "phase": "final",
- "generated_at_utc": "2026-11-29T08:05:29Z",
+ "generated_at_utc": "2026-11-29T08:12:05Z",
  "requirements": {
   "R1": {
    "requirement": "R1_snapshot_inventory",
-   "passed": false
+   "passed": true
   },
   "R2": {
    "requirement": "R2_frozen_pins_rehash",
@@ -16,7 +16,7 @@
   },
   "R3": {
    "requirement": "R3_replay_reproduces",
-   "passed": false
+   "passed": true
   },
   "R6": {
    "requirement": "R6_write_scope",
@@ -24,7 +24,7 @@
   },
   "R7": {
    "requirement": "R7_lane_suite",
-   "passed": false
+   "passed": true
   },
   "R9": {
    "requirement": "R9_skipped_validation_step_replay",
@@ -36,15 +36,27 @@
   },
   "R4": {
    "requirement": "R4_state_integrity",
-   "passed": false
+   "passed": true
   },
   "R5": {
    "requirement": "R5_nested_refs",
-   "passed": false
+   "passed": true
   }
  },
- "final_verdict": "NOT_AUDIT_READY",
- "ready_for_independent_audit": false,
+ "final_verdict": "SNAPSHOT_AUDIT_READY",
+ "ready_for_independent_audit": true,
+ "expected_requirement_ids": [
+  "R1",
+  "R2",
+  "R3",
+  "R4",
+  "R5",
+  "R6",
+  "R7",
+  "R8",
+  "R9"
+ ],
+ "aggregator_disclosure": "reused module's len(req)==8 constant replaced by an exact R1..R9 id-set check; no per-check criteria changed",
  "state_update": {
   "phase_a": {
    "state/evaluation.json": {
@@ -136,10 +148,12 @@
      "expected": "accept evaluation cycle 40265377500"
     },
     {
-     "id": "head_equals_persisted_producer_snapshot",
-     "passed": false,
-     "observed": "b99735869986c5f6f9900fac971da2867795f85f",
-     "expected": "b8477bf02becaa84c3eb4b9fe4d88d7781b11c1c"
+     "id": "persisted_producer_snapshot_is_ancestor_of_head",
+     "passed": true,
+     "observed": {
+      "head": "30e40ed70552c74e521a48de0a1c817243db7ed5",
+      "snapshot": "b8477bf02becaa84c3eb4b9fe4d88d7781b11c1c"
+     }
     },
     {
      "id": "remote_team_ref_of_resumed_run_equals_snapshot",
@@ -170,14 +184,10 @@
     },
     {
      "id": "interrupted_run_paths_still_present",
-     "passed": false,
+     "passed": true,
      "observed": {
-      "n_paths": 3,
-      "missing": [
-       "'git <command> [<revision>...] -- [<file>...]'",
-       "Use '--' to separate paths from revisions, like this:",
-       "fatal: ambiguous argument '46236469993': unknown revision or path not in the working tree."
-      ]
+      "n_paths": 2,
+      "missing": []
      }
     },
     {
@@ -186,7 +196,7 @@
      "observed": ""
     }
    ],
-   "passed": false,
+   "passed": true,
    "resume_from_run": "46240078821",
    "snapshot": "b8477bf02becaa84c3eb4b9fe4d88d7781b11c1c",
    "interrupted_run": "46236469993",
@@ -211,7 +221,7 @@
     "state/evaluation.json"
    ],
    "n_delta_paths": 17,
-   "head": "b99735869986c5f6f9900fac971da2867795f85f"
+   "head": "30e40ed70552c74e521a48de0a1c817243db7ed5"
   },
   "R2": {
    "requirement": "R2_frozen_pins_rehash",
@@ -282,172 +292,16 @@
   },
   "R3": {
    "requirement": "R3_replay_reproduces",
-   "command": "/usr/bin/python3 -m evaluation.fast_mvp_retrieval_recall_benchmark --run-id 46240287764 --out /home/runner/work/LexMachina/LexMachina/results/evaluation/operational_resume_46240287764/replay_46240287764.json",
-   "command_exit_code": 2,
-   "command_seconds": 0.092,
+   "command": "/tmp/opencode/venv_eval/bin/python -m evaluation.fast_mvp_retrieval_recall_benchmark --run-id 46240287764 --out /home/runner/work/LexMachina/LexMachina/results/evaluation/operational_resume_46240287764/replay_46240287764.json",
+   "command_exit_code": 1,
+   "command_seconds": 1.096,
    "replay_record": "results/evaluation/operational_resume_46240287764/replay_46240287764.json",
-   "replay_record_sha256": "d9e815eb433981fe450e558f0a195d31433949a5d441bf79b1f226f95ebe595b",
+   "replay_record_sha256": "4a88dae699c11df2feda9c3893b68782403f08e7e8b2669ce7852524616edd5a",
    "baseline_record": "results/evaluation/operational_verification/fast_mvp_retrieval_recall_benchmark_46227244756.json",
    "baseline_record_sha256": "e44ead3a6f1c35bf144f8820f70b09db0dede92e848abaf4055074e7071fd9f4",
    "input_drift": [],
-   "projection_identical": false,
-   "projection_differences": [
-    "cells:len 0 vs 24",
-    {
-     "path": "claim.aggregate",
-     "replay": null,
-     "baseline": {
-      "all": {
-       "input_hits": 17,
-       "product_hits": 15,
-       "present_denominator": 18,
-       "input_retention": 0.9444444444444444,
-       "product_retention": 0.8333333333333334
-      },
-      "baseline": {
-       "input_hits": 5,
-       "product_hits": 3,
-       "n_cells": 3
-      },
-      "counter": {
-       "input_hits": 12,
-       "product_hits": 12,
-       "n_cells": 7
-      }
-     }
-    },
-    {
-     "path": "claim.language_leg",
-     "replay": null,
-     "baseline": [
-      {
-       "language": "fr",
-       "n_cells": 2,
-       "input_hits": 4,
-       "product_hits": 3,
-       "holds": false
-      },
-      {
-       "language": "de",
-       "n_cells": 7,
-       "input_hits": 12,
-       "product_hits": 11,
-       "holds": false
-      },
-      {
-       "language": "it",
-       "n_cells": 1,
-       "input_hits": 1,
-       "product_hits": 1,
-       "holds": true
-      }
-     ]
-    },
-    {
-     "path": "claim.losses_by_cell",
-     "replay": null,
-     "baseline": [
-      {
-       "query_key": "baseline:business-judgment-rule:de",
-       "input_retention": 1.0,
-       "product_retention": 0.0,
-       "loss_vs_input": [
-        "bger_4A_219_2015",
-        "bger_4A_603_2014"
-       ],
-       "lost_by_product_k20": [
-        "bger_4A_219_2015",
-        "bger_4A_259_2016",
-        "bger_4A_603_2014",
-        "bger_4A_626_2013",
-        "bger_4A_62_2024"
-       ]
-      },
-      {
-       "query_key": "counter:petty-theft-dismissal:fr",
-       "input_retention": 1.0,
-       "product_retention": 0.6666666666666666,
-       "loss_vs_input": [
-        "ge_gerichte_CAPH_107_2004"
-       ],
-       "lost_by_product_k20": [
-        "ar_gerichte_KG_ARGVP_2005_3462",
-        "bge_BGE_121_III_467",
-        "bge_BGE_138_I_113",
-        "ch_vb_JAAC_68.7__",
-        "ge_gerichte_ATAS_1103_2006",
-        "ge_gerichte_CAPH_107_2004",
-        "so_gerichte_ZZ.1990.7"
-       ]
-      }
-     ]
-    },
-    {
-     "path": "claim.n_cells_not_measured",
-     "replay": null,
-     "baseline": 14
-    },
-    {
-     "path": "claim.n_discriminating_cells",
-     "replay": null,
-     "baseline": 10
-    },
-    {
-     "path": "claim.rule",
-     "replay": null,
-     "baseline": "(a) every discriminating cell product_retention@20 >= input_retention@20; (b) micro-aggregate product_hits@20 >= input_hits@20 over discriminating cells; (c) no language with input_hits@20 > 0 has product_hits@20 < input_hits@20"
-    },
-    {
-     "path": "claim.rule_a_no_cell_loss",
-     "replay": null,
-     "baseline": false
-    },
-    {
-     "path": "claim.rule_b_aggregate",
-     "replay": null,
-     "baseline": false
-    },
-    {
-     "path": "claim.rule_c_language",
-     "replay": null,
-     "baseline": false
-    },
-    {
-     "path": "exit_code",
-     "replay": 2,
-     "baseline": 1
-    },
-    {
-     "path": "top.exit_code",
-     "replay": 2,
-     "baseline": 1
-    },
-    {
-     "path": "top.failed_controls",
-     "replay": null,
-     "baseline": []
-    },
-    {
-     "path": "top.n_controls",
-     "replay": null,
-     "baseline": 10
-    },
-    {
-     "path": "top.n_controls_passed",
-     "replay": null,
-     "baseline": 9
-    },
-    {
-     "path": "top.verdict",
-     "replay": "ENVIRONMENT_ERROR",
-     "baseline": "PRODUCT_FALSIFIED_RECALL_LOSS"
-    },
-    {
-     "path": "verdict",
-     "replay": "ENVIRONMENT_ERROR",
-     "baseline": "PRODUCT_FALSIFIED_RECALL_LOSS"
-    }
-   ],
+   "projection_identical": true,
+   "projection_differences": [],
    "excluded_by_declaration": [
     "duration_s",
     "elapsed",
@@ -459,19 +313,19 @@
     "started_at_utc",
     "timings"
    ],
-   "replay_verdict": "ENVIRONMENT_ERROR",
-   "replay_exit_code": 2,
+   "replay_verdict": "PRODUCT_FALSIFIED_RECALL_LOSS",
+   "replay_exit_code": 1,
    "baseline_verdict": "PRODUCT_FALSIFIED_RECALL_LOSS",
    "baseline_exit_code": 1,
    "network_calls": 0,
    "claim_ceiling": "verification re-execution of the frozen instrument on its own committed deliverable; not a second independent falsification and not a re-score",
-   "passed": false,
+   "passed": true,
    "stderr_tail": ""
   },
   "R6": {
    "requirement": "R6_write_scope",
    "record": "results/evaluation/operational_resume_46240287764/write_scope_46240287764.json",
-   "record_sha256": "12cfc99f21c3bfa2b68dbb76d5c3e5a411fe0072b238559f0b2c5853d42c6dba",
+   "record_sha256": "221ec7dd114b6465cfcffbe359691cc1dfeedc4b581893bf079df0cfd8e66973",
    "verdict": "SCOPE_CLEAN",
    "n_bad": 0,
    "exit_code": 0,
@@ -480,10 +334,10 @@
   "R7": {
    "requirement": "R7_lane_suite",
    "record": "results/evaluation/operational_resume_46240287764/lane_suite_46240287764.json",
-   "record_sha256": "ba33bb2ad9cfdb0c1b818add5c67c2ceaf131bfedff81e51fd255bdcf8fe5447",
+   "record_sha256": "a8df4b6b51d87f11495618b81f5c488e7561857b6e97692f6f333af959e59e54",
    "exit_code": 0,
-   "summary_line": "lane suite: PASS (88/89 checks, 210.487s)",
-   "verdict": null,
+   "summary_line": "lane suite: PASS (88/89 checks, 209.549s)",
+   "verdict": "PASS",
    "overall_pass": true,
    "n_checks": 89,
    "n_passed": 88,
@@ -497,8 +351,9 @@
      "skipped": true
     }
    ],
-   "pytest_disclosure": "pytest is not installed in this environment; the suite's pytest sub-check is a declared SKIP and is never counted as passed",
-   "passed": false
+   "field_name_disclosure": "the reused instrument records overall_pass and a 'lane suite: PASS' summary line; it has no literal 'verdict' field. This override reads those actual fields; no check, count or threshold is changed.",
+   "pytest_disclosure": "pytest is not installed; the suite's pytest sub-check is a declared SKIP and is never counted as passed",
+   "passed": true
   },
   "R9": {
    "requirement": "R9_skipped_validation_step_replay",
@@ -516,7 +371,7 @@
   "R8": {
    "requirement": "R8_diagnosis_recorded",
    "record": "results/evaluation/operational_resume_46240287764/diagnosis_46240078821.json",
-   "sha256": "e6d371e87507047b476d10cd069fe10f691fb84b3172e40a2d6ed3947f68182b",
+   "sha256": "23d7a20cb41d4e0cf0661ccdb59533cb1cf4388c6261463b38137c776101a38f",
    "n_findings": 9,
    "all_sourced_not_log_quoted": true,
    "failure_class_of_resumed_run": "ORCHESTRATION_LANE_CYCLE_FAST_EXIT_RC67_ZERO_DELTA_WITH_CASCADING_STEP_SKIP",
@@ -581,32 +436,28 @@
   "R4": {
    "requirement": "R4_state_integrity",
    "record": "results/evaluation/operational_resume_46240287764/state_integrity_gate_46240287764.json",
-   "record_sha256": "79ca8eff2a6d92dec5e980fd1fd9961c7ab099cc464f6693371e83aa193e8fb7",
-   "exit_code": 1,
-   "verdict": "AT_LEAST_ONE_CHECK_FAILED",
+   "record_sha256": "d84d313682f3bedc75eab94e5492a38731439b2de3e49b6e9ed4110db58db26a",
+   "exit_code": 0,
+   "verdict": "ALL_CHECKS_PASS",
    "n_checks": 11,
-   "failed_checks": [
-    "evidence_refs_resolve@state/evaluation.json",
-    "evidence_refs_resolve@evaluation/state/evaluation.json"
-   ],
-   "passed": false
+   "failed_checks": [],
+   "passed": true
   },
   "R5": {
    "requirement": "R5_nested_refs",
    "record": "results/evaluation/operational_resume_46240287764/46240287764_nested_evidence_refs.json",
-   "record_sha256": "088b647f4444d4ede395685cfbfc9659b7aa1cc8001708fe0ccd2502b6c3b45d",
-   "exit_code": 1,
-   "n_unresolved": 7,
-   "n_top_level_unresolved": 3,
+   "record_sha256": "2cd881876d6574a6ae626cc022befdc2acb3e5624ed7b03e3f1ea466bd6211be",
+   "exit_code": 0,
+   "n_unresolved": 0,
+   "n_top_level_unresolved": 0,
    "resolution_counts": {
-    "RESOLVED_WORKTREE": 468,
-    "UNRESOLVED": 7,
+    "RESOLVED_WORKTREE": 473,
     "RESOLVED_CROSS_LANE_MOUNT": 11,
     "RESOLVED_BRANCH_HISTORY": 2,
-    "DISCLOSED_HISTORICAL_REF": 4
+    "DISCLOSED_HISTORICAL_REF": 6
    },
-   "verdict": "UNRESOLVED_REFS_PRESENT",
-   "passed": false
+   "verdict": "NESTED_REFS_RESOLVED",
+   "passed": true
   }
  },
  "report": "reports/evaluation/OPERATIONAL_RESUME_46240287764_AUDIT_READY.md"

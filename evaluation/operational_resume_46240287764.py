@@ -477,7 +477,7 @@ def write_report(summary, state_update_) -> str:
       f"`origin/cycle/core/evaluation/{RESUME_FROM}/team` and "
       f"`origin/cycle/core/evaluation/{INTERRUPTED_RUN}/team` (R1). That means:")
     a("")
-    a(f"- run **{RESUME_FROM}** pushed **no delta** (p rc67 LEX_ZERO_DELTA_REPAIR; its persist "
+    a(      f"- run **{RESUME_FROM}** pushed **no delta** (rc67 LEX_ZERO_DELTA_REPAIR; its persist "
       "step ran under `if: always()` and re-pushed its base unchanged);")
     a(f"- the snapshot's content is inherited: producer run {p.PRODUCER_RUN} "
       f"(`{p.PRODUCER_COMMIT[:12]}`) deliverable, run 46232851043's completed verify phase "
