@@ -107,15 +107,26 @@ def test_self_minted_gate_is_preserved_and_quarantined_non_promoting():
     assert "non_promoting" in text or "non-promoting" in text
 
 
-def test_no_gate_exists_for_the_executing_or_resumed_run():
-    for run in (EXECUTING_RUN_ID, RESUMED_RUN_ID, MINTED_GATE_RUN):
-        # 40278460732's file exists only as the quarantined producer mint;
-        # no auditor-authored gate exists for any of the three.
+def test_no_gate_existed_for_the_executing_or_resumed_run_at_production_time():
+    for run in (RESUMED_RUN_ID, MINTED_GATE_RUN):
+        # 40278460732's gate file exists only as the quarantined producer mint;
+        # no auditor-authored /audit ref exists for either pre-execution run.
         audit_refs = _git("ls-remote", "--heads", "origin",
                           f"refs/heads/cycle/core/product/{run}/audit")
         assert audit_refs == "", f"unexpected /audit ref for {run}"
-    assert not (ROOT / "results" / "audit" / "product" /
-                f"CYCLE_{EXECUTING_RUN_ID}_GATE.json").exists()
+    # Historical claim, made by this cycle when the run was unadjudicated and
+    # preserved after acceptance: no gate file existed in the PRODUCER tree.
+    # Checking the worktree today would be wrong - the independent audit gate
+    # was legitimately integrated afterwards (cycle 46223946441 pointer fix).
+    producer = "3b866937926b1bf45df94e3ba023ca6787547466"
+    missing = subprocess.run(
+        ["git", "cat-file", "-e",
+         f"{producer}:results/audit/product/CYCLE_{EXECUTING_RUN_ID}_GATE.json"],
+        cwd=str(ROOT), capture_output=True, text=True)
+    assert missing.returncode != 0, "the producer minted its own audit gate"
+    gate = _load(ROOT / "results" / "audit" / "product" /
+                 f"CYCLE_{EXECUTING_RUN_ID}_GATE.json")
+    assert gate["gate"] == "PASS" and gate["safe_to_integrate"] is True
 
 
 def test_state_attributes_the_executing_run_not_the_resumed_snapshot():
@@ -134,13 +145,18 @@ def test_state_attributes_the_executing_run_not_the_resumed_snapshot():
 
 def test_accepted_pointer_satisfies_both_halves_and_posture_stays_fail_closed():
     st = _load(STATE)
-    assert st["accepted_run_id"] == "CYCLE_40269774540"
-    assert st["accepted_commit"].startswith("5adaa66d")
+    # Advanced by cycle 46223946441 after this run's independent audit PASS.
+    assert st["accepted_run_id"] == "CYCLE_40284658455"
+    assert st["accepted_commit"] == (
+        "7be4480ed3ca623b77ea082404ca3b5b7ac5ee83")
     gate = _load(ROOT / "results" / "audit" / "product"
-                 / "CYCLE_40269774540_GATE.json")
+                 / "CYCLE_40284658455_GATE.json")
     assert gate["gate"] == "PASS" and gate["safe_to_integrate"] is True
+    assert gate["required_fixes"] == []
     head = _git("ls-remote", "--heads", "origin", "refs/heads/lab/product")
     assert head.startswith(st["accepted_commit"]), (head, st["accepted_commit"])
+    assert "accept product cycle 40284658455" in _git(
+        "log", "-1", "--format=%s", st["accepted_commit"])
     for key, expected in (
         ("continue_recommended", True),
         ("human_gate_ready", False),
