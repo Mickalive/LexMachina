@@ -38,6 +38,13 @@ const STROKE = {
   gold: "#d59b00",    /* cited authority                                 */
   discovery: "#00b3c8", /* found by the independent adversarial pass:
                             DISCOVERY provenance, never a qualification */
+  /* Selection-only colours (QUERY_MAP_MVP §7 relation edges).  They are NOT
+     contract colours: the resting draw() paints none of them, and a selected
+     draw() may only ever add them.  Kept here so a test can assert an edge
+     stroke is an edge and can never be mistaken for a qualification ring. */
+  citation_edge: "#1a4f9c",   /* source → target, arrowhead on the target */
+  shared_edge: "#0e7c86",     /* symmetric shared-authority bridge         */
+  select_ring: "#22262e",     /* selected decision marker                  */
 };
 
 /**
@@ -54,8 +61,14 @@ function recordingContext() {
     globalAlpha: 1,
     _dash: [],
     _arc: null,
+    _segments: [],
     clearRect() {},
-    beginPath() {},
+    /* beginPath() drops the pending arc: a stroke that comes from a LINE path
+     * (moveTo/lineTo) must not inherit the last circle's centre/radius, or the
+     * concentric-underpaint guard would attribute an edge to a contract ring it
+     * never touched.  Every existing ring in query.html does
+     * beginPath() → arc() → stroke(), so its attribution is unchanged. */
+    beginPath() { this._arc = null; this._segments = []; },
     /* Geometry-aware (cycle 39063665073 audit F1): the current path's centre and
      * radius are recorded so a stroke can be attributed to the exact circle it
      * paints.  The old probe kept only (strokeStyle, dash), so it was blind to
@@ -63,6 +76,11 @@ function recordingContext() {
      * an accepted contract ring — the counts stayed green while the pixels were
      * replaced. */
     arc(x, y, r) { this._arc = { x, y, r }; },
+    moveTo(x, y) { this._segments.push([[x, y]]); },
+    lineTo(x, y) {
+      if (!this._segments.length) this._segments.push([]);
+      this._segments[this._segments.length - 1].push([x, y]);
+    },
     fill() { this.ops.push({ kind: "fill", fillStyle: this.fillStyle }); },
     stroke() {
       const a = this._arc;
@@ -74,23 +92,38 @@ function recordingContext() {
         x: a ? a.x : null,
         y: a ? a.y : null,
         r: a ? a.r : null,
+        segments: this._segments.length ? this._segments.slice() : null,
       });
     },
     setLineDash(d) { this._dash = Array.isArray(d) ? d.slice() : []; },
-    reset() { this.ops.length = 0; },
+    reset() { this.ops.length = 0; this._arc = null; this._segments = []; },
   };
 }
 
 function countByStyle(ops) {
-  const out = { red: 0, amber: 0, gold: 0, discovery: 0, dashed_other: 0, stroke_total: 0 };
+  const out = {
+    red: 0, amber: 0, gold: 0, discovery: 0,
+    citation_edge: 0, shared_edge: 0, select_ring: 0,
+    dashed_other: 0, stroke_total: 0,
+  };
   for (const op of ops) {
     if (op.kind !== "stroke") continue;
     out.stroke_total += 1;
-    if (op.strokeStyle === STROKE.red) out.red += 1;
-    else if (op.strokeStyle === STROKE.amber) out.amber += 1;
-    else if (op.strokeStyle === STROKE.gold) out.gold += 1;
-    else if (op.strokeStyle === STROKE.discovery) out.discovery += 1;
-    else if (op.dash && op.dash.length) out.dashed_other += 1;
+    const s = op.strokeStyle;
+    const dashed = !!(op.dash && op.dash.length);
+    if (s === STROKE.red) out.red += 1;
+    else if (s === STROKE.amber) out.amber += 1;
+    else if (s === STROKE.gold) out.gold += 1;
+    else if (s === STROKE.discovery) out.discovery += 1;
+    else {
+      /* A non-contract style: tally it under its own name, and keep the
+         dashed_other rule exactly as strict as it was for every other
+         non-contract stroke (the surface halo included). */
+      if (s === STROKE.citation_edge) out.citation_edge += 1;
+      else if (s === STROKE.shared_edge) out.shared_edge += 1;
+      else if (s === STROKE.select_ring) out.select_ring += 1;
+      if (dashed) out.dashed_other += 1;
+    }
   }
   return out;
 }
@@ -158,7 +191,12 @@ function concentricUnderpaints(ops) {
 /**
  * Run the page's own draw() once against `bundle` and report what it painted.
  *
- * @param {{html?: string, bundle: object, search?: string}} opts
+ * `options.select` (optional decision_id) opens that decision's detail panel
+ * first, i.e. measures the SELECTED draw pass: the relation edges + selection
+ * ring QUERY_MAP_MVP §7 asks for.  Without it the report is the resting pass,
+ * which must stay byte-for-byte the accepted contract (0 edge strokes).
+ *
+ * @param {{html?: string, bundle: object, search?: string, select?: string}} opts
  * @returns {{pts:number, fills:number, red:number, amber:number, gold:number, discovery:number, ...}}
  */
 function measure(opts) {
@@ -179,6 +217,11 @@ function measure(opts) {
   /* fit() sizes the canvas against its parent pane the way a browser would, and
    * it draws once; reset afterwards so the report is exactly ONE draw() pass. */
   page.evaluate("fit();");
+  if (options.select) {
+    /* showDetail() selects AND draws; the reset below makes the reported pass
+     * exactly one draw() with the selection already in effect. */
+    page.evaluate("showDetail(" + JSON.stringify(String(options.select)) + ");");
+  }
   ctx.reset();
   page.evaluate("draw();");
 
@@ -187,8 +230,26 @@ function measure(opts) {
   const underpaints = concentricUnderpaints(ctx.ops);
   const pts = page.evaluate("PTS.length");
   const fills = ctx.ops.filter((op) => op.kind === "fill").length;
+  /* Selection chrome, geometry and all: the point screen positions plus every
+   * stroke the selection added, so a test can assert an edge connects the two
+   * screen positions of ITS OWN endpoints (direction included) instead of only
+   * counting strokes of a colour. */
+  const points = page.evaluate("PTS.map(p=>({id:p.decision_id,x:p._px,y:p._py}))");
+  const selectionStrokes = ctx.ops
+    .filter((op) => op.kind === "stroke" && (
+      op.strokeStyle === STROKE.citation_edge
+      || op.strokeStyle === STROKE.shared_edge
+      || op.strokeStyle === STROKE.select_ring))
+    .map((op) => ({ style: op.strokeStyle, lineWidth: op.lineWidth,
+                    dash: op.dash, x: op.x, y: op.y, r: op.r,
+                    segments: op.segments }));
   return Object.assign({
     pts, fills, draw_calls: 1,
+    select: options.select || null,
+    selected_edges: page.evaluate(
+      "window.__LEX_SELECTION__ ? window.__LEX_SELECTION__.edges : 0") || 0,
+    points,
+    selection_strokes: selectionStrokes,
     concentric_underpaint_count: underpaints.length,
     concentric_underpaints: underpaints.slice(0, 8),
   }, counts, fillCounts);
@@ -197,13 +258,15 @@ function measure(opts) {
 function main(argv) {
   const bundlePath = argv[2];
   if (!bundlePath) {
-    console.error("usage: node product/canvas_probe.js BUNDLE.json [HTML_PATH]");
+    console.error("usage: node product/canvas_probe.js BUNDLE.json [HTML_PATH] [--select DECISION_ID]");
     process.exit(2);
   }
-  const htmlPath = argv[3];
+  const htmlPath = argv[3] && argv[3] !== "--select" ? argv[3] : null;
+  const selAt = argv.indexOf("--select");
+  const select = selAt >= 0 ? argv[selAt + 1] : null;
   const bundle = JSON.parse(fs.readFileSync(bundlePath, "utf8"));
   const html = htmlPath ? fs.readFileSync(htmlPath, "utf8") : undefined;
-  const report = measure({ html, bundle });
+  const report = measure({ html, bundle, select });
   report.bundle = bundlePath;
   report.html = htmlPath || HTML_PATH;
   process.stdout.write(JSON.stringify(report, null, 2) + "\n");

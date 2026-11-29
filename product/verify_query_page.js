@@ -580,6 +580,63 @@ setTimeout(async () => {
   cfDisc.value = "all";
   page.evaluate("renderBundle(__TEST_BUNDLE__);");
 
+  /* --- relation edges on selection (MVP §7 "citation/relation edges
+   * available on selection") ----------------------------------------------
+   * The panel has always LISTED the selected decision's relations; this
+   * section proves the MAP draws them, that drawing stops when the panel is
+   * closed, and that the resting pass still paints zero selection chrome.  It
+   * is behaviour, executed through the shipped page scripts — a mutant page
+   * whose draw() never consults SELECTED fails here. */
+  const legend = page.html;
+  check(legend.indexOf("arête bleue fléchée") !== -1
+        && legend.indexOf("les arêtes ne se tracent que sur sélection") !== -1,
+        "the legend documents the relation-edge and selection semantics");
+  const resting = page.evaluate("(function(){ draw(); return window.__LEX_SELECTION__; })()");
+  check(!!resting && resting.id === null && resting.edges === 0,
+        "the resting map draws no relation edge and no selection");
+  const onMap = new Set(bundle.decisions.map((d) => d.decision_id));
+  const relRows = (bundle.relations || []).filter(
+    (r) => onMap.has(r.source) && onMap.has(r.target) && r.source !== r.target);
+  if (relRows.length) {
+    const degree = {};
+    for (const r of relRows) { degree[r.source] = (degree[r.source] || 0) + 1;
+      degree[r.target] = (degree[r.target] || 0) + 1; }
+    const pick = Object.keys(degree).sort((a, b) => (degree[b] - degree[a])
+      || (a < b ? -1 : 1))[0];
+    const want = relRows.filter((r) => r.source === pick || r.target === pick).length;
+    page.evaluate("showDetail(" + JSON.stringify(pick) + ");");
+    const sel = page.evaluate("window.__LEX_SELECTION__");
+    check(!!sel && sel.id === pick && sel.edges === want,
+          "selecting a decision draws its relation edges (" + sel.edges + "/" + want + ")");
+    const edgeDetail = page.evaluate(
+      "(function(){ return document.getElementById('detail').innerHTML; })()");
+    check(edgeDetail.indexOf("tracée(s) sur la carte") !== -1,
+          "the detail panel states how many of those edges are drawn on the map");
+    page.evaluate("closeDetail();");
+    const closed = page.evaluate("window.__LEX_SELECTION__");
+    check(!!closed && closed.id === null && closed.edges === 0,
+          "closing the panel returns the map to the resting pass");
+    const panelHidden = documentShim.getElementById("detail").style.display === "none";
+    check(panelHidden === true, "closing the panel hides it");
+    /* The expand/enrich stages replace the bundle under the user's cursor: a
+     * selection must survive that refresh while the decision is still on the
+     * map, and must be dropped (panel and all) when it is not. */
+    page.evaluate("showDetail(" + JSON.stringify(pick) + ");");
+    page.evaluate("renderBundle(__TEST_BUNDLE__);");
+    const kept = page.evaluate("window.__LEX_SELECTION__");
+    check(!!kept && kept.id === pick && kept.edges === want,
+          "a selection survives a bundle refresh while the decision is still on the map");
+    const gone = JSON.parse(JSON.stringify(bundle));
+    gone.decisions = gone.decisions.filter((d) => d.decision_id !== pick);
+    page.evaluate("renderBundle(" + JSON.stringify(gone) + ");");
+    const dropped = page.evaluate("window.__LEX_SELECTION__");
+    check(!!dropped && dropped.id === null && dropped.edges === 0,
+          "a selection is dropped when the decision leaves the map");
+    page.evaluate("renderBundle(__TEST_BUNDLE__);");
+  } else {
+    check(true, "bundle carries no on-map relation (nothing to draw)");
+  }
+
   let failed = 0;
   for (const a of assertions) {
     if (!a.ok) failed += 1;

@@ -151,7 +151,7 @@ h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#737b88;ma
   </div>
   <div id="mapWrap">
     <canvas id="cv"></canvas><div id="detail"></div>
-    <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic</div>
+    <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic · arête bleue fléchée = citation (la flèche pointe vers la décision citée) · arête turquoise = autorité citée en commun · anneau noir = décision sélectionnée (les arêtes ne se tracent que sur sélection)</div>
     <!-- Relation-channel disclosure. MVP §7 asks for "citation/relation edges
          available on selection". When the channel is genuinely empty the jurist
          must be told WHY at the point of use, with the measured counts — an
@@ -180,6 +180,25 @@ function colorFor(clusterId){
 }
 const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
 let BUNDLE=null,PTS=[],RUN_ID=null,VIEW={scale:1,ox:0,oy:0};
+
+/* QUERY_MAP_MVP §7/§9 — "citation/relation edges available on selection".
+   The relation channel was already MEASURED server-side and already LISTED in
+   the detail panel, but the map itself painted no edge: a jurist could not SEE
+   the bridge a relation draws between two groups, which is the one structural
+   fact a ranked list hides.  Edges are therefore drawn only while a decision is
+   selected (SELECTED), never in the resting draw() pass — so the accepted
+   canvas render contract (product/canvas_probe.js colour tally, dashed_other=0,
+   concentric-underpaint guard) is untouched byte-for-byte when nothing is
+   selected, and the extra strokes are strictly a consequence of the click.
+
+   Colours are deliberately OUTSIDE the contract set {red #b72736, amber
+   #8a6d1f, gold #d59b00, discovery #00b3c8} and outside the cluster palette:
+   an edge is a RELATION fact, never a counter/cited/discovery qualification,
+   and must not read as one. */
+const EDGE_CITATION="#1a4f9c";   /* source → target (source cites target)   */
+const EDGE_SHARED="#0e7c86";     /* symmetric: both endpoints cite the same authority */
+const SELECT_RING="#22262e";     /* selection marker, own radius, no contract colour */
+let SELECTED=null;
 
 /* Retrieval rank on every counter/discovery card.  The whole product thesis is
    that contrary and minority authority sits BELOW the ranked list's fold; if the
@@ -278,8 +297,69 @@ function screenPos(p){
   const pad=46,W=cv.width-2*pad,H=cv.height-2*pad;
   return{x:pad+(p.x+1)/2*W,y:pad+(1-(p.y+1)/2)*H};
 }
+/* One relation edge, drawn between two already-projected points.
+   `citation` is DIRECTED (source cites target → arrowhead on the target);
+   `shared_citation` is symmetric by nature, so it is a plain bridge in its own
+   colour and never an arrow.  Both are SOLID: a dashed non-contract stroke is
+   exactly what canvas_probe.js tallies as a stray `dashed_other`, and an edge
+   must never be able to move that accepted contract number.
+   Drawn BEFORE the points, so every decision shell paints over the line end
+   and the arrowhead sits under the target shell rather than inside it. */
+function drawRelationEdge(src,dst,kind){
+  const shared=kind==="shared_citation";
+  const col=shared?EDGE_SHARED:EDGE_CITATION;
+  ctx.beginPath();ctx.moveTo(src._px,src._py);ctx.lineTo(dst._px,dst._py);
+  ctx.lineWidth=shared?1.2:1.6;ctx.strokeStyle=col;ctx.stroke();
+  if(!shared){
+    const dx=dst._px-src._px,dy=dst._py-src._py,L=Math.hypot(dx,dy);
+    if(L>14){ /* no arrowhead when the two shells overlap — it would bury the
+                 point it labels; the line alone still carries the relation */
+      const ux=dx/L,uy=dy/L,H=8,W=4.2;
+      const bx=dst._px-ux*H,by=dst._py-uy*H;
+      ctx.beginPath();
+      ctx.moveTo(dst._px,dst._py);ctx.lineTo(bx-uy*W,by+ux*W);
+      ctx.moveTo(dst._px,dst._py);ctx.lineTo(bx+uy*W,by-ux*W);
+      ctx.lineWidth=1.6;ctx.strokeStyle=col;ctx.stroke();
+    }
+  }
+}
+/* The selected decision's relation neighbourhood, in as-is bundle semantics:
+   an edge is drawn only when BOTH endpoints are on the map after the current
+   filter — a relation to a filtered-out decision is a fact the detail panel
+   still states, never a line to nowhere. */
+function drawSelectionEdges(){
+  if(!SELECTED||!BUNDLE)return 0;
+  const byId=new Map(PTS.map(p=>[p.decision_id,p]));
+  let n=0;
+  for(const r of BUNDLE.relations||[]){
+    if(r.source!==SELECTED&&r.target!==SELECTED)continue;
+    const a=byId.get(r.source),b=byId.get(r.target);
+    if(!a||!b||a===b)continue;
+    drawRelationEdge(a,b,r.kind);
+    n++;
+  }
+  return n;
+}
+function drawSelectionRing(){
+  if(!SELECTED)return 0;
+  const p=PTS.find(x=>x.decision_id===SELECTED);
+  if(!p)return 0;
+  /* Own radius (r+6.5) and its own solid colour: strictly OUTSIDE the contract
+     ring set and at a radius no contract contour uses, so the accepted
+     concentric-underpaint guard cannot see it and cannot be tripped by it. */
+  ctx.beginPath();ctx.arc(p._px,p._py,11.5,0,Math.PI*2);
+  ctx.lineWidth=1.8;ctx.strokeStyle=SELECT_RING;ctx.stroke();
+  return 1;
+}
 function draw(){
   ctx.clearRect(0,0,cv.width,cv.height);PTS=filtered().map(d=>({...d}));
+  /* Project every point ONCE up front so the selection edges below share the
+     exact screen coordinates the point loop paints (an edge that used a stale
+     projection would aim at empty canvas).  The point loop itself is left
+     byte-for-byte as the accepted v55 render contract — its source strings are
+     pinned by the discrimination controls in product/tests/test_*_render*.py. */
+  for(const p of PTS){const s=screenPos(p);p._px=s.x;p._py=s.y}
+  const nEdges=drawSelectionEdges();
   for(const p of PTS){
     const s=screenPos(p);p._px=s.x;p._py=s.y;
     const r=p.counter_status==="cited"?7:5;
@@ -311,6 +391,8 @@ function draw(){
       ctx.beginPath();ctx.arc(s.x,s.y,r+4.2,0,Math.PI*2);
       ctx.strokeStyle=SURFACE_RING;ctx.stroke()}
   }
+  drawSelectionRing();
+  window.__LEX_SELECTION__={id:SELECTED,edges:nEdges};
 }
 cv.onclick=e=>{
   const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
@@ -319,7 +401,15 @@ cv.onclick=e=>{
 };
 
 function renderBundle(b){
-  BUNDLE=b;renderAnswer();renderCounters();renderAdversarial();renderClusters();renderContentCoverage();renderRelationChannel();draw();
+  BUNDLE=b;
+  /* A selection survives a bundle refresh (the expand/enrich stages replace the
+     bundle under the user's cursor) ONLY if the decision is still on the map;
+     otherwise the panel would point at a decision that no longer exists. */
+  if(SELECTED&&!(b.decisions||[]).some(d=>d.decision_id===SELECTED)){
+    SELECTED=null;document.getElementById("detail").style.display="none";
+  }
+  renderAnswer();renderCounters();renderAdversarial();renderClusters();renderContentCoverage();renderRelationChannel();
+  if(SELECTED)showDetail(SELECTED);else draw();
   /* accepted harness contract: the conventional list must follow every bundle
      replacement, otherwise it would show the previous query's results */
   if(window.LexGateSwitch)LexGateSwitch.notifyBundleChanged();
@@ -483,6 +573,12 @@ function renderRelationChannel(){
 }
 function showDetail(id){
   const d=BUNDLE?.decisions.find(x=>x.decision_id===id);if(!d)return;
+  /* Selection IS the map state (QUERY_MAP_MVP §7 "citation/relation edges
+     available on selection"): opening a decision projects its relation
+     neighbourhood onto the canvas, so the panel text and the visible edge can
+     never disagree about which relations this decision has.  Redraw is one
+     local draw() pass — no retrieval, no re-projection, no re-cluster. */
+  SELECTED=id;draw();
   const c=BUNDLE.clusters.find(x=>x.cluster_id===d.cluster_id);
   const rels=BUNDLE.relations.filter(r=>r.source===id||r.target===id).slice(0,8);
   // A typed citation edge has a direction the jurist cares about: whether this
@@ -506,8 +602,14 @@ function showDetail(id){
     return "↔ "+esc(r.source===id?r.target:r.source)+" · "+esc(r.kind);
   };
   const cites=Array.isArray(d.citation)?d.citation.join("<br>"):esc(d.citation||"");
+  /* How many of THIS decision's relations are actually painted on the canvas
+     right now (both endpoints survive the active filter).  The panel never
+     claims a drawn edge for a relation the map cannot show, and never hides a
+     relation it only states in text. */
+  const onMap=x=>PTS.some(p=>p.decision_id===x);
+  const nDrawn=rels.filter(r=>onMap(r.source)&&onMap(r.target)).length;
   const panel=document.getElementById("detail");panel.style.display="block";
-  panel.innerHTML='<button class="close" onclick="this.parentElement.style.display=\'none\'">×</button>'+
+  panel.innerHTML='<button class="close" onclick="closeDetail()" aria-label="Fermer">×</button>'+
     '<b>'+esc(d.decision_id)+'</b><br><span class="muted">'+esc(d.court)+' · '+esc(d.language)+' · '+esc(d.decision_date||"")+'</span><br>'+
     '<span class="pill">rang '+esc(d.rank)+'</span><span class="pill">C'+esc(d.cluster_id)+'</span>'+
     (contentState(d)==="pointer"?'<span class="pill">référence seule</span>':"")+
@@ -528,10 +630,18 @@ function showDetail(id){
        esc(d.counter_surface_signal.text_source||"")+'). « '+esc((d.counter_surface_signal.evidence||"").slice(0,300))+' » '+
        '— surface d’exploration issue du scan du pool rendu; ce n’est JAMAIS une qualification juridique (counter_status inchangé).</p>':"")+
     (c?'<p><b>Cluster :</b> '+esc(c.label)+'</p>':"")+
-    (rels.length?'<p><b>Relations :</b><br>'+rels.map(relLine).join("<br>")+"</p>":''+
+    (rels.length?'<p><b>Relations :</b><br>'
+      +(nDrawn?'<span class="muted">'+nDrawn+' tracée(s) sur la carte'+(nDrawn<rels.length?" · les autres sont filtrées hors carte":"")+'</span><br>':'<span class="muted">aucune tracée : les deux extrémités ne sont pas toutes deux affichées — voir le filtre</span><br>')
+      +rels.map(relLine).join("<br>")+"</p>":''+
       (relationChannelNote()?'<p><b>Relations :</b> '+esc(relationChannelNote())+"</p>":""))+
     (cites?'<p><b>Citation :</b><br>'+cites+"</p>":"")+
     (d.canonical_url?'<p><a target="_blank" rel="noopener" href="'+esc(d.canonical_url)+'">Ouvrir la source ↗</a></p>':"");
+}
+/* Closing the panel clears the selection, so the resting map is exactly the
+   accepted no-selection draw() pass again (0 edges, 0 selection rings). */
+function closeDetail(){
+  document.getElementById("detail").style.display="none";
+  SELECTED=null;draw();
 }
 
 async function getJSON(url){
