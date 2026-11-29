@@ -1,0 +1,52 @@
+{
+  "schema": "lex-evaluation-operational-resume-hypothesis/1",
+  "lane": "evaluation",
+  "direction_version": 68,
+  "run_id": 46232851043,
+  "resumed_run_id": 46232632083,
+  "resume_intent": "OPERATIONAL RESUME from persisted producer snapshot of run 46232632083. Preserve all valid completed work. Diagnose the orchestration/validation failure, finish or verify the lane deliverable, and make the snapshot audit-ready. Do not restart from scratch merely because the prior workflow failed.",
+  "fast_mvp_directive": "FAST MVP MODE: build the smallest executable retrieval/counter-authority benchmark that can falsify the product. Reuse existing multilingual/provenance tests. Do not rerun obsolete universal-174k benchmarks.",
+  "frozen_before_execution": true,
+  "state_hypothesis": "The valid completed work of the failed chain survives in a reachable producer snapshot that the 46232632083 resume base does NOT contain, so the resume must first re-home that snapshot and only then verify it; the chain's failure is an operational/orchestration class (producer step death or audit-step starvation) and never a producer-validation, gate, product or human-gate verdict.",
+  "baseline_of_record": {
+    "description": "Deliverable committed by producer run 46227244756 at faf29336 (the snapshot that run 46231844540 resumed from), together with the accepted base ea98384e 'accept evaluation cycle 40265377500'.",
+    "deliverable_record": "results/evaluation/operational_verification/fast_mvp_retrieval_recall_benchmark_46227244756.json",
+    "deliverable_comparison": "results/evaluation/operational_verification/fast_mvp_retrieval_recall_benchmark_46227244756_comparison.json",
+    "deliverable_report": "reports/evaluation/FAST_MVP_RETRIEVAL_RECALL_BENCHMARK_46227244756.md",
+    "state": "state/evaluation.json",
+    "producing_commit": "faf2933647dc85dc2b29b706ae355bec8b4ac401",
+    "resume_base_commit": "ea98384e54d31d2e694c418a1d1ce5769fc6c32f",
+    "prior_comparisons_reused_as_template": [
+      "results/evaluation/fast_mvp_retrieval_recall_benchmark/40261335674_COMPARISON_40153908549.json"
+    ]
+  },
+  "metrics_and_success_rules": {
+    "R1_resume_inventory": "PASS iff faf29336 is reachable from this checkout, is a strict descendant of the resume base ea98384e, and the resume re-homes its 5 changed paths with zero deletions and zero conflicts against ea98384e.",
+    "R2_frozen_pins_rehash": "PASS iff the frozen pins recorded in the deliverable record re-hash to the recorded values on this tree: hypothesis a9fe256c..., amendment v1_1 ce1a481d..., amendment v1_2 13f2eca1..., frozen spec 187b0e54..., cache manifest ffc78e55..., accepted multilingual suite 558e1f1b..., protocol digest e1a0b18d..., instrument fa5aa9a5....",
+    "R3_replay_reproduces": "PASS iff a fresh, offline, zero-network re-execution of python -m evaluation.fast_mvp_retrieval_recall_benchmark against product mount /tmp/lex_accepted/product at head 7be4480e returns the SAME verdict and exit_code and identical values on every MEASUREMENT-BEARING field (n_cells, n_discriminating, n_controls, n_controls_passed, failed_controls, claim.aggregate, claim.losses_by_cell, claim.language_leg, claim.rule_a_no_cell_loss, claim.rule_b_aggregate, claim.rule_c_language, per-cell input/product hits and retentions), with input_drift=[] on every frozen input. Elapsed/timing/generation-timestamp fields are EXCLUDED by declaration (environment-scoped, requirement 30). A difference is reported as a failure, never reconciled by wording.",
+    "R4_state_integrity": "PASS iff python -m evaluation.state_integrity_gate exits 0 (ALL_CHECKS_PASS 11/11) on the tree WITH this run's additive state update applied.",
+    "R5_nested_refs": "PASS iff python -m evaluation.nested_evidence_refs_guard exits 0 with 0 unresolved refs after this run's state update.",
+    "R6_write_scope": "PASS iff python -m evaluation.snapshot_audit.write_scope --lane evaluation --out <record> returns verdict SCOPE_CLEAN with n_bad == 0 for this run's change set (the classifier that killed run 40232590665), i.e. no path outside evaluation/, tests/evaluation/, results/evaluation/, reports/evaluation/, state/evaluation.json, data/evaluation/.",
+    "R7_lane_suite": "PASS iff python -m evaluation.lane_suite exits 0 with a PASS summary; an absent pytest is a disclosed SKIP and is never counted as passed.",
+    "R8_diagnosis_recorded": "PASS iff an orchestration diagnosis record exists in which every causal claim is sourced either to the captured public GitHub run/jobs/steps metadata of runs 46227244756..46232851043 or to a named file:line of the checked-in control-plane workflow, and NO claim is sourced to a job log (logs return HTTP 403 without admin rights, verified this run)."
+  },
+  "success_rule": "SNAPSHOT_AUDIT_READY requires R1..R8 ALL PASS. Any failing check is published verbatim as a negative result and the record is labelled NOT_AUDIT_READY; no wording, threshold, bar or verdict contract is adjusted to reach PASS.",
+  "product_decision_unlocked": "Whether the recovered deliverable may be handed to the independent auditor of this run, and whether any further same-question evaluation cycle is justified before Core Product changes the retrieval/reranking code.",
+  "not_claimed": [
+    "no new product measurement and no new discriminating claim; R3 is a reproducibility check of a committed record",
+    "accepted_as_evidence stays false and audit_status stays PENDING_INDEPENDENT_AUDIT until an independent gate exists",
+    "no frozen bar, rubric, threshold, success rule or verdict contract is edited, moved or re-derived",
+    "no serve verdict, packet admission, machine_gate_ready, human_gate_ready or ready_for_owner_session flag changes; all stay FALSE",
+    "no universal-174k benchmark is rerun",
+    "no counter-anchor classifier build, no frontier-counter-evidence-content-filter consultation, no comparative map-versus-ranked-list half is scored",
+    "owner_decision_required stays false"
+  ],
+  "order_of_operations": [
+    "1. fetch and commit the public orchestration metadata (R8 input)",
+    "2. write this hypothesis and the freeze record (freeze-first, before any replay output is observed)",
+    "3. re-home faf29336 by fast-forward (R1)",
+    "4. execute R1..R8",
+    "5. write report + additive state update",
+    "6. commit so the snapshot carries a durable delta"
+  ]
+}
