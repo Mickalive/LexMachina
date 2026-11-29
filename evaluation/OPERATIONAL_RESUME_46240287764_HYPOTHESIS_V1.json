@@ -1,0 +1,51 @@
+{
+ "schema": "lex-evaluation-operational-resume-hypothesis/1",
+ "run_id": 46240287764,
+ "lane": "evaluation",
+ "direction_version": 68,
+ "fast_mvp_directive": "FAST MVP MODE: smallest executable retrieval/counter-authority benchmark that can falsify the product; reuse existing multilingual/provenance tests; no universal-174k reruns",
+ "cycle_kind": "OPERATIONAL_RESUME",
+ "resume_from_run_id": 46240078821,
+ "resumed_run_persisted_snapshot": "b8477bf02becaa84c3eb4b9fe4d88d7781b11c1c",
+ "question": "Run 46240078821 failed inside the core-lane workflow and left a persisted producer snapshot. Is that failure an orchestration/validation failure rather than a producer, gate, product or human-gate verdict; is the valid completed work carried by the snapshot preserved and verifiable; and does this run bring the snapshot out AUDIT_READY?",
+ "product_decision_unlocked": "Whether the evaluation lane's already-committed FAST-MVP retrieval/counter-authority recall deliverable can be routed to an independent auditor without re-running any frozen protocol as a new claim, so that no further evaluation cycle is spent re-deriving closed work (direction v68 ordered work item 5).",
+ "hypotheses": {
+  "H1_deliverable_replay": {
+   "statement": "A fresh, network-free re-execution of the frozen instrument evaluation/fast_mvp_retrieval_recall_benchmark.py on the current tree reproduces the committed deliverable record results/evaluation/operational_verification/fast_mvp_retrieval_recall_benchmark_46227244756.json exactly over the frozen measurement projection (verdict, exit_code, declared top-level measurement keys, declared claim keys and every cell measurement key), with zero input drift on the frozen hypothesis/spec pins and product mount head, and network_calls=0.",
+   "metric": "projection equality over the frozen declared field set + len(input_drift)==0",
+   "success_rule": "projection_identical==true AND input_drift==[] AND replay verdict==baseline verdict AND replay exit_code==baseline exit_code AND network_calls==0",
+   "failure_rule": "any projection difference, any input-pin drift, or any network call"
+  },
+  "H2_orchestration_diagnosis": {
+   "statement": "Run 46240078821's failure is ORCHESTRATION-class: its 'Run lane cycle' step failed with the PUBLIC check-run annotation 'exit code 67 / LEX_ZERO_DELTA_REPAIR', the 'Validate active MVP producer state' and 'Enforce lane write scope' steps were SKIPPED as a cascade, 'Persist team snapshot' still ran and pushed a snapshot byte-identical to its base (zero durable delta), and audit+integrate were skipped so the run issued NO verdict; the state-validation predicate that the skipped step would have executed PASSES on the resumed snapshot, so no validation failure is inherited by this resume.",
+   "metric": "failed/skipped/successful step counts, snapshot-ref equality, audit-ref existence, and the exit code of a byte-faithful local replay of step 7's jq predicate",
+   "success_rule": "step6==failure(rc67) AND step7==skipped AND step9==skipped AND persist==success AND origin/cycle/core/evaluation/46240078821/team == b8477bf0 AND no /audit ref for 46240078821 AND no CYCLE_46240078821_GATE.json in tree AND local replay of the step-7 jq predicate exits 0",
+   "failure_rule": "any of those measured conditions does not hold"
+  },
+  "H3_snapshot_audit_ready": {
+   "statement": "After an additive-only state update plus a formal disclosure of the one pre-existing unresolved nested evidence ref, this snapshot passes every readiness check the lane already owns: state_integrity_gate ALL_CHECKS_PASS 11/11, nested_evidence_refs_guard n_unresolved=0 and n_top_level_unresolved=0, snapshot_audit.write_scope SCOPE_CLEAN with 0 bad paths, and lane_suite verdict PASS with n_failed=0.",
+   "metric": "exit codes and verdict fields of the four existing instruments",
+   "success_rule": "state_integrity verdict==ALL_CHECKS_PASS and n_checks==11; nested refs verdict==NESTED_REFS_RESOLVED; write_scope verdict==SCOPE_CLEAN and n_bad==0; lane_suite verdict==PASS and n_failed==0",
+   "failure_rule": "any instrument returns a non-passing verdict (a declared SKIP is not a failure and is never counted as passed)"
+  }
+ },
+ "claims_not_made": [
+  "No new product measurement: the retrieval/counter-authority recall defect is measured once, by producer run 46227244756; the replay is verification of that record, never a second independent falsification.",
+  "No frozen bar, rubric, threshold or verdict contract is edited; no serve verdict, no packet admission, no admission flag, no human-gate claim.",
+  "No universal-174k benchmark is rerun; no D2 profile, bypass clause, frozen falsifier or D2/D3/D4 re-derivation is performed.",
+  "This run is PENDING_INDEPENDENT_AUDIT: accepted_as_evidence=false, evidence_tier=EXPLORATORY until an independent auditor issues a gate."
+ ],
+ "disclosed_observations_predating_this_freeze": {
+  "why": "AGENTS.md/RESEARCH_PROTOCOL demand freeze-before-outcome. The items below were read while orienting in the resumed snapshot and BEFORE this freeze file was written; they are disclosed here so the freeze is auditable, and none of them is claimed as an outcome of the frozen checks above.",
+  "items": [
+   "public GitHub REST metadata and PUBLIC check-run annotations for runs 46236290712 ('Process completed with exit code 1'), 46236469993 ('exit code 78', 'LEX_WORK_QUANTUM_EXPIRED seconds=2700') and 46240078821 ('exit code 67', 'LEX_ZERO_DELTA_REPAIR'), captured by evaluation/fetch_orchestration_metadata_46240287764.py into results/evaluation/operational_resume_46240287764/api/orchestration_metadata_46240287764.json; job logs were NOT fetched (HTTP 403) and no log line is quoted",
+   "job/step conclusions for those runs: step 6 'Run lane cycle' = failure, steps 7 and 9 = skipped by cascade, audit and integrate = skipped, resilience = success",
+   "git ref inventory: origin/cycle/core/evaluation/46240078821/team == b8477bf0 == origin/cycle/core/evaluation/46236469993/team; origin/cycle/core/evaluation/46232851043/team == 5a7b124a; origin/lab/evaluation == ea98384e",
+   "the interrupted run 46236469993's own commit b8477bf0 carries exactly two paths (evaluation/OPERATIONAL_RESUME_46236469993_HYPOTHESIS_V1.json and evaluation/operational_resume_46236469993.py) and no verify/finalize results",
+   "the earlier interrupted run 46232851043 committed a complete verify phase (results/evaluation/operational_resume_46232851043/*, all R1..R8 PASS in summary_verify_46232851043.json) at 5a7b124a but never ran finalize: both state files still carry github_run 46227244756 and no evidence_index_correction block from that run",
+   "state_integrity_gate was previously observed at ALL_CHECKS_PASS 11/11; lane_suite at PASS 88/89 with 1 declared pytest-absent SKIP; write_scope at SCOPE_CLEAN; nested_evidence_refs_guard at UNRESOLVED_REFS_PRESENT with n_unresolved=1 (results/audit/evaluation/CYCLE_40246705199_GATE.json, entered in commit ba340373)",
+   "the resumed tree was clean (git status --porcelain empty) and HEAD == b8477bf0 at freeze time"
+  ]
+ },
+ "freeze_commit_target": "this file plus OPERATIONAL_RESUME_46240287764_FREEZE_V1.json are written before evaluation/operational_resume_46240287764.py is executed"
+}
