@@ -1,0 +1,136 @@
+{
+ "schema": "lex-evaluation-no-pytest-runner/1",
+ "run_id": "46223042829",
+ "generated_at_utc": "2026-11-29T04:08:55Z",
+ "python": "3.14.4",
+ "pytest_available": false,
+ "supported_constructs": [
+  "plain test function with no parameters",
+  "pytest.mark.skipif(condition, reason=...)",
+  "pytest.raises",
+  "module-level `from evaluation import ... as ...`"
+ ],
+ "verdict": "SHIM_FAIL",
+ "n_files": 4,
+ "n_passed": 10,
+ "n_failed": 2,
+ "n_skipped": 0,
+ "n_unsupported": 2,
+ "n_absent": 0,
+ "results": [
+  {
+   "test_file": "tests/evaluation/test_nested_evidence_refs_guard.py",
+   "test_file_sha256": "1135d3bf572e537c2b800ad324c303c7b4397cd30684d0990ef8a4ba6cb6150b",
+   "status": "PASS",
+   "n_passed": 2,
+   "n_failed": 0,
+   "n_skipped": 0,
+   "n_unsupported": 2,
+   "cases": [
+    {
+     "test": "test_first_token_strips_prose",
+     "status": "PASS"
+    },
+    {
+     "test": "test_guard_run_on_real_state",
+     "status": "UNSUPPORTED",
+     "reason": "test needs fixture(s): ['tmp_path']"
+    },
+    {
+     "test": "test_ref_regex_matches_path_shapes",
+     "status": "PASS"
+    },
+    {
+     "test": "test_walk_classifies_and_resolves",
+     "status": "UNSUPPORTED",
+     "reason": "test needs fixture(s): ['tmp_path']"
+    }
+   ]
+  },
+  {
+   "test_file": "tests/evaluation/test_state_preservation_guard.py",
+   "test_file_sha256": "b760f7f51a3c3aa202d9d877e98a4e9eb6c34feabbb64d06bcc8c4a3e8d205b4",
+   "status": "FAIL",
+   "n_passed": 5,
+   "n_failed": 1,
+   "n_skipped": 0,
+   "n_unsupported": 0,
+   "cases": [
+    {
+     "test": "test_every_evidence_ref_resolves_in_the_worktree",
+     "status": "PASS"
+    },
+    {
+     "test": "test_evidence_refs_were_never_shrunk_below_the_accepted_base",
+     "status": "PASS"
+    },
+    {
+     "test": "test_no_accepted_base_state_key_was_dropped",
+     "status": "PASS"
+    },
+    {
+     "test": "test_root_and_lane_state_carry_the_same_run_identity",
+     "status": "FAIL",
+     "error": "AssertionError: ",
+     "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/LexMachina/LexMachina/evaluation/no_pytest_runner.py\", line 142, in run_file\n    fn()\n    ~~^^\n  File \"/home/runner/work/LexMachina/LexMachina/tests/evaluation/test_state_preservation_guard.py\", line 163, in test_root_and_lane_state_carry_the_same_run_identity\n    assert root[\"accepted_run_id\"] == 40159747851\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+    },
+    {
+     "test": "test_the_accepted_38_of_38_record_stays_referenced",
+     "status": "PASS"
+    },
+    {
+     "test": "test_the_thirty_keys_present_nowhere_else_are_back",
+     "status": "PASS"
+    }
+   ]
+  },
+  {
+   "test_file": "tests/evaluation/test_audit_correction_verification.py",
+   "test_file_sha256": "794ba31934973d4f59971a7955c9697b8cf01b1e343a6f2b0e16c08f39c6d7d9",
+   "status": "FAIL",
+   "n_passed": 2,
+   "n_failed": 2,
+   "n_skipped": 0,
+   "n_unsupported": 0,
+   "cases": [
+    {
+     "test": "test_evidence_refs_exist",
+     "status": "PASS"
+    },
+    {
+     "test": "test_frozen_benchmark_tests_pass",
+     "status": "FAIL",
+     "error": "AssertionError: reality benchmark tests FAILED:\n\n/usr/bin/python: No module named pytest\n",
+     "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/LexMachina/LexMachina/evaluation/no_pytest_runner.py\", line 142, in run_file\n    fn()\n    ~~^^\n  File \"/home/runner/work/LexMachina/LexMachina/tests/evaluation/test_audit_correction_verification.py\", line 133, in test_frozen_benchmark_tests_pass\n    assert result.returncode == 0, f\"reality benchmark tests FAILED:\\n{result.stdout}\\n{result.stderr}\"\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: reality benchmark tests FAILED:\n\n/usr/bin/python: No module named pytest\n\n"
+    },
+    {
+     "test": "test_reality_benchmark_assets_exist",
+     "status": "PASS"
+    },
+    {
+     "test": "test_state_file_has_mandatory_fields",
+     "status": "FAIL",
+     "error": "AssertionError: ",
+     "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/LexMachina/LexMachina/evaluation/no_pytest_runner.py\", line 142, in run_file\n    fn()\n    ~~^^\n  File \"/home/runner/work/LexMachina/LexMachina/tests/evaluation/test_audit_correction_verification.py\", line 104, in test_state_file_has_mandatory_fields\n    assert state[\"direction_version\"] == 62\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+    }
+   ]
+  },
+  {
+   "test_file": "tests/evaluation/test_boilerplate_resistance_real.py",
+   "test_file_sha256": "afa6771d0b14fa5fb773b57932a608afef93201532a3071d13f3a18e284ddd0d",
+   "status": "PASS",
+   "n_passed": 1,
+   "n_failed": 0,
+   "n_skipped": 0,
+   "n_unsupported": 0,
+   "cases": [
+    {
+     "test": "test_boilerplate_resistance",
+     "status": "PASS"
+    }
+   ]
+  }
+ ],
+ "what_this_is_not": "NOT pytest. This runner does not discover, collect, fixture-inject, xfail or report the way pytest does. A case needing a fixture, a parametrisation or a construct outside supported_constructs is reported UNSUPPORTED and counted as NOT-RUN, never as passed, so the counts here are an UPPER BOUND on what pytest would execute. A SHIM_PASS does NOT withdraw the standing disclosure that the lane's pytest scope is unexecuted in the producer image and that the snapshot-audit READY verdict is conditional on that absence.",
+ "why_it_exists": "An unexecuted test file is an unverified claim. This converts the lane's pytest-style tests into a measurement in an image where pytest is absent, without pretending the absence is fixed."
+}
