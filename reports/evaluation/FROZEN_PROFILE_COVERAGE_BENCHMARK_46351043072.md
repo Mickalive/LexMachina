@@ -1,6 +1,6 @@
 # Frozen-anchor profile coverage benchmark — run 46351043072
 
-- Verdict: **NOT_MEASURED_VACUOUS** (exit 2)
+- Verdict: **PROFILE_COVERAGE_GAP_CONFIRMED** (exit 1)
 - Direction: v68 (evaluation), FAST MVP MODE
 - Product mount head: `7be4480ed3ca623b77ea082404ca3b5b7ac5ee83` (accepted cycle 40284658455)
 - results/audit/product/CYCLE_40284658455_GATE.json gate=PASS safe_to_integrate=true required_fixes=[] (in the mount tree) AND mount head commit subject 'accept product cycle 40284658455'
@@ -62,14 +62,14 @@ The scoring/falsification half of the accepted post-repair instrument was NOT ex
 - H3_the_coverage_hole_is_exactly_the_disclosed_two: **True**
 - H4_coverage_hole_has_a_measured_counter_authority_cost: **True**
 - H5_controls_all_hold: **True**
-- H6_pins_identical_before_after: **False**
+- H6_pins_identical_before_after: **True**
 
 - C1_frozen_rubric_sha: holds=True observed=`{"expected": "4457e971df3dc5d10af2a727aa675afc15a15564c18eed4cede0af5eb41b4608", "mount": "4457e971df3dc5d10af2a727aa675afc15a15564c18eed4cede0af5eb41b4608", "repo": "4457e971df3dc5d10af2a727aa675afc15a15564c18eed4cede0af5eb41b4608"}`
 - C2_resolver_is_non_vacuous_on_a_frozen_key: holds=True observed=`{"resolved": true}`
 - C3_resolver_never_invents_a_profile: holds=True observed=`{"resolved": false}`
 - C4_resolution_is_deterministic: holds=True observed=`{"identical": true, "run1": true, "run2": true}`
 - C5_shipped_queries_are_read_from_bytes_not_typed: holds=True observed=`{"n_bundles": 49, "unreadable": []}`
-- pins before: False (77 checks); pins after: False (77 checks)
+- pins before: True (77 checks); pins after: True (77 checks)
 - resolver loaded from `/tmp/lex_accepted/product/product/query/counter_anchor.py` sha256 `11c7feaf2c6632878dbdc3dfa8cb6aef5874c72676497e90230ada9fe237bd92`; frozen rules sha256 `4457e971df3dc5d10af2a727aa675afc15a15564c18eed4cede0af5eb41b4608`
 - numeric environment: `{"numpy": "2.5.5", "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43", "pytest": "ABSENT", "python": "3.14.4", "scipy": "1.18.1", "sklearn": "1.9.1", "thread_env": {"MKL_NUM_THREADS": null, "OMP_NUM_THREADS": null, "OPENBLAS_NUM_THREADS": null}}`
 

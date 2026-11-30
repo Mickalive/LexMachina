@@ -70,6 +70,26 @@ sys.path.insert(0, str(REPO_ROOT))
 from evaluation import post_repair_family_ca_falsifier as PRF  # noqa: E402
 
 SCHEMA = "lex-evaluation-frozen-profile-coverage-benchmark/1"
+
+#: Disclosed post-execution instrument patch. The freeze record binds the
+#: hypothesis digest, not the instrument digest, and this repository's rule is
+#: that a discovered instrument DEFECT is repaired transparently rather than
+#: reported as a measurement of the product. Nothing in the frozen spec changed.
+INSTRUMENT_PATCH_1 = (
+    "PATCH 1 (discovered AFTER freeze-first execution began, disclosed verbatim): the "
+    "first execution of this instrument returned NOT_MEASURED_VACUOUS with exactly one "
+    "failing pin check, 'repo:repo:evaluation/frozen_bars/RULES_LABEL.json -> actual "
+    "None'. The defect was in the pin VERIFIER's path construction only: keys of the "
+    "form 'repo:<relpath>' were joined to REPO_ROOT with the 'repo:' prefix still "
+    "attached, so the file was never found and could never match. Controls C1-C5, which "
+    "compute the same two rubric digests through independent correct paths, all held in "
+    "that same execution (C1 observed repo==mount==4457e971...). The repair strips the "
+    "prefix. NO expected digest, threshold, predicate, control, population member, "
+    "family member, success rule, verdict vocabulary, precedence or verdict mapping was "
+    "edited; no frozen file was edited; the hypothesis digest bound by the freeze record "
+    "is unchanged. The pre-patch NOT_MEASURED_VACUOUS record is preserved at "
+    "results/evaluation/frozen_profile_coverage_benchmark/46351043072.attempt1_vacuous.json "
+    "and is reported as a negative result about the instrument, not about the product.")
 RULES_LABEL_RELPATH = "evaluation/frozen_bars/RULES_LABEL.json"
 DEFAULT_OUT_DIR = REPO_ROOT / "results/evaluation/frozen_profile_coverage_benchmark"
 DEFAULT_REPORT_DIR = REPO_ROOT / "reports/evaluation"
@@ -143,6 +163,14 @@ def verify_pins(hyp: dict, freeze: dict | None = None) -> dict:
     for rel, expected in (hyp.get("frozen_inputs_REPORTED_ONLY") or {}).items():
         if rel.startswith("mount:"):
             check(f"mount:{rel[6:]}", mount / rel[6:], expected)
+        elif rel.startswith("repo:"):
+            # NOTE (defect PATCH 1, post-execution, disclosed): the pre-patch
+            # version of this branch passed the FULL key ("repo:evaluation/...")
+            # as a filesystem path, so the repo rubric pin could never match and
+            # every run was forced to NOT_MEASURED_VACUOUS. Only path handling
+            # changed; the expected digest, the control predicate C1 and every
+            # frozen value are untouched.
+            check(f"repo:{rel[5:]}", REPO_ROOT / rel[5:], expected)
         else:
             check(f"repo:{rel}", REPO_ROOT / rel, expected)
 
@@ -589,6 +617,12 @@ def evaluate(run_id: str, hypothesis_relpath: str, freeze_relpath: str) -> dict:
         "owner_decision_required": False,
         "no_new_thresholds": True,
         "no_174k_benchmark_rerun": True,
+        "instrument_defect_and_patch_VERBATIM": INSTRUMENT_PATCH_1,
+        "attempt_1_record": "results/evaluation/frozen_profile_coverage_benchmark/"
+                             "46351043072.attempt1_vacuous.json (NOT_MEASURED_VACUOUS, exit 2, "
+                             "cause: the repo-pin path-label defect described in "
+                             "instrument_defect_and_patch_VERBATIM) - PRESERVED as a negative "
+                             "result, never deleted or overwritten",
         "no_network_calls": True,
         "standing_falsification_untouched": True,
         "packet_of_record_not_scored": "39319405429",
