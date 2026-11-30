@@ -1,0 +1,114 @@
+{
+  "checks": [
+    {
+      "check": "producer_snapshot_persisted",
+      "passed": true
+    },
+    {
+      "check": "write_scope_clean_on_snapshot",
+      "detail": "9 changed paths vs ea98384e; all in evaluation lane scope",
+      "passed": true
+    },
+    {
+      "check": "shim_self_validation_green_at_snapshot",
+      "passed": false
+    },
+    {
+      "check": "canonical_claim_bytes_unmodified_at_resume_start",
+      "passed": false
+    },
+    {
+      "check": "independent_audit_branch_exists",
+      "passed": false
+    },
+    {
+      "check": "audit_gate_or_verdict_exists",
+      "passed": false
+    }
+  ],
+  "direction_version": 68,
+  "evidence": [
+    {
+      "artifact": "results/evaluation/orchestration/46351043072_new_shim.json",
+      "id": "E1_shim_red",
+      "observed": {
+        "failed_tests": [
+          "test_freeze_discloses_the_pre_scope_information_verbatim",
+          "test_freeze_pins_are_recomputable"
+        ],
+        "n_failed_case_records": 2,
+        "runner_count_caveat": "top-level n_failed=1 counts failing FILES while the per-file n_failed=2 counts failing CASES; the two failing cases are listed verbatim in `cases`. The runner is not edited: several historical freeze records pin its sha.",
+        "verdict": "SHIM_FAIL"
+      }
+    },
+    {
+      "artifact": "tests/evaluation/test_frozen_profile_coverage_benchmark.py",
+      "id": "E2_test_defects",
+      "observed": {
+        "at_head_snapshot": [
+          "test_freeze_pins_are_recomputable called frz() although _frz() returns a dict",
+          "test_freeze_discloses_the_pre_scope_information_verbatim required stale run id 40258497460, which is in item_2_baselines_REFERENCE, not in pre_freeze_disclosure_VERBATIM",
+          "test_end_to_end_record_is_regenerated_and_is_stable invoked the instrument with default output paths, mutating the committed record/report"
+        ],
+        "note": "all three are TEST defects; no frozen hypothesis/freeze field was wrong"
+      }
+    },
+    {
+      "artifact": "results/evaluation/frozen_profile_coverage_benchmark/46351043072.json",
+      "id": "E3_canon_bytes_at_resume_start",
+      "observed": {
+        "disposition": "restored byte-for-byte from HEAD with git checkout -- before any new measurement; canonical bytes are re-hashed by deliverable_verification",
+        "head_numeric_environment": {
+          "numpy": "2.5.5",
+          "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+          "pytest": "ABSENT",
+          "python": "3.14.4",
+          "scipy": "1.18.1",
+          "sklearn": "1.9.1",
+          "thread_env": {
+            "MKL_NUM_THREADS": null,
+            "OMP_NUM_THREADS": null,
+            "OPENBLAS_NUM_THREADS": null
+          }
+        },
+        "head_result_sha256": "c131ae578b3fafa6483276157de9369352f7cebfe6ffd7c9222544b58052663e",
+        "head_result_timestamp": "2026-11-30T04:48:29Z",
+        "working_numeric_environment_before_restore": {
+          "numpy": "NOT_IMPORTABLE",
+          "scipy": "NOT_IMPORTABLE",
+          "sklearn": "NOT_IMPORTABLE"
+        },
+        "working_result_timestamp_before_restore": "2026-11-30T04:53:50Z"
+      }
+    },
+    {
+      "artifact": "results/evaluation/frozen_profile_coverage_benchmark/46351043072.attempt1_vacuous.json",
+      "id": "E4_attempt1_preserved",
+      "observed": {
+        "exit_code": 2,
+        "instrument_defect": "repo: path-prefix in pin verifier, disclosed as PATCH 1",
+        "verdict": "NOT_MEASURED_VACUOUS"
+      }
+    },
+    {
+      "artifact": "refs/remotes/origin/cycle/core/evaluation/46351043072/team",
+      "id": "E5_no_audit_artifact",
+      "observed": {
+        "audit_ref_present": false,
+        "gate_file_present": false,
+        "team_ref": "005650b607aab8ca7c3fc6a963ca2090b7c460f8"
+      }
+    }
+  ],
+  "failure_class": "VALIDATION_SELF_TEST_FAILURE_AND_CLAIM_BYTE_DRIFT",
+  "failure_summary": "Run 46351043072 persisted a complete producer snapshot (freeze-first spec, frozen profile-coverage measurement, preserved attempt-1 negative, report) but shipped a RED self-validation record: results/evaluation/orchestration/46351043072_new_shim.json is SHIM_FAIL with two failing cases in tests/evaluation/test_frozen_profile_coverage_benchmark.py. The same test file also overwrote the committed claim-bearing result and report when it regenerated them at default output paths, so at resume start those two files carried a new timestamp and a host-dependent numeric_environment. No audit ref/gate/report exists for 46351043072, hence no independent verdict and no promotion. This is a producer validation and evidence-hygiene failure, NOT a gate REVISE/BLOCKED, NOT a product defect and NOT a human-gate decision.",
+  "generated_at_utc": "2026-11-30T05:06:41Z",
+  "resume_run": "46355907631",
+  "run_under_resume": "46351043072",
+  "schema": "lex-evaluation-operational-resume-diagnosis/1",
+  "what_is_not_established": [
+    "No GitHub job log was read (GH_TOKEN unset; unauthenticated job logs return 403). The exact workflow step that stopped promotion is therefore not quoted.",
+    "No 2704s / LEX_WORK_QUANTUM_EXPIRED claim is made: no duration evidence exists for 46351043072.",
+    "No audit REVISE/BLOCKED verdict is attributed to 46351043072: no gate file exists."
+  ]
+}

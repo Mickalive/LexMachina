@@ -1,0 +1,54 @@
+{
+  "commands": [
+    {
+      "command": "git checkout -- results/evaluation/frozen_profile_coverage_benchmark/46351043072.json reports/evaluation/FROZEN_PROFILE_COVERAGE_BENCHMARK_46351043072.md",
+      "purpose": "restore the two claim-bearing files overwritten by the snapshot's own test"
+    },
+    {
+      "artifact": "results/evaluation/orchestration/46355907631_pytest_shim_final.json",
+      "command": "python3 -m evaluation.no_pytest_runner --run-id 46355907631 --test-file tests/evaluation/test_frozen_profile_coverage_benchmark.py --out results/evaluation/orchestration/46355907631_pytest_shim_final.json",
+      "n_failed": 0,
+      "n_passed": 17,
+      "verdict": "SHIM_PASS"
+    },
+    {
+      "artifact": "results/evaluation/orchestration/46355907631_pytest_shim_multilingual_final.json",
+      "command": "PYTHONPATH=/tmp/lex_accepted/product python3 -m evaluation.no_pytest_runner --run-id 46355907631 --test-file tests/evaluation/test_retrieval_benchmark.py --out results/evaluation/orchestration/46355907631_pytest_shim_multilingual_final.json",
+      "n_failed": 0,
+      "n_passed": 2,
+      "protocol_digest": "e1a0b18d23d18bd1aafe54a66329fd0b04cd6f95f794d3d0336e0d867af41b7e",
+      "verdict": "SHIM_PASS"
+    },
+    {
+      "artifact": "results/evaluation/orchestration/46355907631_pytest_shim_guards.json",
+      "command": "python3 -m evaluation.no_pytest_runner --run-id 46355907631 --test-file tests/evaluation/test_state_integrity_gate.py --test-file tests/evaluation/test_nested_evidence_refs_guard.py --out results/evaluation/orchestration/46355907631_pytest_shim_guards.json",
+      "n_failed": 0,
+      "n_passed": 4,
+      "n_unsupported": 12,
+      "unsupported_note": "never counted as passed",
+      "verdict": "SHIM_PASS"
+    },
+    {
+      "command": "python3 evaluation/operational_resume_46355907631.py run",
+      "purpose": "regenerate this whole pack deterministically (idempotent)"
+    }
+  ],
+  "generated_at_utc": "2026-11-30T05:06:41Z",
+  "measured_seconds": 0.0,
+  "network_calls": [
+    {
+      "call": "python3 -m pip install --quiet numpy scipy scikit-learn",
+      "observed_versions": {
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "sklearn": "1.9.1"
+      },
+      "purpose": "restore the committed numeric environment in this resume image",
+      "scope": "PyPI packages only; no OpenCaseLaw, retrieval, model or paid API call"
+    }
+  ],
+  "resume_run": "46355907631",
+  "run_under_resume": "46351043072",
+  "schema": "lex-evaluation-resume-command-runtimes/1",
+  "under_audit_quantum": true
+}

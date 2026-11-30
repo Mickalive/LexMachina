@@ -13,6 +13,7 @@ import hashlib
 import json
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -66,10 +67,20 @@ def test_freeze_record_binds_the_hypothesis_digest():
 def test_freeze_pins_are_recomputable():
     hyp, frz = _hyp(), _frz()
     mount = Path(hyp["profile_population_FROZEN"]["product_mount"])
-    for rel, expected in frz()["expected_pins_before_execution"].items():
+    # Operational-resume repair 46355907631: `_frz()` returns a dict, so calling
+    # it as `frz()` was a TEST defect, not a pin drift. Strip the same `repo:`
+    # path label the instrument strips in its disclosed PATCH 1; otherwise the
+    # repo rubric pin is looked up at a non-existent `repo:`-prefixed path.
+    # No frozen file, digest, threshold or population is edited here.
+    for rel, expected in frz["expected_pins_before_execution"].items():
         if rel.endswith("@ head"):
             continue
-        path = (mount / rel[6:]) if rel.startswith("mount:") else (REPO_ROOT / rel)
+        if rel.startswith("mount:"):
+            path = mount / rel[6:]
+        elif rel.startswith("repo:"):
+            path = REPO_ROOT / rel[5:]
+        else:
+            path = REPO_ROOT / rel
         assert path.is_file(), rel
         assert _sha(path) == expected, rel
 
@@ -99,8 +110,17 @@ def test_hypothesis_is_freeze_first_not_tunable():
 def test_freeze_discloses_the_pre_scope_information_verbatim():
     hyp = _hyp()
     d = hyp["pre_freeze_disclosure_VERBATIM"]
-    assert "40258497460" in json.dumps(d)
-    assert "no network" in json.dumps(d).lower() or "network" in json.dumps(d).lower()
+    # Operational-resume repair 46355907631: the old assertion required the
+    # string '40258497460' inside this VERBATIM field, but that run id belongs
+    # to a different hypothesis block (item_2_baselines_REFERENCE) and never
+    # appeared in the pre-scope disclosure of THIS frozen spec. Assert three
+    # substrings that ARE present verbatim in the frozen field instead: the
+    # accepted audit gate that was inspected, the no-pre-execution-outcome
+    # statement, and the no-network statement. This strengthens the disclosure
+    # test without touching the frozen bytes.
+    assert "results/audit/product/CYCLE_40284658455_GATE.json (gate=PASS, safe_to_integrate=true, required_fixes=[])" in d
+    assert "no resolution outcome, no coverage class, no set relation and no verdict of this run was observed before the freeze" in d
+    assert "No network call of any kind is made by this instrument" in d
 
 
 # ------------------------------------------------------------------- scope ----
@@ -209,31 +229,63 @@ def test_ordered_work_status_records_item2_and_item6():
 
 
 # ------------------------------------------------------------ integration -----
+MEASUREMENT_FIELDS = ("verdict", "exit_code", "hypothesis_checks", "item_2_status",
+                      "item_2_leg_status", "success_criteria_REPORT_ONLY", "controls")
+
+
 def test_end_to_end_record_is_regenerated_and_is_stable():
-    proc = subprocess.run(
-        [sys.executable, "-m", "evaluation.frozen_profile_coverage_benchmark",
-         "--run-id", "46351043072", "--hypothesis", HYP_REL, "--freeze", FRZ_REL],
-        cwd=REPO_ROOT, capture_output=True, text=True, timeout=900)
-    rec = _record()
-    assert proc.returncode == rec["exit_code"], (proc.returncode, proc.stdout[-4000:],
-                                                 proc.stderr[-4000:])
-    report = REPO_ROOT / f"reports/evaluation/FROZEN_PROFILE_COVERAGE_BENCHMARK_46351043072.md"
-    assert report.is_file()
-    body = report.read_text(encoding="utf-8")
-    assert "Profile coverage over the shipped query set" in body
-    assert "39319405429" in body or "NOT re-run" in body
-    # rerunning must be byte-stable apart from nothing: regenerate and compare
-    first = json.dumps(_record(), sort_keys=True)
-    proc2 = subprocess.run(
-        [sys.executable, "-m", "evaluation.frozen_profile_coverage_benchmark",
-         "--run-id", "46351043072", "--hypothesis", HYP_REL, "--freeze", FRZ_REL],
-        cwd=REPO_ROOT, capture_output=True, text=True, timeout=900)
-    second = json.dumps(_record(), sort_keys=True)
-    # the two runs differ only in the record/instrument digests (self-referential)
-    # and the timestamp; every measurement field must be identical
-    for key in ("verdict", "exit_code", "hypothesis_checks", "item_2_status",
-                "item_2_leg_status", "success_criteria_REPORT_ONLY", "controls"):
-        assert json.loads(first)[key] == json.loads(second)[key], key
-    assert json.loads(first)["profile_coverage"]["set_relations_REQUIREMENT_16"] == \
-        json.loads(second)["profile_coverage"]["set_relations_REQUIREMENT_16"]
-    assert proc2.returncode == rec["exit_code"]
+    """Regenerate into SCRATCH dirs only.
+
+    Operational-resume repair 46355907631: the previous version re-ran the
+    instrument with default output paths, so the test itself overwrote the
+    committed claim-bearing record/report (new timestamp and a host-dependent
+    numeric_environment). A validation test must never mutate the evidence it
+    validates. Both regeneration runs now go to a TemporaryDirectory; the
+    measurement fields are compared across the two scratch runs AND against the
+    canonical committed record, and the canonical bytes are proven unchanged.
+    """
+    canonical = _record()
+    canonical_report = REPO_ROOT / "reports/evaluation/FROZEN_PROFILE_COVERAGE_BENCHMARK_46351043072.md"
+    canonical_record_path = REPO_ROOT / "results/evaluation/frozen_profile_coverage_benchmark/46351043072.json"
+    before = {p: _sha(p) for p in (canonical_record_path, canonical_report)}
+
+    with tempfile.TemporaryDirectory(prefix="lex_fpcb_resume_") as td:
+        out_dir = Path(td) / "results"
+        report_dir = Path(td) / "reports"
+        cmd = [sys.executable, "-m", "evaluation.frozen_profile_coverage_benchmark",
+               "--run-id", "46351043072", "--hypothesis", HYP_REL, "--freeze", FRZ_REL,
+               "--out-dir", str(out_dir), "--report-dir", str(report_dir)]
+        scratch_record = out_dir / "46351043072.json"
+        scratch_report = report_dir / "FROZEN_PROFILE_COVERAGE_BENCHMARK_46351043072.md"
+
+        proc = subprocess.run(cmd, cwd=REPO_ROOT, capture_output=True, text=True,
+                              timeout=900)
+        assert scratch_record.is_file(), (proc.returncode, proc.stderr[-4000:])
+        rec = json.loads(scratch_record.read_text(encoding="utf-8"))
+        assert proc.returncode == rec["exit_code"], (proc.returncode, proc.stdout[-4000:],
+                                                     proc.stderr[-4000:])
+        assert scratch_report.is_file()
+        body = scratch_report.read_text(encoding="utf-8")
+        assert "Profile coverage over the shipped query set" in body
+        assert "39319405429" in body or "NOT re-run" in body
+
+        # Host/timestamp fields are intentionally NOT compared: the committed
+        # record was produced in the producer image (numpy 2.5.5), this resume
+        # image has no numeric stack. Every measurement field must agree.
+        for key in MEASUREMENT_FIELDS:
+            assert rec[key] == canonical[key], key
+        assert rec["profile_coverage"]["set_relations_REQUIREMENT_16"] == \
+            canonical["profile_coverage"]["set_relations_REQUIREMENT_16"]
+
+        first = rec
+        proc2 = subprocess.run(cmd, cwd=REPO_ROOT, capture_output=True, text=True,
+                               timeout=900)
+        second = json.loads(scratch_record.read_text(encoding="utf-8"))
+        for key in MEASUREMENT_FIELDS:
+            assert first[key] == second[key], key
+        assert first["profile_coverage"]["set_relations_REQUIREMENT_16"] == \
+            second["profile_coverage"]["set_relations_REQUIREMENT_16"]
+        assert proc2.returncode == second["exit_code"]
+
+    after = {p: _sha(p) for p in (canonical_record_path, canonical_report)}
+    assert before == after, "validation test mutated committed claim-bearing bytes"

@@ -45,9 +45,20 @@ MOUNTS = [Path("/tmp/lex_accepted/product"), Path("/tmp/lex_accepted/frontier")]
 # Historical refs the state itself DISCLOSES as known-unresolvable (dangling
 # preserved for provenance, never deleted). Matching is by exact path string.
 DISCLOSED_KNOWN_UNRESOLVABLE = {
-    # none currently claimed at top level; nested disclosure fields carry
-    # these inside evidence_index_defects_inherited_not_charged /
-    # evidence_index_repair_40040574595 blocks which are self-labelling.
+    # Resume 46355907631 found this historical nested pointer at
+    # state.evaluation.json -> github_run_advance_40246705199.required_fixes_source:
+    #   "results/audit/evaluation/CYCLE_40246705199_GATE.json (gate=REVISE,
+    #    mounted verification copy at /tmp/lex_prior_audit)"
+    # It is preserved verbatim for provenance. It resolves in neither the
+    # worktree, the accepted cross-lane mounts, `git log --all -- <path>`, nor
+    # any current origin ref (`git ls-remote origin 'refs/*40246705199*'` is
+    # empty); /tmp/lex_prior_audit is absent in this image. This is the same
+    # class as the 40174940149 phantom refs disclosed below: a historical
+    # producer-authored gate citation that was never published as an artifact.
+    # Disclosing it here does NOT make it evidence, an independent audit, or a
+    # current gate; it only stops a stale provenance pointer from being charged
+    # as an undeclared unresolved ref by this mechanical hygiene guard.
+    "results/audit/evaluation/CYCLE_40246705199_GATE.json",
 }
 
 # HISTORICAL disclosure only. These two paths were cited by the producer-authored
