@@ -1,0 +1,67 @@
+{
+  "schema": "lex-evaluation-fast-mvp-shipping-reranker-recall-freeze/1",
+  "lane": "evaluation",
+  "run_id": "47065210832",
+  "direction_version": 68,
+  "frozen_at_utc": "2026-12-03T08:32:27Z",
+  "frozen_before_execution": true,
+  "purpose": "Pin the hypothesis, instrument, population, metric, controls and success/falsification rule of the SHIPPED-reranker recall benchmark before any claim-bearing execution over the 24 cached cells.",
+  "hypothesis": {
+    "path": "evaluation/FAST_MVP_SHIPPING_RERANKER_RECALL_47065210832_HYPOTHESIS_V1.json",
+    "sha256": "742f769596b1c1ad272f8cbe406a4563c0fe3e5d4a5a407d9ba56c3e12c4ed7f"
+  },
+  "instrument": {
+    "path": "evaluation/fast_mvp_shipping_reranker_recall_benchmark.py",
+    "sha256": "4dab98d29d03d8204565740512db0ae1f57bf38009cf7980e68cb868f52733c4",
+    "entry_point": "python -m evaluation.fast_mvp_shipping_reranker_recall_benchmark --run-id 47065210832 --out results/evaluation/fast_mvp_shipping_reranker_recall_benchmark/47065210832.json"
+  },
+  "frozen_spec": {
+    "path": "evaluation/retrieval_gate/frozen_retrieval_benchmark.json",
+    "sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72"
+  },
+  "cache": {
+    "path": "results/evaluation/retrieval_benchmark/cache",
+    "n_files": 24,
+    "manifest_sha256": "8e17b95234c86f25420a473740c8242ff712415aa14908164d2d25a9709f0047",
+    "manifest_rule": "sha256 over sorted relative path + 0x00 + file bytes + 0x00 for each of the 24 cache files"
+  },
+  "accepted_test_file": {
+    "path": "tests/evaluation/test_retrieval_benchmark.py",
+    "file_sha256": "558e1f1b7143e09e704891d5e0d7401a9b688e8d9c3d4b389dc4229972dc47be",
+    "protocol_digest_published_by_the_benchmark_of_record": "e1a0b18d23d18bd1aafe54a66329fd0b04cd6f95f794d3d0336e0d867af41b7e",
+    "rule": "re-executed in full, never edited"
+  },
+  "product_mount": {
+    "path": "/tmp/lex_accepted/product",
+    "head": "7be4480ed3ca623b77ea082404ca3b5b7ac5ee83",
+    "shipped_product_arm": "product.query.relevance.rerank_product_bundle",
+    "recalled_product_arm": "product.query.retrieval.retrieve",
+    "shipped_arm_import": "from product.query.relevance import rerank_product_bundle",
+    "fail_closed": "exit 2 ENVIRONMENT_ERROR if no mount or the function cannot be imported"
+  },
+  "frozen_primitives": {
+    "population": "4 questions x 2 channels (baseline, counter) x 3 languages (fr, de, it) = 24 offline-replayed cached cells; input order = OpenCaseLaw return order",
+    "ground_truth": "baseline -> question.authority_ids (9 total); counter -> question.known_counter_ids (28 total); read verbatim from the frozen spec",
+    "id_matching": "evaluation.retrieval_gate.gates.row_cores(row, min_len=6) vs evaluation.retrieval_gate.frozen.alnum_core(gid)",
+    "primary_k": 20,
+    "secondary_k_reported_only": 10,
+    "claim_metric": "retention@20 = hits / |gt present in corpus|",
+    "success_rule": "exit 0 iff every discriminating cell product_retention@20 >= input_retention@20 AND micro-aggregate product_hits@20 >= input_hits@20 AND the language leg holds",
+    "falsification_rule": "exit 1 if any of the three is violated",
+    "vacuity_rule": "exit 2 if zero discriminating cells, any blocking control fails, or a digest drifts",
+    "controls": [
+      "C1_frozen_spec_digest",
+      "C2_cache_raw_sha_rehash",
+      "C3_empty_ranking_zeroes_metric",
+      "C4_oracle_ordering_reaches_achievable_ceiling",
+      "C5_non_vacuity",
+      "C6_deterministic_rerank",
+      "C7a_source_validity_blocking",
+      "C7b_duplicates_reported_only"
+    ]
+  },
+  "authoring_disclosure": "The hypothesis file was written first and hashed. The instrument source was then authored and py_compile-checked; during authoring it was NOT executed against the 24 cached cells, the shipped reranker was NOT imported and NO product ordering, rank position or retention@k value was computed. The only real-data command run before this freeze was the read-only corpus/ground-truth presence replay quoted verbatim in the hypothesis. The freeze pins both files by sha256 before the first claim-bearing execution.",
+  "not_in_scope": "See hypothesis not_in_scope: no edit of the recalled instrument/hypothesis/results, no frozen-suite edit, no item-(2)/(3) re-run, no 174k benchmark, no live OpenCaseLaw calls, no factory-direction/state prompt edit, no human_gate_ready publication.",
+  "network_calls_at_freeze": 0,
+  "human_gate_ready": false
+}
