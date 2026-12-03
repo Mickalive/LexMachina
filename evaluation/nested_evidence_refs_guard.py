@@ -79,6 +79,13 @@ DISCLOSURE_PARENT_KEYS = {
     # 40174940149 phantom paths; they are preserved as evidence of the index
     # correction, never charged as current unresolved refs.
     "removed_refs",
+    # run 47052569794: `required_fixes_source` is an explicitly annotated
+    # historical pointer to a PRIOR repair round's audit gate
+    # (CYCLE_40246705199_GATE.json, value says "mounted verification copy at
+    # /tmp/lex_prior_audit"). That branch-scoped gate is not a current state
+    # pointer and does not exist in this tree; it is disclosure evidence, not
+    # a new unresolved artifact. Classified as a disclosed historical ref.
+    "required_fixes_source",
 }
 
 
