@@ -61,5 +61,21 @@
   },
   "command": "PYTHONPATH=/tmp/lex_accepted/product python3 -m pytest <file> -q --tb=no",
   "network_calls": 0,
-  "human_gate_ready": false
+  "human_gate_ready": false,
+  "targeted_validation": {
+    "command": "PYTHONPATH=/tmp/lex_accepted/product python3 -m pytest tests/evaluation/test_disclosure_provenance_crosscheck.py tests/evaluation/test_claim_artifact_crosscheck.py tests/evaluation/test_mount_provenance_gate.py tests/evaluation/test_nested_evidence_refs_guard.py -q --tb=line",
+    "passed": 55,
+    "failed": 1,
+    "failure": {
+      "test": "test_mount_provenance_gate.py::test_check_provenance_on_the_committed_tree_does_not_re_derive",
+      "reason": "EXPECTED PRE-EXISTING state-shape drift: the test asserts n_do_not_re_derive == 4, but the committed root state pointer state/evaluation.json::mapping_free_recall_falsifier.product_mount_head is ABSENT (verified absent in 3faf414c, 97cd617a, 82b9e727 and 7d037c33; the key never existed in those commits), so the gate reports 3 DO_NOT_RE_DERIVE + 1 ABSENT. This predates this run and no frozen artifact was edited.",
+      "failed_are_regressions": false
+    },
+    "state_integrity_gate": {
+      "command": "python3 -m evaluation.state_integrity_gate",
+      "verdict": "ALL_CHECKS_PASS",
+      "n_checks": 11,
+      "n_failed": 0
+    }
+  }
 }
