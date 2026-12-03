@@ -37,5 +37,27 @@
     "failed": 0,
     "files": 4
   },
-  "note": "The four suites were also executed together (60 passed in 13.81s) on the frozen tree; this record executes them per file for attribution. No network, no live retrieval."
+  "note": "The four suites were also executed together (60 passed in 13.81s) on the frozen tree; this record executes them per file for attribution. No network, no live retrieval.",
+  "targeted_validation": {
+    "command": "PYTHONPATH=/tmp/lex_accepted/product python -m pytest tests/evaluation/test_disclosure_provenance_crosscheck.py tests/evaluation/test_claim_artifact_crosscheck.py tests/evaluation/test_mount_provenance_gate.py tests/evaluation/test_nested_evidence_refs_guard.py -q --tb=line",
+    "passed": 55,
+    "failed": 1,
+    "failure": {
+      "test": "test_mount_provenance_gate.py::test_check_provenance_on_the_committed_tree_does_not_re_derive",
+      "reason": "EXPECTED PRE-EXISTING state-shape drift: the test asserts n_do_not_re_derive == 4, but root state/evaluation.json::mapping_free_recall_falsifier.product_mount_head is ABSENT (verified absent in HEAD~2, HEAD~1 and HEAD; it predates this run), so the gate reports 3 DO_NOT_RE_DERIVE + 1 ABSENT.",
+      "disposition": "pre-existing, not caused by this run; no frozen artifact or state key was edited to mask it",
+      "failed_are_regressions": false
+    },
+    "side_effect_disclosed": {
+      "path": "results/evaluation/disclosure_provenance_crosscheck/test_local_reexec.json",
+      "action": "restored from HEAD after the test rewrote a 39516448683 historical artifact with new timestamps; the historical record is preserved unchanged"
+    }
+  },
+  "state_integrity_gate": {
+    "command": "python -m evaluation.state_integrity_gate",
+    "verdict": "ALL_CHECKS_PASS",
+    "n_checks": 11,
+    "n_failed": 0,
+    "failed_checks": []
+  }
 }
