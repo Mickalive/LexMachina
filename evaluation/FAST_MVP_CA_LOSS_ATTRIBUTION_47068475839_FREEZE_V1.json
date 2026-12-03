@@ -1,0 +1,69 @@
+{
+  "schema": "lex-evaluation-fast-mvp-ca-loss-attribution-freeze/1",
+  "lane": "evaluation",
+  "run_id": "47068475839",
+  "direction_version": 68,
+  "frozen_at_utc": "2026-12-03T08:51:58Z",
+  "frozen_before_execution": true,
+  "purpose": "Pin the hypothesis, instrument, population, product arms, metric, controls and verdict rule of the FAST-MVP counter-authority loss-attribution ablation BEFORE any claim-bearing execution over the 24 cached cells.",
+  "hypothesis": {
+    "path": "evaluation/FAST_MVP_CA_LOSS_ATTRIBUTION_47068475839_HYPOTHESIS_V1.json",
+    "sha256": "a78b8b6ff90b35db44a51382aef860a4d6bddb61a7472835af10393aa2537b44"
+  },
+  "instrument": {
+    "path": "evaluation/fast_mvp_ca_loss_attribution_benchmark.py",
+    "sha256": "3b89864bd8d1c0b2c33b4eec64ff5d1f8fe39ef717469b69f0cf14532a87b600",
+    "entry_point": "python -m evaluation.fast_mvp_ca_loss_attribution_benchmark --run-id 47068475839 --out results/evaluation/fast_mvp_ca_loss_attribution_benchmark/47068475839.json"
+  },
+  "frozen_spec": {
+    "path": "evaluation/retrieval_gate/frozen_retrieval_benchmark.json",
+    "sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72"
+  },
+  "cache": {
+    "path": "results/evaluation/retrieval_benchmark/cache",
+    "n_files": 24,
+    "manifest_sha256": "8e17b95234c86f25420a473740c8242ff712415aa14908164d2d25a9709f0047",
+    "manifest_rule": "sha256 over sorted relative path + 0x00 + file bytes + 0x00 for each of the 24 cache files"
+  },
+  "prior_result": {
+    "path": "results/evaluation/fast_mvp_shipping_reranker_recall_benchmark/47065210832.json",
+    "sha256": "cddc78a754e85c5d0594a80972f6b642cfcaafa3369063811f4d2d17b42138d0",
+    "verdict": "PRODUCT_FALSIFIED_RECALL_LOSS",
+    "named_loss": {
+      "query_key": "counter:petty-theft-dismissal:fr",
+      "gt_id": "ge_gerichte_CAPH_107_2004",
+      "input_rank": 16,
+      "product_rank": 22,
+      "k": 20
+    }
+  },
+  "product_mount": {
+    "path": "/tmp/lex_accepted/product",
+    "head": "7be4480ed3ca623b77ea082404ca3b5b7ac5ee83",
+    "head_provenance": "accept product cycle 40284658455 (gate PASS + accept commit; both halves of factory-wide requirement 4)",
+    "shipped_product_arm": "product.query.relevance.rerank_product_bundle",
+    "shipped_arm_module_defaults": true,
+    "shipped_relevance_source_sha256": "303168ef530c3e22f544695d1818ec7b628066cf0b4e7fc67c389f15d5886965",
+    "shipped_retrieval_source_sha256": "30ad4190a99165fab725132dcdca593e89806db4d85de379cc46811cd02ad5a1",
+    "ablation_arm": "same function with product.query.relevance.REMOTE_HEAD_RECALL_MAX_MOVED set to 0 for the call and restored afterwards; no other change",
+    "recalled_dead_helper_not_measured": "product.query.retrieval.retrieve"
+  },
+  "k": 20,
+  "no_new_thresholds": true,
+  "no_frozen_edits": true,
+  "network_calls": 0,
+  "claim_ceiling": "One causal-attribution claim on the frozen 24 cached cells and their frozen GT id sets at k=20; no absolute-quality, live, serve, packet-admission, jurist-utility or human-gate claim.",
+  "not_in_scope": [
+    "no universal-174k benchmark or geometry rerun",
+    "no live OpenCaseLaw fetch",
+    "no change to the frozen spec, GT ids, k, accepted tests or the benchmark of record",
+    "no serve verdict, packet admission, human gate or owner decision",
+    "no product code edit (ablation knob set/restored inside the measurement)",
+    "no re-run of d2_path_scope_probe or the mapping-free falsifier on packet-of-record 39319405429"
+  ],
+  "tests": [
+    "tests/evaluation/test_fast_mvp_ca_loss_attribution_benchmark.py",
+    "tests/evaluation/test_retrieval_benchmark.py",
+    "tests/evaluation/test_fast_mvp_shipping_reranker_recall_benchmark.py"
+  ]
+}

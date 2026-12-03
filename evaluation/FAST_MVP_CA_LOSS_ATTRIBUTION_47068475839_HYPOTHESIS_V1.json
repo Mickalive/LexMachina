@@ -1,0 +1,115 @@
+{
+  "schema": "lex-evaluation-fast-mvp-ca-loss-attribution-hypothesis/1",
+  "lane": "evaluation",
+  "run_id": 47068475839,
+  "direction_version": 68,
+  "title": "FAST-MVP counter-authority loss attribution: is the single surviving CAPH_107_2004 retention loss caused by the shipped federal-only remote-head-recall splice?",
+  "instrument": "evaluation/fast_mvp_ca_loss_attribution_benchmark.py",
+  "entry_point": "python -m evaluation.fast_mvp_ca_loss_attribution_benchmark --run-id 47068475839 --out results/evaluation/fast_mvp_ca_loss_attribution_benchmark/47068475839.json",
+  "frozen_at_utc": "2026-12-03T08:51:58Z",
+  "frozen_before_execution": true,
+  "fast_mvp_directive": "Smallest executable retrieval/counter-authority benchmark that can falsify the query-map product; reuse existing multilingual/provenance tests; no universal-174k reruns.",
+  "why_this_cycle": "The accepted/recorded FAST-MVP shipped-reranker recall benchmark (run 47065210832, result sha256 cddc78a754e85c5d0594a80972f6b642cfcaafa3369063811f4d2d17b42138d0) found exactly ONE surviving product retention loss on the frozen 24 cached OpenCaseLaw cells: counter:petty-theft-dismissal:fr, ge_gerichte_CAPH_107_2004, input rank 16 -> shipped-product rank 22 at k=20 (retention 1.0 -> 0.667). Before Product changes the shipped reranker, evaluation must attribute the loss to a mechanism: the shipped bounded federal-only remote-head-recall splice, or local TF-IDF ordering. This is the smallest executable experiment that changes the repair decision and it cannot be answered by re-running the same relative recall benchmark.",
+  "what_is_new_relative_to_the_benchmark_of_record": "Not a re-run of the benchmark of record and not a re-measurement of the standing falsification. It is a two-arm ablation on the SAME frozen cached cells: SHIPPED (module defaults) vs NO-FEDERAL-SPLICE (REMOTE_HEAD_RECALL_MAX_MOVED set to 0 for the call, then restored). It attributes the already measured loss and measures collateral on the same cells. No new query, no live retrieval, no new ground truth.",
+  "prior_result_FROZEN": {
+    "path": "results/evaluation/fast_mvp_shipping_reranker_recall_benchmark/47065210832.json",
+    "sha256": "cddc78a754e85c5d0594a80972f6b642cfcaafa3369063811f4d2d17b42138d0",
+    "verdict": "PRODUCT_FALSIFIED_RECALL_LOSS",
+    "named_loss": {
+      "query_key": "counter:petty-theft-dismissal:fr",
+      "gt_id": "ge_gerichte_CAPH_107_2004",
+      "input_rank": 16,
+      "product_rank": 22,
+      "k": 20
+    }
+  },
+  "pre_freeze_disclosure_VERBATIM": "The prior FAST-MVP result 47065210832 and its surviving CAPH_107_2004 loss are already committed public evidence and were necessarily known before this freeze; they are the INPUT to this causal question, not its outcome. No execution of the no-splice ablation described here was made before this freeze record was written; only static inspection of the accepted product source (product/query/relevance.py, sha 303168ef530c3e22f544695d1818ec7b628066cf0b4e7fc67c389f15d5886965) established that the splice is federal-only, bounded at 3 moved rows and inserts at position 8. Freeze-first commit precedes the first claim-bearing execution.",
+  "population_FROZEN": {
+    "frozen_spec": {
+      "path": "evaluation/retrieval_gate/frozen_retrieval_benchmark.json",
+      "sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72"
+    },
+    "cache": {
+      "path": "results/evaluation/retrieval_benchmark/cache",
+      "n_files": 24,
+      "manifest_sha256": "8e17b95234c86f25420a473740c8242ff712415aa14908164d2d25a9709f0047",
+      "manifest_rule": "sha256 over sorted relative path + 0x00 + file bytes + 0x00 for each of the 24 cache files"
+    },
+    "cells": "the same 24 offline-replayed cells (4 frozen questions x 2 channels x 3 languages)",
+    "counter_cells": 7,
+    "known_counter_ids": 28,
+    "authority_ids": 9,
+    "k_primary": 20,
+    "no_new_population": true
+  },
+  "product_arm_FROZEN": {
+    "mount": "/tmp/lex_accepted/product",
+    "mount_head": "7be4480ed3ca623b77ea082404ca3b5b7ac5ee83",
+    "mount_head_provenance": "accept product cycle 40284658455; gate PASS + accept commit (both halves of factory-wide requirement 4)",
+    "shipped_arm": {
+      "function": "product.query.relevance.rerank_product_bundle",
+      "module_defaults": true,
+      "relevance_source_sha256": "303168ef530c3e22f544695d1818ec7b628066cf0b4e7fc67c389f15d5886965"
+    },
+    "no_federal_splice_ablation_arm": {
+      "function": "product.query.relevance.rerank_product_bundle",
+      "change": "product.query.relevance.REMOTE_HEAD_RECALL_MAX_MOVED set to 0 for the single call, restored in a finally block",
+      "accepted_default_value": 3,
+      "everything_else_unchanged": true
+    },
+    "recalled_dead_helper_NOT_measured": "product.query.retrieval.retrieve"
+  },
+  "metrics_FROZEN": {
+    "rank": "rank_of(gt_id, presence_index(rows), ordering) from the accepted evaluation helper; None = not returned by the cell's OpenCaseLaw response",
+    "status": {
+      "absent_from_ocl": "present=False",
+      "below_input_k": "present=True and input_rank is None or input_rank >= k",
+      "retained": "present=True, input_rank < k and arm_rank < k",
+      "product_loss": "present=True, input_rank < k and (arm_rank is None or arm_rank >= k)"
+    },
+    "retention_at_k": "hits_at_k / n_present",
+    "k": 20,
+    "no_new_threshold": true
+  },
+  "hypotheses_FROZEN": {
+    "H1_splice_causal": "The shipped federal-only remote-head-recall splice is NECESSARY for the named loss: under the SHIPPED arm ge_gerichte_CAPH_107_2004 has input_rank 16 < 20 and shipped_rank >= 20, and under the NO-SPLICE arm its rank is < 20.",
+    "H2_no_collateral": "Disabling the splice introduces NO new product_loss on any of the 24 cells and does not reduce the number of present GT ids retained at k=20 relative to the shipped arm.",
+    "H3_cantonal_class": "Every shipped-arm product_loss on a counter cell is a cantonal GT id (court not in {bger,bge,bstger}); no federal GT id is a shipped-arm product_loss. Reported as a class observation, never used to rescue a failure."
+  },
+  "verdict_rule_FROZEN": {
+    "H1_CONFIRMED_SPLICE_CAUSAL_NO_COLLATERAL": "H1 and H2 both hold",
+    "H1_CONFIRMED_SPLICE_CAUSAL_WITH_COLLATERAL": "H1 holds but H2 fails (splice is causal but cannot be disabled wholesale)",
+    "H1_FALSIFIED_LOCAL_ORDERING": "H1 does not hold (the no-splice arm does not restore CAPH below k); the cause is local ordering",
+    "NOT_MEASURED_VACUOUS": "the ablation is a no-op on every cell or the named prior loss is not reproduced by the shipped arm; exit 2, never a pass"
+  },
+  "controls_FROZEN": {
+    "C1_frozen_spec_digest": "frozen.load_frozen() accepts the spec and on-disk sha == 187b0e54...",
+    "C2_cache_manifest": "24-file manifest sha == 8e17b952...",
+    "C3_liveness_empty_and_oracle": "empty ordering zeroes hits; oracle reaches the present ceiling",
+    "C4_non_vacuity": "at least one cell's order differs between arms AND the named prior loss is reproduced by the shipped arm",
+    "C5_determinism": "two executions of each arm return identical decision-id order",
+    "C6_source_validity": "every replayed OCL row has non-empty decision_id and canonical_url",
+    "C7_offline_no_network": "replay_cells(offline=True); network_calls=0",
+    "C8_product_mount_pins": "mount head == 7be4480e... and relevance.py sha == 303168ef... and retrieval.py sha == 30ad4190...",
+    "C9_shipped_arm_reproduces_prior_result": "shipped-arm ranks equal the committed 47065210832 product ranks on every frozen GT id (reported control; a mismatch is disclosed, never hidden)"
+  },
+  "exit_codes": {
+    "0": "MEASURED (H1 confirmed, with or without collateral)",
+    "1": "MEASURED_HYPOTHESIS_FALSIFIED (valid negative result)",
+    "2": "NOT_MEASURED_VACUOUS / ENVIRONMENT_ERROR (never a pass)"
+  },
+  "claim_ceiling": "One causal-attribution claim on the frozen 24 cached OpenCaseLaw cells and their frozen GT id sets at k=20: disabling ONLY the shipped federal remote-head-recall splice does or does not remove the already measured ge_gerichte_CAPH_107_2004 loss and does or does not cause collateral retention losses on the same cells. It does not claim absolute retrieval quality, live-network behavior, serving readiness, jurist utility or any human-gate outcome; it edits no frozen bar/rubric/threshold/predicate/verdict contract; network_calls=0.",
+  "not_in_scope": [
+    "no universal-174k benchmark or geometry rerun",
+    "no live OpenCaseLaw fetch (offline cache replay only)",
+    "no change to the frozen spec, ground-truth ids, k, accepted tests, or the benchmark of record",
+    "no serve verdict, packet admission, human gate, or owner decision",
+    "no product code edit; the ablation knob is set and restored inside the measurement only",
+    "no re-run of d2_path_scope_probe or the mapping-free falsifier on packet-of-record 39319405429"
+  ],
+  "walkthrough_tests_reused": [
+    "tests/evaluation/test_retrieval_benchmark.py (accepted multilingual/provenance baseline, never edited)",
+    "tests/evaluation/test_fast_mvp_shipping_reranker_recall_benchmark.py",
+    "tests/evaluation/test_fast_mvp_ca_loss_attribution_benchmark.py (new contract tests)"
+  ]
+}
