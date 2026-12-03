@@ -1,0 +1,3154 @@
+{
+  "schema": "lex-evaluation-fast-mvp-ca-loss-attribution/1",
+  "run_id": "47068475839",
+  "lane": "evaluation",
+  "direction_version": 68,
+  "generated_at_utc": "2026-12-03T08:52:36Z",
+  "entry_point": "python -m evaluation.fast_mvp_ca_loss_attribution_benchmark",
+  "frozen_hypothesis": "evaluation/FAST_MVP_CA_LOSS_ATTRIBUTION_47068475839_HYPOTHESIS_V1.json",
+  "frozen_hypothesis_sha256": "a78b8b6ff90b35db44a51382aef860a4d6bddb61a7472835af10393aa2537b44",
+  "freeze_record": "evaluation/FAST_MVP_CA_LOSS_ATTRIBUTION_47068475839_FREEZE_V1.json",
+  "frozen_spec": "evaluation/retrieval_gate/frozen_retrieval_benchmark.json",
+  "frozen_spec_sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72",
+  "prior_result": "results/evaluation/fast_mvp_shipping_reranker_recall_benchmark/47065210832.json",
+  "prior_result_sha256": "cddc78a754e85c5d0594a80972f6b642cfcaafa3369063811f4d2d17b42138d0",
+  "primary_k": 20,
+  "product_arms": {
+    "shipped": "product.query.relevance.rerank_product_bundle (module defaults)",
+    "no_federal_splice": "same function with product.query.relevance.REMOTE_HEAD_RECALL_MAX_MOVED set to 0 for the call; restored afterwards; no other change"
+  },
+  "no_new_thresholds": true,
+  "no_frozen_edits": true,
+  "no_universal_174k_benchmarks": true,
+  "network_calls": 0,
+  "deterministic_offline_only": true,
+  "human_gate_ready": false,
+  "machine_gate_ready": false,
+  "packet_admitted": false,
+  "claim_ceiling": "One causal-attribution claim on the frozen 24 cached OpenCaseLaw cells and their frozen ground-truth id sets at k=20: disabling ONLY the shipped federal remote-head-recall splice (REMOTE_HEAD_RECALL_MAX_MOVED 3 -> 0) does or does not remove the already-measured product retention loss of ge_gerichte_CAPH_107_2004, and does or does not introduce collateral retention losses on the same cells. It does not re-measure absolute retrieval quality, cannot show that the splice is the only cause outside these cells, issues no serve verdict, admits no packet, edits no frozen bar or predicate, makes no human_gate_ready / jurist-utility claim, and makes no live-network claim (network_calls=0). The freeze-first benchmark of record (PRODUCT_FALSIFIED on packet-of-record 39319405429) and the accepted/recorded FAST-MVP result 47065210832 are unchanged.",
+  "numeric_environment": {
+    "python": "3.14.4",
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+    "executable": "/tmp/lex_venv/bin/python",
+    "sklearn": "1.9.1",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1"
+  },
+  "controls": [
+    {
+      "gate": "C1_frozen_spec_digest",
+      "passed": true,
+      "detail": "frozen.load_frozen() accepted the spec; on-disk sha matches pin",
+      "measured": {
+        "spec_sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72",
+        "expected": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72"
+      }
+    },
+    {
+      "gate": "C2_cache_manifest",
+      "passed": true,
+      "detail": "",
+      "measured": {
+        "n_files": 24,
+        "manifest_sha256": "8e17b95234c86f25420a473740c8242ff712415aa14908164d2d25a9709f0047",
+        "expected": "8e17b95234c86f25420a473740c8242ff712415aa14908164d2d25a9709f0047"
+      }
+    },
+    {
+      "gate": "C8_product_mount_pins",
+      "passed": true,
+      "detail": "product mount head and reranker/retrieval source bytes match the freeze pins",
+      "measured": {
+        "head": "7be4480ed3ca623b77ea082404ca3b5b7ac5ee83",
+        "head_expected": "7be4480ed3ca623b77ea082404ca3b5b7ac5ee83",
+        "relevance_sha256": "303168ef530c3e22f544695d1818ec7b628066cf0b4e7fc67c389f15d5886965",
+        "relevance_expected": "303168ef530c3e22f544695d1818ec7b628066cf0b4e7fc67c389f15d5886965",
+        "retrieval_sha256": "30ad4190a99165fab725132dcdca593e89806db4d85de379cc46811cd02ad5a1",
+        "retrieval_expected": "30ad4190a99165fab725132dcdca593e89806db4d85de379cc46811cd02ad5a1"
+      }
+    },
+    {
+      "gate": "C3_liveness_empty_and_oracle",
+      "passed": true,
+      "detail": "empty ordering zeroes hits; oracle ordering reaches the present ceiling on every cell with present ground truth",
+      "measured": {}
+    },
+    {
+      "gate": "C4_non_vacuity",
+      "passed": true,
+      "detail": "at least one cell's order differs between the shipped and no-splice arms, and the named prior loss is reproduced by the shipped arm",
+      "measured": {
+        "arms_differ_cells": [
+          "counter:rent-default:de",
+          "baseline:corporate-criminal-liability:fr",
+          "baseline:corporate-criminal-liability:de",
+          "baseline:corporate-criminal-liability:it",
+          "counter:corporate-criminal-liability:de",
+          "baseline:business-judgment-rule:fr",
+          "baseline:business-judgment-rule:it",
+          "counter:business-judgment-rule:de",
+          "baseline:petty-theft-dismissal:de",
+          "baseline:petty-theft-dismissal:it",
+          "counter:petty-theft-dismissal:de"
+        ],
+        "named_loss_present": true
+      }
+    },
+    {
+      "gate": "C5_determinism",
+      "passed": true,
+      "detail": "two executions of each arm return identical decision-id order",
+      "measured": {}
+    },
+    {
+      "gate": "C6_source_validity",
+      "passed": true,
+      "detail": "every replayed OCL row carries a non-empty decision_id and canonical_url",
+      "measured": {}
+    },
+    {
+      "gate": "C7_offline_no_network",
+      "passed": true,
+      "detail": "replay_cells(offline=True) over the frozen cache; no OpenCaseLaw / model / network call in the benchmark",
+      "measured": {
+        "network_calls": 0
+      }
+    },
+    {
+      "gate": "C9_shipped_arm_reproduces_prior_result",
+      "passed": true,
+      "detail": "the shipped arm reproduces the committed 47065210832 product ranks on every frozen GT id",
+      "measured": {
+        "mismatches": [],
+        "n_mismatches": 0
+      }
+    }
+  ],
+  "cells": [
+    {
+      "query_key": "baseline:rent-default:fr",
+      "slug": "rent-default",
+      "channel": "baseline",
+      "language": "fr",
+      "n_rows": 50,
+      "raw_sha256": "0a582a504da7f4a1cef32f248a9611350b537b7e88af241a6e47ec6768b3d445",
+      "gt_ids": [],
+      "input": {
+        "n_gt": 0,
+        "n_present": 0,
+        "coverage": null,
+        "hits": 0,
+        "recall": null,
+        "retention": null,
+        "ranks": {}
+      },
+      "shipped": {
+        "n_gt": 0,
+        "n_present": 0,
+        "coverage": null,
+        "hits": 0,
+        "recall": null,
+        "retention": null,
+        "ranks": {}
+      },
+      "no_splice": {
+        "n_gt": 0,
+        "n_present": 0,
+        "coverage": null,
+        "hits": 0,
+        "recall": null,
+        "retention": null,
+        "ranks": {}
+      },
+      "arms_differ": false,
+      "shipped_splice_moved": [],
+      "no_splice_moved": [],
+      "items": {}
+    },
+    {
+      "query_key": "baseline:rent-default:de",
+      "slug": "rent-default",
+      "channel": "baseline",
+      "language": "de",
+      "n_rows": 50,
+      "raw_sha256": "13bcea39c7d334acb2ae0fd62e6b0202a7fbef65009eea0848d10215f68efb6c",
+      "gt_ids": [],
+      "input": {
+        "n_gt": 0,
+        "n_present": 0,
+        "coverage": null,
+        "hits": 0,
+        "recall": null,
+        "retention": null,
+        "ranks": {}
+      },
+      "shipped": {
+        "n_gt": 0,
+        "n_present": 0,
+        "coverage": null,
+        "hits": 0,
+        "recall": null,
+        "retention": null,
+        "ranks": {}
+      },
+      "no_splice": {
+        "n_gt": 0,
+        "n_present": 0,
+        "coverage": null,
+        "hits": 0,
+        "recall": null,
+        "retention": null,
+        "ranks": {}
+      },
+      "arms_differ": false,
+      "shipped_splice_moved": [],
+      "no_splice_moved": [],
+      "items": {}
+    },
+    {
+      "query_key": "baseline:rent-default:it",
+      "slug": "rent-default",
+      "channel": "baseline",
+      "language": "it",
+      "n_rows": 50,
+      "raw_sha256": "8ab5223ba3d8592973d5a62a959523f3d0099cc8c65e644248aa875b95ada0fb",
+      "gt_ids": [],
+      "input": {
+        "n_gt": 0,
+        "n_present": 0,
+        "coverage": null,
+        "hits": 0,
+        "recall": null,
+        "retention": null,
+        "ranks": {}
+      },
+      "shipped": {
+        "n_gt": 0,
+        "n_present": 0,
+        "coverage": null,
+        "hits": 0,
+        "recall": null,
+        "retention": null,
+        "ranks": {}
+      },
+      "no_splice": {
+        "n_gt": 0,
+        "n_present": 0,
+        "coverage": null,
+        "hits": 0,
+        "recall": null,
+        "retention": null,
+        "ranks": {}
+      },
+      "arms_differ": false,
+      "shipped_splice_moved": [],
+      "no_splice_moved": [],
+      "items": {}
+    },
+    {
+      "query_key": "counter:rent-default:fr",
+      "slug": "rent-default",
+      "channel": "counter",
+      "language": "fr",
+      "n_rows": 30,
+      "raw_sha256": "554e40229fe26f75fc0cfd88702653048e8fff37f78b887474687e45df602e22",
+      "gt_ids": [
+        "bge_BGE_117_II_415",
+        "bger_4A_332_2025",
+        "bs_appellationsgericht_AG.2014.783",
+        "gr_gerichte_PKG_2010_20",
+        "gr_gerichte_PZ_2006_125",
+        "lu_gerichte_11_05_126",
+        "so_gerichte_ZKREK.2004.338",
+        "zh_mietgericht_MB170006-L",
+        "zh_obergericht_NL100149"
+      ],
+      "input": {
+        "n_gt": 9,
+        "n_present": 1,
+        "coverage": 0.1111111111111111,
+        "hits": 1,
+        "recall": 0.1111111111111111,
+        "retention": 1.0,
+        "ranks": {
+          "bge_BGE_117_II_415": 17,
+          "bger_4A_332_2025": null,
+          "bs_appellationsgericht_AG.2014.783": null,
+          "gr_gerichte_PKG_2010_20": null,
+          "gr_gerichte_PZ_2006_125": null,
+          "lu_gerichte_11_05_126": null,
+          "so_gerichte_ZKREK.2004.338": null,
+          "zh_mietgericht_MB170006-L": null,
+          "zh_obergericht_NL100149": null
+        }
+      },
+      "shipped": {
+        "n_gt": 9,
+        "n_present": 1,
+        "coverage": 0.1111111111111111,
+        "hits": 1,
+        "recall": 0.1111111111111111,
+        "retention": 1.0,
+        "ranks": {
+          "bge_BGE_117_II_415": 7,
+          "bger_4A_332_2025": null,
+          "bs_appellationsgericht_AG.2014.783": null,
+          "gr_gerichte_PKG_2010_20": null,
+          "gr_gerichte_PZ_2006_125": null,
+          "lu_gerichte_11_05_126": null,
+          "so_gerichte_ZKREK.2004.338": null,
+          "zh_mietgericht_MB170006-L": null,
+          "zh_obergericht_NL100149": null
+        }
+      },
+      "no_splice": {
+        "n_gt": 9,
+        "n_present": 1,
+        "coverage": 0.1111111111111111,
+        "hits": 1,
+        "recall": 0.1111111111111111,
+        "retention": 1.0,
+        "ranks": {
+          "bge_BGE_117_II_415": 7,
+          "bger_4A_332_2025": null,
+          "bs_appellationsgericht_AG.2014.783": null,
+          "gr_gerichte_PKG_2010_20": null,
+          "gr_gerichte_PZ_2006_125": null,
+          "lu_gerichte_11_05_126": null,
+          "so_gerichte_ZKREK.2004.338": null,
+          "zh_mietgericht_MB170006-L": null,
+          "zh_obergericht_NL100149": null
+        }
+      },
+      "arms_differ": false,
+      "shipped_splice_moved": [],
+      "no_splice_moved": [],
+      "items": {
+        "bge_BGE_117_II_415": {
+          "gt_id": "bge_BGE_117_II_415",
+          "court": "bge",
+          "court_class": "federal",
+          "present": true,
+          "input_rank": 17,
+          "shipped_rank": 7,
+          "no_splice_rank": 7,
+          "shipped_status": "retained",
+          "no_splice_status": "retained"
+        },
+        "bger_4A_332_2025": {
+          "gt_id": "bger_4A_332_2025",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bs_appellationsgericht_AG.2014.783": {
+          "gt_id": "bs_appellationsgericht_AG.2014.783",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "gr_gerichte_PKG_2010_20": {
+          "gt_id": "gr_gerichte_PKG_2010_20",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "gr_gerichte_PZ_2006_125": {
+          "gt_id": "gr_gerichte_PZ_2006_125",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "lu_gerichte_11_05_126": {
+          "gt_id": "lu_gerichte_11_05_126",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "so_gerichte_ZKREK.2004.338": {
+          "gt_id": "so_gerichte_ZKREK.2004.338",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "zh_mietgericht_MB170006-L": {
+          "gt_id": "zh_mietgericht_MB170006-L",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "zh_obergericht_NL100149": {
+          "gt_id": "zh_obergericht_NL100149",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        }
+      }
+    },
+    {
+      "query_key": "counter:rent-default:de",
+      "slug": "rent-default",
+      "channel": "counter",
+      "language": "de",
+      "n_rows": 30,
+      "raw_sha256": "725ecdd450fe341d283fb5aa9078c4e39991e97f817011c9ba4d53e3418a1832",
+      "gt_ids": [
+        "bge_BGE_117_II_415",
+        "bger_4A_332_2025",
+        "bs_appellationsgericht_AG.2014.783",
+        "gr_gerichte_PKG_2010_20",
+        "gr_gerichte_PZ_2006_125",
+        "lu_gerichte_11_05_126",
+        "so_gerichte_ZKREK.2004.338",
+        "zh_mietgericht_MB170006-L",
+        "zh_obergericht_NL100149"
+      ],
+      "input": {
+        "n_gt": 9,
+        "n_present": 1,
+        "coverage": 0.1111111111111111,
+        "hits": 1,
+        "recall": 0.1111111111111111,
+        "retention": 1.0,
+        "ranks": {
+          "bge_BGE_117_II_415": null,
+          "bger_4A_332_2025": null,
+          "bs_appellationsgericht_AG.2014.783": null,
+          "gr_gerichte_PKG_2010_20": null,
+          "gr_gerichte_PZ_2006_125": null,
+          "lu_gerichte_11_05_126": null,
+          "so_gerichte_ZKREK.2004.338": null,
+          "zh_mietgericht_MB170006-L": 4,
+          "zh_obergericht_NL100149": null
+        }
+      },
+      "shipped": {
+        "n_gt": 9,
+        "n_present": 1,
+        "coverage": 0.1111111111111111,
+        "hits": 1,
+        "recall": 0.1111111111111111,
+        "retention": 1.0,
+        "ranks": {
+          "bge_BGE_117_II_415": null,
+          "bger_4A_332_2025": null,
+          "bs_appellationsgericht_AG.2014.783": null,
+          "gr_gerichte_PKG_2010_20": null,
+          "gr_gerichte_PZ_2006_125": null,
+          "lu_gerichte_11_05_126": null,
+          "so_gerichte_ZKREK.2004.338": null,
+          "zh_mietgericht_MB170006-L": 10,
+          "zh_obergericht_NL100149": null
+        }
+      },
+      "no_splice": {
+        "n_gt": 9,
+        "n_present": 1,
+        "coverage": 0.1111111111111111,
+        "hits": 1,
+        "recall": 0.1111111111111111,
+        "retention": 1.0,
+        "ranks": {
+          "bge_BGE_117_II_415": null,
+          "bger_4A_332_2025": null,
+          "bs_appellationsgericht_AG.2014.783": null,
+          "gr_gerichte_PKG_2010_20": null,
+          "gr_gerichte_PZ_2006_125": null,
+          "lu_gerichte_11_05_126": null,
+          "so_gerichte_ZKREK.2004.338": null,
+          "zh_mietgericht_MB170006-L": 7,
+          "zh_obergericht_NL100149": null
+        }
+      },
+      "arms_differ": true,
+      "shipped_splice_moved": [
+        {
+          "decision_id": "bger_4A_622_2010",
+          "from_rank": 19,
+          "to_rank": 8,
+          "remote_rank": 9,
+          "relevance_tier_rank": 9
+        },
+        {
+          "decision_id": "bger_4A_350_2015",
+          "from_rank": 20,
+          "to_rank": 9,
+          "remote_rank": 12,
+          "relevance_tier_rank": 12
+        },
+        {
+          "decision_id": "bger_4A_541_2015",
+          "from_rank": 16,
+          "to_rank": 10,
+          "remote_rank": 13,
+          "relevance_tier_rank": 13
+        }
+      ],
+      "no_splice_moved": [],
+      "items": {
+        "bge_BGE_117_II_415": {
+          "gt_id": "bge_BGE_117_II_415",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bger_4A_332_2025": {
+          "gt_id": "bger_4A_332_2025",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bs_appellationsgericht_AG.2014.783": {
+          "gt_id": "bs_appellationsgericht_AG.2014.783",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "gr_gerichte_PKG_2010_20": {
+          "gt_id": "gr_gerichte_PKG_2010_20",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "gr_gerichte_PZ_2006_125": {
+          "gt_id": "gr_gerichte_PZ_2006_125",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "lu_gerichte_11_05_126": {
+          "gt_id": "lu_gerichte_11_05_126",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "so_gerichte_ZKREK.2004.338": {
+          "gt_id": "so_gerichte_ZKREK.2004.338",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "zh_mietgericht_MB170006-L": {
+          "gt_id": "zh_mietgericht_MB170006-L",
+          "court": "zh_mietgericht",
+          "court_class": "cantonal",
+          "present": true,
+          "input_rank": 4,
+          "shipped_rank": 10,
+          "no_splice_rank": 7,
+          "shipped_status": "retained",
+          "no_splice_status": "retained"
+        },
+        "zh_obergericht_NL100149": {
+          "gt_id": "zh_obergericht_NL100149",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        }
+      }
+    },
+    {
+      "query_key": "counter:rent-default:it",
+      "slug": "rent-default",
+      "channel": "counter",
+      "language": "it",
+      "n_rows": 30,
+      "raw_sha256": "fca85e8e3c600dd30961a30fe59045f01d9182200e2b8f04fe62ed9d22309c37",
+      "gt_ids": [
+        "bge_BGE_117_II_415",
+        "bger_4A_332_2025",
+        "bs_appellationsgericht_AG.2014.783",
+        "gr_gerichte_PKG_2010_20",
+        "gr_gerichte_PZ_2006_125",
+        "lu_gerichte_11_05_126",
+        "so_gerichte_ZKREK.2004.338",
+        "zh_mietgericht_MB170006-L",
+        "zh_obergericht_NL100149"
+      ],
+      "input": {
+        "n_gt": 9,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bge_BGE_117_II_415": null,
+          "bger_4A_332_2025": null,
+          "bs_appellationsgericht_AG.2014.783": null,
+          "gr_gerichte_PKG_2010_20": null,
+          "gr_gerichte_PZ_2006_125": null,
+          "lu_gerichte_11_05_126": null,
+          "so_gerichte_ZKREK.2004.338": null,
+          "zh_mietgericht_MB170006-L": null,
+          "zh_obergericht_NL100149": null
+        }
+      },
+      "shipped": {
+        "n_gt": 9,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bge_BGE_117_II_415": null,
+          "bger_4A_332_2025": null,
+          "bs_appellationsgericht_AG.2014.783": null,
+          "gr_gerichte_PKG_2010_20": null,
+          "gr_gerichte_PZ_2006_125": null,
+          "lu_gerichte_11_05_126": null,
+          "so_gerichte_ZKREK.2004.338": null,
+          "zh_mietgericht_MB170006-L": null,
+          "zh_obergericht_NL100149": null
+        }
+      },
+      "no_splice": {
+        "n_gt": 9,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bge_BGE_117_II_415": null,
+          "bger_4A_332_2025": null,
+          "bs_appellationsgericht_AG.2014.783": null,
+          "gr_gerichte_PKG_2010_20": null,
+          "gr_gerichte_PZ_2006_125": null,
+          "lu_gerichte_11_05_126": null,
+          "so_gerichte_ZKREK.2004.338": null,
+          "zh_mietgericht_MB170006-L": null,
+          "zh_obergericht_NL100149": null
+        }
+      },
+      "arms_differ": false,
+      "shipped_splice_moved": [],
+      "no_splice_moved": [],
+      "items": {
+        "bge_BGE_117_II_415": {
+          "gt_id": "bge_BGE_117_II_415",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bger_4A_332_2025": {
+          "gt_id": "bger_4A_332_2025",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bs_appellationsgericht_AG.2014.783": {
+          "gt_id": "bs_appellationsgericht_AG.2014.783",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "gr_gerichte_PKG_2010_20": {
+          "gt_id": "gr_gerichte_PKG_2010_20",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "gr_gerichte_PZ_2006_125": {
+          "gt_id": "gr_gerichte_PZ_2006_125",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "lu_gerichte_11_05_126": {
+          "gt_id": "lu_gerichte_11_05_126",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "so_gerichte_ZKREK.2004.338": {
+          "gt_id": "so_gerichte_ZKREK.2004.338",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "zh_mietgericht_MB170006-L": {
+          "gt_id": "zh_mietgericht_MB170006-L",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "zh_obergericht_NL100149": {
+          "gt_id": "zh_obergericht_NL100149",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        }
+      }
+    },
+    {
+      "query_key": "baseline:corporate-criminal-liability:fr",
+      "slug": "corporate-criminal-liability",
+      "channel": "baseline",
+      "language": "fr",
+      "n_rows": 50,
+      "raw_sha256": "0410b87dd40c1af60e8daae133472b06a4df2bf3bd330acbc904adbd63d00cbd",
+      "gt_ids": [
+        "bge_BGE_142_IV_333",
+        "bger_6B_124_2016"
+      ],
+      "input": {
+        "n_gt": 2,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bge_BGE_142_IV_333": null,
+          "bger_6B_124_2016": null
+        }
+      },
+      "shipped": {
+        "n_gt": 2,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bge_BGE_142_IV_333": null,
+          "bger_6B_124_2016": null
+        }
+      },
+      "no_splice": {
+        "n_gt": 2,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bge_BGE_142_IV_333": null,
+          "bger_6B_124_2016": null
+        }
+      },
+      "arms_differ": true,
+      "shipped_splice_moved": [
+        {
+          "decision_id": "bger_6P.36_2005",
+          "from_rank": 14,
+          "to_rank": 8,
+          "remote_rank": 12,
+          "relevance_tier_rank": 12
+        },
+        {
+          "decision_id": "bger_6P.41_2006",
+          "from_rank": 15,
+          "to_rank": 9,
+          "remote_rank": 14,
+          "relevance_tier_rank": 14
+        },
+        {
+          "decision_id": "bger_6B_655_2007",
+          "from_rank": 21,
+          "to_rank": 10,
+          "remote_rank": 15,
+          "relevance_tier_rank": 15
+        }
+      ],
+      "no_splice_moved": [],
+      "items": {
+        "bge_BGE_142_IV_333": {
+          "gt_id": "bge_BGE_142_IV_333",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bger_6B_124_2016": {
+          "gt_id": "bger_6B_124_2016",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        }
+      }
+    },
+    {
+      "query_key": "baseline:corporate-criminal-liability:de",
+      "slug": "corporate-criminal-liability",
+      "channel": "baseline",
+      "language": "de",
+      "n_rows": 50,
+      "raw_sha256": "01b28b7df621d0a1e01fa125a9459714ed2290717d5717255c5f126903a36342",
+      "gt_ids": [
+        "bge_BGE_142_IV_333",
+        "bger_6B_124_2016"
+      ],
+      "input": {
+        "n_gt": 2,
+        "n_present": 2,
+        "coverage": 1.0,
+        "hits": 2,
+        "recall": 1.0,
+        "retention": 1.0,
+        "ranks": {
+          "bge_BGE_142_IV_333": 17,
+          "bger_6B_124_2016": 19
+        }
+      },
+      "shipped": {
+        "n_gt": 2,
+        "n_present": 2,
+        "coverage": 1.0,
+        "hits": 2,
+        "recall": 1.0,
+        "retention": 1.0,
+        "ranks": {
+          "bge_BGE_142_IV_333": 1,
+          "bger_6B_124_2016": 0
+        }
+      },
+      "no_splice": {
+        "n_gt": 2,
+        "n_present": 2,
+        "coverage": 1.0,
+        "hits": 2,
+        "recall": 1.0,
+        "retention": 1.0,
+        "ranks": {
+          "bge_BGE_142_IV_333": 1,
+          "bger_6B_124_2016": 0
+        }
+      },
+      "arms_differ": true,
+      "shipped_splice_moved": [
+        {
+          "decision_id": "bstger_BB.2024.144",
+          "from_rank": 19,
+          "to_rank": 8,
+          "remote_rank": 6,
+          "relevance_tier_rank": 6
+        },
+        {
+          "decision_id": "bstger_BG.2016.5",
+          "from_rank": 12,
+          "to_rank": 9,
+          "remote_rank": 7,
+          "relevance_tier_rank": 7
+        },
+        {
+          "decision_id": "bstger_BB.2023.104B",
+          "from_rank": 24,
+          "to_rank": 10,
+          "remote_rank": 9,
+          "relevance_tier_rank": 9
+        }
+      ],
+      "no_splice_moved": [],
+      "items": {
+        "bge_BGE_142_IV_333": {
+          "gt_id": "bge_BGE_142_IV_333",
+          "court": "bge",
+          "court_class": "federal",
+          "present": true,
+          "input_rank": 17,
+          "shipped_rank": 1,
+          "no_splice_rank": 1,
+          "shipped_status": "retained",
+          "no_splice_status": "retained"
+        },
+        "bger_6B_124_2016": {
+          "gt_id": "bger_6B_124_2016",
+          "court": "bger",
+          "court_class": "federal",
+          "present": true,
+          "input_rank": 19,
+          "shipped_rank": 0,
+          "no_splice_rank": 0,
+          "shipped_status": "retained",
+          "no_splice_status": "retained"
+        }
+      }
+    },
+    {
+      "query_key": "baseline:corporate-criminal-liability:it",
+      "slug": "corporate-criminal-liability",
+      "channel": "baseline",
+      "language": "it",
+      "n_rows": 50,
+      "raw_sha256": "458a0a355c4e947a5fd36139672fc1b78249d20e6620862b71aea3adb6f64575",
+      "gt_ids": [
+        "bge_BGE_142_IV_333",
+        "bger_6B_124_2016"
+      ],
+      "input": {
+        "n_gt": 2,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bge_BGE_142_IV_333": null,
+          "bger_6B_124_2016": null
+        }
+      },
+      "shipped": {
+        "n_gt": 2,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bge_BGE_142_IV_333": null,
+          "bger_6B_124_2016": null
+        }
+      },
+      "no_splice": {
+        "n_gt": 2,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bge_BGE_142_IV_333": null,
+          "bger_6B_124_2016": null
+        }
+      },
+      "arms_differ": true,
+      "shipped_splice_moved": [
+        {
+          "decision_id": "bge_147 I 354",
+          "from_rank": 11,
+          "to_rank": 8,
+          "remote_rank": 12,
+          "relevance_tier_rank": 12
+        },
+        {
+          "decision_id": "bger_6B_181_2010",
+          "from_rank": 15,
+          "to_rank": 9,
+          "remote_rank": 13,
+          "relevance_tier_rank": 13
+        }
+      ],
+      "no_splice_moved": [],
+      "items": {
+        "bge_BGE_142_IV_333": {
+          "gt_id": "bge_BGE_142_IV_333",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bger_6B_124_2016": {
+          "gt_id": "bger_6B_124_2016",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        }
+      }
+    },
+    {
+      "query_key": "counter:corporate-criminal-liability:fr",
+      "slug": "corporate-criminal-liability",
+      "channel": "counter",
+      "language": "fr",
+      "n_rows": 30,
+      "raw_sha256": "d359dbbc2d238ebc4a2b2b0af4585a8623686e8e0d83412e8bf07d06ffc54466",
+      "gt_ids": [
+        "bge_BGE_146_IV_68",
+        "bger_6B_7_2014",
+        "bstger_BG.2016.5",
+        "so_gerichte_BKBES.2026.74",
+        "so_gerichte_STBER.2011.32",
+        "zh_obergericht_UE220221"
+      ],
+      "input": {
+        "n_gt": 6,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bge_BGE_146_IV_68": null,
+          "bger_6B_7_2014": null,
+          "bstger_BG.2016.5": null,
+          "so_gerichte_BKBES.2026.74": null,
+          "so_gerichte_STBER.2011.32": null,
+          "zh_obergericht_UE220221": null
+        }
+      },
+      "shipped": {
+        "n_gt": 6,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bge_BGE_146_IV_68": null,
+          "bger_6B_7_2014": null,
+          "bstger_BG.2016.5": null,
+          "so_gerichte_BKBES.2026.74": null,
+          "so_gerichte_STBER.2011.32": null,
+          "zh_obergericht_UE220221": null
+        }
+      },
+      "no_splice": {
+        "n_gt": 6,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bge_BGE_146_IV_68": null,
+          "bger_6B_7_2014": null,
+          "bstger_BG.2016.5": null,
+          "so_gerichte_BKBES.2026.74": null,
+          "so_gerichte_STBER.2011.32": null,
+          "zh_obergericht_UE220221": null
+        }
+      },
+      "arms_differ": false,
+      "shipped_splice_moved": [],
+      "no_splice_moved": [],
+      "items": {
+        "bge_BGE_146_IV_68": {
+          "gt_id": "bge_BGE_146_IV_68",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bger_6B_7_2014": {
+          "gt_id": "bger_6B_7_2014",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bstger_BG.2016.5": {
+          "gt_id": "bstger_BG.2016.5",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "so_gerichte_BKBES.2026.74": {
+          "gt_id": "so_gerichte_BKBES.2026.74",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "so_gerichte_STBER.2011.32": {
+          "gt_id": "so_gerichte_STBER.2011.32",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "zh_obergericht_UE220221": {
+          "gt_id": "zh_obergericht_UE220221",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        }
+      }
+    },
+    {
+      "query_key": "counter:corporate-criminal-liability:de",
+      "slug": "corporate-criminal-liability",
+      "channel": "counter",
+      "language": "de",
+      "n_rows": 30,
+      "raw_sha256": "15488af0c0b6c0b112dcf7205db9584208875e134639d10cc9f6c9022ecf6ff4",
+      "gt_ids": [
+        "bge_BGE_146_IV_68",
+        "bger_6B_7_2014",
+        "bstger_BG.2016.5",
+        "so_gerichte_BKBES.2026.74",
+        "so_gerichte_STBER.2011.32",
+        "zh_obergericht_UE220221"
+      ],
+      "input": {
+        "n_gt": 6,
+        "n_present": 3,
+        "coverage": 0.5,
+        "hits": 3,
+        "recall": 0.5,
+        "retention": 1.0,
+        "ranks": {
+          "bge_BGE_146_IV_68": 12,
+          "bger_6B_7_2014": null,
+          "bstger_BG.2016.5": null,
+          "so_gerichte_BKBES.2026.74": 7,
+          "so_gerichte_STBER.2011.32": 0,
+          "zh_obergericht_UE220221": null
+        }
+      },
+      "shipped": {
+        "n_gt": 6,
+        "n_present": 3,
+        "coverage": 0.5,
+        "hits": 3,
+        "recall": 0.5,
+        "retention": 1.0,
+        "ranks": {
+          "bge_BGE_146_IV_68": 2,
+          "bger_6B_7_2014": null,
+          "bstger_BG.2016.5": null,
+          "so_gerichte_BKBES.2026.74": 11,
+          "so_gerichte_STBER.2011.32": 3,
+          "zh_obergericht_UE220221": null
+        }
+      },
+      "no_splice": {
+        "n_gt": 6,
+        "n_present": 3,
+        "coverage": 0.5,
+        "hits": 3,
+        "recall": 0.5,
+        "retention": 1.0,
+        "ranks": {
+          "bge_BGE_146_IV_68": 2,
+          "bger_6B_7_2014": null,
+          "bstger_BG.2016.5": null,
+          "so_gerichte_BKBES.2026.74": 9,
+          "so_gerichte_STBER.2011.32": 3,
+          "zh_obergericht_UE220221": null
+        }
+      },
+      "arms_differ": true,
+      "shipped_splice_moved": [
+        {
+          "decision_id": "bstger_BB.2017.35",
+          "from_rank": 11,
+          "to_rank": 8,
+          "remote_rank": 12,
+          "relevance_tier_rank": 12
+        },
+        {
+          "decision_id": "bstger_BG.2016.5",
+          "from_rank": 14,
+          "to_rank": 9,
+          "remote_rank": 14,
+          "relevance_tier_rank": 14
+        }
+      ],
+      "no_splice_moved": [],
+      "items": {
+        "bge_BGE_146_IV_68": {
+          "gt_id": "bge_BGE_146_IV_68",
+          "court": "bge",
+          "court_class": "federal",
+          "present": true,
+          "input_rank": 12,
+          "shipped_rank": 2,
+          "no_splice_rank": 2,
+          "shipped_status": "retained",
+          "no_splice_status": "retained"
+        },
+        "bger_6B_7_2014": {
+          "gt_id": "bger_6B_7_2014",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bstger_BG.2016.5": {
+          "gt_id": "bstger_BG.2016.5",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "so_gerichte_BKBES.2026.74": {
+          "gt_id": "so_gerichte_BKBES.2026.74",
+          "court": "so_gerichte",
+          "court_class": "cantonal",
+          "present": true,
+          "input_rank": 7,
+          "shipped_rank": 11,
+          "no_splice_rank": 9,
+          "shipped_status": "retained",
+          "no_splice_status": "retained"
+        },
+        "so_gerichte_STBER.2011.32": {
+          "gt_id": "so_gerichte_STBER.2011.32",
+          "court": "so_gerichte",
+          "court_class": "cantonal",
+          "present": true,
+          "input_rank": 0,
+          "shipped_rank": 3,
+          "no_splice_rank": 3,
+          "shipped_status": "retained",
+          "no_splice_status": "retained"
+        },
+        "zh_obergericht_UE220221": {
+          "gt_id": "zh_obergericht_UE220221",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        }
+      }
+    },
+    {
+      "query_key": "counter:corporate-criminal-liability:it",
+      "slug": "corporate-criminal-liability",
+      "channel": "counter",
+      "language": "it",
+      "n_rows": 30,
+      "raw_sha256": "8002521d078ccbd8c094bceac2de24ebbcfd0eb72ce124c1dfaf66d1caf6bf14",
+      "gt_ids": [
+        "bge_BGE_146_IV_68",
+        "bger_6B_7_2014",
+        "bstger_BG.2016.5",
+        "so_gerichte_BKBES.2026.74",
+        "so_gerichte_STBER.2011.32",
+        "zh_obergericht_UE220221"
+      ],
+      "input": {
+        "n_gt": 6,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bge_BGE_146_IV_68": null,
+          "bger_6B_7_2014": null,
+          "bstger_BG.2016.5": null,
+          "so_gerichte_BKBES.2026.74": null,
+          "so_gerichte_STBER.2011.32": null,
+          "zh_obergericht_UE220221": null
+        }
+      },
+      "shipped": {
+        "n_gt": 6,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bge_BGE_146_IV_68": null,
+          "bger_6B_7_2014": null,
+          "bstger_BG.2016.5": null,
+          "so_gerichte_BKBES.2026.74": null,
+          "so_gerichte_STBER.2011.32": null,
+          "zh_obergericht_UE220221": null
+        }
+      },
+      "no_splice": {
+        "n_gt": 6,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bge_BGE_146_IV_68": null,
+          "bger_6B_7_2014": null,
+          "bstger_BG.2016.5": null,
+          "so_gerichte_BKBES.2026.74": null,
+          "so_gerichte_STBER.2011.32": null,
+          "zh_obergericht_UE220221": null
+        }
+      },
+      "arms_differ": false,
+      "shipped_splice_moved": [],
+      "no_splice_moved": [],
+      "items": {
+        "bge_BGE_146_IV_68": {
+          "gt_id": "bge_BGE_146_IV_68",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bger_6B_7_2014": {
+          "gt_id": "bger_6B_7_2014",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bstger_BG.2016.5": {
+          "gt_id": "bstger_BG.2016.5",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "so_gerichte_BKBES.2026.74": {
+          "gt_id": "so_gerichte_BKBES.2026.74",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "so_gerichte_STBER.2011.32": {
+          "gt_id": "so_gerichte_STBER.2011.32",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "zh_obergericht_UE220221": {
+          "gt_id": "zh_obergericht_UE220221",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        }
+      }
+    },
+    {
+      "query_key": "baseline:business-judgment-rule:fr",
+      "slug": "business-judgment-rule",
+      "channel": "baseline",
+      "language": "fr",
+      "n_rows": 50,
+      "raw_sha256": "88de08f508ad774aa5916b73301e22a0cb3dc90b42dfe726e0f6894e10e7019a",
+      "gt_ids": [
+        "bger_4A_219_2015",
+        "bger_4A_259_2016",
+        "bger_4A_603_2014",
+        "bger_4A_626_2013",
+        "bger_4A_62_2024"
+      ],
+      "input": {
+        "n_gt": 5,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bger_4A_219_2015": null,
+          "bger_4A_259_2016": null,
+          "bger_4A_603_2014": null,
+          "bger_4A_626_2013": null,
+          "bger_4A_62_2024": null
+        }
+      },
+      "shipped": {
+        "n_gt": 5,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bger_4A_219_2015": null,
+          "bger_4A_259_2016": null,
+          "bger_4A_603_2014": null,
+          "bger_4A_626_2013": null,
+          "bger_4A_62_2024": null
+        }
+      },
+      "no_splice": {
+        "n_gt": 5,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bger_4A_219_2015": null,
+          "bger_4A_259_2016": null,
+          "bger_4A_603_2014": null,
+          "bger_4A_626_2013": null,
+          "bger_4A_62_2024": null
+        }
+      },
+      "arms_differ": true,
+      "shipped_splice_moved": [
+        {
+          "decision_id": "bger_2P.289_2000",
+          "from_rank": 21,
+          "to_rank": 8,
+          "remote_rank": 11,
+          "relevance_tier_rank": 11
+        }
+      ],
+      "no_splice_moved": [],
+      "items": {
+        "bger_4A_219_2015": {
+          "gt_id": "bger_4A_219_2015",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bger_4A_259_2016": {
+          "gt_id": "bger_4A_259_2016",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bger_4A_603_2014": {
+          "gt_id": "bger_4A_603_2014",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bger_4A_626_2013": {
+          "gt_id": "bger_4A_626_2013",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bger_4A_62_2024": {
+          "gt_id": "bger_4A_62_2024",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        }
+      }
+    },
+    {
+      "query_key": "baseline:business-judgment-rule:de",
+      "slug": "business-judgment-rule",
+      "channel": "baseline",
+      "language": "de",
+      "n_rows": 50,
+      "raw_sha256": "c6773821fd83dae8627fb119d34bebc4f23d9f45ad382cb9e875802985e593fb",
+      "gt_ids": [
+        "bger_4A_219_2015",
+        "bger_4A_259_2016",
+        "bger_4A_603_2014",
+        "bger_4A_626_2013",
+        "bger_4A_62_2024"
+      ],
+      "input": {
+        "n_gt": 5,
+        "n_present": 2,
+        "coverage": 0.4,
+        "hits": 2,
+        "recall": 0.4,
+        "retention": 1.0,
+        "ranks": {
+          "bger_4A_219_2015": 10,
+          "bger_4A_259_2016": null,
+          "bger_4A_603_2014": 8,
+          "bger_4A_626_2013": null,
+          "bger_4A_62_2024": null
+        }
+      },
+      "shipped": {
+        "n_gt": 5,
+        "n_present": 2,
+        "coverage": 0.4,
+        "hits": 2,
+        "recall": 0.4,
+        "retention": 1.0,
+        "ranks": {
+          "bger_4A_219_2015": 9,
+          "bger_4A_259_2016": null,
+          "bger_4A_603_2014": 7,
+          "bger_4A_626_2013": null,
+          "bger_4A_62_2024": null
+        }
+      },
+      "no_splice": {
+        "n_gt": 5,
+        "n_present": 2,
+        "coverage": 0.4,
+        "hits": 2,
+        "recall": 0.4,
+        "retention": 1.0,
+        "ranks": {
+          "bger_4A_219_2015": 9,
+          "bger_4A_259_2016": null,
+          "bger_4A_603_2014": 7,
+          "bger_4A_626_2013": null,
+          "bger_4A_62_2024": null
+        }
+      },
+      "arms_differ": false,
+      "shipped_splice_moved": [],
+      "no_splice_moved": [],
+      "items": {
+        "bger_4A_219_2015": {
+          "gt_id": "bger_4A_219_2015",
+          "court": "bger",
+          "court_class": "federal",
+          "present": true,
+          "input_rank": 10,
+          "shipped_rank": 9,
+          "no_splice_rank": 9,
+          "shipped_status": "retained",
+          "no_splice_status": "retained"
+        },
+        "bger_4A_259_2016": {
+          "gt_id": "bger_4A_259_2016",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bger_4A_603_2014": {
+          "gt_id": "bger_4A_603_2014",
+          "court": "bger",
+          "court_class": "federal",
+          "present": true,
+          "input_rank": 8,
+          "shipped_rank": 7,
+          "no_splice_rank": 7,
+          "shipped_status": "retained",
+          "no_splice_status": "retained"
+        },
+        "bger_4A_626_2013": {
+          "gt_id": "bger_4A_626_2013",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bger_4A_62_2024": {
+          "gt_id": "bger_4A_62_2024",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        }
+      }
+    },
+    {
+      "query_key": "baseline:business-judgment-rule:it",
+      "slug": "business-judgment-rule",
+      "channel": "baseline",
+      "language": "it",
+      "n_rows": 50,
+      "raw_sha256": "656431f9be38f19a0152506dc978431334daf7d4bca1d068fc1bdd9bbed4d543",
+      "gt_ids": [
+        "bger_4A_219_2015",
+        "bger_4A_259_2016",
+        "bger_4A_603_2014",
+        "bger_4A_626_2013",
+        "bger_4A_62_2024"
+      ],
+      "input": {
+        "n_gt": 5,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bger_4A_219_2015": null,
+          "bger_4A_259_2016": null,
+          "bger_4A_603_2014": null,
+          "bger_4A_626_2013": null,
+          "bger_4A_62_2024": null
+        }
+      },
+      "shipped": {
+        "n_gt": 5,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bger_4A_219_2015": null,
+          "bger_4A_259_2016": null,
+          "bger_4A_603_2014": null,
+          "bger_4A_626_2013": null,
+          "bger_4A_62_2024": null
+        }
+      },
+      "no_splice": {
+        "n_gt": 5,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bger_4A_219_2015": null,
+          "bger_4A_259_2016": null,
+          "bger_4A_603_2014": null,
+          "bger_4A_626_2013": null,
+          "bger_4A_62_2024": null
+        }
+      },
+      "arms_differ": true,
+      "shipped_splice_moved": [
+        {
+          "decision_id": "bger_9C_1061_2010",
+          "from_rank": 22,
+          "to_rank": 8,
+          "remote_rank": 14,
+          "relevance_tier_rank": 14
+        },
+        {
+          "decision_id": "bger_9C_662_2014",
+          "from_rank": 15,
+          "to_rank": 9,
+          "remote_rank": 15,
+          "relevance_tier_rank": 15
+        }
+      ],
+      "no_splice_moved": [],
+      "items": {
+        "bger_4A_219_2015": {
+          "gt_id": "bger_4A_219_2015",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bger_4A_259_2016": {
+          "gt_id": "bger_4A_259_2016",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bger_4A_603_2014": {
+          "gt_id": "bger_4A_603_2014",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bger_4A_626_2013": {
+          "gt_id": "bger_4A_626_2013",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bger_4A_62_2024": {
+          "gt_id": "bger_4A_62_2024",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        }
+      }
+    },
+    {
+      "query_key": "counter:business-judgment-rule:fr",
+      "slug": "business-judgment-rule",
+      "channel": "counter",
+      "language": "fr",
+      "n_rows": 30,
+      "raw_sha256": "7c39dcb7e273fa0e359931da9a07ecec294c952deb5db8295001cb46823dc3f4",
+      "gt_ids": [
+        "bge_BGE_139_III_24",
+        "bger_4A_130_2023",
+        "bger_4A_642_2016",
+        "zh_handelsgericht_HG120149"
+      ],
+      "input": {
+        "n_gt": 4,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bge_BGE_139_III_24": null,
+          "bger_4A_130_2023": null,
+          "bger_4A_642_2016": null,
+          "zh_handelsgericht_HG120149": null
+        }
+      },
+      "shipped": {
+        "n_gt": 4,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bge_BGE_139_III_24": null,
+          "bger_4A_130_2023": null,
+          "bger_4A_642_2016": null,
+          "zh_handelsgericht_HG120149": null
+        }
+      },
+      "no_splice": {
+        "n_gt": 4,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bge_BGE_139_III_24": null,
+          "bger_4A_130_2023": null,
+          "bger_4A_642_2016": null,
+          "zh_handelsgericht_HG120149": null
+        }
+      },
+      "arms_differ": false,
+      "shipped_splice_moved": [],
+      "no_splice_moved": [],
+      "items": {
+        "bge_BGE_139_III_24": {
+          "gt_id": "bge_BGE_139_III_24",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bger_4A_130_2023": {
+          "gt_id": "bger_4A_130_2023",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bger_4A_642_2016": {
+          "gt_id": "bger_4A_642_2016",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "zh_handelsgericht_HG120149": {
+          "gt_id": "zh_handelsgericht_HG120149",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        }
+      }
+    },
+    {
+      "query_key": "counter:business-judgment-rule:de",
+      "slug": "business-judgment-rule",
+      "channel": "counter",
+      "language": "de",
+      "n_rows": 30,
+      "raw_sha256": "7bc4b41b3dd903c95f984568f546a3dbbe7056d2bec7e1fe6550d28940bbfa47",
+      "gt_ids": [
+        "bge_BGE_139_III_24",
+        "bger_4A_130_2023",
+        "bger_4A_642_2016",
+        "zh_handelsgericht_HG120149"
+      ],
+      "input": {
+        "n_gt": 4,
+        "n_present": 1,
+        "coverage": 0.25,
+        "hits": 1,
+        "recall": 0.25,
+        "retention": 1.0,
+        "ranks": {
+          "bge_BGE_139_III_24": null,
+          "bger_4A_130_2023": null,
+          "bger_4A_642_2016": null,
+          "zh_handelsgericht_HG120149": 0
+        }
+      },
+      "shipped": {
+        "n_gt": 4,
+        "n_present": 1,
+        "coverage": 0.25,
+        "hits": 1,
+        "recall": 0.25,
+        "retention": 1.0,
+        "ranks": {
+          "bge_BGE_139_III_24": null,
+          "bger_4A_130_2023": null,
+          "bger_4A_642_2016": null,
+          "zh_handelsgericht_HG120149": 0
+        }
+      },
+      "no_splice": {
+        "n_gt": 4,
+        "n_present": 1,
+        "coverage": 0.25,
+        "hits": 1,
+        "recall": 0.25,
+        "retention": 1.0,
+        "ranks": {
+          "bge_BGE_139_III_24": null,
+          "bger_4A_130_2023": null,
+          "bger_4A_642_2016": null,
+          "zh_handelsgericht_HG120149": 0
+        }
+      },
+      "arms_differ": true,
+      "shipped_splice_moved": [
+        {
+          "decision_id": "bger_4C.225_2000",
+          "from_rank": 13,
+          "to_rank": 8,
+          "remote_rank": 9,
+          "relevance_tier_rank": 9
+        },
+        {
+          "decision_id": "bger_4A_623_2018",
+          "from_rank": 14,
+          "to_rank": 9,
+          "remote_rank": 10,
+          "relevance_tier_rank": 10
+        },
+        {
+          "decision_id": "bger_4A_306_2009",
+          "from_rank": 16,
+          "to_rank": 10,
+          "remote_rank": 15,
+          "relevance_tier_rank": 15
+        }
+      ],
+      "no_splice_moved": [],
+      "items": {
+        "bge_BGE_139_III_24": {
+          "gt_id": "bge_BGE_139_III_24",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bger_4A_130_2023": {
+          "gt_id": "bger_4A_130_2023",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bger_4A_642_2016": {
+          "gt_id": "bger_4A_642_2016",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "zh_handelsgericht_HG120149": {
+          "gt_id": "zh_handelsgericht_HG120149",
+          "court": "zh_handelsgericht",
+          "court_class": "cantonal",
+          "present": true,
+          "input_rank": 0,
+          "shipped_rank": 0,
+          "no_splice_rank": 0,
+          "shipped_status": "retained",
+          "no_splice_status": "retained"
+        }
+      }
+    },
+    {
+      "query_key": "counter:business-judgment-rule:it",
+      "slug": "business-judgment-rule",
+      "channel": "counter",
+      "language": "it",
+      "n_rows": 30,
+      "raw_sha256": "58fc13fe5f3c4befa4afc438994c09e385b60ed71856ad274c9bddb9ff570039",
+      "gt_ids": [
+        "bge_BGE_139_III_24",
+        "bger_4A_130_2023",
+        "bger_4A_642_2016",
+        "zh_handelsgericht_HG120149"
+      ],
+      "input": {
+        "n_gt": 4,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bge_BGE_139_III_24": null,
+          "bger_4A_130_2023": null,
+          "bger_4A_642_2016": null,
+          "zh_handelsgericht_HG120149": null
+        }
+      },
+      "shipped": {
+        "n_gt": 4,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bge_BGE_139_III_24": null,
+          "bger_4A_130_2023": null,
+          "bger_4A_642_2016": null,
+          "zh_handelsgericht_HG120149": null
+        }
+      },
+      "no_splice": {
+        "n_gt": 4,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bge_BGE_139_III_24": null,
+          "bger_4A_130_2023": null,
+          "bger_4A_642_2016": null,
+          "zh_handelsgericht_HG120149": null
+        }
+      },
+      "arms_differ": false,
+      "shipped_splice_moved": [],
+      "no_splice_moved": [],
+      "items": {
+        "bge_BGE_139_III_24": {
+          "gt_id": "bge_BGE_139_III_24",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bger_4A_130_2023": {
+          "gt_id": "bger_4A_130_2023",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bger_4A_642_2016": {
+          "gt_id": "bger_4A_642_2016",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "zh_handelsgericht_HG120149": {
+          "gt_id": "zh_handelsgericht_HG120149",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        }
+      }
+    },
+    {
+      "query_key": "baseline:petty-theft-dismissal:fr",
+      "slug": "petty-theft-dismissal",
+      "channel": "baseline",
+      "language": "fr",
+      "n_rows": 50,
+      "raw_sha256": "547bfa2213c8ed1bac9d01fbfdaf011fa8995a16e9e67a2e00b871788fc32500",
+      "gt_ids": [
+        "bger_4A_177_2017",
+        "bger_4A_228_2015"
+      ],
+      "input": {
+        "n_gt": 2,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bger_4A_177_2017": null,
+          "bger_4A_228_2015": null
+        }
+      },
+      "shipped": {
+        "n_gt": 2,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bger_4A_177_2017": null,
+          "bger_4A_228_2015": null
+        }
+      },
+      "no_splice": {
+        "n_gt": 2,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bger_4A_177_2017": null,
+          "bger_4A_228_2015": null
+        }
+      },
+      "arms_differ": false,
+      "shipped_splice_moved": [],
+      "no_splice_moved": [],
+      "items": {
+        "bger_4A_177_2017": {
+          "gt_id": "bger_4A_177_2017",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bger_4A_228_2015": {
+          "gt_id": "bger_4A_228_2015",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        }
+      }
+    },
+    {
+      "query_key": "baseline:petty-theft-dismissal:de",
+      "slug": "petty-theft-dismissal",
+      "channel": "baseline",
+      "language": "de",
+      "n_rows": 50,
+      "raw_sha256": "088551fc1dadeae68760d6d14a2ffc29f7bc1a5740f417a448ccd67e7d9d0080",
+      "gt_ids": [
+        "bger_4A_177_2017",
+        "bger_4A_228_2015"
+      ],
+      "input": {
+        "n_gt": 2,
+        "n_present": 1,
+        "coverage": 0.5,
+        "hits": 1,
+        "recall": 0.5,
+        "retention": 1.0,
+        "ranks": {
+          "bger_4A_177_2017": 1,
+          "bger_4A_228_2015": null
+        }
+      },
+      "shipped": {
+        "n_gt": 2,
+        "n_present": 1,
+        "coverage": 0.5,
+        "hits": 1,
+        "recall": 0.5,
+        "retention": 1.0,
+        "ranks": {
+          "bger_4A_177_2017": 2,
+          "bger_4A_228_2015": null
+        }
+      },
+      "no_splice": {
+        "n_gt": 2,
+        "n_present": 1,
+        "coverage": 0.5,
+        "hits": 1,
+        "recall": 0.5,
+        "retention": 1.0,
+        "ranks": {
+          "bger_4A_177_2017": 2,
+          "bger_4A_228_2015": null
+        }
+      },
+      "arms_differ": true,
+      "shipped_splice_moved": [
+        {
+          "decision_id": "bge_138 I 113",
+          "from_rank": 16,
+          "to_rank": 8,
+          "remote_rank": 3,
+          "relevance_tier_rank": 3
+        },
+        {
+          "decision_id": "bger_4A_559_2012",
+          "from_rank": 18,
+          "to_rank": 9,
+          "remote_rank": 6,
+          "relevance_tier_rank": 6
+        },
+        {
+          "decision_id": "bger_4C.112_2002",
+          "from_rank": 22,
+          "to_rank": 10,
+          "remote_rank": 11,
+          "relevance_tier_rank": 11
+        }
+      ],
+      "no_splice_moved": [],
+      "items": {
+        "bger_4A_177_2017": {
+          "gt_id": "bger_4A_177_2017",
+          "court": "bger",
+          "court_class": "federal",
+          "present": true,
+          "input_rank": 1,
+          "shipped_rank": 2,
+          "no_splice_rank": 2,
+          "shipped_status": "retained",
+          "no_splice_status": "retained"
+        },
+        "bger_4A_228_2015": {
+          "gt_id": "bger_4A_228_2015",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        }
+      }
+    },
+    {
+      "query_key": "baseline:petty-theft-dismissal:it",
+      "slug": "petty-theft-dismissal",
+      "channel": "baseline",
+      "language": "it",
+      "n_rows": 50,
+      "raw_sha256": "4a5e663816b8a299361931f27a2caff28226d978100d872ae119c8b84320e5dc",
+      "gt_ids": [
+        "bger_4A_177_2017",
+        "bger_4A_228_2015"
+      ],
+      "input": {
+        "n_gt": 2,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bger_4A_177_2017": null,
+          "bger_4A_228_2015": null
+        }
+      },
+      "shipped": {
+        "n_gt": 2,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bger_4A_177_2017": null,
+          "bger_4A_228_2015": null
+        }
+      },
+      "no_splice": {
+        "n_gt": 2,
+        "n_present": 0,
+        "coverage": 0.0,
+        "hits": 0,
+        "recall": 0.0,
+        "retention": null,
+        "ranks": {
+          "bger_4A_177_2017": null,
+          "bger_4A_228_2015": null
+        }
+      },
+      "arms_differ": true,
+      "shipped_splice_moved": [
+        {
+          "decision_id": "bge_133 III 360",
+          "from_rank": 12,
+          "to_rank": 8,
+          "remote_rank": 7,
+          "relevance_tier_rank": 7
+        }
+      ],
+      "no_splice_moved": [],
+      "items": {
+        "bger_4A_177_2017": {
+          "gt_id": "bger_4A_177_2017",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bger_4A_228_2015": {
+          "gt_id": "bger_4A_228_2015",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        }
+      }
+    },
+    {
+      "query_key": "counter:petty-theft-dismissal:fr",
+      "slug": "petty-theft-dismissal",
+      "channel": "counter",
+      "language": "fr",
+      "n_rows": 30,
+      "raw_sha256": "b12bcee815ec092a5e0335729e062fdc77911b7851e3d66d31555c7f04bb87b8",
+      "gt_ids": [
+        "ar_gerichte_KG_ARGVP_2005_3462",
+        "bge_BGE_121_III_467",
+        "bge_BGE_124_III_25",
+        "bge_BGE_130_III_28",
+        "bge_BGE_138_I_113",
+        "ch_vb_JAAC_68.7__",
+        "ge_gerichte_ATAS_1103_2006",
+        "ge_gerichte_CAPH_107_2004",
+        "so_gerichte_ZZ.1990.7"
+      ],
+      "input": {
+        "n_gt": 9,
+        "n_present": 3,
+        "coverage": 0.3333333333333333,
+        "hits": 3,
+        "recall": 0.3333333333333333,
+        "retention": 1.0,
+        "ranks": {
+          "ar_gerichte_KG_ARGVP_2005_3462": null,
+          "bge_BGE_121_III_467": null,
+          "bge_BGE_124_III_25": 6,
+          "bge_BGE_130_III_28": 2,
+          "bge_BGE_138_I_113": null,
+          "ch_vb_JAAC_68.7__": null,
+          "ge_gerichte_ATAS_1103_2006": null,
+          "ge_gerichte_CAPH_107_2004": 16,
+          "so_gerichte_ZZ.1990.7": null
+        }
+      },
+      "shipped": {
+        "n_gt": 9,
+        "n_present": 3,
+        "coverage": 0.3333333333333333,
+        "hits": 2,
+        "recall": 0.2222222222222222,
+        "retention": 0.6666666666666666,
+        "ranks": {
+          "ar_gerichte_KG_ARGVP_2005_3462": null,
+          "bge_BGE_121_III_467": null,
+          "bge_BGE_124_III_25": 3,
+          "bge_BGE_130_III_28": 0,
+          "bge_BGE_138_I_113": null,
+          "ch_vb_JAAC_68.7__": null,
+          "ge_gerichte_ATAS_1103_2006": null,
+          "ge_gerichte_CAPH_107_2004": 22,
+          "so_gerichte_ZZ.1990.7": null
+        }
+      },
+      "no_splice": {
+        "n_gt": 9,
+        "n_present": 3,
+        "coverage": 0.3333333333333333,
+        "hits": 2,
+        "recall": 0.2222222222222222,
+        "retention": 0.6666666666666666,
+        "ranks": {
+          "ar_gerichte_KG_ARGVP_2005_3462": null,
+          "bge_BGE_121_III_467": null,
+          "bge_BGE_124_III_25": 3,
+          "bge_BGE_130_III_28": 0,
+          "bge_BGE_138_I_113": null,
+          "ch_vb_JAAC_68.7__": null,
+          "ge_gerichte_ATAS_1103_2006": null,
+          "ge_gerichte_CAPH_107_2004": 22,
+          "so_gerichte_ZZ.1990.7": null
+        }
+      },
+      "arms_differ": false,
+      "shipped_splice_moved": [],
+      "no_splice_moved": [],
+      "items": {
+        "ar_gerichte_KG_ARGVP_2005_3462": {
+          "gt_id": "ar_gerichte_KG_ARGVP_2005_3462",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bge_BGE_121_III_467": {
+          "gt_id": "bge_BGE_121_III_467",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bge_BGE_124_III_25": {
+          "gt_id": "bge_BGE_124_III_25",
+          "court": "bge",
+          "court_class": "federal",
+          "present": true,
+          "input_rank": 6,
+          "shipped_rank": 3,
+          "no_splice_rank": 3,
+          "shipped_status": "retained",
+          "no_splice_status": "retained"
+        },
+        "bge_BGE_130_III_28": {
+          "gt_id": "bge_BGE_130_III_28",
+          "court": "bge",
+          "court_class": "federal",
+          "present": true,
+          "input_rank": 2,
+          "shipped_rank": 0,
+          "no_splice_rank": 0,
+          "shipped_status": "retained",
+          "no_splice_status": "retained"
+        },
+        "bge_BGE_138_I_113": {
+          "gt_id": "bge_BGE_138_I_113",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "ch_vb_JAAC_68.7__": {
+          "gt_id": "ch_vb_JAAC_68.7__",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "ge_gerichte_ATAS_1103_2006": {
+          "gt_id": "ge_gerichte_ATAS_1103_2006",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "ge_gerichte_CAPH_107_2004": {
+          "gt_id": "ge_gerichte_CAPH_107_2004",
+          "court": "ge_gerichte",
+          "court_class": "cantonal",
+          "present": true,
+          "input_rank": 16,
+          "shipped_rank": 22,
+          "no_splice_rank": 22,
+          "shipped_status": "product_loss",
+          "no_splice_status": "product_loss"
+        },
+        "so_gerichte_ZZ.1990.7": {
+          "gt_id": "so_gerichte_ZZ.1990.7",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        }
+      }
+    },
+    {
+      "query_key": "counter:petty-theft-dismissal:de",
+      "slug": "petty-theft-dismissal",
+      "channel": "counter",
+      "language": "de",
+      "n_rows": 30,
+      "raw_sha256": "28462a506ae0da7d5e9fd9664ac889a623151e43f544fd71915a93d9440df1f8",
+      "gt_ids": [
+        "ar_gerichte_KG_ARGVP_2005_3462",
+        "bge_BGE_121_III_467",
+        "bge_BGE_124_III_25",
+        "bge_BGE_130_III_28",
+        "bge_BGE_138_I_113",
+        "ch_vb_JAAC_68.7__",
+        "ge_gerichte_ATAS_1103_2006",
+        "ge_gerichte_CAPH_107_2004",
+        "so_gerichte_ZZ.1990.7"
+      ],
+      "input": {
+        "n_gt": 9,
+        "n_present": 3,
+        "coverage": 0.3333333333333333,
+        "hits": 2,
+        "recall": 0.2222222222222222,
+        "retention": 0.6666666666666666,
+        "ranks": {
+          "ar_gerichte_KG_ARGVP_2005_3462": null,
+          "bge_BGE_121_III_467": 5,
+          "bge_BGE_124_III_25": null,
+          "bge_BGE_130_III_28": null,
+          "bge_BGE_138_I_113": 4,
+          "ch_vb_JAAC_68.7__": null,
+          "ge_gerichte_ATAS_1103_2006": null,
+          "ge_gerichte_CAPH_107_2004": null,
+          "so_gerichte_ZZ.1990.7": 20
+        }
+      },
+      "shipped": {
+        "n_gt": 9,
+        "n_present": 3,
+        "coverage": 0.3333333333333333,
+        "hits": 3,
+        "recall": 0.3333333333333333,
+        "retention": 1.0,
+        "ranks": {
+          "ar_gerichte_KG_ARGVP_2005_3462": null,
+          "bge_BGE_121_III_467": 1,
+          "bge_BGE_124_III_25": null,
+          "bge_BGE_130_III_28": null,
+          "bge_BGE_138_I_113": 8,
+          "ch_vb_JAAC_68.7__": null,
+          "ge_gerichte_ATAS_1103_2006": null,
+          "ge_gerichte_CAPH_107_2004": null,
+          "so_gerichte_ZZ.1990.7": 4
+        }
+      },
+      "no_splice": {
+        "n_gt": 9,
+        "n_present": 3,
+        "coverage": 0.3333333333333333,
+        "hits": 3,
+        "recall": 0.3333333333333333,
+        "retention": 1.0,
+        "ranks": {
+          "ar_gerichte_KG_ARGVP_2005_3462": null,
+          "bge_BGE_121_III_467": 1,
+          "bge_BGE_124_III_25": null,
+          "bge_BGE_130_III_28": null,
+          "bge_BGE_138_I_113": 7,
+          "ch_vb_JAAC_68.7__": null,
+          "ge_gerichte_ATAS_1103_2006": null,
+          "ge_gerichte_CAPH_107_2004": null,
+          "so_gerichte_ZZ.1990.7": 4
+        }
+      },
+      "arms_differ": true,
+      "shipped_splice_moved": [
+        {
+          "decision_id": "bge_116 II 142",
+          "from_rank": 12,
+          "to_rank": 8,
+          "remote_rank": 12,
+          "relevance_tier_rank": 12
+        }
+      ],
+      "no_splice_moved": [],
+      "items": {
+        "ar_gerichte_KG_ARGVP_2005_3462": {
+          "gt_id": "ar_gerichte_KG_ARGVP_2005_3462",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bge_BGE_121_III_467": {
+          "gt_id": "bge_BGE_121_III_467",
+          "court": "bge",
+          "court_class": "federal",
+          "present": true,
+          "input_rank": 5,
+          "shipped_rank": 1,
+          "no_splice_rank": 1,
+          "shipped_status": "retained",
+          "no_splice_status": "retained"
+        },
+        "bge_BGE_124_III_25": {
+          "gt_id": "bge_BGE_124_III_25",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bge_BGE_130_III_28": {
+          "gt_id": "bge_BGE_130_III_28",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bge_BGE_138_I_113": {
+          "gt_id": "bge_BGE_138_I_113",
+          "court": "bge",
+          "court_class": "federal",
+          "present": true,
+          "input_rank": 4,
+          "shipped_rank": 8,
+          "no_splice_rank": 7,
+          "shipped_status": "retained",
+          "no_splice_status": "retained"
+        },
+        "ch_vb_JAAC_68.7__": {
+          "gt_id": "ch_vb_JAAC_68.7__",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "ge_gerichte_ATAS_1103_2006": {
+          "gt_id": "ge_gerichte_ATAS_1103_2006",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "ge_gerichte_CAPH_107_2004": {
+          "gt_id": "ge_gerichte_CAPH_107_2004",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "so_gerichte_ZZ.1990.7": {
+          "gt_id": "so_gerichte_ZZ.1990.7",
+          "court": "so_gerichte",
+          "court_class": "cantonal",
+          "present": true,
+          "input_rank": 20,
+          "shipped_rank": 4,
+          "no_splice_rank": 4,
+          "shipped_status": "below_input_k",
+          "no_splice_status": "below_input_k"
+        }
+      }
+    },
+    {
+      "query_key": "counter:petty-theft-dismissal:it",
+      "slug": "petty-theft-dismissal",
+      "channel": "counter",
+      "language": "it",
+      "n_rows": 30,
+      "raw_sha256": "58ccdaada628530e8235b6c74734943af73b0ec930ca3c8d828f2f62e6c48131",
+      "gt_ids": [
+        "ar_gerichte_KG_ARGVP_2005_3462",
+        "bge_BGE_121_III_467",
+        "bge_BGE_124_III_25",
+        "bge_BGE_130_III_28",
+        "bge_BGE_138_I_113",
+        "ch_vb_JAAC_68.7__",
+        "ge_gerichte_ATAS_1103_2006",
+        "ge_gerichte_CAPH_107_2004",
+        "so_gerichte_ZZ.1990.7"
+      ],
+      "input": {
+        "n_gt": 9,
+        "n_present": 1,
+        "coverage": 0.1111111111111111,
+        "hits": 1,
+        "recall": 0.1111111111111111,
+        "retention": 1.0,
+        "ranks": {
+          "ar_gerichte_KG_ARGVP_2005_3462": null,
+          "bge_BGE_121_III_467": null,
+          "bge_BGE_124_III_25": null,
+          "bge_BGE_130_III_28": 2,
+          "bge_BGE_138_I_113": null,
+          "ch_vb_JAAC_68.7__": null,
+          "ge_gerichte_ATAS_1103_2006": null,
+          "ge_gerichte_CAPH_107_2004": null,
+          "so_gerichte_ZZ.1990.7": null
+        }
+      },
+      "shipped": {
+        "n_gt": 9,
+        "n_present": 1,
+        "coverage": 0.1111111111111111,
+        "hits": 1,
+        "recall": 0.1111111111111111,
+        "retention": 1.0,
+        "ranks": {
+          "ar_gerichte_KG_ARGVP_2005_3462": null,
+          "bge_BGE_121_III_467": null,
+          "bge_BGE_124_III_25": null,
+          "bge_BGE_130_III_28": 2,
+          "bge_BGE_138_I_113": null,
+          "ch_vb_JAAC_68.7__": null,
+          "ge_gerichte_ATAS_1103_2006": null,
+          "ge_gerichte_CAPH_107_2004": null,
+          "so_gerichte_ZZ.1990.7": null
+        }
+      },
+      "no_splice": {
+        "n_gt": 9,
+        "n_present": 1,
+        "coverage": 0.1111111111111111,
+        "hits": 1,
+        "recall": 0.1111111111111111,
+        "retention": 1.0,
+        "ranks": {
+          "ar_gerichte_KG_ARGVP_2005_3462": null,
+          "bge_BGE_121_III_467": null,
+          "bge_BGE_124_III_25": null,
+          "bge_BGE_130_III_28": 2,
+          "bge_BGE_138_I_113": null,
+          "ch_vb_JAAC_68.7__": null,
+          "ge_gerichte_ATAS_1103_2006": null,
+          "ge_gerichte_CAPH_107_2004": null,
+          "so_gerichte_ZZ.1990.7": null
+        }
+      },
+      "arms_differ": false,
+      "shipped_splice_moved": [],
+      "no_splice_moved": [],
+      "items": {
+        "ar_gerichte_KG_ARGVP_2005_3462": {
+          "gt_id": "ar_gerichte_KG_ARGVP_2005_3462",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bge_BGE_121_III_467": {
+          "gt_id": "bge_BGE_121_III_467",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bge_BGE_124_III_25": {
+          "gt_id": "bge_BGE_124_III_25",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "bge_BGE_130_III_28": {
+          "gt_id": "bge_BGE_130_III_28",
+          "court": "bge",
+          "court_class": "federal",
+          "present": true,
+          "input_rank": 2,
+          "shipped_rank": 2,
+          "no_splice_rank": 2,
+          "shipped_status": "retained",
+          "no_splice_status": "retained"
+        },
+        "bge_BGE_138_I_113": {
+          "gt_id": "bge_BGE_138_I_113",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "ch_vb_JAAC_68.7__": {
+          "gt_id": "ch_vb_JAAC_68.7__",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "ge_gerichte_ATAS_1103_2006": {
+          "gt_id": "ge_gerichte_ATAS_1103_2006",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "ge_gerichte_CAPH_107_2004": {
+          "gt_id": "ge_gerichte_CAPH_107_2004",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        },
+        "so_gerichte_ZZ.1990.7": {
+          "gt_id": "so_gerichte_ZZ.1990.7",
+          "court": "",
+          "court_class": "unknown",
+          "present": false,
+          "input_rank": null,
+          "shipped_rank": null,
+          "no_splice_rank": null,
+          "shipped_status": "absent_from_ocl",
+          "no_splice_status": "absent_from_ocl"
+        }
+      }
+    }
+  ],
+  "named_loss": {
+    "query_key": "counter:petty-theft-dismissal:fr",
+    "slug": "petty-theft-dismissal",
+    "language": "fr",
+    "channel": "counter",
+    "gt_id": "ge_gerichte_CAPH_107_2004",
+    "court": "ge_gerichte",
+    "court_class": "cantonal",
+    "present": true,
+    "input_rank": 16,
+    "shipped_rank": 22,
+    "no_splice_rank": 22,
+    "shipped_status": "product_loss",
+    "no_splice_status": "product_loss"
+  },
+  "aggregate": {
+    "n_cells": 24,
+    "n_present_gt": 18,
+    "shipped_product_losses_n": 1,
+    "no_splice_product_losses_n": 1,
+    "shipped_product_losses": [
+      {
+        "query_key": "counter:petty-theft-dismissal:fr",
+        "gt_id": "ge_gerichte_CAPH_107_2004",
+        "court_class": "cantonal",
+        "input_rank": 16,
+        "shipped_rank": 22,
+        "no_splice_rank": 22
+      }
+    ],
+    "no_splice_product_losses": [
+      {
+        "query_key": "counter:petty-theft-dismissal:fr",
+        "gt_id": "ge_gerichte_CAPH_107_2004",
+        "court_class": "cantonal",
+        "input_rank": 16,
+        "shipped_rank": 22,
+        "no_splice_rank": 22
+      }
+    ],
+    "shipped_retained_at_k": 16,
+    "no_splice_retained_at_k": 16,
+    "arms_differ_cells": [
+      "counter:rent-default:de",
+      "baseline:corporate-criminal-liability:fr",
+      "baseline:corporate-criminal-liability:de",
+      "baseline:corporate-criminal-liability:it",
+      "counter:corporate-criminal-liability:de",
+      "baseline:business-judgment-rule:fr",
+      "baseline:business-judgment-rule:it",
+      "counter:business-judgment-rule:de",
+      "baseline:petty-theft-dismissal:de",
+      "baseline:petty-theft-dismissal:it",
+      "counter:petty-theft-dismissal:de"
+    ],
+    "prior_reproduction_mismatches": []
+  },
+  "hypotheses": {
+    "H1_splice_causal": {
+      "rule": "the federal remote-head-recall splice is necessary for the ge_gerichte_CAPH_107_2004 product loss: shipped rank >= k and no-splice rank < k",
+      "named_loss_present": true,
+      "holds": false
+    },
+    "H2_no_collateral": {
+      "rule": "the no-splice ablation introduces no new product loss on any cell and does not reduce the number of present GT ids retained at k",
+      "new_losses": [],
+      "recovered_losses": [],
+      "shipped_retained": 16,
+      "no_splice_retained": 16,
+      "holds": true
+    },
+    "H3_cantonal_class": {
+      "rule": "every shipped product loss is a cantonal GT id; none is federal",
+      "federal_product_losses": [],
+      "cantonal_product_losses": [
+        "ge_gerichte_CAPH_107_2004"
+      ],
+      "holds": true
+    }
+  },
+  "verdict": "H1_FALSIFIED_LOCAL_ORDERING",
+  "exit_code": 1,
+  "rehash_before_execution": {
+    "hypothesis_sha256": "a78b8b6ff90b35db44a51382aef860a4d6bddb61a7472835af10393aa2537b44",
+    "spec_sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72",
+    "prior_result_sha256": "cddc78a754e85c5d0594a80972f6b642cfcaafa3369063811f4d2d17b42138d0",
+    "cache_n_files": 24,
+    "cache_manifest_sha256": "8e17b95234c86f25420a473740c8242ff712415aa14908164d2d25a9709f0047",
+    "hypothesis_matches_pin": true,
+    "spec_matches_pin": true,
+    "prior_result_matches_pin": true,
+    "cache_manifest_matches_pin": true,
+    "freeze_record_present": true
+  },
+  "rehash_after_execution": {
+    "hypothesis_sha256": "a78b8b6ff90b35db44a51382aef860a4d6bddb61a7472835af10393aa2537b44",
+    "spec_sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72",
+    "prior_result_sha256": "cddc78a754e85c5d0594a80972f6b642cfcaafa3369063811f4d2d17b42138d0",
+    "cache_manifest_sha256": "8e17b95234c86f25420a473740c8242ff712415aa14908164d2d25a9709f0047",
+    "unchanged": true
+  },
+  "product_mount": "/tmp/lex_accepted/product",
+  "product_mount_head": "7be4480ed3ca623b77ea082404ca3b5b7ac5ee83",
+  "product_import_error": null,
+  "product_relevance_source_sha256": "303168ef530c3e22f544695d1818ec7b628066cf0b4e7fc67c389f15d5886965",
+  "product_retrieval_source_sha256": "30ad4190a99165fab725132dcdca593e89806db4d85de379cc46811cd02ad5a1",
+  "replay": {
+    "n_cells": 24,
+    "statuses": [
+      200
+    ]
+  },
+  "failed_controls": [],
+  "n_controls": 9,
+  "n_controls_passed": 9,
+  "decision_unlocked": "Product: if H1 holds without collateral, the federal-only splice is the cause and may be narrowed/exempted for cantonal counter-authorities. If H1 holds WITH collateral, the splice cannot be disabled wholesale (it protects federal baseline recall) and Product needs a cantonal-aware variant. If H1 is falsified, the cause is local TF-IDF ordering, not the splice."
+}

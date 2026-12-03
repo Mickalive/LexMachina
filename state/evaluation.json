@@ -281,7 +281,17 @@
     "results/evaluation/fast_mvp_shipping_reranker_recall_benchmark/47065210832.json",
     "results/evaluation/fast_mvp_shipping_reranker_recall_benchmark/47065210832_COMPARISON_47052569794.json",
     "reports/evaluation/FAST_MVP_SHIPPING_RERANKER_RECALL_BENCHMARK_47065210832.md",
-    "results/evaluation/orchestration/47065210832_reused_tests.json"
+    "results/evaluation/orchestration/47065210832_reused_tests.json",
+    "evaluation/FAST_MVP_CA_LOSS_ATTRIBUTION_47068475839_HYPOTHESIS_V1.json",
+    "evaluation/FAST_MVP_CA_LOSS_ATTRIBUTION_47068475839_FREEZE_V1.json",
+    "evaluation/fast_mvp_ca_loss_attribution_benchmark.py",
+    "evaluation/state_update_47068475839.py",
+    "tests/evaluation/test_fast_mvp_ca_loss_attribution_benchmark.py",
+    "results/evaluation/fast_mvp_ca_loss_attribution_benchmark/47068475839.json",
+    "results/evaluation/fast_mvp_ca_loss_attribution_benchmark/47068475839_replication.json",
+    "results/evaluation/fast_mvp_ca_loss_attribution_benchmark/47068475839_REPRODUCIBILITY.json",
+    "results/evaluation/orchestration/47068475839_reused_tests.json",
+    "reports/evaluation/FAST_MVP_CA_LOSS_ATTRIBUTION_47068475839.md"
   ],
   "evidence_refs_resolution": {
     "repaired_in_run": 40153908549,
@@ -361,7 +371,7 @@
       }
     }
   },
-  "next_recommendation": "CYCLE 47065210832 (direction v68, evaluation, FAST MVP MODE): freeze-first provenance correction of the FAST-MVP recall benchmark's product arm. Static source audit at accepted product head 7be4480e (accept product cycle 40284658455; gate PASS) showed the recalled benchmark measured product.query.retrieval.retrieve, which has ZERO importers in the product package; the shipped hot path calls product.query.relevance.rerank_product_bundle (pipeline.py:941, again in the adversarial pass). New instrument evaluation/fast_mvp_shipping_reranker_recall_benchmark.py (sha 4dab98d2; reusable replay/metric helpers from the recalled instrument, product arm NOT reused), frozen hypothesis sha 742f7695, freeze sha 45a45b2a, freeze-first commit 97cd617a, re-measured the SAME frozen 24 cells / 9 authority + 28 counter ids / k=20 with the SHIPPED reranker. VERDICT PRODUCT_FALSIFIED_RECALL_LOSS, exit 1, network_calls=0, failed_controls=[] (C7b duplicates REPORTED-ONLY). Aggregate input 17 vs shipped product 17 of present_denominator 18 (recalled dead-helper arm was 15); baseline channel 5->5, counter channel 12->12; language fr 4->3 holds=false, de 12->13 holds=true, it 1->1 holds=true. The ONE surviving real product defect is counter:petty-theft-dismissal:fr: ge_gerichte_CAPH_107_2004 moves input rank 16 -> shipped rank 22 (retention 1.0 -> 0.667); it is cantonal, so the federal-only remote-head-recall backstop does not cover it. Two of the three authorities previously reported as product losses (bger_4A_219_2015 rank 9, bger_4A_603_2014 rank 7) are RECOVERED by the shipped reranker and were artifacts of measuring dead code; do NOT carry them forward as product defects. Result sha cddc78a7, comparison b4a7a59d (reported-only: only baseline:business-judgment-rule:de changed, 0.0 -> 1.0), report reports/evaluation/FAST_MVP_SHIPPING_RERANKER_RECALL_BENCHMARK_47065210832.md. A second execution from the committed freeze tree was structurally identical after stripping timestamps/timing. Reused suites: 96 passed / 1 failed, the failure being EXPECTED pre-existing mount-pin drift in test_post_repair_family_ca_falsifier_40258497460 (pins old head 5fb312e4; current mount 7be4480e), not a regression. Ordered work: item (1) DISCHARGED; item (2) still NOT_YET_DISCRIMINATING (frozen 15-member family remains 14/15: only 3 server-served post-repair bundles); item (3) standing falsification record KEPT; item (4) not re-derived; item (5) HONOURED - no frozen bench/D2/bypass re-derivation, no universal-174k benchmark, no live OpenCaseLaw call. accepted_run_id remains 40258497460 on both halves of requirement 4; this run is PENDING_INDEPENDENT_AUDIT, accepted_as_evidence=false; continue_recommended=false; packet_admitted=false; human_gate_ready=false; machine_gate_ready=false; owner_decision_required=false. Hand-off to Core Product: fix the shipped reranker on counter:petty-theft-dismissal:fr for ge_gerichte_CAPH_107_2004; do not carry forward the BJR baseline rows as product losses.",
+  "next_recommendation": "CYCLE 47068475839 (direction v68, evaluation, FAST MVP MODE): freeze-first causal attribution of the one surviving FAST-MVP recall loss. The recorded shipped-reranker benchmark 47065210832 left counter:petty-theft-dismissal:fr with ge_gerichte_CAPH_107_2004 at input rank 16 -> product rank 22 (k=20). A two-arm ablation on the SAME frozen 24 cells and the SAME frozen GT sets compared the shipped reranker with the federal-only remote-head-recall splice disabled (REMOTE_HEAD_RECALL_MAX_MOVED 3 -> 0, restored after the call). VERDICT H1_FALSIFIED_LOCAL_ORDERING: the splice is NOT the cause - on the losing cell the shipped arm moves NO row by splice (shipped_splice_moved=[]), CAPH is rank 22 with and without the splice, and the demotion is the local TF-IDF ordering in product/query/relevance.py. H2 holds (no collateral: present-GT retention 16/16 both arms; splice changes order on 11 cells) and H3 holds (the only product loss is cantonal; 0 federal losses). All 9 controls pass, including C9 which reproduces the committed 47065210832 product ranks on every frozen GT id (0 mismatches); a second execution is structurally identical after timestamp/environment stripping. It CORRECTS the prior implication that the federal-only backstop's non-coverage of cantonal rows caused the loss. Hand-off to Core Product: fix the LOCAL score/order in product/query/relevance.py for this cantonal counter-authority; do NOT disable the federal splice on this evidence (no retention benefit here, and it is the accepted federal-baseline remedy). Ordered work unchanged: item (1) discharged; item (2) still NOT_YET_DISCRIMINATING (frozen family 14/15); item (3) standing falsification KEPT and not re-run; item (4) not re-derived; item (5) honoured (no frozen bench/D2/bypass re-derivation, no universal-174k benchmark, no live OpenCaseLaw call). accepted_run_id remains 40258497460 on both halves of requirement 4; this run is PENDING_INDEPENDENT_AUDIT, accepted_as_evidence=false; continue_recommended=false; packet_admitted=false; human_gate_ready=false; machine_gate_ready=false; owner_decision_required=false. PRESERVED PRIOR TEXT: CYCLE 47065210832 (direction v68, evaluation, FAST MVP MODE): freeze-first provenance correction of the FAST-MVP recall benchmark's product arm. Static source audit at accepted product head 7be4480e (accept product cycle 40284658455; gate PASS) showed the recalled benchmark measured product.query.retrieval.retrieve, which has ZERO importers in the product package; the shipped hot path calls product.query.relevance.rerank_product_bundle (pipeline.py:941, again in the adversarial pass). New instrument evaluation/fast_mvp_shipping_reranker_recall_benchmark.py (sha 4dab98d2; reusable replay/metric helpers from the recalled instrument, product arm NOT reused), frozen hypothesis sha 742f7695, freeze sha 45a45b2a, freeze-first commit 97cd617a, re-measured the SAME frozen 24 cells / 9 authority + 28 counter ids / k=20 with the SHIPPED reranker. VERDICT PRODUCT_FALSIFIED_RECALL_LOSS, exit 1, network_calls=0, failed_controls=[] (C7b duplicates REPORTED-ONLY). Aggregate input 17 vs shipped product 17 of present_denominator 18 (recalled dead-helper arm was 15); baseline channel 5->5, counter channel 12->12; language fr 4->3 holds=false, de 12->13 holds=true, it 1->1 holds=true. The ONE surviving real product defect is counter:petty-theft-dismissal:fr: ge_gerichte_CAPH_107_2004 moves input rank 16 -> shipped rank 22 (retention 1.0 -> 0.667); it is cantonal, so the federal-only remote-head-recall backstop does not cover it. Two of the three authorities previously reported as product losses (bger_4A_219_2015 rank 9, bger_4A_603_2014 rank 7) are RECOVERED by the shipped reranker and were artifacts of measuring dead code; do NOT carry them forward as product defects. Result sha cddc78a7, comparison b4a7a59d (reported-only: only baseline:business-judgment-rule:de changed, 0.0 -> 1.0), report reports/evaluation/FAST_MVP_SHIPPING_RERANKER_RECALL_BENCHMARK_47065210832.md. A second execution from the committed freeze tree was structurally identical after stripping timestamps/timing. Reused suites: 96 passed / 1 failed, the failure being EXPECTED pre-existing mount-pin drift in test_post_repair_family_ca_falsifier_40258497460 (pins old head 5fb312e4; current mount 7be4480e), not a regression. Ordered work: item (1) DISCHARGED; item (2) still NOT_YET_DISCRIMINATING (frozen 15-member family remains 14/15: only 3 server-served post-repair bundles); item (3) standing falsification record KEPT; item (4) not re-derived; item (5) HONOURED - no frozen bench/D2/bypass re-derivation, no universal-174k benchmark, no live OpenCaseLaw call. accepted_run_id remains 40258497460 on both halves of requirement 4; this run is PENDING_INDEPENDENT_AUDIT, accepted_as_evidence=false; continue_recommended=false; packet_admitted=false; human_gate_ready=false; machine_gate_ready=false; owner_decision_required=false. Hand-off to Core Product: fix the shipped reranker on counter:petty-theft-dismissal:fr for ge_gerichte_CAPH_107_2004; do not carry forward the BJR baseline rows as product losses.",
   "metrics_summary": {
     "artifact": "results/evaluation/test_suite_40153908549.json",
     "artifact_sha256": "845622c2acdb06ad8ce9ae129d1f62cab8aa7ce2b191f97069e310cc457bbfd0",
@@ -438,9 +448,9 @@
     },
     "why": "the removal left tests/evaluation/test_disclosure_provenance_crosscheck.py failing with KeyError 'open_items' on the pinned text-sha convention test; this is a byte-exact restoration of frozen-pinned content, not a re-wording."
   },
-  "evidence_refs_n": 276,
-  "github_run": 47065210832,
-  "proposed_run_id": 47065210832,
+  "evidence_refs_n": 286,
+  "github_run": 47068475839,
+  "proposed_run_id": 47068475839,
   "audit_status": "PENDING_INDEPENDENT_AUDIT",
   "resumed_run_id": 40232590665,
   "pin_drift_fix": {
@@ -2096,5 +2106,147 @@
     "proposed_run_id_set_to": 47065210832,
     "audit_status": "PENDING_INDEPENDENT_AUDIT",
     "why_no_accepted_advance": "pending independent audit; no audit gate file and no accept commit for this run"
+  },
+  "fast_mvp_ca_loss_attribution_benchmark_47068475839": {
+    "schema": "lex-evaluation-fast-mvp-ca-loss-attribution-state/1",
+    "lane": "evaluation",
+    "run_id": 47068475839,
+    "claim_bearing_run": 47068475839,
+    "audit_status": "PENDING_INDEPENDENT_AUDIT",
+    "pending_independent_audit": true,
+    "accepted_as_evidence": false,
+    "direction_version": 68,
+    "fast_mvp_directive": "smallest executable retrieval/counter-authority benchmark that can falsify the product; reuse existing multilingual/provenance tests; no universal-174k reruns",
+    "why_this_cycle": "Attribute the one surviving shipped-reranker retention loss (counter:petty-theft-dismissal:fr / ge_gerichte_CAPH_107_2004, input rank 16 -> product rank 22 at k=20) to the federal-only remote-head-recall splice or to local TF-IDF ordering, before Product changes the reranker.",
+    "hypothesis": {
+      "path": "evaluation/FAST_MVP_CA_LOSS_ATTRIBUTION_47068475839_HYPOTHESIS_V1.json",
+      "sha256": "a78b8b6ff90b35db44a51382aef860a4d6bddb61a7472835af10393aa2537b44"
+    },
+    "freeze_record": {
+      "path": "evaluation/FAST_MVP_CA_LOSS_ATTRIBUTION_47068475839_FREEZE_V1.json",
+      "sha256": "7184a36d1e3af15c99ff4a57ed82a81653e2a8e147bedcdb2e2accf71ad56544",
+      "freeze_commit": "c67e626a",
+      "frozen_before_execution": true
+    },
+    "instrument": {
+      "path": "evaluation/fast_mvp_ca_loss_attribution_benchmark.py",
+      "sha256": "3b89864bd8d1c0b2c33b4eec64ff5d1f8fe39ef717469b69f0cf14532a87b600"
+    },
+    "prior_result": {
+      "path": "results/evaluation/fast_mvp_shipping_reranker_recall_benchmark/47065210832.json",
+      "sha256": "cddc78a754e85c5d0594a80972f6b642cfcaafa3369063811f4d2d17b42138d0",
+      "verdict": "PRODUCT_FALSIFIED_RECALL_LOSS"
+    },
+    "product_mount": "/tmp/lex_accepted/product",
+    "product_mount_head": "7be4480ed3ca623b77ea082404ca3b5b7ac5ee83",
+    "product_relevance_source_sha256": "303168ef530c3e22f544695d1818ec7b628066cf0b4e7fc67c389f15d5886965",
+    "product_retrieval_source_sha256": "30ad4190a99165fab725132dcdca593e89806db4d85de379cc46811cd02ad5a1",
+    "result": {
+      "path": "results/evaluation/fast_mvp_ca_loss_attribution_benchmark/47068475839.json",
+      "sha256": "39aa05eafa042f184fb787552762a55dc2145ca1062323b35cb648e5a85b3305",
+      "verdict": "H1_FALSIFIED_LOCAL_ORDERING",
+      "exit_code": 1,
+      "network_calls": 0,
+      "n_controls": 9,
+      "n_controls_passed": 9,
+      "failed_controls": []
+    },
+    "named_loss": {
+      "query_key": "counter:petty-theft-dismissal:fr",
+      "slug": "petty-theft-dismissal",
+      "language": "fr",
+      "channel": "counter",
+      "gt_id": "ge_gerichte_CAPH_107_2004",
+      "court": "ge_gerichte",
+      "court_class": "cantonal",
+      "present": true,
+      "input_rank": 16,
+      "shipped_rank": 22,
+      "no_splice_rank": 22,
+      "shipped_status": "product_loss",
+      "no_splice_status": "product_loss"
+    },
+    "hypotheses": {
+      "H1_splice_causal": {
+        "rule": "the federal remote-head-recall splice is necessary for the ge_gerichte_CAPH_107_2004 product loss: shipped rank >= k and no-splice rank < k",
+        "named_loss_present": true,
+        "holds": false
+      },
+      "H2_no_collateral": {
+        "rule": "the no-splice ablation introduces no new product loss on any cell and does not reduce the number of present GT ids retained at k",
+        "new_losses": [],
+        "recovered_losses": [],
+        "shipped_retained": 16,
+        "no_splice_retained": 16,
+        "holds": true
+      },
+      "H3_cantonal_class": {
+        "rule": "every shipped product loss is a cantonal GT id; none is federal",
+        "federal_product_losses": [],
+        "cantonal_product_losses": [
+          "ge_gerichte_CAPH_107_2004"
+        ],
+        "holds": true
+      }
+    },
+    "aggregate": {
+      "n_cells": 24,
+      "n_present_gt": 18,
+      "shipped_product_losses_n": 1,
+      "no_splice_product_losses_n": 1,
+      "shipped_retained_at_k": 16,
+      "no_splice_retained_at_k": 16,
+      "arms_differ_cells_n": 11,
+      "prior_reproduction_mismatches_n": 0
+    },
+    "splice_activity": {
+      "losing_cell_shipped_splice_moved": [],
+      "cells_with_splice_moves_n": 11,
+      "decisive": "on counter:petty-theft-dismissal:fr the shipped arm moves no row by splice; CAPH is rank 22 in both arms, so the loss is local TF-IDF ordering, not the federal splice",
+      "correction_of_prior_implication": "the federal-only backstop's non-coverage of cantonal rows is a true property but is NOT the cause of this loss"
+    },
+    "reproducibility": {
+      "replication": "results/evaluation/fast_mvp_ca_loss_attribution_benchmark/47068475839_replication.json",
+      "comparison": "results/evaluation/fast_mvp_ca_loss_attribution_benchmark/47068475839_REPRODUCIBILITY.json",
+      "identical_excluding_timing_and_environment": true
+    },
+    "reused_tests": {
+      "record": "results/evaluation/orchestration/47068475839_reused_tests.json",
+      "passed": 60,
+      "failed": 0,
+      "suites": [
+        "tests/evaluation/test_retrieval_benchmark.py (accepted multilingual/provenance; never edited)",
+        "tests/evaluation/test_fast_mvp_shipping_reranker_recall_benchmark.py",
+        "tests/evaluation/test_fast_mvp_ca_loss_attribution_benchmark.py",
+        "tests/evaluation/test_fast_mvp_retrieval_recall_benchmark.py"
+      ]
+    },
+    "item_2_status": "NOT_YET_DISCRIMINATING",
+    "item_2_why": "the frozen 15-member probe family remains 14/15; no synthetic stand-in and no full protocol",
+    "claim_ceiling": "One causal-attribution claim on the frozen 24 cached OpenCaseLaw cells and their frozen ground-truth id sets at k=20: disabling ONLY the shipped federal remote-head-recall splice (REMOTE_HEAD_RECALL_MAX_MOVED 3 -> 0) does or does not remove the already-measured product retention loss of ge_gerichte_CAPH_107_2004, and does or does not introduce collateral retention losses on the same cells. It does not re-measure absolute retrieval quality, cannot show that the splice is the only cause outside these cells, issues no serve verdict, admits no packet, edits no frozen bar or predicate, makes no human_gate_ready / jurist-utility claim, and makes no live-network claim (network_calls=0). The freeze-first benchmark of record (PRODUCT_FALSIFIED on packet-of-record 39319405429) and the accepted/recorded FAST-MVP result 47065210832 are unchanged.",
+    "posture": {
+      "packet_admitted": false,
+      "machine_gate_ready": false,
+      "human_gate_ready": false,
+      "ready_for_owner_session": false,
+      "owner_decision_required": false,
+      "both_do_not_serve_orders": "stand"
+    },
+    "no_frozen_edits": true,
+    "no_universal_174k_benchmarks": true,
+    "network_calls": 0,
+    "handoff": "Core Product: the CAPH loss is caused by LOCAL TF-IDF ordering in product/query/relevance.py, not the federal remote-head-recall splice. Fix the local score/tie-break for the cantonal counter-authority; do not disable the splice on this evidence. Single-cell scope: no generalisation beyond the frozen 24-cell population without a new pre-registered benchmark."
+  },
+  "state_update_47068475839": {
+    "schema": "lex-evaluation-state-update/1",
+    "run_id": 47068475839,
+    "direction_version": 68,
+    "additive_only": true,
+    "no_key_removed": true,
+    "no_ref_removed": true,
+    "accepted_run_id_unchanged": 40258497460,
+    "proposed_run_id_set_to": 47068475839,
+    "audit_status": "PENDING_INDEPENDENT_AUDIT",
+    "why_no_accepted_advance": "claim-bearing cycle is PENDING_INDEPENDENT_AUDIT; neither half of factory-wide requirement 4 (independent audit gate AND accept commit) exists for this run"
   }
 }
