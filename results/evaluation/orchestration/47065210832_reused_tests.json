@@ -1,0 +1,65 @@
+{
+  "schema": "lex-evaluation-reused-tests-record/1",
+  "lane": "evaluation",
+  "run_id": 47065210832,
+  "direction_version": 68,
+  "note": "pytest IS available in this image (pip-installed this run); prior cycles disclosed pytest-absent shims. Exact counts below.",
+  "environment": {
+    "python": "3.14",
+    "pytest_installed_this_run": true,
+    "product_mount": "/tmp/lex_accepted/product",
+    "pythonpath": "/tmp/lex_accepted/product"
+  },
+  "suites": [
+    {
+      "file": "tests/evaluation/test_retrieval_benchmark.py",
+      "passed": 38,
+      "failed": 0,
+      "role": "accepted multilingual + provenance + determinism baseline (frozen, never edited)"
+    },
+    {
+      "file": "tests/evaluation/test_fast_mvp_retrieval_recall_benchmark.py",
+      "passed": 7,
+      "failed": 0,
+      "role": "recalled instrument contract tests (not re-executed as a benchmark)"
+    },
+    {
+      "file": "tests/evaluation/test_fast_mvp_shipping_reranker_recall_benchmark.py",
+      "passed": 7,
+      "failed": 0,
+      "role": "new shipped-reranker contract tests"
+    },
+    {
+      "file": "tests/evaluation/test_counter_evidence_quality_benchmark.py",
+      "passed": 7,
+      "failed": 0,
+      "role": "accepted CA falsifier contract"
+    },
+    {
+      "file": "tests/evaluation/test_mapping_free_recall_falsifier.py",
+      "passed": 24,
+      "failed": 0,
+      "role": "accepted mapping-free recall falsifier contract"
+    },
+    {
+      "file": "tests/evaluation/test_post_repair_family_ca_falsifier_40258497460.py",
+      "passed": 13,
+      "failed": 1,
+      "role": "accepted post-repair CA falsifier contract",
+      "failure": {
+        "test": "test_population_is_49_enriched_plus_one_control_and_pins_match",
+        "reason": "mount:state/product.json and mount_head pin drift: the 40258497460 hypothesis pins product head 5fb312e4a71c99dce0ed6fbd2d3fce9a88ad6e68, current accepted mount is 7be4480ed3ca623b77ea082404ca3b5b7ac5ee83",
+        "disposition": "EXPECTED PRE-EXISTING PIN DRIFT, not caused by this run: the prior cycle pins the product head it froze against; the product advanced to 7be4480e in accept cycle 40284658455 (already disclosed in the 47052569794 state block). The failing test asserts the old head, not a claim of this benchmark. No frozen artifact was edited."
+      }
+    }
+  ],
+  "totals": {
+    "passed": 96,
+    "failed": 1,
+    "failed_are_expected_pin_drift": true,
+    "failed_are_regressions": false
+  },
+  "command": "PYTHONPATH=/tmp/lex_accepted/product python3 -m pytest <file> -q --tb=no",
+  "network_calls": 0,
+  "human_gate_ready": false
+}
