@@ -219,11 +219,19 @@
     "results/evaluation/orchestration/47052569794_state_integrity_gate.json",
     "results/evaluation/orchestration/47052569794_nested_evidence_refs.json",
     "results/evaluation/orchestration/47052569794_write_scope.json",
-    "evaluation/nested_evidence_refs_guard.py"
+    "evaluation/nested_evidence_refs_guard.py",
+    "evaluation/FAST_MVP_SHIPPING_RERANKER_RECALL_47065210832_HYPOTHESIS_V1.json",
+    "evaluation/FAST_MVP_SHIPPING_RERANKER_RECALL_47065210832_FREEZE_V1.json",
+    "evaluation/fast_mvp_shipping_reranker_recall_benchmark.py",
+    "tests/evaluation/test_fast_mvp_shipping_reranker_recall_benchmark.py",
+    "results/evaluation/fast_mvp_shipping_reranker_recall_benchmark/47065210832.json",
+    "results/evaluation/fast_mvp_shipping_reranker_recall_benchmark/47065210832_COMPARISON_47052569794.json",
+    "reports/evaluation/FAST_MVP_SHIPPING_RERANKER_RECALL_BENCHMARK_47065210832.md",
+    "results/evaluation/orchestration/47065210832_reused_tests.json"
   ],
-  "evidence_refs_n": 175,
+  "evidence_refs_n": 183,
   "evidence_tier": "EXPLORATORY",
-  "github_run": 47052569794,
+  "github_run": 47065210832,
   "human_gate_ready": false,
   "lane": "evaluation",
   "machine_gate_ready": false,
@@ -264,8 +272,8 @@
     "verdict": "PRODUCT_FALSIFIED",
     "wrapper_schema": "lex-evaluation-minimal-retrieval-ca-benchmark/1"
   },
-  "next_recommendation": "CYCLE 47052569794 (direction v68, evaluation, FAST MVP MODE): the accepted evaluation/fast_mvp_retrieval_recall_benchmark.py, frozen hypothesis a9fe256c and amendments ce1a481d/13f2eca1 unchanged, was re-executed freeze-first (commit 4a8848a5, hypothesis sha 642dcab8) against the CURRENT accepted product head 7be4480e (accept product cycle 40284658455; gate results/audit/product/CYCLE_40284658455_GATE.json PASS/safe_to_integrate=true/required_fixes=[] AND origin/lab/product head 7be4480e 'accept product cycle 40284658455', both halves of requirement 4). VERDICT PRODUCT_FALSIFIED_RECALL_LOSS, exit 1, network_calls=0, 24 cached FR/DE/IT x baseline/counter cells replayed offline, 10 discriminating / 14 not measured, failed_controls=[] (C7b duplicates is REPORTED-ONLY under the frozen V1_2 amendment). Aggregate input_hits 17 vs product_hits 15 of present_denominator 18; baseline channel 5 -> 3; counter channel 12 -> 12 (NO counter loss); language legs fr 4->3 holds=false, de 12->11 holds=false, it 1->1 holds=true. The product reranker drops frozen authorities its own candidate input kept in the top-20 on baseline:business-judgment-rule:de (retention 1.0 -> 0.0; bger_4A_219_2015, bger_4A_603_2014) and counter:petty-theft-dismissal:fr (ge_gerichte_CAPH_107_2004) - a known-relevant-channel loss, not a counter-channel loss. PRE-REGISTERED SIDE-BY-SIDE vs run 40261335674 (head 5fb312e4, record sha 0e4bbdd1) and through it vs 40153908549 (head e53662be, record sha 6d48e485): verdict, exit_code, the whole claim object, failed_controls and the frozen digests are byte-identical and 0 of 24 cells differ (results/evaluation/fast_mvp_retrieval_recall_benchmark/47052569794_COMPARISON_40261335674.json) - H1 as pre-registered is CONFIRMED: the defect persists on bytes never before measured. REUSED (re-hash, never re-derived): frozen spec 187b0e54, 24-envelope cache manifest ffc78e55, accepted multilingual/provenance suite tests/evaluation/test_retrieval_benchmark.py (protocol digest e1a0b18d, not edited) re-executed under the documented no-pytest shim SHIM_PASS 2/2; recall instrument suite SHIM_PASS 7/7; CA suites SHIM_PASS 14/14 + 1 unsupported (never counted as passed); python -m evaluation.lane_suite PASS 88/89 (the 1 non-pass is the standing pytest-absent SKIP), exit 0. ENVIRONMENT (requirement 30): Python 3.14.4; numpy 2.5.4 / scipy 1.18.1 / scikit-learn 1.9.1 installed before execution because product.query.retrieval's import chain needs them; numeric-library versions equal to 40153908549/40261335674, interpreter differs (3.14.4 vs 3.12.3) and is disclosed; no BLAS/thread pin and no cross-machine byte-identity claimed. Network: three pip installs + git fetch/ls-remote during reconnaissance; zero OpenCaseLaw/retrieval/model/paid-API calls. ORDERED WORK: item (1) stays DISCHARGED and was not re-run; item (2) stays NOT_YET_DISCRIMINATING - the frozen 15-member family is 14/15, so the full protocol was NOT executed, no synthetic stand-in was substituted and the standing falsification was not re-run; item (3) KEPT - the benchmark of record (mapping_free_recall_falsifier, PRODUCT_FALSIFIED on packet-of-record 39319405429, measurement of record 40182692670) is untouched and superseded by nothing here; item (4) the three non-blocking required fixes of CYCLE_39965089504_GATE.json are reported only where quoted, and are not quoted in this cycle's report; item (5) HONOURED - no frozen bench, D2 profile or bypass-diagnosis re-derivation, no universal-174k benchmark. accepted_run_id remains 40258497460 on both halves of requirement 4; cycle 40265377500 is accepted on both halves as an operational/test cycle and is disclosed here rather than silently advanced. This run is PENDING_INDEPENDENT_AUDIT; accepted_as_evidence=false; continue_recommended=false (no further same-question cycle has a discriminating purpose until Core Product changes the retrieval/reranking code or regenerates the 15th frozen-family member); no 174k rerun; both DO-NOT-SERVE orders stand; packet_admitted=false; human_gate_ready=false; machine_gate_ready=false; owner_decision_required=false. The reranking recall loss is a concrete open product defect to hand to Core Product.",
-  "proposed_run_id": 47052569794,
+  "next_recommendation": "CYCLE 47065210832 (direction v68, evaluation, FAST MVP MODE): freeze-first provenance correction of the FAST-MVP recall benchmark's product arm. Static source audit at accepted product head 7be4480e (accept product cycle 40284658455; gate PASS) showed the recalled benchmark measured product.query.retrieval.retrieve, which has ZERO importers in the product package; the shipped hot path calls product.query.relevance.rerank_product_bundle (pipeline.py:941, again in the adversarial pass). New instrument evaluation/fast_mvp_shipping_reranker_recall_benchmark.py (sha 4dab98d2; reusable replay/metric helpers from the recalled instrument, product arm NOT reused), frozen hypothesis sha 742f7695, freeze sha 45a45b2a, freeze-first commit 97cd617a, re-measured the SAME frozen 24 cells / 9 authority + 28 counter ids / k=20 with the SHIPPED reranker. VERDICT PRODUCT_FALSIFIED_RECALL_LOSS, exit 1, network_calls=0, failed_controls=[] (C7b duplicates REPORTED-ONLY). Aggregate input 17 vs shipped product 17 of present_denominator 18 (recalled dead-helper arm was 15); baseline channel 5->5, counter channel 12->12; language fr 4->3 holds=false, de 12->13 holds=true, it 1->1 holds=true. The ONE surviving real product defect is counter:petty-theft-dismissal:fr: ge_gerichte_CAPH_107_2004 moves input rank 16 -> shipped rank 22 (retention 1.0 -> 0.667); it is cantonal, so the federal-only remote-head-recall backstop does not cover it. Two of the three authorities previously reported as product losses (bger_4A_219_2015 rank 9, bger_4A_603_2014 rank 7) are RECOVERED by the shipped reranker and were artifacts of measuring dead code; do NOT carry them forward as product defects. Result sha cddc78a7, comparison b4a7a59d (reported-only: only baseline:business-judgment-rule:de changed, 0.0 -> 1.0), report reports/evaluation/FAST_MVP_SHIPPING_RERANKER_RECALL_BENCHMARK_47065210832.md. A second execution from the committed freeze tree was structurally identical after stripping timestamps/timing. Reused suites: 96 passed / 1 failed, the failure being EXPECTED pre-existing mount-pin drift in test_post_repair_family_ca_falsifier_40258497460 (pins old head 5fb312e4; current mount 7be4480e), not a regression. Ordered work: item (1) DISCHARGED; item (2) still NOT_YET_DISCRIMINATING (frozen 15-member family remains 14/15: only 3 server-served post-repair bundles); item (3) standing falsification record KEPT; item (4) not re-derived; item (5) HONOURED - no frozen bench/D2/bypass re-derivation, no universal-174k benchmark, no live OpenCaseLaw call. accepted_run_id remains 40258497460 on both halves of requirement 4; this run is PENDING_INDEPENDENT_AUDIT, accepted_as_evidence=false; continue_recommended=false; packet_admitted=false; human_gate_ready=false; machine_gate_ready=false; owner_decision_required=false. Hand-off to Core Product: fix the shipped reranker on counter:petty-theft-dismissal:fr for ge_gerichte_CAPH_107_2004; do not carry forward the BJR baseline rows as product losses.",
+  "proposed_run_id": 47065210832,
   "query_map_cached_bundle_benchmark": {
     "cache_envelopes": 24,
     "claim_ceiling": "This benchmark proves only that REAL cached OpenCaseLaw rows carry the fields the query_result_bundle contract needs (decision_id, canonical_url on mcp.opencaselaw.ch, language, citation strings, statutes, a frozen-marker-rule text surface) and that the ACCEPTED harness rejects a regressed bundle. It does NOT prove that Product builds such a bundle, that the map is useful to a jurist, that counter labels are calibrated, that the coordinates are a good layout, or anything about the absolute LABEL_SOUND / GEOMETRY_SOUND bars. Recall figures are measured, not thresholded.",
@@ -1244,5 +1252,218 @@
       "half_ii_accept_commit": "origin/lab/evaluation commit ea98384e 'accept evaluation cycle 40265377500'"
     },
     "why_not_advanced": "40265377500 is an operational/test cycle of the cached-bundle capability; the claim-bearing accepted pointer remains 40258497460. Disclosed, not silently advanced."
+  },
+  "fast_mvp_shipping_reranker_recall_benchmark_47065210832": {
+    "schema": "lex-evaluation-fast-mvp-shipping-reranker-recall-run-state/1",
+    "lane": "evaluation",
+    "run_id": 47065210832,
+    "claim_bearing_run": 47065210832,
+    "audit_status": "PENDING_INDEPENDENT_AUDIT",
+    "pending_independent_audit": true,
+    "accepted_as_evidence": false,
+    "direction_version": 68,
+    "fast_mvp_directive": "FAST MVP MODE: smallest executable retrieval/counter-authority benchmark that can falsify the product; reuse existing multilingual/provenance tests; no universal-174k reruns",
+    "why_this_cycle": "The recalled FAST-MVP recall benchmark measured product.query.retrieval.retrieve, which has no importer in the product package. The shipped hot path calls product.query.relevance.rerank_product_bundle (pipeline.py:941). This run re-measures the same frozen 24 cells and the same frozen rule with the SHIPPED function, so the product claim can be falsified or cleared on code that actually ships.",
+    "provenance_correction_STATIC": {
+      "recalled_product_arm": "product.query.retrieval.retrieve",
+      "recalled_product_arm_importers": "none (only answer.py tfidf_scores/tokenize and adversarial_retrieval.py tokenize import from that module)",
+      "shipped_product_arm": "product.query.relevance.rerank_product_bundle",
+      "shipped_call_sites": [
+        "product/query/pipeline.py:941",
+        "product/query/adversarial_retrieval.py:846-857"
+      ],
+      "in_tree_offline_composition_precedent": [
+        "product/diagnose_absent_ids.py:40",
+        "product/probe_absent_id_spans.py:137"
+      ]
+    },
+    "hypothesis": {
+      "path": "evaluation/FAST_MVP_SHIPPING_RERANKER_RECALL_47065210832_HYPOTHESIS_V1.json",
+      "sha256": "742f769596b1c1ad272f8cbe406a4563c0fe3e5d4a5a407d9ba56c3e12c4ed7f",
+      "frozen_before_execution": true
+    },
+    "freeze_record": {
+      "path": "evaluation/FAST_MVP_SHIPPING_RERANKER_RECALL_47065210832_FREEZE_V1.json",
+      "sha256": "45a45b2a30472f18ba5b97e1da529e45aefc77ae10275daa68bb0dd24e8fbcd5",
+      "freeze_commit": "97cd617a"
+    },
+    "instrument": {
+      "path": "evaluation/fast_mvp_shipping_reranker_recall_benchmark.py",
+      "sha256": "4dab98d29d03d8204565740512db0ae1f57bf38009cf7980e68cb868f52733c4",
+      "reused_helpers": "evaluation.fast_mvp_retrieval_recall_benchmark replay/metric helpers (its product arm is NOT reused)"
+    },
+    "product_mount": "/tmp/lex_accepted/product",
+    "product_mount_head": "7be4480ed3ca623b77ea082404ca3b5b7ac5ee83",
+    "product_accepted_cycle": 40284658455,
+    "product_acceptance_both_halves": "results/audit/product/CYCLE_40284658455_GATE.json gate=PASS safe_to_integrate=true required_fixes=[] AND origin/lab/product head 7be4480e \"accept product cycle 40284658455\"",
+    "product_relevance_source_sha256_at_freeze": "303168ef530c3e22f544695d1818ec7b628066cf0b4e7fc67c389f15d5886965",
+    "product_retrieval_source_sha256_at_freeze": "30ad4190a99165fab725132dcdca593e89806db4d85de379cc46811cd02ad5a1",
+    "result": {
+      "path": "results/evaluation/fast_mvp_shipping_reranker_recall_benchmark/47065210832.json",
+      "record_sha256": "cddc78a754e85c5d0594a80972f6b642cfcaafa3369063811f4d2d17b42138d0",
+      "verdict": "PRODUCT_FALSIFIED_RECALL_LOSS",
+      "exit_code": 1,
+      "network_calls": 0,
+      "n_cells": 24,
+      "n_discriminating_cells": 10,
+      "n_cells_not_measured": 14,
+      "failed_controls": [],
+      "n_controls": 8,
+      "n_controls_passed": 7,
+      "aggregate": {
+        "input_hits": 17,
+        "product_hits": 17,
+        "present_denominator": 18,
+        "input_retention": 0.9444444444444444,
+        "product_retention": 0.9444444444444444
+      },
+      "baseline_channel": {
+        "input_hits": 5,
+        "product_hits": 5,
+        "n_cells": 3
+      },
+      "counter_channel": {
+        "input_hits": 12,
+        "product_hits": 12,
+        "n_cells": 7
+      },
+      "language_leg": {
+        "fr": "4->3 holds=false",
+        "de": "12->13 holds=true",
+        "it": "1->1 holds=true"
+      },
+      "rerank_latency_reported_only": {
+        "mean_seconds": 0.010455,
+        "max_seconds": 0.015611,
+        "threshold_applied": false
+      }
+    },
+    "surviving_loss": {
+      "query_key": "counter:petty-theft-dismissal:fr",
+      "gt_id": "ge_gerichte_CAPH_107_2004",
+      "input_rank": 16,
+      "product_rank": 22,
+      "k": 20,
+      "input_retention": 1.0,
+      "product_retention": 0.6666666666666666,
+      "court": "ge_gerichte",
+      "why": "cantonal contrary authority; federal-only remote-head-recall backstop does not cover it"
+    },
+    "corrected_prior_losses": {
+      "recovered_by_shipped_reranker": [
+        "bger_4A_219_2015",
+        "bger_4A_603_2014"
+      ],
+      "query_key": "baseline:business-judgment-rule:de",
+      "recalled_arm_retention": 0.0,
+      "shipped_arm_retention": 1.0,
+      "shipped_ranks": {
+        "bger_4A_219_2015": 9,
+        "bger_4A_603_2014": 7
+      },
+      "disposition": "artifacts of measuring product.query.retrieval.retrieve; do NOT carry forward as product defects"
+    },
+    "comparison_to_recalled_arm": {
+      "path": "results/evaluation/fast_mvp_shipping_reranker_recall_benchmark/47065210832_COMPARISON_47052569794.json",
+      "sha256": "b4a7a59d6517fbfb900318e2b5928fd483fee5674813172ec816464829dfb36f",
+      "prior_run": 47052569794,
+      "prior_record_sha256": "0231de8328a4bb9cecd9e3d8e88ffa52d6fb816c85180d7c167b751df6f7b074",
+      "prior_product_arm": "product.query.retrieval.retrieve",
+      "n_discriminating_cells": 10,
+      "n_cells_with_ordering_change": 1,
+      "reported_only": true
+    },
+    "comparison_to_prior": {
+      "prior_run": 47052569794,
+      "prior_product_mount_head": "7be4480ed3ca623b77ea082404ca3b5b7ac5ee83",
+      "same_population": true,
+      "same_spec_sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72",
+      "cells_differing": 1,
+      "of_cells": 24,
+      "arm_changed": true
+    },
+    "reproducibility": {
+      "second_execution_structural_identity": true,
+      "fields_stripped": [
+        "generated_at_utc",
+        "numeric_environment",
+        "rerank_seconds",
+        "rerank_latency_reported_only"
+      ],
+      "spec_and_hypothesis_unchanged": true
+    },
+    "reused_tests": {
+      "record": "results/evaluation/orchestration/47065210832_reused_tests.json",
+      "total_passed": 96,
+      "total_failed": 1,
+      "failed_are_expected_pin_drift": true,
+      "failed_are_regressions": false,
+      "details": {
+        "accepted_multilingual_provenance": {
+          "file": "tests/evaluation/test_retrieval_benchmark.py",
+          "passed": 38,
+          "failed": 0
+        },
+        "recalled_instrument_contract": {
+          "passed": 7,
+          "failed": 0
+        },
+        "new_instrument_contract": {
+          "passed": 7,
+          "failed": 0
+        },
+        "ca_falsifier_contract": {
+          "passed": 7,
+          "failed": 0
+        },
+        "mapping_free_falsifier_contract": {
+          "passed": 24,
+          "failed": 0
+        },
+        "post_repair_ca_contract": {
+          "passed": 13,
+          "failed": 1,
+          "failure": "mount pin drift: hypothesis pins 5fb312e4, current mount 7be4480e"
+        }
+      }
+    },
+    "item_2_status": "NOT_YET_DISCRIMINATING",
+    "item_2_why": "frozen 15-member probe family remains 14/15 (11 offline rent-default + only 3 server-served post-repair bundles)",
+    "report": "reports/evaluation/FAST_MVP_SHIPPING_RERANKER_RECALL_BENCHMARK_47065210832.md",
+    "claim_ceiling": "One relative claim on 24 cached cells / 18 present gt id-cells at k=20: the SHIPPED reranker does or does not lose ground-truth authorities its own input kept. Network-free per-cell OCL corpus, gates.row_text, not the live unioned full-text pipeline. No absolute-quality, serving, jurist-utility or human_gate claim.",
+    "no_universal_174k_benchmarks": true,
+    "network_calls": 0,
+    "human_gate_ready": false,
+    "machine_gate_ready": false,
+    "packet_admitted": false,
+    "handoff": "Core Product: fix the shipped reranker treatment of ge_gerichte_CAPH_107_2004 on counter:petty-theft-dismissal:fr (input rank 16 -> rank 22). Do not carry forward bger_4A_219_2015 / bger_4A_603_2014 as product losses; the shipped reranker keeps them."
+  },
+  "accepted_run_id_unchanged_47065210832": {
+    "run_id": 47065210832,
+    "accepted_run_id": 40258497460,
+    "advanced": false,
+    "why": "claim-bearing cycle is PENDING_INDEPENDENT_AUDIT; neither half of requirement 4 (independent audit gate AND accept commit) exists for this run. accepted_as_evidence=false."
+  },
+  "proposed_run_id_previous_47065210832": 47052569794,
+  "network_calls_this_cycle": {
+    "run_id": 47065210832,
+    "network_calls": 0,
+    "scope": "benchmark replay is offline cache only; no OpenCaseLaw/model call; pytest/numpy/sklearn were installed into the image before execution (package provisioning, not retrieval)"
+  },
+  "state_update_47065210832": {
+    "schema": "lex-evaluation-state-update/1",
+    "run_id": 47065210832,
+    "direction_version": 68,
+    "additive_only": true,
+    "keys_before": 52,
+    "keys_after": 57,
+    "evidence_refs_before": 175,
+    "evidence_refs_after": 183,
+    "no_key_removed": true,
+    "no_ref_removed": true,
+    "accepted_run_id_unchanged": true,
+    "proposed_run_id_set_to": 47065210832,
+    "audit_status": "PENDING_INDEPENDENT_AUDIT",
+    "why_no_accepted_advance": "pending independent audit; no audit gate file and no accept commit for this run"
   }
 }
