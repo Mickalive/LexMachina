@@ -1,0 +1,118 @@
+{
+  "schema": "lex-evaluation-fast-mvp-merged-bundle-composition-hypothesis/1",
+  "lane": "evaluation",
+  "run_id": 47292473016,
+  "direction_version": 68,
+  "mode": "FAST MVP",
+  "frozen_before_execution": true,
+  "why_this_cycle": "The FAST-MVP program has measured each channel separately and their per-channel post-rerank value, but never the composition the product actually serves: a broad retrieval pool with the explicit counter-intent candidates merged into it, then a single shipped rerank against the user's natural-language question. 47238138383 measured the counter plan in INPUT order; 47065210832 measured per-cell retention on the counter channel; 47068475839 attributed the one surviving counter-cell loss; 47280734286 measured counter-only vs baseline-only product reach with each channel reranked by its OWN query. None of them reranked a MERGED baseline+counter pool. This cycle measures that missing composition on the SAME frozen 24-cell multilingual cache, offline. The product mount head is unchanged at 7be4480e, so this is the NAMED next unmeasured FAST-MVP step (not a product-change regression): does the shipped reranker, applied to the merged pool, preserve the counter authority the dedicated counter channel reached alone and add net reach over the baseline-only channel? It re-runs none of the four prior benchmarks; it introduces the merged-pool arms and their composition metrics.",
+  "reuse_first": {
+    "frozen_spec": "evaluation/retrieval_gate/frozen_retrieval_benchmark.json (sha256 187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72; NOT edited)",
+    "cached_corpus": "results/evaluation/retrieval_benchmark/cache (24 offline envelopes, raw-body sha256 re-hashed; manifest 8e17b95234c86f25420a473740c8242ff712415aa14908164d2d25a9709f0047)",
+    "replay_and_metric_helpers": "evaluation.fast_mvp_retrieval_recall_benchmark.replay_cells/presence_index/hits_at/rank_of/resolve_product_root/mount_head/numeric_environment/sha256_file/utc_now (imported, not copied)",
+    "shipped_reranker_helpers": "evaluation.fast_mvp_shipping_reranker_recall_benchmark.build_product_decisions/rerank_order (imported; the shipped product arm product.query.relevance.rerank_product_bundle is used, not a dead helper)",
+    "accepted_multilingual_provenance_suite": "tests/evaluation/test_retrieval_benchmark.py (sha-pinned accepted baseline; NEVER edited)",
+    "prior_artifacts_cited_not_rerun": {
+      "counter_reach_input_order": "results/evaluation/fast_mvp_counter_reach_benchmark/47238138383.json",
+      "shipped_reranker_retention": "results/evaluation/fast_mvp_shipping_reranker_recall_benchmark/47065210832.json",
+      "loss_attribution": "results/evaluation/fast_mvp_ca_loss_attribution_benchmark/47068475839.json",
+      "counter_channel_value": "results/evaluation/fast_mvp_counter_channel_value_benchmark/47280734286.json"
+    },
+    "no_universal_174k_benchmarks": true
+  },
+  "population": {
+    "questions": [
+      "rent-default",
+      "corporate-criminal-liability",
+      "business-judgment-rule",
+      "petty-theft-dismissal"
+    ],
+    "cells": "4 frozen questions x 2 channels (baseline, counter) x 3 languages (fr, de, it) = 24 cached OpenCaseLaw cells from the frozen spec",
+    "ground_truth": "the frozen spec's known_counter_ids per question (9 + 6 + 4 + 9 = 28 ids), applied IDENTICALLY to every arm so comparisons are same-id; label soundness NOT re-verified here",
+    "k_primary": 20,
+    "k_secondary_reported_only": 10,
+    "channel_limit_note": "the frozen plan fetches baseline top-50 and counter top-30; both are >= k=20. The merged pool is at most 80 rows, so scoring every arm at k=20 is honest and does not privilege an arm at the cutoff. Candidate-pool size is reported for transparency; it is not used to adjust the metric."
+  },
+  "merged_pool_construction_frozen": {
+    "definition": "For each question+language, the merged pool is the baseline cell's rows in baseline return order followed by every counter cell row whose exact decision_id string is not already in the baseline rows, in counter return order. raw_docs are carried 1:1 with rows.",
+    "dedupe_key": "exact decision_id string as returned by the frozen cache (the product's own identity merge is a separate downstream stage and is NOT simulated here; alnum-core duplicates are reported-only under C8)",
+    "rerank_query_product_arm": "the baseline (user natural-language) query for that question+language; this is the product-facing composition arm M",
+    "rerank_query_diagnostic_arm": "the frozen counter-intent query for that question+language; this is the diagnostic arm Mx, reported only, never the verdict basis",
+    "product_facing_rationale": "the live product retrieves broadly, then injects adversarial/counter candidates, then reranks against the user's question. The merged pool + user-query rerank is the closest offline proxy for that served composition; it is explicitly a proxy, not the live multi-channel union."
+  },
+  "metric_definitions": {
+    "present": "a frozen known-counter id is present in a pool when the alnum-core of any id-bearing field of a returned row equals the alnum-core of the frozen id (accepted id_match_rules)",
+    "reach": "a frozen known-counter id is reached in a pool when it is present and its rank under that pool's ORDER is < k",
+    "arm_B_baseline_product": "baseline cell rows, shipped reranker, user query",
+    "arm_C_counter_product": "counter cell rows, shipped reranker, counter query",
+    "arm_M_merged_product": "merged pool, shipped reranker, user query (THE product-facing composition arm)",
+    "arm_Mx_merged_counter_query_reported_only": "merged pool, shipped reranker, counter query (diagnostic mechanism decomposition only)",
+    "reach_union": "per question per arm: union over fr/de/it of that arm's reached ids",
+    "departed_from_counter_only": "per question: C_reach_union minus M_reach_union (a counter authority the dedicated counter channel reached under the shipped reranker that the product-facing merged composition does not reach; this is the H1 falsifier)",
+    "added_over_baseline": "per question: M_reach_union minus B_reach_union (known counter authority the product-facing merged composition adds over the baseline-only channel; this is the H2 witness)",
+    "diagnostic_pool_merge_loss_reported_only": "per question: C_reach_union minus Mx_reach_union (merge effect holding the counter query fixed)",
+    "diagnostic_user_query_loss_reported_only": "per question: Mx_reach_union minus M_reach_union (query effect holding the merged pool fixed)",
+    "secondary_k10_reported_only": "the same arms recomputed at k=10, published for transparency only"
+  },
+  "hypotheses": {
+    "H0_non_vacuity": "at least one frozen known-counter id is present in at least one merged pool; otherwise the benchmark is NOT_MEASURED_VACUOUS and never a pass",
+    "H1_merge_preserves_counter_reach": "on EVERY question, departed_from_counter_only is empty, i.e. C_reach_union is a subset of M_reach_union. Falsified if any question loses a counter authority that the dedicated counter channel reached under the shipped reranker.",
+    "H2_merged_adds_net_over_baseline": "on at least one question, added_over_baseline is non-empty, i.e. the product-facing merged composition reaches a known counter authority the baseline-only channel does not. Falsified if empty on every question (the explicit counter pass adds no known contrary/limiting authority in the served composition)."
+  },
+  "verdict_rule_frozen": {
+    "precedence": [
+      {
+        "verdict": "NOT_MEASURED_VACUOUS",
+        "exit_code": 2,
+        "condition": "H0 fails, or any blocking control fails, or the named anchor cell does not contain ge_gerichte_CAPH_107_2004"
+      },
+      {
+        "verdict": "MERGED_BUNDLE_BURIES_COUNTER_AUTHORITY",
+        "exit_code": 1,
+        "condition": "H0 holds and H1 is falsified (the product-facing merged composition loses a known counter authority that the dedicated counter channel reached alone)"
+      },
+      {
+        "verdict": "COUNTER_CHANNEL_ADDS_NOTHING_AFTER_MERGE",
+        "exit_code": 1,
+        "condition": "H0 and H1 hold and H2 is falsified (the merged composition adds no known counter authority over the baseline-only channel on any question)"
+      },
+      {
+        "verdict": "MERGED_BUNDLE_PRESERVES_COUNTER_AUTHORITY_AND_ADDS_NET_REACH",
+        "exit_code": 0,
+        "condition": "H0, H1 and H2 all hold (valid benchmark; the merged composition keeps every counter-only reach on every question and adds known counter authority on >=1 question)"
+      }
+    ],
+    "never_a_pass": "exit 2 (NOT_MEASURED_VACUOUS / ENVIRONMENT_ERROR) is never a pass"
+  },
+  "controls_frozen": {
+    "C1_frozen_spec_digest": "frozen.load_frozen() accepts the spec and on-disk sha == pre-execution pin",
+    "C2_cache_raw_sha_rehash": "all 24 cells status 200, from_cache, cache body re-hash == recorded raw sha, rows aligned",
+    "C3_non_vacuity_merged_pool": "H0 holds (>=1 known-counter id present in a merged pool)",
+    "C4_determinism": "two offline replays give identical decision_id lists; two shipped-reranker executions on every arm give identical id orders",
+    "C5_source_validity_blocking": "accepted gates.source_rows_valid passes for all four questions",
+    "C6_offline_no_network": "every cell served from cache; network_calls=0",
+    "C7_pins_before_after": "hypothesis and spec sha unchanged before/after; product mount head recorded before/after and unchanged",
+    "C8_duplicates_reported_only": "accepted gates.unique_ids reported-only (known frozen-cache duplicate cores; both channels and the merged pool carry them)",
+    "C9_metric_liveness": "empty order reaches 0 in every arm; present-first oracle order reaches every present known-counter id (union) per arm",
+    "C10_named_anchor_presence": "the named cell counter:petty-theft-dismissal:fr contains ge_gerichte_CAPH_107_2004 (present at any rank). This only anchors environment consistency; the observed input/product ranks are reported, never gated, so a future FIX of that loss is not misreported as an invalid run",
+    "C11_merged_construction_validity": "for every question+language the merged rows are exactly the baseline rows (in order) followed by the counter-only rows deduped on exact decision_id; |merged| = |baseline| + |counter| - |intersection|; raw_docs are 1:1 with rows and every row has a non-empty decision_id"
+  },
+  "claim_ceiling": "Read-only measurements on the frozen 4-question/24-cell cached OpenCaseLaw population at k=20. It measures whether the shipped product reranker, applied to the frozen baseline pool with the frozen counter-intent candidates merged in (and reranked against the user's natural-language question), preserves the frozen known contrary/limiting authority that the dedicated counter channel reached alone and adds any over the baseline-only channel. The merged pool is a frozen offline proxy for the live product's multi-channel union, NOT the live union itself. It does NOT measure absolute retrieval quality, absolute recall, the live/adversarial product implementation, answer correctness, label soundness, jurist utility, serving readiness, cluster/visual utility, or any live network property (network_calls=0). It edits no frozen bar, rubric, threshold, predicate, tokeniser, stoplist or verdict contract, and issues no serve verdict.",
+  "posture": {
+    "human_gate_ready": false,
+    "machine_gate_ready": false,
+    "packet_admitted": false,
+    "owner_decision_required": false,
+    "no_174k_benchmark": true,
+    "network_calls": 0,
+    "accepted_as_evidence_before_audit": false
+  },
+  "not_in_scope": [
+    "no universal-174k benchmark, geometry, citation-heritage, HNSW or cross-lingual-alignment rerun",
+    "no live OpenCaseLaw fetch",
+    "no change to the frozen spec, GT ids, k, accepted tests or any prior result",
+    "no serve verdict, packet admission, human gate or owner decision",
+    "no product code edit",
+    "no re-run of the shipped-reranker retention bench, its loss attribution, the counter reach bench or the counter-channel-value bench"
+  ]
+}

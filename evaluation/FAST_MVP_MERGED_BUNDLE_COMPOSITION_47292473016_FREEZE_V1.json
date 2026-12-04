@@ -1,0 +1,142 @@
+{
+  "schema": "lex-evaluation-fast-mvp-merged-bundle-composition-freeze/1",
+  "lane": "evaluation",
+  "run_id": "47292473016",
+  "direction_version": 68,
+  "frozen_at_utc": "2026-12-04T08:10:00Z",
+  "frozen_before_execution": true,
+  "purpose": "Pin the hypothesis, instrument, population, metric, controls and verdict rule of the FAST-MVP merged-bundle composition benchmark BEFORE any claim-bearing execution over the 24 cached cells.",
+  "question": "When the frozen counter-intent candidates are merged into the frozen baseline pool and the SHIPPED product reranker is applied once against the user's natural-language question, does the merged composition (M) still reach every frozen known contrary/limiting authority that the dedicated counter channel reached alone (C), and does it add any over the baseline-only channel (B)?",
+  "hypothesis": {
+    "path": "evaluation/FAST_MVP_MERGED_BUNDLE_COMPOSITION_47292473016_HYPOTHESIS_V1.json",
+    "sha256": "582598572a8180b3511ce3a54ad8b1ef8be11eac19034686ac732f8f8a2da980"
+  },
+  "hypothesis_sha256": "582598572a8180b3511ce3a54ad8b1ef8be11eac19034686ac732f8f8a2da980",
+  "instrument": {
+    "path": "evaluation/fast_mvp_merged_bundle_composition_benchmark.py",
+    "sha256": "0c5bcf23a67aada1444da4d3c36a55aaf89697ca31ee5a3a9d94db8a551940e4",
+    "entry_point": "python -m evaluation.fast_mvp_merged_bundle_composition_benchmark --run-id 47292473016 --out results/evaluation/fast_mvp_merged_bundle_composition_benchmark/47292473016.json"
+  },
+  "instrument_sha256": "0c5bcf23a67aada1444da4d3c36a55aaf89697ca31ee5a3a9d94db8a551940e4",
+  "contract_tests": {
+    "path": "tests/evaluation/test_fast_mvp_merged_bundle_composition_benchmark.py",
+    "sha256": "ae4ea4e708dbb6dbcfc3d040b7f9d895b9e3c1b4be614831d006b07e4fbc00e6"
+  },
+  "frozen_spec": {
+    "path": "evaluation/retrieval_gate/frozen_retrieval_benchmark.json",
+    "sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72"
+  },
+  "cache": {
+    "path": "results/evaluation/retrieval_benchmark/cache",
+    "n_files": 24,
+    "manifest_sha256": "8e17b95234c86f25420a473740c8242ff712415aa14908164d2d25a9709f0047",
+    "manifest_rule": "sha256 over sorted relative path + 0x00 + file bytes + 0x00 for each of the 24 cache files"
+  },
+  "population": {
+    "questions": [
+      "rent-default",
+      "corporate-criminal-liability",
+      "business-judgment-rule",
+      "petty-theft-dismissal"
+    ],
+    "cells": "4 questions x baseline|counter x fr|de|it = 24",
+    "ground_truth": "frozen spec known_counter_ids (28 total) applied identically to every arm; label soundness not re-verified",
+    "k_primary": 20,
+    "k_secondary_reported_only": 10
+  },
+  "merged_pool_construction_frozen": {
+    "rows": "baseline cell rows in baseline return order, then every counter cell row whose exact decision_id is not already present, in counter return order",
+    "dedupe_key": "exact decision_id string",
+    "product_arm_query": "baseline (user natural-language) query -> arm M",
+    "diagnostic_arm_query": "counter-intent query -> arm Mx, reported only",
+    "offline_proxy_disclosure": "the merged pool is a frozen offline proxy for the live product's multi-channel union, not the live union itself"
+  },
+  "metric": {
+    "k_primary": 20,
+    "k_secondary_reported_only": 10,
+    "arm_B_baseline_product": "baseline cell rows, shipped reranker, user query",
+    "arm_C_counter_product": "counter cell rows, shipped reranker, counter query",
+    "arm_M_merged_product_user_query": "merged pool, shipped reranker, user query (verdict basis)",
+    "arm_Mx_merged_counter_query_reported_only": "merged pool, shipped reranker, counter query (diagnostic only)",
+    "reach_union": "per question, union over fr/de/it of an arm's reached known-counter ids",
+    "departed_from_counter_only": "C_reach_union minus M_reach_union (H1 falsifier)",
+    "added_over_baseline": "M_reach_union minus B_reach_union (H2 witness)",
+    "diagnostic_pool_merge_loss_reported_only": "C minus Mx",
+    "diagnostic_user_query_loss_reported_only": "Mx minus M",
+    "named_anchor": "counter:petty-theft-dismissal:fr / ge_gerichte_CAPH_107_2004 presence; ranks reported, never gated"
+  },
+  "hypotheses": {
+    "H0_non_vacuity": "at least one frozen known-counter id present in at least one merged pool",
+    "H1_merge_preserves_counter_reach": "on every question departed_from_counter_only is empty (C union subset of M union)",
+    "H2_merged_adds_net_over_baseline": "on at least one question added_over_baseline is non-empty"
+  },
+  "verdict_rule_frozen": [
+    "NOT_MEASURED_VACUOUS (2) if H0 fails, any blocking control fails, or the named anchor id is absent from the anchor cell",
+    "MERGED_BUNDLE_BURIES_COUNTER_AUTHORITY (1) if H1 is falsified",
+    "COUNTER_CHANNEL_ADDS_NOTHING_AFTER_MERGE (1) if H1 holds and H2 is falsified",
+    "MERGED_BUNDLE_PRESERVES_COUNTER_AUTHORITY_AND_ADDS_NET_REACH (0) otherwise"
+  ],
+  "controls_frozen": {
+    "C1_frozen_spec_digest": "frozen.load_frozen() accepts the spec and on-disk sha == pre-execution pin",
+    "C2_cache_raw_sha_rehash": "all 24 cells status 200, from_cache, cache body re-hash == recorded raw sha, rows aligned",
+    "C3_non_vacuity_merged_pool": "H0 holds",
+    "C4_determinism": "two offline replays give identical decision_id lists; two shipped-reranker executions on every arm give identical id orders",
+    "C5_source_validity_blocking": "accepted gates.source_rows_valid passes for all four questions",
+    "C6_offline_no_network": "every cell served from cache; network_calls=0",
+    "C7_pins_before_after": "hypothesis and spec sha unchanged before/after; product mount head recorded before/after and unchanged",
+    "C8_duplicates_reported_only": "accepted gates.unique_ids reported-only",
+    "C9_metric_liveness": "empty order reaches 0; present-first oracle reaches every present known-counter id per arm",
+    "C10_named_anchor_presence": "counter:petty-theft-dismissal:fr contains ge_gerichte_CAPH_107_2004; ranks reported, never gated",
+    "C11_merged_construction_validity": "merged rows = baseline rows in order + counter-only rows on exact decision_id; |merged| = |baseline| + |counter| - |intersection|; raw_docs 1:1; ids unique and non-empty"
+  },
+  "product_mount": {
+    "path": "/tmp/lex_accepted/product",
+    "head_at_freeze": "7be4480ed3ca623b77ea082404ca3b5b7ac5ee83",
+    "head_provenance": "accept product cycle 40284658455 (gate PASS + accept commit; both halves of requirement 4)",
+    "shipped_product_arm": "product.query.relevance.rerank_product_bundle",
+    "shipped_arm_module_defaults": true,
+    "head_unchanged_since_prior_cycle": true
+  },
+  "prior_context_cited_not_rerun": {
+    "counter_reach_input_order": {
+      "path": "results/evaluation/fast_mvp_counter_reach_benchmark/47238138383.json",
+      "verdict": "COUNTER_PASS_ADDS_INCREMENTAL_REACH_NO_RERANKER_LOSS",
+      "note": "PENDING independent audit; cited as context only"
+    },
+    "shipped_reranker_retention": {
+      "path": "results/evaluation/fast_mvp_shipping_reranker_recall_benchmark/47065210832.json",
+      "verdict": "PRODUCT_FALSIFIED_RECALL_LOSS",
+      "note": "PENDING independent audit; cited so this cycle does not re-derive the named CAPH loss"
+    },
+    "loss_attribution": {
+      "path": "results/evaluation/fast_mvp_ca_loss_attribution_benchmark/47068475839.json",
+      "verdict": "H1_FALSIFIED_LOCAL_ORDERING",
+      "note": "PENDING independent audit; cited as context only"
+    },
+    "counter_channel_value": {
+      "path": "results/evaluation/fast_mvp_counter_channel_value_benchmark/47280734286.json",
+      "verdict": "COUNTER_CHANNEL_ADDS_NET_REACH_AFTER_SHIPPED_RERANK",
+      "note": "PENDING independent audit; this cycle is the merged-bundle composition it named as the next unmeasured FAST-MVP step"
+    }
+  },
+  "no_new_thresholds": true,
+  "no_frozen_edits": true,
+  "no_universal_174k_benchmarks": true,
+  "network_calls": 0,
+  "claim_ceiling": "Read-only per-question/per-arm reach measurement on the frozen 24-cell cache at k=20 under the input and shipped-product orders, plus a reported-only mechanism decomposition; no absolute recall, live, serve, packet, label-soundness, jurist-utility, cluster or human-gate claim.",
+  "not_in_scope": [
+    "no universal-174k benchmark or geometry rerun",
+    "no live OpenCaseLaw fetch",
+    "no change to the frozen spec, GT ids, k, accepted tests or prior results",
+    "no serve verdict, packet admission, human gate or owner decision",
+    "no product code edit",
+    "no re-run of the shipped-reranker retention bench, its loss attribution, the counter reach bench or the counter-channel-value bench"
+  ],
+  "tests": [
+    "tests/evaluation/test_fast_mvp_merged_bundle_composition_benchmark.py",
+    "tests/evaluation/test_retrieval_benchmark.py",
+    "tests/evaluation/test_fast_mvp_retrieval_recall_benchmark.py",
+    "tests/evaluation/test_fast_mvp_shipping_reranker_recall_benchmark.py",
+    "tests/evaluation/test_fast_mvp_counter_channel_value_benchmark.py"
+  ]
+}
