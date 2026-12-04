@@ -83,6 +83,8 @@ HYPOTHESIS_RELPATH = (
 HYPOTHESIS_SHA256 = (
     "2a96593cf91ce53dd8b9bd6f5277bed303fd5dcd79ccd190d2439bcb6c180f39")
 FREEZE_RELPATH = (
+    "evaluation/FAST_MVP_COUNTER_PRESERVING_REMEDY_47323519861_FREEZE_V1_1.json")
+FREEZE_V1_RELPATH = (
     "evaluation/FAST_MVP_COUNTER_PRESERVING_REMEDY_47323519861_FREEZE_V1.json")
 SPEC_RELPATH = "evaluation/retrieval_gate/frozen_retrieval_benchmark.json"
 SPEC_SHA256 = "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72"
@@ -165,6 +167,27 @@ def reached_from_ids(gt_ids: list[str], ids: list[str], k: int = K_PRIMARY) -> s
         if gt is not None:
             reached.add(gt)
     return reached
+
+
+def ids_to_pool_order(ids: list[str], rows: list[dict]) -> list[int]:
+    """Map an ordered id list to the first pool row index for each exact id.
+
+    Used so every arm is scored through the SAME accepted ``reach_and_present``
+    helper (row-core presence index) as the committed 47292473016 record.
+    """
+    first: dict[str, int] = {}
+    for i, row in enumerate(rows):
+        did = str(row.get("decision_id") or "")
+        if did and did not in first:
+            first[did] = i
+    out: list[int] = []
+    seen: set[int] = set()
+    for did in ids:
+        idx = first.get(str(did or ""))
+        if idx is not None and idx not in seen:
+            out.append(idx)
+            seen.add(idx)
+    return out
 
 
 def _gate(name: str, passed: bool | None, detail: str, **measured: Any) -> dict:
@@ -351,6 +374,7 @@ def run(run_id: str, out: Path | None, mount_arg: str | None,
     remedy_frontier: list[dict] = []
     anchor_records: list[dict] = []
     c12_bad: list[str] = []
+    exact_id_divergences: list[dict] = []
 
     for slug in frozen.SLUG_ORDER:
         question = questions[slug]
@@ -387,12 +411,23 @@ def run(run_id: str, out: Path | None, mount_arg: str | None,
                 reranker_deterministic
                 and b_ids == b_ids2 and c_ids == c_ids2 and m_ids == m_ids2)
 
-            b_counter = reached_from_ids(counter_ids, b_ids, K_PRIMARY)
-            b_relevant = reached_from_ids(relevant_ids, b_ids, K_PRIMARY)
-            c_counter = reached_from_ids(counter_ids, c_ids, K_PRIMARY)
-            c_relevant = reached_from_ids(relevant_ids, c_ids, K_PRIMARY)
-            m_counter = reached_from_ids(counter_ids, m_ids, K_PRIMARY)
-            m_relevant = reached_from_ids(relevant_ids, m_ids, K_PRIMARY)
+            # Score every arm through the SAME accepted reach_and_present
+            # helper as the committed 47292473016 record (row-core presence
+            # index), so C11 reproduction is exact and the remedy comparison is
+            # apples-to-apples.  The exact-id re-implementation is retained for
+            # a REPORTED-ONLY divergence diagnostic only.
+            b_counter, _ = reach_and_present(counter_ids, bcell["rows"],
+                                             b_order, K_PRIMARY)
+            b_relevant, _ = reach_and_present(relevant_ids, bcell["rows"],
+                                              b_order, K_PRIMARY)
+            c_counter, _ = reach_and_present(counter_ids, ccell["rows"],
+                                             c_order, K_PRIMARY)
+            c_relevant, _ = reach_and_present(relevant_ids, ccell["rows"],
+                                              c_order, K_PRIMARY)
+            m_counter, _ = reach_and_present(counter_ids, mcell["rows"],
+                                             m_order, K_PRIMARY)
+            m_relevant, _ = reach_and_present(relevant_ids, mcell["rows"],
+                                              m_order, K_PRIMARY)
             acc["B_counter"].append(b_counter)
             acc["B_relevant"].append(b_relevant)
             acc["C_counter"].append(c_counter)
@@ -402,6 +437,22 @@ def run(run_id: str, out: Path | None, mount_arg: str | None,
             any_present = any_present or bool(
                 b_counter or b_relevant or c_counter or c_relevant
                 or m_counter or m_relevant)
+
+            # REPORTED-ONLY: the exact-id helper can differ from the accepted
+            # row-core helper on an id-normalisation edge (e.g. a frozen GT id
+            # whose row_cores omit the frozen alnum core).  The primary metric
+            # stays the accepted helper; this records any divergence so the
+            # claim can never silently depend on it.
+            for label, ids, accepted in (
+                    ("B", b_ids, b_counter), ("C", c_ids, c_counter),
+                    ("M", m_ids, m_counter)):
+                exact = reached_from_ids(counter_ids, ids, K_PRIMARY)
+                if exact != accepted:
+                    exact_id_divergences.append({
+                        "slug": slug, "language": lang, "arm": label,
+                        "exact_only": sorted(exact - accepted),
+                        "accepted_only": sorted(accepted - exact),
+                    })
 
             # present ids (for non-vacuity/report only) from the merged pool
             _mr, m_present = reach_and_present(
@@ -422,8 +473,11 @@ def run(run_id: str, out: Path | None, mount_arg: str | None,
                             or any(not x for x in r_ids)
                             or any(x not in merged_id_set for x in r_ids)):
                         c12_bad.append(f"{fam}:{q}:{slug}:{lang}")
-                    r_counter = reached_from_ids(counter_ids, r_ids, K_PRIMARY)
-                    r_relevant = reached_from_ids(relevant_ids, r_ids, K_PRIMARY)
+                    r_order = ids_to_pool_order(r_ids, mcell["rows"])
+                    r_counter, _ = reach_and_present(
+                        counter_ids, mcell["rows"], r_order, K_PRIMARY)
+                    r_relevant, _ = reach_and_present(
+                        relevant_ids, mcell["rows"], r_order, K_PRIMARY)
                     remedy_acc[(fam, q)]["counter"].append(r_counter)
                     remedy_acc[(fam, q)]["relevant"].append(r_relevant)
                     lang_remedies[f"{fam}_q{q}"] = {
@@ -433,17 +487,20 @@ def run(run_id: str, out: Path | None, mount_arg: str | None,
                     }
 
             # anchor (environment consistency only)
-            if bkey == ANCHOR_CELL:
-                for arm, ids, order in (
-                        ("B", b_ids, b_order), ("C", c_ids, c_order),
-                        ("M", m_ids, m_order)):
+            if ckey == ANCHOR_CELL:
+                for arm, cell, order, reranked_ids in (
+                        ("B", bcell, b_order, b_ids),
+                        ("C", ccell, c_order, c_ids),
+                        ("M", mcell, m_order, m_ids)):
+                    full = list(range(len(cell["rows"])))
+                    present, _ = reach_and_present(
+                        [ANCHOR_ID], cell["rows"], full, len(full) + 1)
                     anchor_records.append({
                         "arm": arm,
                         "cell": ANCHOR_CELL,
                         "id": ANCHOR_ID,
-                        "present": frozen.alnum_core(ANCHOR_ID) in {
-                            frozen.alnum_core(x) for x in ids},
-                        "product_rank": _rank_in_ids(ANCHOR_ID, ids),
+                        "present": bool(present),
+                        "product_rank": _rank_in_ids(ANCHOR_ID, reranked_ids),
                     })
 
             per_lang[lang] = {
@@ -525,6 +582,7 @@ def run(run_id: str, out: Path | None, mount_arg: str | None,
     record["cells"] = cell_records
     record["questions"] = question_records
     record["remedy_frontier"] = remedy_frontier
+    record["exact_id_reach_divergence_reported_only"] = exact_id_divergences
 
     # ---- controls ------------------------------------------------------ #
     record["controls"].append(c1)
