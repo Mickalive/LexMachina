@@ -279,3 +279,90 @@ No key or ref is removed; `accepted_run_id` stays `40258497460`;
 **State-integrity gate.** `evaluation/state_integrity_gate.py --run-id
 47323519861` is run after the state update and its artifact is recorded in
 `results/evaluation/state_integrity_gate/47323519861.json`.
+
+## 11. Addendum — multilingual / provenance suite reuse (dispatch REUSE-FIRST)
+
+The dispatch for this run instructed "reuse existing multilingual/provenance
+tests". Section 10's five FAST-MVP suites are the retrieval/counter-authority
+half; this addendum executes the lane's already-committed multilingual,
+provenance and boilerplate suites **unchanged** and records the outcome as an
+additive artifact. Nothing is re-run that those suites do not themselves run,
+no test/freeze/bar/threshold is edited, and the section-10 artifact
+(`47323519861_reused_tests.json`, 52/52) is left exactly as committed.
+
+Runner: `evaluation/run_reused_multiling_prov_tests_47323519861.py`
+→ `results/evaluation/orchestration/47323519861_reused_tests_multiling_prov.json`
+
+| suite | executed | passed | failed |
+|---|---:|---:|---:|
+| `test_stand_ready_multilingual_probe.py` | 16 | 16 | 0 |
+| `test_counter_channel_language_reach.py` | 18 | 18 | 0 |
+| `test_disclosure_provenance_crosscheck.py` | 24 | 24 | 0 |
+| `test_mount_provenance_gate.py` | 13 | 12 | **1** |
+| `test_boilerplate_resistance_real.py` | 1 | 1 | 0 |
+| **total** | **72** | **71** | **1** |
+
+**The one failure is recorded as expected-pre-existing, not hidden and not
+claimed as a regression of this run.**
+`test_check_provenance_on_the_committed_tree_does_not_re_derive` asserts
+`n_do_not_re_derive == len(PROVENANCE_SOURCES) == 4`; the measured value is
+`3`, because the `state/evaluation.json` pointer
+`mapping_free_recall_falsifier.product_mount_head` is **ABSENT** — the key does
+not exist — both before (`HEAD~1`) and after this run's commit, and this run's
+commit touched **none** of the four `PROVENANCE_SOURCES` files
+(`git show --stat HEAD` lists only the nine run-47323519861 paths). Three
+sources record `577efeb8…` against live mount head `7be4480e…` (mismatch) and
+one is absent, so `3 != 4` holds independently of anything this lane did. The
+test file itself is unchanged since run `39231573047`.
+
+**Clobber control (F-3B append-only).**
+`test_disclosure_provenance_crosscheck.py::TestMountEndToEnd::
+test_full_run_reproduces_the_committed_record` writes its live re-exec output
+over `results/evaluation/disclosure_provenance_crosscheck/
+test_local_reexec.json` as a side effect (run `39516448683`'s record). The
+runner therefore re-homes that output under **this** run id at
+`results/evaluation/disclosure_provenance_crosscheck/
+47323519861_local_reexec.json` and immediately restores the historical file to
+its committed bytes, proving `restored_sha256 ==
+committed_bytes_sha256 ==
+07dff4162f79cd9afd6fe298d12fb430b96e2656ec438a14baf5c9024fbd3ca0`. The
+re-homed re-exec reproduces the committed record: verdict
+`VERDICT_DISCLOSURE_PROVENANCE_VERIFIED_ZERO_DIVERGENCE`, `exit_code 0`,
+`n_divergent 0`.
+
+**State / gates after the addendum.**
+`evaluation/state_update_47323519861_addendum.py` (idempotent, additive-only;
+each ref is indexed only once its file exists so every `evidence_ref`
+resolves) indexes this addendum's five paths in both state files —
+`evidence_refs_n` `335 → 340` (root) and `242 → 247` (lane): the runner
+script, the addendum script, the suite-reuse artifact, the re-homed re-exec
+and the post-addendum gate. It adds the
+`reused_tests_multiling_prov_47323519861` block. No key, ref, flag or
+`next_recommendation` text is removed or changed; `accepted_run_id` stays
+`40258497460` and every posture flag stays `false`. The state-integrity gate
+is written to the **new** append-only artifact
+`results/evaluation/state_integrity_gate/47323519861_post_addendum.json`
+(the original `47323519861.json` is not touched), generated after the final
+indexing so its recorded counts match the committed state: `ALL_CHECKS_PASS`,
+11/11 checks, `failed_checks=[]`, root `340/340`, lane `247/247`.
+
+**Ordered work is unchanged by this addendum:** item (1) discharged; item (2)
+still `NOT_YET_DISCRIMINATING` (product head still `7be4480e` =
+`origin/lab/product` tip, frozen family still 14/15); item (3) standing
+falsification kept and not re-run; item (4) not quoted here, so not re-derived;
+item (5) honoured — no frozen bench, D2 profile or bypass diagnosis was
+re-derived, and no universal-174k benchmark was run. Claim ceiling unchanged.
+
+```bash
+# addendum reproduction (offline; these suites make no network call)
+PYTHONPATH=$PWD:/tmp/lex_accepted/product \
+  python evaluation/run_reused_multiling_prov_tests_47323519861.py
+# -> results/evaluation/orchestration/47323519861_reused_tests_multiling_prov.json
+#    totals: executed 72, passed 71, failed 1 (expected pre-existing)
+
+python evaluation/state_update_47323519861_addendum.py     # idempotent
+PYTHONPATH=$PWD:/tmp/lex_accepted/product python evaluation/state_integrity_gate.py \
+  --run-id 47323519861 \
+  --out results/evaluation/state_integrity_gate/47323519861_post_addendum.json
+# -> ALL_CHECKS_PASS, 11/11, failed_checks=[]
+```
