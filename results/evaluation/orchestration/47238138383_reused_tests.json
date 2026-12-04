@@ -1,0 +1,64 @@
+{
+  "schema": "lex-evaluation-reused-tests/1",
+  "run_id": "47238138383",
+  "lane": "evaluation",
+  "purpose": "Reuse the accepted multilingual/provenance baseline and the FAST-MVP contract suites, and add one new contract suite for the counter-reach instrument; no accepted or frozen test was edited.",
+  "command": "PYTHONPATH=/tmp/lex_accepted/product python -m pytest -q --tb=no <file>",
+  "environment": {
+    "python": "3.14.4",
+    "pytest": "9.2.0",
+    "numpy": "2.5.5",
+    "sklearn": "1.9.1"
+  },
+  "files": {
+    "tests/evaluation/test_retrieval_benchmark.py": {
+      "returncode": 0,
+      "passed": 38,
+      "summary": "38 passed in 9.91s",
+      "sha256": "558e1f1b7143e09e704891d5e0d7401a9b688e8d9c3d4b389dc4229972dc47be",
+      "role": "accepted multilingual/provenance baseline (reused, never edited)"
+    },
+    "tests/evaluation/test_fast_mvp_shipping_reranker_recall_benchmark.py": {
+      "returncode": 0,
+      "passed": 7,
+      "summary": "7 passed in 0.04s",
+      "sha256": "69e1842316dee72b0d58cc2c331e72784562d28b03eb1a534d1ce93cd00605ee",
+      "role": "shipped-reranker recall instrument contract (prior cycle)"
+    },
+    "tests/evaluation/test_fast_mvp_ca_loss_attribution_benchmark.py": {
+      "returncode": 0,
+      "passed": 8,
+      "summary": "8 passed in 0.03s",
+      "sha256": "f42d64847e323a875c12867e3774f400108109b5f16a0b6668e0c40182a1e96b",
+      "role": "loss-attribution instrument contract (prior cycle, PENDING audit)"
+    },
+    "tests/evaluation/test_fast_mvp_retrieval_recall_benchmark.py": {
+      "returncode": 0,
+      "passed": 7,
+      "summary": "7 passed in 0.04s",
+      "sha256": "e16a14cbcb888a30d8dcac3c9814b8bd84be4a4b624929e45cadcdd2fba5a941",
+      "role": "replay/presence/rank helper contract (reused by import)"
+    },
+    "tests/evaluation/test_fast_mvp_counter_reach_benchmark.py": {
+      "returncode": 0,
+      "passed": 13,
+      "summary": "13 passed in 0.03s",
+      "sha256": "3fb7cffcbd9eda33d6ebe67308734f8db69e363b806c9faf0f9aade03ff9f553",
+      "role": "NEW contract suite: frozen metric/verdict precedence + freeze-first provenance"
+    }
+  },
+  "totals": {
+    "passed": 73,
+    "failed": 0,
+    "files": 5
+  },
+  "combined_run": "PYTHONPATH=/tmp/lex_accepted/product python -m pytest <all five files> -q -> 73 passed in 10.04s",
+  "note": "All suites ran on the frozen tree against the accepted product mount /tmp/lex_accepted/product; no network, no live retrieval, no 174k benchmark.",
+  "state_integrity_gate": {
+    "command": "PYTHONPATH=/tmp/lex_accepted/product python -m evaluation.state_integrity_gate",
+    "verdict": "ALL_CHECKS_PASS",
+    "n_checks": 11,
+    "n_failed": 0,
+    "failed_checks": []
+  }
+}
