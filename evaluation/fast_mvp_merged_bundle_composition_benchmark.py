@@ -96,6 +96,8 @@ HYPOTHESIS_RELPATH = (
 HYPOTHESIS_SHA256 = (
     "582598572a8180b3511ce3a54ad8b1ef8be11eac19034686ac732f8f8a2da980")
 FREEZE_RELPATH = (
+    "evaluation/FAST_MVP_MERGED_BUNDLE_COMPOSITION_47292473016_FREEZE_V1_1.json")
+FREEZE_V1_RELPATH = (
     "evaluation/FAST_MVP_MERGED_BUNDLE_COMPOSITION_47292473016_FREEZE_V1.json")
 SPEC_RELPATH = "evaluation/retrieval_gate/frozen_retrieval_benchmark.json"
 SPEC_SHA256 = "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72"
@@ -258,6 +260,7 @@ def _arm_reach(counter_ids: list[str], cell: dict, rerank, *,
         "present": sorted(present),
         "input_reached": sorted(in_reach),
         "product_reached": sorted(prod_reach),
+        "product_order": p_order,
         "product_id_order": p_ids,
         "product_rerank_method": prov.get("method"),
         "product_rerank_remote_head_recall": prov.get("remote_head_recall"),
@@ -535,7 +538,7 @@ def run(run_id: str, out: Path | None, mount_arg: str | None,
                                             input_order(cell), ANCHOR_ID),
                         "product_rank": _rank(
                             counter_ids, cell["rows"],
-                            out["product_id_order"], ANCHOR_ID),
+                            out["product_order"], ANCHOR_ID),
                     })
             per_lang[lang] = lang_out
 

@@ -1,0 +1,87 @@
+{
+  "schema": "lex-evaluation-reused-tests/1",
+  "run_id": "47292473016",
+  "lane": "evaluation",
+  "interpreter": "/usr/bin/python3 (Python 3.14.4; numpy 2.5.5; sklearn 1.9.1; pytest 9.2.0)",
+  "note": "Dependencies (numpy/scikit-learn/pytest) were provisioned from the package index before execution; the benchmark itself made network_calls=0 and no retrieval/model network call. Plain pytest, no shim.",
+  "commands": [
+    "PYTHONPATH=$PWD:/tmp/lex_accepted/product python -m pytest -q tests/evaluation/test_fast_mvp_merged_bundle_composition_benchmark.py",
+    "PYTHONPATH=$PWD:/tmp/lex_accepted/product python -m pytest -q tests/evaluation/test_fast_mvp_retrieval_recall_benchmark.py",
+    "PYTHONPATH=$PWD:/tmp/lex_accepted/product python -m pytest -q tests/evaluation/test_fast_mvp_shipping_reranker_recall_benchmark.py",
+    "PYTHONPATH=$PWD:/tmp/lex_accepted/product python -m pytest -q tests/evaluation/test_fast_mvp_counter_channel_value_benchmark.py",
+    "PYTHONPATH=$PWD:/tmp/lex_accepted/product python -m pytest -q tests/evaluation/test_retrieval_benchmark.py"
+  ],
+  "suites": [
+    {
+      "test_file": "tests/evaluation/test_fast_mvp_merged_bundle_composition_benchmark.py",
+      "sha256": "ae4ea4e708dbb6dbcfc3d040b7f9d895b9e3c1b4be614831d006b07e4fbc00e6",
+      "executed": 16,
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "test_file": "tests/evaluation/test_fast_mvp_retrieval_recall_benchmark.py",
+      "sha256": "e16a14cbcb888a30d8dcac3c9814b8bd84be4a4b624929e45cadcdd2fba5a941",
+      "executed": 7,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "test_file": "tests/evaluation/test_fast_mvp_shipping_reranker_recall_benchmark.py",
+      "sha256": "69e1842316dee72b0d58cc2c331e72784562d28b03eb1a534d1ce93cd00605ee",
+      "executed": 7,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "test_file": "tests/evaluation/test_fast_mvp_counter_channel_value_benchmark.py",
+      "sha256": "e46a03cfa46c104214d6b7d30a202e26dfe980140f350ca956ebc4e583681be4",
+      "executed": 13,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "test_file": "tests/evaluation/test_retrieval_benchmark.py",
+      "sha256": "558e1f1b7143e09e704891d5e0d7401a9b688e8d9c3d4b389dc4229972dc47be",
+      "executed": 38,
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "totals": {
+    "executed": 81,
+    "passed": 81,
+    "failed": 0,
+    "skipped": 0
+  },
+  "no_universal_174k_benchmarks": true,
+  "network_calls_benchmark": 0,
+  "broader_lane_suite": {
+    "command": "PYTHONPATH=$PWD:/tmp/lex_accepted/product python -m pytest -q tests/evaluation/test_fast_mvp_merged_bundle_composition_benchmark.py tests/evaluation/test_state_integrity_gate.py tests/evaluation/test_nested_evidence_refs_guard.py tests/evaluation/test_disclosure_provenance_crosscheck.py tests/evaluation/test_state_preservation_guard.py tests/evaluation/test_retrieval_benchmark.py",
+    "executed": 100,
+    "passed": 99,
+    "failed": 1,
+    "skipped": 0,
+    "failed_tests": [
+      {
+        "classname": "tests.evaluation.test_state_preservation_guard",
+        "name": "test_root_and_lane_state_carry_the_same_run_identity"
+      }
+    ],
+    "pre_existing_failure_provenance": {
+      "test": "tests/evaluation/test_state_preservation_guard.py::test_root_and_lane_state_carry_the_same_run_identity",
+      "assertion": "root['accepted_run_id'] == 40159747851",
+      "observed_at_HEAD": "accepted_run_id=40258497460",
+      "head_commit": "12a0fae8",
+      "last_modified_commit": "12a0fae8",
+      "explanation": "The test hardcodes the previously accepted run id 40159747851; accepted_run_id had already advanced to 40258497460 at HEAD before this cycle began. Failure is pre-existing and NOT caused by cycle 47292473016, which did not change accepted_run_id. Not silently patched (preservation guard / frozen test).",
+      "is_regression": false
+    },
+    "note": "Recorded for honesty; the primary reused-suite totals above are the five FAST-MVP/multilingual files and are all green."
+  }
+}

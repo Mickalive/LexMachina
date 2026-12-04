@@ -1,0 +1,2659 @@
+{
+  "schema": "lex-evaluation-fast-mvp-merged-bundle-composition-benchmark/1",
+  "run_id": "47292473016",
+  "lane": "evaluation",
+  "direction_version": 68,
+  "generated_at_utc": "2026-12-04T08:03:20Z",
+  "entry_point": "python -m evaluation.fast_mvp_merged_bundle_composition_benchmark",
+  "frozen_hypothesis": "evaluation/FAST_MVP_MERGED_BUNDLE_COMPOSITION_47292473016_HYPOTHESIS_V1.json",
+  "frozen_hypothesis_sha256": "582598572a8180b3511ce3a54ad8b1ef8be11eac19034686ac732f8f8a2da980",
+  "freeze_record": "evaluation/FAST_MVP_MERGED_BUNDLE_COMPOSITION_47292473016_FREEZE_V1_1.json",
+  "frozen_spec": "evaluation/retrieval_gate/frozen_retrieval_benchmark.json",
+  "frozen_spec_sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72",
+  "accepted_test_file": "tests/evaluation/test_retrieval_benchmark.py",
+  "primary_k": 20,
+  "secondary_k_reported_only": 10,
+  "product_arm": "product.query.relevance.rerank_product_bundle",
+  "product_arm_is_shipped_hot_path": true,
+  "merged_pool_is_offline_proxy": true,
+  "no_new_thresholds": true,
+  "no_universal_174k_benchmarks": true,
+  "network_calls": 0,
+  "deterministic_offline_only": true,
+  "human_gate_ready": false,
+  "machine_gate_ready": false,
+  "packet_admitted": false,
+  "owner_decision_required": false,
+  "claim_ceiling": "Read-only measurements on the frozen 4-question/24-cell cached OpenCaseLaw population at k=20. It measures whether the shipped product reranker, applied to the frozen baseline pool with the frozen counter-intent candidates merged in and reranked against the user's natural-language question, preserves the frozen known contrary/limiting authority that the dedicated counter channel reached alone and adds any over the baseline-only channel. The merged pool is a frozen offline proxy for the live product's multi-channel union, NOT the live union itself. It does NOT measure absolute retrieval quality, absolute recall, the live/adversarial product implementation, answer correctness, label soundness, jurist utility, serving readiness, cluster/visual utility, or any live network property (network_calls=0). It edits no frozen bar/rubric/threshold/predicate/verdict contract and issues no serve verdict.",
+  "numeric_environment": {
+    "python": "3.14.4",
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.43",
+    "executable": "/usr/bin/python3",
+    "sklearn": "1.9.1",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1"
+  },
+  "controls": [
+    {
+      "gate": "C1_frozen_spec_digest",
+      "passed": true,
+      "detail": "frozen.load_frozen() accepted the spec and the on-disk sha matches the pre-execution pin",
+      "measured": {
+        "spec_sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72",
+        "expected": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72"
+      }
+    },
+    {
+      "gate": "C2_cache_raw_sha_rehash",
+      "passed": true,
+      "detail": "",
+      "measured": {
+        "n_cells": 24,
+        "offenders": [],
+        "manifest_matches_freeze_pin": true
+      }
+    },
+    {
+      "gate": "C3_non_vacuity_merged_pool",
+      "passed": true,
+      "detail": "",
+      "measured": {
+        "n_known_counter_ids": 28,
+        "n_questions": 4
+      }
+    },
+    {
+      "gate": "C4_determinism",
+      "passed": true,
+      "detail": "",
+      "measured": {
+        "replay_identical": true,
+        "reranker_identical": true
+      }
+    },
+    {
+      "gate": "C5_source_validity_blocking",
+      "passed": true,
+      "detail": "",
+      "measured": {
+        "source_gates": [
+          "source::rows_valid::rent-default",
+          "source::rows_valid::corporate-criminal-liability",
+          "source::rows_valid::business-judgment-rule",
+          "source::rows_valid::petty-theft-dismissal"
+        ],
+        "offenders": []
+      }
+    },
+    {
+      "gate": "C6_offline_no_network",
+      "passed": true,
+      "detail": "",
+      "measured": {
+        "n_cells": 24,
+        "n_from_cache": 24
+      }
+    },
+    {
+      "gate": "C9_metric_liveness",
+      "passed": true,
+      "detail": "",
+      "measured": {
+        "offenders": []
+      }
+    },
+    {
+      "gate": "C10_named_anchor_presence",
+      "passed": true,
+      "detail": "",
+      "measured": {
+        "cell": "counter:petty-theft-dismissal:fr",
+        "id": "ge_gerichte_CAPH_107_2004",
+        "input_rank": 16,
+        "product_rank": 22
+      }
+    },
+    {
+      "gate": "C11_merged_construction_validity",
+      "passed": true,
+      "detail": "",
+      "measured": {
+        "offenders": [],
+        "rule": "baseline rows in order + counter-only rows (exact decision_id) in order; raw_docs 1:1; ids unique and non-empty"
+      }
+    },
+    {
+      "gate": "C8_duplicates_reported_only",
+      "passed": false,
+      "detail": "REPORTED_ONLY: duplicate alnum-core ids are a known property of this frozen cache and affect every arm; they cannot favour an arm in a relative reach claim",
+      "measured": {
+        "duplicate_gates": [
+          {
+            "gate": "duplicate::unique_ids::rent-default",
+            "passed": false,
+            "detail": "duplicate alnum-core ids within query responses: [{'query_key': 'baseline:rent-default:fr', 'core': 'gegerichteacjc15112022', 'ids': ['ge_gerichte_C_6552_2022', 'ge_gerichte_ACJC_1511_2022']}, {'query_key': 'baseline:rent-default:fr', 'core': 'vdgerichtejl13022381', 'ids': ['vd_findinfo_HC___2013___801', 'vd_gerichte_JL13.022381']}, {'query_key': 'baseline:rent-default:fr', 'core': 'vdgerichtejl20001744', 'ids': ['vd_findinfo_HC___2020___449', 'vd_gerichte_JL20.001744']}, {'query_key': 'baseline:rent-default:fr', 'core': 'gegerichteacjc1302020', 'ids': ['ge_gerichte_ACJC_130_2020', 'ge_gerichte_C_11712_2019']}]",
+            "measured": {
+              "n_queries_checked": 6,
+              "examples": [
+                {
+                  "query_key": "baseline:rent-default:fr",
+                  "core": "gegerichteacjc15112022",
+                  "ids": [
+                    "ge_gerichte_C_6552_2022",
+                    "ge_gerichte_ACJC_1511_2022"
+                  ]
+                },
+                {
+                  "query_key": "baseline:rent-default:fr",
+                  "core": "vdgerichtejl13022381",
+                  "ids": [
+                    "vd_findinfo_HC___2013___801",
+                    "vd_gerichte_JL13.022381"
+                  ]
+                },
+                {
+                  "query_key": "baseline:rent-default:fr",
+                  "core": "vdgerichtejl20001744",
+                  "ids": [
+                    "vd_findinfo_HC___2020___449",
+                    "vd_gerichte_JL20.001744"
+                  ]
+                },
+                {
+                  "query_key": "baseline:rent-default:fr",
+                  "core": "gegerichteacjc1302020",
+                  "ids": [
+                    "ge_gerichte_ACJC_130_2020",
+                    "ge_gerichte_C_11712_2019"
+                  ]
+                },
+                {
+                  "query_key": "baseline:rent-default:fr",
+                  "core": "vdgerichtejl16046466",
+                  "ids": [
+                    "vd_gerichte_JL16.046466",
+                    "vd_findinfo_HC___2017___404"
+                  ]
+                },
+                {
+                  "query_key": "baseline:rent-default:fr",
+                  "core": "gegerichteacjc9362018",
+                  "ids": [
+                    "ge_gerichte_C_1932_2018",
+                    "ge_gerichte_ACJC_936_2018"
+                  ]
+                },
+                {
+                  "query_key": "baseline:rent-default:fr",
+                  "core": "vdgerichtejl21037906",
+                  "ids": [
+                    "vd_gerichte_JL21.037906",
+                    "vd_findinfo_HC___2022___116"
+                  ]
+                },
+                {
+                  "query_key": "baseline:rent-default:fr",
+                  "core": "vdgerichtejl13007326",
+                  "ids": [
+                    "vd_findinfo_HC___2013___619",
+                    "vd_gerichte_JL13.007326"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "gate": "duplicate::unique_ids::corporate-criminal-liability",
+            "passed": false,
+            "detail": "duplicate alnum-core ids within query responses: [{'query_key': 'baseline:corporate-criminal-liability:fr', 'core': 'gegerichteacpr742021', 'ids': ['ge_gerichte_P_17078_2019', 'ge_gerichte_ACPR_74_2021']}, {'query_key': 'baseline:corporate-criminal-liability:fr', 'core': 'gegerichteacpr8592021', 'ids': ['ge_gerichte_P_13745_2021', 'ge_gerichte_ACPR_859_2021']}, {'query_key': 'baseline:corporate-criminal-liability:fr', 'core': 'gegerichteatas11762011', 'ids': ['ge_gerichte_A_2619_2010', 'ge_gerichte_ATAS_1176_2011']}, {'query_key': 'baseline:corporate-criminal-liability:fr', 'core': 'gegerichteaarp912024', 'ids': ['ge_gerichte_P_3239_2020', 'ge_gerichte_AARP_91_2024']}]",
+            "measured": {
+              "n_queries_checked": 6,
+              "examples": [
+                {
+                  "query_key": "baseline:corporate-criminal-liability:fr",
+                  "core": "gegerichteacpr742021",
+                  "ids": [
+                    "ge_gerichte_P_17078_2019",
+                    "ge_gerichte_ACPR_74_2021"
+                  ]
+                },
+                {
+                  "query_key": "baseline:corporate-criminal-liability:fr",
+                  "core": "gegerichteacpr8592021",
+                  "ids": [
+                    "ge_gerichte_P_13745_2021",
+                    "ge_gerichte_ACPR_859_2021"
+                  ]
+                },
+                {
+                  "query_key": "baseline:corporate-criminal-liability:fr",
+                  "core": "gegerichteatas11762011",
+                  "ids": [
+                    "ge_gerichte_A_2619_2010",
+                    "ge_gerichte_ATAS_1176_2011"
+                  ]
+                },
+                {
+                  "query_key": "baseline:corporate-criminal-liability:fr",
+                  "core": "gegerichteaarp912024",
+                  "ids": [
+                    "ge_gerichte_P_3239_2020",
+                    "ge_gerichte_AARP_91_2024"
+                  ]
+                },
+                {
+                  "query_key": "baseline:corporate-criminal-liability:fr",
+                  "core": "corteedutinnercsuissen5930108e843909del26aprile2011",
+                  "ids": [
+                    "hudoc_ch_59301_08_8439_09",
+                    "ecthr_chamber_59301_08_8439_09_20110426"
+                  ]
+                },
+                {
+                  "query_key": "baseline:corporate-criminal-liability:fr",
+                  "core": "couredhtinnercsuissen5930108et843909du26avril2011",
+                  "ids": [
+                    "hudoc_ch_59301_08_8439_09",
+                    "ecthr_chamber_59301_08_8439_09_20110426"
+                  ]
+                },
+                {
+                  "query_key": "baseline:corporate-criminal-liability:fr",
+                  "core": "egmrtinnercsuissenr5930108und843909vom26april2011",
+                  "ids": [
+                    "hudoc_ch_59301_08_8439_09",
+                    "ecthr_chamber_59301_08_8439_09_20110426"
+                  ]
+                },
+                {
+                  "query_key": "baseline:corporate-criminal-liability:fr",
+                  "core": "gegerichteatas1342005",
+                  "ids": [
+                    "ge_gerichte_A_1288_1998",
+                    "ge_gerichte_ATAS_134_2005"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "gate": "duplicate::unique_ids::business-judgment-rule",
+            "passed": false,
+            "detail": "duplicate alnum-core ids within query responses: [{'query_key': 'baseline:business-judgment-rule:fr', 'core': 'gegerichteata1842022', 'ids': ['ge_gerichte_ATA_184_2022', 'ge_gerichte_A_2005_2021']}, {'query_key': 'baseline:business-judgment-rule:fr', 'core': 'gegerichteata10912020', 'ids': ['ge_gerichte_A_1507_2020', 'ge_gerichte_ATA_1091_2020']}, {'query_key': 'baseline:business-judgment-rule:fr', 'core': 'vdgerichtept15003873', 'ids': ['vd_gerichte_PT15.003873', 'vd_findinfo_HC___2017___1158']}, {'query_key': 'baseline:business-judgment-rule:fr', 'core': 'gegerichtejtapi7612024', 'ids': ['ge_gerichte_JTAPI_761_2024', 'ge_gerichte_A_545_2024']}]",
+            "measured": {
+              "n_queries_checked": 6,
+              "examples": [
+                {
+                  "query_key": "baseline:business-judgment-rule:fr",
+                  "core": "gegerichteata1842022",
+                  "ids": [
+                    "ge_gerichte_ATA_184_2022",
+                    "ge_gerichte_A_2005_2021"
+                  ]
+                },
+                {
+                  "query_key": "baseline:business-judgment-rule:fr",
+                  "core": "gegerichteata10912020",
+                  "ids": [
+                    "ge_gerichte_A_1507_2020",
+                    "ge_gerichte_ATA_1091_2020"
+                  ]
+                },
+                {
+                  "query_key": "baseline:business-judgment-rule:fr",
+                  "core": "vdgerichtept15003873",
+                  "ids": [
+                    "vd_gerichte_PT15.003873",
+                    "vd_findinfo_HC___2017___1158"
+                  ]
+                },
+                {
+                  "query_key": "baseline:business-judgment-rule:fr",
+                  "core": "gegerichtejtapi7612024",
+                  "ids": [
+                    "ge_gerichte_JTAPI_761_2024",
+                    "ge_gerichte_A_545_2024"
+                  ]
+                },
+                {
+                  "query_key": "baseline:business-judgment-rule:fr",
+                  "core": "gegerichteacjc8202018",
+                  "ids": [
+                    "ge_gerichte_ACJC_820_2018",
+                    "ge_gerichte_C_20478_2013"
+                  ]
+                },
+                {
+                  "query_key": "baseline:business-judgment-rule:fr",
+                  "core": "vdgerichtecm15022256",
+                  "ids": [
+                    "vd_gerichte_CM15.022256",
+                    "vd_findinfo_MP___2015___4"
+                  ]
+                },
+                {
+                  "query_key": "baseline:business-judgment-rule:fr",
+                  "core": "gegerichteata6752013",
+                  "ids": [
+                    "ge_gerichte_A_2283_2012",
+                    "ge_gerichte_ATA_675_2013"
+                  ]
+                },
+                {
+                  "query_key": "baseline:business-judgment-rule:fr",
+                  "core": "gegerichteacjc10252024",
+                  "ids": [
+                    "ge_gerichte_C_18881_2021",
+                    "ge_gerichte_ACJC_1025_2024"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "gate": "duplicate::unique_ids::petty-theft-dismissal",
+            "passed": false,
+            "detail": "duplicate alnum-core ids within query responses: [{'query_key': 'baseline:petty-theft-dismissal:fr', 'core': 'gegerichtecaph2082006', 'ids': ['ge_gerichte_CAPH_208_2006', 'ge_gerichte_C_21871_2003']}, {'query_key': 'baseline:petty-theft-dismissal:fr', 'core': 'gegerichtecaph442024', 'ids': ['ge_gerichte_C_20072_2020', 'ge_gerichte_CAPH_44_2024']}, {'query_key': 'baseline:petty-theft-dismissal:fr', 'core': 'gegerichtecaph272018', 'ids': ['ge_gerichte_C_14970_2016', 'ge_gerichte_CAPH_27_2018']}, {'query_key': 'baseline:petty-theft-dismissal:fr', 'core': 'gegerichtecaph1292023', 'ids': ['ge_gerichte_C_14220_2021', 'ge_gerichte_CAPH_129_2023']}]",
+            "measured": {
+              "n_queries_checked": 6,
+              "examples": [
+                {
+                  "query_key": "baseline:petty-theft-dismissal:fr",
+                  "core": "gegerichtecaph2082006",
+                  "ids": [
+                    "ge_gerichte_CAPH_208_2006",
+                    "ge_gerichte_C_21871_2003"
+                  ]
+                },
+                {
+                  "query_key": "baseline:petty-theft-dismissal:fr",
+                  "core": "gegerichtecaph442024",
+                  "ids": [
+                    "ge_gerichte_C_20072_2020",
+                    "ge_gerichte_CAPH_44_2024"
+                  ]
+                },
+                {
+                  "query_key": "baseline:petty-theft-dismissal:fr",
+                  "core": "gegerichtecaph272018",
+                  "ids": [
+                    "ge_gerichte_C_14970_2016",
+                    "ge_gerichte_CAPH_27_2018"
+                  ]
+                },
+                {
+                  "query_key": "baseline:petty-theft-dismissal:fr",
+                  "core": "gegerichtecaph1292023",
+                  "ids": [
+                    "ge_gerichte_C_14220_2021",
+                    "ge_gerichte_CAPH_129_2023"
+                  ]
+                },
+                {
+                  "query_key": "baseline:petty-theft-dismissal:fr",
+                  "core": "gegerichteatas382016",
+                  "ids": [
+                    "ge_gerichte_ATAS_38_2016",
+                    "ge_gerichte_A_3119_2015"
+                  ]
+                },
+                {
+                  "query_key": "baseline:petty-theft-dismissal:fr",
+                  "core": "gegerichtecaph782010",
+                  "ids": [
+                    "ge_gerichte_C_15509_2008",
+                    "ge_gerichte_CAPH_78_2010"
+                  ]
+                },
+                {
+                  "query_key": "baseline:petty-theft-dismissal:fr",
+                  "core": "gegerichtecaph1082008",
+                  "ids": [
+                    "ge_gerichte_C_2212_2007",
+                    "ge_gerichte_CAPH_108_2008"
+                  ]
+                },
+                {
+                  "query_key": "baseline:petty-theft-dismissal:fr",
+                  "core": "gegerichtecaph412015",
+                  "ids": [
+                    "ge_gerichte_C_2431_2013",
+                    "ge_gerichte_CAPH_41_2015"
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "reported_only": true
+      }
+    },
+    {
+      "gate": "C7_pins_before_after",
+      "passed": true,
+      "detail": "",
+      "measured": {
+        "before": {
+          "hypothesis_sha256": "582598572a8180b3511ce3a54ad8b1ef8be11eac19034686ac732f8f8a2da980",
+          "spec_sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72",
+          "hypothesis_matches_freeze_pin": true,
+          "spec_matches_pin": true,
+          "freeze_record_present": true
+        },
+        "after": {
+          "spec_sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72",
+          "hypothesis_sha256": "582598572a8180b3511ce3a54ad8b1ef8be11eac19034686ac732f8f8a2da980",
+          "spec_unchanged": true,
+          "hypothesis_unchanged": true,
+          "product_mount_head_after": "7be4480ed3ca623b77ea082404ca3b5b7ac5ee83"
+        }
+      }
+    }
+  ],
+  "cells": [
+    {
+      "query_key": "baseline:rent-default:fr",
+      "slug": "rent-default",
+      "channel": "baseline",
+      "language": "fr",
+      "arm": "B_baseline_product",
+      "query_mode": "user",
+      "n_rows": 50,
+      "present": [],
+      "input_reached_k20": [],
+      "product_reached_k20": [],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "counter:rent-default:fr",
+      "slug": "rent-default",
+      "channel": "counter",
+      "language": "fr",
+      "arm": "C_counter_product",
+      "query_mode": "counter",
+      "n_rows": 30,
+      "present": [
+        "bge_BGE_117_II_415"
+      ],
+      "input_reached_k20": [
+        "bge_BGE_117_II_415"
+      ],
+      "product_reached_k20": [
+        "bge_BGE_117_II_415"
+      ],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "merged:rent-default:fr",
+      "slug": "rent-default",
+      "channel": "merged",
+      "language": "fr",
+      "arm": "M_merged_product_user_query",
+      "query_mode": "user",
+      "n_rows": 79,
+      "present": [
+        "bge_BGE_117_II_415"
+      ],
+      "input_reached_k20": [],
+      "product_reached_k20": [],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "merged:rent-default:fr",
+      "slug": "rent-default",
+      "channel": "merged",
+      "language": "fr",
+      "arm": "Mx_merged_counter_query_reported_only",
+      "query_mode": "counter",
+      "n_rows": 79,
+      "present": [
+        "bge_BGE_117_II_415"
+      ],
+      "input_reached_k20": [],
+      "product_reached_k20": [
+        "bge_BGE_117_II_415"
+      ],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "baseline:rent-default:de",
+      "slug": "rent-default",
+      "channel": "baseline",
+      "language": "de",
+      "arm": "B_baseline_product",
+      "query_mode": "user",
+      "n_rows": 50,
+      "present": [
+        "gr_gerichte_PKG_2010_20"
+      ],
+      "input_reached_k20": [],
+      "product_reached_k20": [],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "counter:rent-default:de",
+      "slug": "rent-default",
+      "channel": "counter",
+      "language": "de",
+      "arm": "C_counter_product",
+      "query_mode": "counter",
+      "n_rows": 30,
+      "present": [
+        "zh_mietgericht_MB170006-L"
+      ],
+      "input_reached_k20": [
+        "zh_mietgericht_MB170006-L"
+      ],
+      "product_reached_k20": [
+        "zh_mietgericht_MB170006-L"
+      ],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "merged:rent-default:de",
+      "slug": "rent-default",
+      "channel": "merged",
+      "language": "de",
+      "arm": "M_merged_product_user_query",
+      "query_mode": "user",
+      "n_rows": 73,
+      "present": [
+        "gr_gerichte_PKG_2010_20",
+        "zh_mietgericht_MB170006-L"
+      ],
+      "input_reached_k20": [],
+      "product_reached_k20": [
+        "zh_mietgericht_MB170006-L"
+      ],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "merged:rent-default:de",
+      "slug": "rent-default",
+      "channel": "merged",
+      "language": "de",
+      "arm": "Mx_merged_counter_query_reported_only",
+      "query_mode": "counter",
+      "n_rows": 73,
+      "present": [
+        "gr_gerichte_PKG_2010_20",
+        "zh_mietgericht_MB170006-L"
+      ],
+      "input_reached_k20": [],
+      "product_reached_k20": [
+        "gr_gerichte_PKG_2010_20",
+        "zh_mietgericht_MB170006-L"
+      ],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "baseline:rent-default:it",
+      "slug": "rent-default",
+      "channel": "baseline",
+      "language": "it",
+      "arm": "B_baseline_product",
+      "query_mode": "user",
+      "n_rows": 50,
+      "present": [],
+      "input_reached_k20": [],
+      "product_reached_k20": [],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "counter:rent-default:it",
+      "slug": "rent-default",
+      "channel": "counter",
+      "language": "it",
+      "arm": "C_counter_product",
+      "query_mode": "counter",
+      "n_rows": 30,
+      "present": [],
+      "input_reached_k20": [],
+      "product_reached_k20": [],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "merged:rent-default:it",
+      "slug": "rent-default",
+      "channel": "merged",
+      "language": "it",
+      "arm": "M_merged_product_user_query",
+      "query_mode": "user",
+      "n_rows": 73,
+      "present": [],
+      "input_reached_k20": [],
+      "product_reached_k20": [],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "merged:rent-default:it",
+      "slug": "rent-default",
+      "channel": "merged",
+      "language": "it",
+      "arm": "Mx_merged_counter_query_reported_only",
+      "query_mode": "counter",
+      "n_rows": 73,
+      "present": [],
+      "input_reached_k20": [],
+      "product_reached_k20": [],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "baseline:corporate-criminal-liability:fr",
+      "slug": "corporate-criminal-liability",
+      "channel": "baseline",
+      "language": "fr",
+      "arm": "B_baseline_product",
+      "query_mode": "user",
+      "n_rows": 50,
+      "present": [
+        "bger_6B_7_2014"
+      ],
+      "input_reached_k20": [
+        "bger_6B_7_2014"
+      ],
+      "product_reached_k20": [
+        "bger_6B_7_2014"
+      ],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "counter:corporate-criminal-liability:fr",
+      "slug": "corporate-criminal-liability",
+      "channel": "counter",
+      "language": "fr",
+      "arm": "C_counter_product",
+      "query_mode": "counter",
+      "n_rows": 30,
+      "present": [],
+      "input_reached_k20": [],
+      "product_reached_k20": [],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "merged:corporate-criminal-liability:fr",
+      "slug": "corporate-criminal-liability",
+      "channel": "merged",
+      "language": "fr",
+      "arm": "M_merged_product_user_query",
+      "query_mode": "user",
+      "n_rows": 77,
+      "present": [
+        "bger_6B_7_2014"
+      ],
+      "input_reached_k20": [
+        "bger_6B_7_2014"
+      ],
+      "product_reached_k20": [
+        "bger_6B_7_2014"
+      ],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "merged:corporate-criminal-liability:fr",
+      "slug": "corporate-criminal-liability",
+      "channel": "merged",
+      "language": "fr",
+      "arm": "Mx_merged_counter_query_reported_only",
+      "query_mode": "counter",
+      "n_rows": 77,
+      "present": [
+        "bger_6B_7_2014"
+      ],
+      "input_reached_k20": [
+        "bger_6B_7_2014"
+      ],
+      "product_reached_k20": [
+        "bger_6B_7_2014"
+      ],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "baseline:corporate-criminal-liability:de",
+      "slug": "corporate-criminal-liability",
+      "channel": "baseline",
+      "language": "de",
+      "arm": "B_baseline_product",
+      "query_mode": "user",
+      "n_rows": 50,
+      "present": [
+        "bge_BGE_146_IV_68",
+        "so_gerichte_STBER.2011.32"
+      ],
+      "input_reached_k20": [
+        "bge_BGE_146_IV_68",
+        "so_gerichte_STBER.2011.32"
+      ],
+      "product_reached_k20": [
+        "bge_BGE_146_IV_68",
+        "so_gerichte_STBER.2011.32"
+      ],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "counter:corporate-criminal-liability:de",
+      "slug": "corporate-criminal-liability",
+      "channel": "counter",
+      "language": "de",
+      "arm": "C_counter_product",
+      "query_mode": "counter",
+      "n_rows": 30,
+      "present": [
+        "bge_BGE_146_IV_68",
+        "so_gerichte_BKBES.2026.74",
+        "so_gerichte_STBER.2011.32"
+      ],
+      "input_reached_k20": [
+        "bge_BGE_146_IV_68",
+        "so_gerichte_BKBES.2026.74",
+        "so_gerichte_STBER.2011.32"
+      ],
+      "product_reached_k20": [
+        "bge_BGE_146_IV_68",
+        "so_gerichte_BKBES.2026.74",
+        "so_gerichte_STBER.2011.32"
+      ],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "merged:corporate-criminal-liability:de",
+      "slug": "corporate-criminal-liability",
+      "channel": "merged",
+      "language": "de",
+      "arm": "M_merged_product_user_query",
+      "query_mode": "user",
+      "n_rows": 65,
+      "present": [
+        "bge_BGE_146_IV_68",
+        "so_gerichte_BKBES.2026.74",
+        "so_gerichte_STBER.2011.32"
+      ],
+      "input_reached_k20": [
+        "bge_BGE_146_IV_68",
+        "so_gerichte_STBER.2011.32"
+      ],
+      "product_reached_k20": [
+        "bge_BGE_146_IV_68",
+        "so_gerichte_STBER.2011.32"
+      ],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "merged:corporate-criminal-liability:de",
+      "slug": "corporate-criminal-liability",
+      "channel": "merged",
+      "language": "de",
+      "arm": "Mx_merged_counter_query_reported_only",
+      "query_mode": "counter",
+      "n_rows": 65,
+      "present": [
+        "bge_BGE_146_IV_68",
+        "so_gerichte_BKBES.2026.74",
+        "so_gerichte_STBER.2011.32"
+      ],
+      "input_reached_k20": [
+        "bge_BGE_146_IV_68",
+        "so_gerichte_STBER.2011.32"
+      ],
+      "product_reached_k20": [
+        "bge_BGE_146_IV_68",
+        "so_gerichte_BKBES.2026.74",
+        "so_gerichte_STBER.2011.32"
+      ],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "baseline:corporate-criminal-liability:it",
+      "slug": "corporate-criminal-liability",
+      "channel": "baseline",
+      "language": "it",
+      "arm": "B_baseline_product",
+      "query_mode": "user",
+      "n_rows": 50,
+      "present": [],
+      "input_reached_k20": [],
+      "product_reached_k20": [],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "counter:corporate-criminal-liability:it",
+      "slug": "corporate-criminal-liability",
+      "channel": "counter",
+      "language": "it",
+      "arm": "C_counter_product",
+      "query_mode": "counter",
+      "n_rows": 30,
+      "present": [],
+      "input_reached_k20": [],
+      "product_reached_k20": [],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "merged:corporate-criminal-liability:it",
+      "slug": "corporate-criminal-liability",
+      "channel": "merged",
+      "language": "it",
+      "arm": "M_merged_product_user_query",
+      "query_mode": "user",
+      "n_rows": 76,
+      "present": [],
+      "input_reached_k20": [],
+      "product_reached_k20": [],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "merged:corporate-criminal-liability:it",
+      "slug": "corporate-criminal-liability",
+      "channel": "merged",
+      "language": "it",
+      "arm": "Mx_merged_counter_query_reported_only",
+      "query_mode": "counter",
+      "n_rows": 76,
+      "present": [],
+      "input_reached_k20": [],
+      "product_reached_k20": [],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "baseline:business-judgment-rule:fr",
+      "slug": "business-judgment-rule",
+      "channel": "baseline",
+      "language": "fr",
+      "arm": "B_baseline_product",
+      "query_mode": "user",
+      "n_rows": 50,
+      "present": [],
+      "input_reached_k20": [],
+      "product_reached_k20": [],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "counter:business-judgment-rule:fr",
+      "slug": "business-judgment-rule",
+      "channel": "counter",
+      "language": "fr",
+      "arm": "C_counter_product",
+      "query_mode": "counter",
+      "n_rows": 30,
+      "present": [],
+      "input_reached_k20": [],
+      "product_reached_k20": [],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "merged:business-judgment-rule:fr",
+      "slug": "business-judgment-rule",
+      "channel": "merged",
+      "language": "fr",
+      "arm": "M_merged_product_user_query",
+      "query_mode": "user",
+      "n_rows": 80,
+      "present": [],
+      "input_reached_k20": [],
+      "product_reached_k20": [],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "merged:business-judgment-rule:fr",
+      "slug": "business-judgment-rule",
+      "channel": "merged",
+      "language": "fr",
+      "arm": "Mx_merged_counter_query_reported_only",
+      "query_mode": "counter",
+      "n_rows": 80,
+      "present": [],
+      "input_reached_k20": [],
+      "product_reached_k20": [],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "baseline:business-judgment-rule:de",
+      "slug": "business-judgment-rule",
+      "channel": "baseline",
+      "language": "de",
+      "arm": "B_baseline_product",
+      "query_mode": "user",
+      "n_rows": 50,
+      "present": [
+        "zh_handelsgericht_HG120149"
+      ],
+      "input_reached_k20": [
+        "zh_handelsgericht_HG120149"
+      ],
+      "product_reached_k20": [
+        "zh_handelsgericht_HG120149"
+      ],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "counter:business-judgment-rule:de",
+      "slug": "business-judgment-rule",
+      "channel": "counter",
+      "language": "de",
+      "arm": "C_counter_product",
+      "query_mode": "counter",
+      "n_rows": 30,
+      "present": [
+        "zh_handelsgericht_HG120149"
+      ],
+      "input_reached_k20": [
+        "zh_handelsgericht_HG120149"
+      ],
+      "product_reached_k20": [
+        "zh_handelsgericht_HG120149"
+      ],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "merged:business-judgment-rule:de",
+      "slug": "business-judgment-rule",
+      "channel": "merged",
+      "language": "de",
+      "arm": "M_merged_product_user_query",
+      "query_mode": "user",
+      "n_rows": 64,
+      "present": [
+        "zh_handelsgericht_HG120149"
+      ],
+      "input_reached_k20": [
+        "zh_handelsgericht_HG120149"
+      ],
+      "product_reached_k20": [
+        "zh_handelsgericht_HG120149"
+      ],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "merged:business-judgment-rule:de",
+      "slug": "business-judgment-rule",
+      "channel": "merged",
+      "language": "de",
+      "arm": "Mx_merged_counter_query_reported_only",
+      "query_mode": "counter",
+      "n_rows": 64,
+      "present": [
+        "zh_handelsgericht_HG120149"
+      ],
+      "input_reached_k20": [
+        "zh_handelsgericht_HG120149"
+      ],
+      "product_reached_k20": [
+        "zh_handelsgericht_HG120149"
+      ],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "baseline:business-judgment-rule:it",
+      "slug": "business-judgment-rule",
+      "channel": "baseline",
+      "language": "it",
+      "arm": "B_baseline_product",
+      "query_mode": "user",
+      "n_rows": 50,
+      "present": [],
+      "input_reached_k20": [],
+      "product_reached_k20": [],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "counter:business-judgment-rule:it",
+      "slug": "business-judgment-rule",
+      "channel": "counter",
+      "language": "it",
+      "arm": "C_counter_product",
+      "query_mode": "counter",
+      "n_rows": 30,
+      "present": [],
+      "input_reached_k20": [],
+      "product_reached_k20": [],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "merged:business-judgment-rule:it",
+      "slug": "business-judgment-rule",
+      "channel": "merged",
+      "language": "it",
+      "arm": "M_merged_product_user_query",
+      "query_mode": "user",
+      "n_rows": 78,
+      "present": [],
+      "input_reached_k20": [],
+      "product_reached_k20": [],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "merged:business-judgment-rule:it",
+      "slug": "business-judgment-rule",
+      "channel": "merged",
+      "language": "it",
+      "arm": "Mx_merged_counter_query_reported_only",
+      "query_mode": "counter",
+      "n_rows": 78,
+      "present": [],
+      "input_reached_k20": [],
+      "product_reached_k20": [],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "baseline:petty-theft-dismissal:fr",
+      "slug": "petty-theft-dismissal",
+      "channel": "baseline",
+      "language": "fr",
+      "arm": "B_baseline_product",
+      "query_mode": "user",
+      "n_rows": 50,
+      "present": [],
+      "input_reached_k20": [],
+      "product_reached_k20": [],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "counter:petty-theft-dismissal:fr",
+      "slug": "petty-theft-dismissal",
+      "channel": "counter",
+      "language": "fr",
+      "arm": "C_counter_product",
+      "query_mode": "counter",
+      "n_rows": 30,
+      "present": [
+        "bge_BGE_124_III_25",
+        "bge_BGE_130_III_28",
+        "ge_gerichte_CAPH_107_2004"
+      ],
+      "input_reached_k20": [
+        "bge_BGE_124_III_25",
+        "bge_BGE_130_III_28",
+        "ge_gerichte_CAPH_107_2004"
+      ],
+      "product_reached_k20": [
+        "bge_BGE_124_III_25",
+        "bge_BGE_130_III_28"
+      ],
+      "input_minus_product_k20": [
+        "ge_gerichte_CAPH_107_2004"
+      ]
+    },
+    {
+      "query_key": "merged:petty-theft-dismissal:fr",
+      "slug": "petty-theft-dismissal",
+      "channel": "merged",
+      "language": "fr",
+      "arm": "M_merged_product_user_query",
+      "query_mode": "user",
+      "n_rows": 80,
+      "present": [
+        "bge_BGE_124_III_25",
+        "bge_BGE_130_III_28",
+        "ge_gerichte_CAPH_107_2004"
+      ],
+      "input_reached_k20": [],
+      "product_reached_k20": [
+        "bge_BGE_124_III_25",
+        "bge_BGE_130_III_28"
+      ],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "merged:petty-theft-dismissal:fr",
+      "slug": "petty-theft-dismissal",
+      "channel": "merged",
+      "language": "fr",
+      "arm": "Mx_merged_counter_query_reported_only",
+      "query_mode": "counter",
+      "n_rows": 80,
+      "present": [
+        "bge_BGE_124_III_25",
+        "bge_BGE_130_III_28",
+        "ge_gerichte_CAPH_107_2004"
+      ],
+      "input_reached_k20": [],
+      "product_reached_k20": [
+        "bge_BGE_124_III_25",
+        "bge_BGE_130_III_28"
+      ],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "baseline:petty-theft-dismissal:de",
+      "slug": "petty-theft-dismissal",
+      "channel": "baseline",
+      "language": "de",
+      "arm": "B_baseline_product",
+      "query_mode": "user",
+      "n_rows": 50,
+      "present": [
+        "ar_gerichte_KG_ARGVP_2005_3462",
+        "bge_BGE_138_I_113",
+        "so_gerichte_ZZ.1990.7"
+      ],
+      "input_reached_k20": [
+        "bge_BGE_138_I_113",
+        "so_gerichte_ZZ.1990.7"
+      ],
+      "product_reached_k20": [
+        "ar_gerichte_KG_ARGVP_2005_3462",
+        "bge_BGE_138_I_113",
+        "so_gerichte_ZZ.1990.7"
+      ],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "counter:petty-theft-dismissal:de",
+      "slug": "petty-theft-dismissal",
+      "channel": "counter",
+      "language": "de",
+      "arm": "C_counter_product",
+      "query_mode": "counter",
+      "n_rows": 30,
+      "present": [
+        "bge_BGE_121_III_467",
+        "bge_BGE_138_I_113",
+        "so_gerichte_ZZ.1990.7"
+      ],
+      "input_reached_k20": [
+        "bge_BGE_121_III_467",
+        "bge_BGE_138_I_113"
+      ],
+      "product_reached_k20": [
+        "bge_BGE_121_III_467",
+        "bge_BGE_138_I_113",
+        "so_gerichte_ZZ.1990.7"
+      ],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "merged:petty-theft-dismissal:de",
+      "slug": "petty-theft-dismissal",
+      "channel": "merged",
+      "language": "de",
+      "arm": "M_merged_product_user_query",
+      "query_mode": "user",
+      "n_rows": 72,
+      "present": [
+        "ar_gerichte_KG_ARGVP_2005_3462",
+        "bge_BGE_121_III_467",
+        "bge_BGE_138_I_113",
+        "so_gerichte_ZZ.1990.7"
+      ],
+      "input_reached_k20": [
+        "bge_BGE_138_I_113",
+        "so_gerichte_ZZ.1990.7"
+      ],
+      "product_reached_k20": [
+        "ar_gerichte_KG_ARGVP_2005_3462",
+        "bge_BGE_121_III_467",
+        "bge_BGE_138_I_113",
+        "so_gerichte_ZZ.1990.7"
+      ],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "merged:petty-theft-dismissal:de",
+      "slug": "petty-theft-dismissal",
+      "channel": "merged",
+      "language": "de",
+      "arm": "Mx_merged_counter_query_reported_only",
+      "query_mode": "counter",
+      "n_rows": 72,
+      "present": [
+        "ar_gerichte_KG_ARGVP_2005_3462",
+        "bge_BGE_121_III_467",
+        "bge_BGE_138_I_113",
+        "so_gerichte_ZZ.1990.7"
+      ],
+      "input_reached_k20": [
+        "bge_BGE_138_I_113",
+        "so_gerichte_ZZ.1990.7"
+      ],
+      "product_reached_k20": [
+        "ar_gerichte_KG_ARGVP_2005_3462",
+        "bge_BGE_121_III_467",
+        "bge_BGE_138_I_113",
+        "so_gerichte_ZZ.1990.7"
+      ],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "baseline:petty-theft-dismissal:it",
+      "slug": "petty-theft-dismissal",
+      "channel": "baseline",
+      "language": "it",
+      "arm": "B_baseline_product",
+      "query_mode": "user",
+      "n_rows": 50,
+      "present": [
+        "bge_BGE_121_III_467",
+        "bge_BGE_130_III_28",
+        "bge_BGE_138_I_113"
+      ],
+      "input_reached_k20": [
+        "bge_BGE_121_III_467"
+      ],
+      "product_reached_k20": [
+        "bge_BGE_121_III_467",
+        "bge_BGE_130_III_28",
+        "bge_BGE_138_I_113"
+      ],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "counter:petty-theft-dismissal:it",
+      "slug": "petty-theft-dismissal",
+      "channel": "counter",
+      "language": "it",
+      "arm": "C_counter_product",
+      "query_mode": "counter",
+      "n_rows": 30,
+      "present": [
+        "bge_BGE_130_III_28"
+      ],
+      "input_reached_k20": [
+        "bge_BGE_130_III_28"
+      ],
+      "product_reached_k20": [
+        "bge_BGE_130_III_28"
+      ],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "merged:petty-theft-dismissal:it",
+      "slug": "petty-theft-dismissal",
+      "channel": "merged",
+      "language": "it",
+      "arm": "M_merged_product_user_query",
+      "query_mode": "user",
+      "n_rows": 79,
+      "present": [
+        "bge_BGE_121_III_467",
+        "bge_BGE_130_III_28",
+        "bge_BGE_138_I_113"
+      ],
+      "input_reached_k20": [
+        "bge_BGE_121_III_467"
+      ],
+      "product_reached_k20": [
+        "bge_BGE_121_III_467",
+        "bge_BGE_130_III_28"
+      ],
+      "input_minus_product_k20": []
+    },
+    {
+      "query_key": "merged:petty-theft-dismissal:it",
+      "slug": "petty-theft-dismissal",
+      "channel": "merged",
+      "language": "it",
+      "arm": "Mx_merged_counter_query_reported_only",
+      "query_mode": "counter",
+      "n_rows": 79,
+      "present": [
+        "bge_BGE_121_III_467",
+        "bge_BGE_130_III_28",
+        "bge_BGE_138_I_113"
+      ],
+      "input_reached_k20": [
+        "bge_BGE_121_III_467"
+      ],
+      "product_reached_k20": [
+        "bge_BGE_121_III_467",
+        "bge_BGE_130_III_28"
+      ],
+      "input_minus_product_k20": []
+    }
+  ],
+  "questions": [
+    {
+      "slug": "rent-default",
+      "n_known_counter_ids": 9,
+      "known_counter_ids": [
+        "bge_BGE_117_II_415",
+        "bger_4A_332_2025",
+        "bs_appellationsgericht_AG.2014.783",
+        "gr_gerichte_PKG_2010_20",
+        "gr_gerichte_PZ_2006_125",
+        "lu_gerichte_11_05_126",
+        "so_gerichte_ZKREK.2004.338",
+        "zh_mietgericht_MB170006-L",
+        "zh_obergericht_NL100149"
+      ],
+      "reach_union": {
+        "B_baseline_product": [],
+        "C_counter_product": [
+          "bge_BGE_117_II_415",
+          "zh_mietgericht_MB170006-L"
+        ],
+        "M_merged_product_user_query": [
+          "zh_mietgericht_MB170006-L"
+        ],
+        "Mx_merged_counter_query_reported_only": [
+          "bge_BGE_117_II_415",
+          "gr_gerichte_PKG_2010_20",
+          "zh_mietgericht_MB170006-L"
+        ]
+      },
+      "input_reach_union_reported_only": {
+        "B_baseline_input": [],
+        "C_counter_input": [
+          "bge_BGE_117_II_415",
+          "zh_mietgericht_MB170006-L"
+        ],
+        "M_merged_input": []
+      },
+      "k10_reach_union_reported_only": {
+        "B_baseline_product": [],
+        "C_counter_product": [],
+        "M_merged_product_user_query": [],
+        "Mx_merged_counter_query_reported_only": []
+      },
+      "departed_from_counter_only": [
+        "bge_BGE_117_II_415"
+      ],
+      "added_over_baseline": [
+        "zh_mietgericht_MB170006-L"
+      ],
+      "diagnostic_pool_merge_loss_reported_only": [],
+      "diagnostic_user_query_loss_reported_only": [
+        "bge_BGE_117_II_415",
+        "gr_gerichte_PKG_2010_20"
+      ],
+      "counts": {
+        "B_baseline_product": 0,
+        "C_counter_product": 2,
+        "M_merged_product_user_query": 1,
+        "Mx_merged_counter_query_reported_only": 3,
+        "departed_from_counter_only": 1,
+        "added_over_baseline": 1
+      },
+      "H1_merge_preserves_counter_reach": false,
+      "H2_merged_adds_net_over_baseline": true,
+      "per_language": {
+        "fr": {
+          "merged_meta": {
+            "n_baseline": 50,
+            "n_counter": 30,
+            "n_intersection": 1,
+            "n_merged": 79,
+            "n_counter_only": 29,
+            "dedupe_key": "exact_decision_id"
+          },
+          "construction_valid": true,
+          "B_baseline_product": {
+            "query_key": "baseline:rent-default:fr",
+            "query_mode": "user",
+            "n_rows": 50,
+            "present": [],
+            "input_reached_k20": [],
+            "product_reached_k20": [],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          },
+          "C_counter_product": {
+            "query_key": "counter:rent-default:fr",
+            "query_mode": "counter",
+            "n_rows": 30,
+            "present": [
+              "bge_BGE_117_II_415"
+            ],
+            "input_reached_k20": [
+              "bge_BGE_117_II_415"
+            ],
+            "product_reached_k20": [
+              "bge_BGE_117_II_415"
+            ],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          },
+          "M_merged_product_user_query": {
+            "query_key": "merged:rent-default:fr",
+            "query_mode": "user",
+            "n_rows": 79,
+            "present": [
+              "bge_BGE_117_II_415"
+            ],
+            "input_reached_k20": [],
+            "product_reached_k20": [],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          },
+          "Mx_merged_counter_query_reported_only": {
+            "query_key": "merged:rent-default:fr",
+            "query_mode": "counter",
+            "n_rows": 79,
+            "present": [
+              "bge_BGE_117_II_415"
+            ],
+            "input_reached_k20": [],
+            "product_reached_k20": [
+              "bge_BGE_117_II_415"
+            ],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": [
+              "bge_BGE_117_II_415"
+            ]
+          }
+        },
+        "de": {
+          "merged_meta": {
+            "n_baseline": 50,
+            "n_counter": 30,
+            "n_intersection": 7,
+            "n_merged": 73,
+            "n_counter_only": 23,
+            "dedupe_key": "exact_decision_id"
+          },
+          "construction_valid": true,
+          "B_baseline_product": {
+            "query_key": "baseline:rent-default:de",
+            "query_mode": "user",
+            "n_rows": 50,
+            "present": [
+              "gr_gerichte_PKG_2010_20"
+            ],
+            "input_reached_k20": [],
+            "product_reached_k20": [],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          },
+          "C_counter_product": {
+            "query_key": "counter:rent-default:de",
+            "query_mode": "counter",
+            "n_rows": 30,
+            "present": [
+              "zh_mietgericht_MB170006-L"
+            ],
+            "input_reached_k20": [
+              "zh_mietgericht_MB170006-L"
+            ],
+            "product_reached_k20": [
+              "zh_mietgericht_MB170006-L"
+            ],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          },
+          "M_merged_product_user_query": {
+            "query_key": "merged:rent-default:de",
+            "query_mode": "user",
+            "n_rows": 73,
+            "present": [
+              "gr_gerichte_PKG_2010_20",
+              "zh_mietgericht_MB170006-L"
+            ],
+            "input_reached_k20": [],
+            "product_reached_k20": [
+              "zh_mietgericht_MB170006-L"
+            ],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": [
+              "zh_mietgericht_MB170006-L"
+            ]
+          },
+          "Mx_merged_counter_query_reported_only": {
+            "query_key": "merged:rent-default:de",
+            "query_mode": "counter",
+            "n_rows": 73,
+            "present": [
+              "gr_gerichte_PKG_2010_20",
+              "zh_mietgericht_MB170006-L"
+            ],
+            "input_reached_k20": [],
+            "product_reached_k20": [
+              "gr_gerichte_PKG_2010_20",
+              "zh_mietgericht_MB170006-L"
+            ],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": [
+              "gr_gerichte_PKG_2010_20",
+              "zh_mietgericht_MB170006-L"
+            ]
+          }
+        },
+        "it": {
+          "merged_meta": {
+            "n_baseline": 50,
+            "n_counter": 30,
+            "n_intersection": 7,
+            "n_merged": 73,
+            "n_counter_only": 23,
+            "dedupe_key": "exact_decision_id"
+          },
+          "construction_valid": true,
+          "B_baseline_product": {
+            "query_key": "baseline:rent-default:it",
+            "query_mode": "user",
+            "n_rows": 50,
+            "present": [],
+            "input_reached_k20": [],
+            "product_reached_k20": [],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          },
+          "C_counter_product": {
+            "query_key": "counter:rent-default:it",
+            "query_mode": "counter",
+            "n_rows": 30,
+            "present": [],
+            "input_reached_k20": [],
+            "product_reached_k20": [],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          },
+          "M_merged_product_user_query": {
+            "query_key": "merged:rent-default:it",
+            "query_mode": "user",
+            "n_rows": 73,
+            "present": [],
+            "input_reached_k20": [],
+            "product_reached_k20": [],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          },
+          "Mx_merged_counter_query_reported_only": {
+            "query_key": "merged:rent-default:it",
+            "query_mode": "counter",
+            "n_rows": 73,
+            "present": [],
+            "input_reached_k20": [],
+            "product_reached_k20": [],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          }
+        }
+      }
+    },
+    {
+      "slug": "corporate-criminal-liability",
+      "n_known_counter_ids": 6,
+      "known_counter_ids": [
+        "bge_BGE_146_IV_68",
+        "bger_6B_7_2014",
+        "bstger_BG.2016.5",
+        "so_gerichte_BKBES.2026.74",
+        "so_gerichte_STBER.2011.32",
+        "zh_obergericht_UE220221"
+      ],
+      "reach_union": {
+        "B_baseline_product": [
+          "bge_BGE_146_IV_68",
+          "bger_6B_7_2014",
+          "so_gerichte_STBER.2011.32"
+        ],
+        "C_counter_product": [
+          "bge_BGE_146_IV_68",
+          "so_gerichte_BKBES.2026.74",
+          "so_gerichte_STBER.2011.32"
+        ],
+        "M_merged_product_user_query": [
+          "bge_BGE_146_IV_68",
+          "bger_6B_7_2014",
+          "so_gerichte_STBER.2011.32"
+        ],
+        "Mx_merged_counter_query_reported_only": [
+          "bge_BGE_146_IV_68",
+          "bger_6B_7_2014",
+          "so_gerichte_BKBES.2026.74",
+          "so_gerichte_STBER.2011.32"
+        ]
+      },
+      "input_reach_union_reported_only": {
+        "B_baseline_input": [
+          "bge_BGE_146_IV_68",
+          "bger_6B_7_2014",
+          "so_gerichte_STBER.2011.32"
+        ],
+        "C_counter_input": [
+          "bge_BGE_146_IV_68",
+          "so_gerichte_BKBES.2026.74",
+          "so_gerichte_STBER.2011.32"
+        ],
+        "M_merged_input": [
+          "bge_BGE_146_IV_68",
+          "bger_6B_7_2014",
+          "so_gerichte_STBER.2011.32"
+        ]
+      },
+      "k10_reach_union_reported_only": {
+        "B_baseline_product": [],
+        "C_counter_product": [],
+        "M_merged_product_user_query": [],
+        "Mx_merged_counter_query_reported_only": []
+      },
+      "departed_from_counter_only": [
+        "so_gerichte_BKBES.2026.74"
+      ],
+      "added_over_baseline": [],
+      "diagnostic_pool_merge_loss_reported_only": [],
+      "diagnostic_user_query_loss_reported_only": [
+        "so_gerichte_BKBES.2026.74"
+      ],
+      "counts": {
+        "B_baseline_product": 3,
+        "C_counter_product": 3,
+        "M_merged_product_user_query": 3,
+        "Mx_merged_counter_query_reported_only": 4,
+        "departed_from_counter_only": 1,
+        "added_over_baseline": 0
+      },
+      "H1_merge_preserves_counter_reach": false,
+      "H2_merged_adds_net_over_baseline": false,
+      "per_language": {
+        "fr": {
+          "merged_meta": {
+            "n_baseline": 50,
+            "n_counter": 30,
+            "n_intersection": 3,
+            "n_merged": 77,
+            "n_counter_only": 27,
+            "dedupe_key": "exact_decision_id"
+          },
+          "construction_valid": true,
+          "B_baseline_product": {
+            "query_key": "baseline:corporate-criminal-liability:fr",
+            "query_mode": "user",
+            "n_rows": 50,
+            "present": [
+              "bger_6B_7_2014"
+            ],
+            "input_reached_k20": [
+              "bger_6B_7_2014"
+            ],
+            "product_reached_k20": [
+              "bger_6B_7_2014"
+            ],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          },
+          "C_counter_product": {
+            "query_key": "counter:corporate-criminal-liability:fr",
+            "query_mode": "counter",
+            "n_rows": 30,
+            "present": [],
+            "input_reached_k20": [],
+            "product_reached_k20": [],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          },
+          "M_merged_product_user_query": {
+            "query_key": "merged:corporate-criminal-liability:fr",
+            "query_mode": "user",
+            "n_rows": 77,
+            "present": [
+              "bger_6B_7_2014"
+            ],
+            "input_reached_k20": [
+              "bger_6B_7_2014"
+            ],
+            "product_reached_k20": [
+              "bger_6B_7_2014"
+            ],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          },
+          "Mx_merged_counter_query_reported_only": {
+            "query_key": "merged:corporate-criminal-liability:fr",
+            "query_mode": "counter",
+            "n_rows": 77,
+            "present": [
+              "bger_6B_7_2014"
+            ],
+            "input_reached_k20": [
+              "bger_6B_7_2014"
+            ],
+            "product_reached_k20": [
+              "bger_6B_7_2014"
+            ],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          }
+        },
+        "de": {
+          "merged_meta": {
+            "n_baseline": 50,
+            "n_counter": 30,
+            "n_intersection": 15,
+            "n_merged": 65,
+            "n_counter_only": 15,
+            "dedupe_key": "exact_decision_id"
+          },
+          "construction_valid": true,
+          "B_baseline_product": {
+            "query_key": "baseline:corporate-criminal-liability:de",
+            "query_mode": "user",
+            "n_rows": 50,
+            "present": [
+              "bge_BGE_146_IV_68",
+              "so_gerichte_STBER.2011.32"
+            ],
+            "input_reached_k20": [
+              "bge_BGE_146_IV_68",
+              "so_gerichte_STBER.2011.32"
+            ],
+            "product_reached_k20": [
+              "bge_BGE_146_IV_68",
+              "so_gerichte_STBER.2011.32"
+            ],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          },
+          "C_counter_product": {
+            "query_key": "counter:corporate-criminal-liability:de",
+            "query_mode": "counter",
+            "n_rows": 30,
+            "present": [
+              "bge_BGE_146_IV_68",
+              "so_gerichte_BKBES.2026.74",
+              "so_gerichte_STBER.2011.32"
+            ],
+            "input_reached_k20": [
+              "bge_BGE_146_IV_68",
+              "so_gerichte_BKBES.2026.74",
+              "so_gerichte_STBER.2011.32"
+            ],
+            "product_reached_k20": [
+              "bge_BGE_146_IV_68",
+              "so_gerichte_BKBES.2026.74",
+              "so_gerichte_STBER.2011.32"
+            ],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          },
+          "M_merged_product_user_query": {
+            "query_key": "merged:corporate-criminal-liability:de",
+            "query_mode": "user",
+            "n_rows": 65,
+            "present": [
+              "bge_BGE_146_IV_68",
+              "so_gerichte_BKBES.2026.74",
+              "so_gerichte_STBER.2011.32"
+            ],
+            "input_reached_k20": [
+              "bge_BGE_146_IV_68",
+              "so_gerichte_STBER.2011.32"
+            ],
+            "product_reached_k20": [
+              "bge_BGE_146_IV_68",
+              "so_gerichte_STBER.2011.32"
+            ],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          },
+          "Mx_merged_counter_query_reported_only": {
+            "query_key": "merged:corporate-criminal-liability:de",
+            "query_mode": "counter",
+            "n_rows": 65,
+            "present": [
+              "bge_BGE_146_IV_68",
+              "so_gerichte_BKBES.2026.74",
+              "so_gerichte_STBER.2011.32"
+            ],
+            "input_reached_k20": [
+              "bge_BGE_146_IV_68",
+              "so_gerichte_STBER.2011.32"
+            ],
+            "product_reached_k20": [
+              "bge_BGE_146_IV_68",
+              "so_gerichte_BKBES.2026.74",
+              "so_gerichte_STBER.2011.32"
+            ],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": [
+              "so_gerichte_BKBES.2026.74"
+            ]
+          }
+        },
+        "it": {
+          "merged_meta": {
+            "n_baseline": 50,
+            "n_counter": 30,
+            "n_intersection": 4,
+            "n_merged": 76,
+            "n_counter_only": 26,
+            "dedupe_key": "exact_decision_id"
+          },
+          "construction_valid": true,
+          "B_baseline_product": {
+            "query_key": "baseline:corporate-criminal-liability:it",
+            "query_mode": "user",
+            "n_rows": 50,
+            "present": [],
+            "input_reached_k20": [],
+            "product_reached_k20": [],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          },
+          "C_counter_product": {
+            "query_key": "counter:corporate-criminal-liability:it",
+            "query_mode": "counter",
+            "n_rows": 30,
+            "present": [],
+            "input_reached_k20": [],
+            "product_reached_k20": [],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          },
+          "M_merged_product_user_query": {
+            "query_key": "merged:corporate-criminal-liability:it",
+            "query_mode": "user",
+            "n_rows": 76,
+            "present": [],
+            "input_reached_k20": [],
+            "product_reached_k20": [],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          },
+          "Mx_merged_counter_query_reported_only": {
+            "query_key": "merged:corporate-criminal-liability:it",
+            "query_mode": "counter",
+            "n_rows": 76,
+            "present": [],
+            "input_reached_k20": [],
+            "product_reached_k20": [],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          }
+        }
+      }
+    },
+    {
+      "slug": "business-judgment-rule",
+      "n_known_counter_ids": 4,
+      "known_counter_ids": [
+        "bge_BGE_139_III_24",
+        "bger_4A_130_2023",
+        "bger_4A_642_2016",
+        "zh_handelsgericht_HG120149"
+      ],
+      "reach_union": {
+        "B_baseline_product": [
+          "zh_handelsgericht_HG120149"
+        ],
+        "C_counter_product": [
+          "zh_handelsgericht_HG120149"
+        ],
+        "M_merged_product_user_query": [
+          "zh_handelsgericht_HG120149"
+        ],
+        "Mx_merged_counter_query_reported_only": [
+          "zh_handelsgericht_HG120149"
+        ]
+      },
+      "input_reach_union_reported_only": {
+        "B_baseline_input": [
+          "zh_handelsgericht_HG120149"
+        ],
+        "C_counter_input": [
+          "zh_handelsgericht_HG120149"
+        ],
+        "M_merged_input": [
+          "zh_handelsgericht_HG120149"
+        ]
+      },
+      "k10_reach_union_reported_only": {
+        "B_baseline_product": [],
+        "C_counter_product": [],
+        "M_merged_product_user_query": [],
+        "Mx_merged_counter_query_reported_only": []
+      },
+      "departed_from_counter_only": [],
+      "added_over_baseline": [],
+      "diagnostic_pool_merge_loss_reported_only": [],
+      "diagnostic_user_query_loss_reported_only": [],
+      "counts": {
+        "B_baseline_product": 1,
+        "C_counter_product": 1,
+        "M_merged_product_user_query": 1,
+        "Mx_merged_counter_query_reported_only": 1,
+        "departed_from_counter_only": 0,
+        "added_over_baseline": 0
+      },
+      "H1_merge_preserves_counter_reach": true,
+      "H2_merged_adds_net_over_baseline": false,
+      "per_language": {
+        "fr": {
+          "merged_meta": {
+            "n_baseline": 50,
+            "n_counter": 30,
+            "n_intersection": 0,
+            "n_merged": 80,
+            "n_counter_only": 30,
+            "dedupe_key": "exact_decision_id"
+          },
+          "construction_valid": true,
+          "B_baseline_product": {
+            "query_key": "baseline:business-judgment-rule:fr",
+            "query_mode": "user",
+            "n_rows": 50,
+            "present": [],
+            "input_reached_k20": [],
+            "product_reached_k20": [],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          },
+          "C_counter_product": {
+            "query_key": "counter:business-judgment-rule:fr",
+            "query_mode": "counter",
+            "n_rows": 30,
+            "present": [],
+            "input_reached_k20": [],
+            "product_reached_k20": [],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          },
+          "M_merged_product_user_query": {
+            "query_key": "merged:business-judgment-rule:fr",
+            "query_mode": "user",
+            "n_rows": 80,
+            "present": [],
+            "input_reached_k20": [],
+            "product_reached_k20": [],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          },
+          "Mx_merged_counter_query_reported_only": {
+            "query_key": "merged:business-judgment-rule:fr",
+            "query_mode": "counter",
+            "n_rows": 80,
+            "present": [],
+            "input_reached_k20": [],
+            "product_reached_k20": [],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          }
+        },
+        "de": {
+          "merged_meta": {
+            "n_baseline": 50,
+            "n_counter": 30,
+            "n_intersection": 16,
+            "n_merged": 64,
+            "n_counter_only": 14,
+            "dedupe_key": "exact_decision_id"
+          },
+          "construction_valid": true,
+          "B_baseline_product": {
+            "query_key": "baseline:business-judgment-rule:de",
+            "query_mode": "user",
+            "n_rows": 50,
+            "present": [
+              "zh_handelsgericht_HG120149"
+            ],
+            "input_reached_k20": [
+              "zh_handelsgericht_HG120149"
+            ],
+            "product_reached_k20": [
+              "zh_handelsgericht_HG120149"
+            ],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          },
+          "C_counter_product": {
+            "query_key": "counter:business-judgment-rule:de",
+            "query_mode": "counter",
+            "n_rows": 30,
+            "present": [
+              "zh_handelsgericht_HG120149"
+            ],
+            "input_reached_k20": [
+              "zh_handelsgericht_HG120149"
+            ],
+            "product_reached_k20": [
+              "zh_handelsgericht_HG120149"
+            ],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          },
+          "M_merged_product_user_query": {
+            "query_key": "merged:business-judgment-rule:de",
+            "query_mode": "user",
+            "n_rows": 64,
+            "present": [
+              "zh_handelsgericht_HG120149"
+            ],
+            "input_reached_k20": [
+              "zh_handelsgericht_HG120149"
+            ],
+            "product_reached_k20": [
+              "zh_handelsgericht_HG120149"
+            ],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          },
+          "Mx_merged_counter_query_reported_only": {
+            "query_key": "merged:business-judgment-rule:de",
+            "query_mode": "counter",
+            "n_rows": 64,
+            "present": [
+              "zh_handelsgericht_HG120149"
+            ],
+            "input_reached_k20": [
+              "zh_handelsgericht_HG120149"
+            ],
+            "product_reached_k20": [
+              "zh_handelsgericht_HG120149"
+            ],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          }
+        },
+        "it": {
+          "merged_meta": {
+            "n_baseline": 50,
+            "n_counter": 30,
+            "n_intersection": 2,
+            "n_merged": 78,
+            "n_counter_only": 28,
+            "dedupe_key": "exact_decision_id"
+          },
+          "construction_valid": true,
+          "B_baseline_product": {
+            "query_key": "baseline:business-judgment-rule:it",
+            "query_mode": "user",
+            "n_rows": 50,
+            "present": [],
+            "input_reached_k20": [],
+            "product_reached_k20": [],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          },
+          "C_counter_product": {
+            "query_key": "counter:business-judgment-rule:it",
+            "query_mode": "counter",
+            "n_rows": 30,
+            "present": [],
+            "input_reached_k20": [],
+            "product_reached_k20": [],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          },
+          "M_merged_product_user_query": {
+            "query_key": "merged:business-judgment-rule:it",
+            "query_mode": "user",
+            "n_rows": 78,
+            "present": [],
+            "input_reached_k20": [],
+            "product_reached_k20": [],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          },
+          "Mx_merged_counter_query_reported_only": {
+            "query_key": "merged:business-judgment-rule:it",
+            "query_mode": "counter",
+            "n_rows": 78,
+            "present": [],
+            "input_reached_k20": [],
+            "product_reached_k20": [],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          }
+        }
+      }
+    },
+    {
+      "slug": "petty-theft-dismissal",
+      "n_known_counter_ids": 9,
+      "known_counter_ids": [
+        "ar_gerichte_KG_ARGVP_2005_3462",
+        "bge_BGE_121_III_467",
+        "bge_BGE_124_III_25",
+        "bge_BGE_130_III_28",
+        "bge_BGE_138_I_113",
+        "ch_vb_JAAC_68.7__",
+        "ge_gerichte_ATAS_1103_2006",
+        "ge_gerichte_CAPH_107_2004",
+        "so_gerichte_ZZ.1990.7"
+      ],
+      "reach_union": {
+        "B_baseline_product": [
+          "ar_gerichte_KG_ARGVP_2005_3462",
+          "bge_BGE_121_III_467",
+          "bge_BGE_130_III_28",
+          "bge_BGE_138_I_113",
+          "so_gerichte_ZZ.1990.7"
+        ],
+        "C_counter_product": [
+          "bge_BGE_121_III_467",
+          "bge_BGE_124_III_25",
+          "bge_BGE_130_III_28",
+          "bge_BGE_138_I_113",
+          "so_gerichte_ZZ.1990.7"
+        ],
+        "M_merged_product_user_query": [
+          "ar_gerichte_KG_ARGVP_2005_3462",
+          "bge_BGE_121_III_467",
+          "bge_BGE_124_III_25",
+          "bge_BGE_130_III_28",
+          "bge_BGE_138_I_113",
+          "so_gerichte_ZZ.1990.7"
+        ],
+        "Mx_merged_counter_query_reported_only": [
+          "ar_gerichte_KG_ARGVP_2005_3462",
+          "bge_BGE_121_III_467",
+          "bge_BGE_124_III_25",
+          "bge_BGE_130_III_28",
+          "bge_BGE_138_I_113",
+          "so_gerichte_ZZ.1990.7"
+        ]
+      },
+      "input_reach_union_reported_only": {
+        "B_baseline_input": [
+          "bge_BGE_121_III_467",
+          "bge_BGE_138_I_113",
+          "so_gerichte_ZZ.1990.7"
+        ],
+        "C_counter_input": [
+          "bge_BGE_121_III_467",
+          "bge_BGE_124_III_25",
+          "bge_BGE_130_III_28",
+          "bge_BGE_138_I_113",
+          "ge_gerichte_CAPH_107_2004"
+        ],
+        "M_merged_input": [
+          "bge_BGE_121_III_467",
+          "bge_BGE_138_I_113",
+          "so_gerichte_ZZ.1990.7"
+        ]
+      },
+      "k10_reach_union_reported_only": {
+        "B_baseline_product": [],
+        "C_counter_product": [],
+        "M_merged_product_user_query": [],
+        "Mx_merged_counter_query_reported_only": []
+      },
+      "departed_from_counter_only": [],
+      "added_over_baseline": [
+        "bge_BGE_124_III_25"
+      ],
+      "diagnostic_pool_merge_loss_reported_only": [],
+      "diagnostic_user_query_loss_reported_only": [],
+      "counts": {
+        "B_baseline_product": 5,
+        "C_counter_product": 5,
+        "M_merged_product_user_query": 6,
+        "Mx_merged_counter_query_reported_only": 6,
+        "departed_from_counter_only": 0,
+        "added_over_baseline": 1
+      },
+      "H1_merge_preserves_counter_reach": true,
+      "H2_merged_adds_net_over_baseline": true,
+      "per_language": {
+        "fr": {
+          "merged_meta": {
+            "n_baseline": 50,
+            "n_counter": 30,
+            "n_intersection": 0,
+            "n_merged": 80,
+            "n_counter_only": 30,
+            "dedupe_key": "exact_decision_id"
+          },
+          "construction_valid": true,
+          "B_baseline_product": {
+            "query_key": "baseline:petty-theft-dismissal:fr",
+            "query_mode": "user",
+            "n_rows": 50,
+            "present": [],
+            "input_reached_k20": [],
+            "product_reached_k20": [],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          },
+          "C_counter_product": {
+            "query_key": "counter:petty-theft-dismissal:fr",
+            "query_mode": "counter",
+            "n_rows": 30,
+            "present": [
+              "bge_BGE_124_III_25",
+              "bge_BGE_130_III_28",
+              "ge_gerichte_CAPH_107_2004"
+            ],
+            "input_reached_k20": [
+              "bge_BGE_124_III_25",
+              "bge_BGE_130_III_28",
+              "ge_gerichte_CAPH_107_2004"
+            ],
+            "product_reached_k20": [
+              "bge_BGE_124_III_25",
+              "bge_BGE_130_III_28"
+            ],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [
+              "ge_gerichte_CAPH_107_2004"
+            ],
+            "product_minus_input_k20": []
+          },
+          "M_merged_product_user_query": {
+            "query_key": "merged:petty-theft-dismissal:fr",
+            "query_mode": "user",
+            "n_rows": 80,
+            "present": [
+              "bge_BGE_124_III_25",
+              "bge_BGE_130_III_28",
+              "ge_gerichte_CAPH_107_2004"
+            ],
+            "input_reached_k20": [],
+            "product_reached_k20": [
+              "bge_BGE_124_III_25",
+              "bge_BGE_130_III_28"
+            ],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": [
+              "bge_BGE_124_III_25",
+              "bge_BGE_130_III_28"
+            ]
+          },
+          "Mx_merged_counter_query_reported_only": {
+            "query_key": "merged:petty-theft-dismissal:fr",
+            "query_mode": "counter",
+            "n_rows": 80,
+            "present": [
+              "bge_BGE_124_III_25",
+              "bge_BGE_130_III_28",
+              "ge_gerichte_CAPH_107_2004"
+            ],
+            "input_reached_k20": [],
+            "product_reached_k20": [
+              "bge_BGE_124_III_25",
+              "bge_BGE_130_III_28"
+            ],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": [
+              "bge_BGE_124_III_25",
+              "bge_BGE_130_III_28"
+            ]
+          }
+        },
+        "de": {
+          "merged_meta": {
+            "n_baseline": 50,
+            "n_counter": 30,
+            "n_intersection": 8,
+            "n_merged": 72,
+            "n_counter_only": 22,
+            "dedupe_key": "exact_decision_id"
+          },
+          "construction_valid": true,
+          "B_baseline_product": {
+            "query_key": "baseline:petty-theft-dismissal:de",
+            "query_mode": "user",
+            "n_rows": 50,
+            "present": [
+              "ar_gerichte_KG_ARGVP_2005_3462",
+              "bge_BGE_138_I_113",
+              "so_gerichte_ZZ.1990.7"
+            ],
+            "input_reached_k20": [
+              "bge_BGE_138_I_113",
+              "so_gerichte_ZZ.1990.7"
+            ],
+            "product_reached_k20": [
+              "ar_gerichte_KG_ARGVP_2005_3462",
+              "bge_BGE_138_I_113",
+              "so_gerichte_ZZ.1990.7"
+            ],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": [
+              "ar_gerichte_KG_ARGVP_2005_3462"
+            ]
+          },
+          "C_counter_product": {
+            "query_key": "counter:petty-theft-dismissal:de",
+            "query_mode": "counter",
+            "n_rows": 30,
+            "present": [
+              "bge_BGE_121_III_467",
+              "bge_BGE_138_I_113",
+              "so_gerichte_ZZ.1990.7"
+            ],
+            "input_reached_k20": [
+              "bge_BGE_121_III_467",
+              "bge_BGE_138_I_113"
+            ],
+            "product_reached_k20": [
+              "bge_BGE_121_III_467",
+              "bge_BGE_138_I_113",
+              "so_gerichte_ZZ.1990.7"
+            ],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": [
+              "so_gerichte_ZZ.1990.7"
+            ]
+          },
+          "M_merged_product_user_query": {
+            "query_key": "merged:petty-theft-dismissal:de",
+            "query_mode": "user",
+            "n_rows": 72,
+            "present": [
+              "ar_gerichte_KG_ARGVP_2005_3462",
+              "bge_BGE_121_III_467",
+              "bge_BGE_138_I_113",
+              "so_gerichte_ZZ.1990.7"
+            ],
+            "input_reached_k20": [
+              "bge_BGE_138_I_113",
+              "so_gerichte_ZZ.1990.7"
+            ],
+            "product_reached_k20": [
+              "ar_gerichte_KG_ARGVP_2005_3462",
+              "bge_BGE_121_III_467",
+              "bge_BGE_138_I_113",
+              "so_gerichte_ZZ.1990.7"
+            ],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": [
+              "ar_gerichte_KG_ARGVP_2005_3462",
+              "bge_BGE_121_III_467"
+            ]
+          },
+          "Mx_merged_counter_query_reported_only": {
+            "query_key": "merged:petty-theft-dismissal:de",
+            "query_mode": "counter",
+            "n_rows": 72,
+            "present": [
+              "ar_gerichte_KG_ARGVP_2005_3462",
+              "bge_BGE_121_III_467",
+              "bge_BGE_138_I_113",
+              "so_gerichte_ZZ.1990.7"
+            ],
+            "input_reached_k20": [
+              "bge_BGE_138_I_113",
+              "so_gerichte_ZZ.1990.7"
+            ],
+            "product_reached_k20": [
+              "ar_gerichte_KG_ARGVP_2005_3462",
+              "bge_BGE_121_III_467",
+              "bge_BGE_138_I_113",
+              "so_gerichte_ZZ.1990.7"
+            ],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": [
+              "ar_gerichte_KG_ARGVP_2005_3462",
+              "bge_BGE_121_III_467"
+            ]
+          }
+        },
+        "it": {
+          "merged_meta": {
+            "n_baseline": 50,
+            "n_counter": 30,
+            "n_intersection": 1,
+            "n_merged": 79,
+            "n_counter_only": 29,
+            "dedupe_key": "exact_decision_id"
+          },
+          "construction_valid": true,
+          "B_baseline_product": {
+            "query_key": "baseline:petty-theft-dismissal:it",
+            "query_mode": "user",
+            "n_rows": 50,
+            "present": [
+              "bge_BGE_121_III_467",
+              "bge_BGE_130_III_28",
+              "bge_BGE_138_I_113"
+            ],
+            "input_reached_k20": [
+              "bge_BGE_121_III_467"
+            ],
+            "product_reached_k20": [
+              "bge_BGE_121_III_467",
+              "bge_BGE_130_III_28",
+              "bge_BGE_138_I_113"
+            ],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": [
+              "bge_BGE_130_III_28",
+              "bge_BGE_138_I_113"
+            ]
+          },
+          "C_counter_product": {
+            "query_key": "counter:petty-theft-dismissal:it",
+            "query_mode": "counter",
+            "n_rows": 30,
+            "present": [
+              "bge_BGE_130_III_28"
+            ],
+            "input_reached_k20": [
+              "bge_BGE_130_III_28"
+            ],
+            "product_reached_k20": [
+              "bge_BGE_130_III_28"
+            ],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": []
+          },
+          "M_merged_product_user_query": {
+            "query_key": "merged:petty-theft-dismissal:it",
+            "query_mode": "user",
+            "n_rows": 79,
+            "present": [
+              "bge_BGE_121_III_467",
+              "bge_BGE_130_III_28",
+              "bge_BGE_138_I_113"
+            ],
+            "input_reached_k20": [
+              "bge_BGE_121_III_467"
+            ],
+            "product_reached_k20": [
+              "bge_BGE_121_III_467",
+              "bge_BGE_130_III_28"
+            ],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": [
+              "bge_BGE_130_III_28"
+            ]
+          },
+          "Mx_merged_counter_query_reported_only": {
+            "query_key": "merged:petty-theft-dismissal:it",
+            "query_mode": "counter",
+            "n_rows": 79,
+            "present": [
+              "bge_BGE_121_III_467",
+              "bge_BGE_130_III_28",
+              "bge_BGE_138_I_113"
+            ],
+            "input_reached_k20": [
+              "bge_BGE_121_III_467"
+            ],
+            "product_reached_k20": [
+              "bge_BGE_121_III_467",
+              "bge_BGE_130_III_28"
+            ],
+            "product_reached_k10_reported_only": [],
+            "input_minus_product_k20": [],
+            "product_minus_input_k20": [
+              "bge_BGE_130_III_28"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "anchor": {
+    "cell": "counter:petty-theft-dismissal:fr",
+    "id": "ge_gerichte_CAPH_107_2004",
+    "present": true,
+    "records": [
+      {
+        "query_key": "counter:petty-theft-dismissal:fr",
+        "arm": "C_counter_product",
+        "anchor_id": "ge_gerichte_CAPH_107_2004",
+        "present": true,
+        "input_rank": 16,
+        "product_rank": 22
+      },
+      {
+        "query_key": "merged:petty-theft-dismissal:fr",
+        "arm": "M_merged_product_user_query",
+        "anchor_id": "ge_gerichte_CAPH_107_2004",
+        "present": true,
+        "input_rank": 66,
+        "product_rank": 67
+      },
+      {
+        "query_key": "merged:petty-theft-dismissal:fr",
+        "arm": "Mx_merged_counter_query_reported_only",
+        "anchor_id": "ge_gerichte_CAPH_107_2004",
+        "present": true,
+        "input_rank": 66,
+        "product_rank": 73
+      }
+    ],
+    "note": "Presence anchors environment consistency; the input/product ranks are reported and never gated, so a future FIX of this loss is not misreported as an invalid run."
+  },
+  "rehash_before_execution": {
+    "hypothesis_sha256": "582598572a8180b3511ce3a54ad8b1ef8be11eac19034686ac732f8f8a2da980",
+    "spec_sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72",
+    "hypothesis_matches_freeze_pin": true,
+    "spec_matches_pin": true,
+    "freeze_record_present": true
+  },
+  "rehash_after_execution": {
+    "spec_sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72",
+    "hypothesis_sha256": "582598572a8180b3511ce3a54ad8b1ef8be11eac19034686ac732f8f8a2da980",
+    "spec_unchanged": true,
+    "hypothesis_unchanged": true,
+    "product_mount_head_after": "7be4480ed3ca623b77ea082404ca3b5b7ac5ee83"
+  },
+  "product_mount": "/tmp/lex_accepted/product",
+  "product_mount_head": "7be4480ed3ca623b77ea082404ca3b5b7ac5ee83",
+  "product_import_error": null,
+  "replay": {
+    "n_cells": 24,
+    "statuses": [
+      200
+    ]
+  },
+  "cache_manifest": {
+    "path": "results/evaluation/retrieval_benchmark/cache",
+    "n_files": 24,
+    "manifest_sha256": "8e17b95234c86f25420a473740c8242ff712415aa14908164d2d25a9709f0047",
+    "matches_freeze_pin": true
+  },
+  "claim": {
+    "rule": "verdict precedence: vacuous -> H1-merge-buries -> H2-no-net-value -> merged-preserves-and-adds",
+    "n_questions": 4,
+    "known_counter_ids_total": 28,
+    "any_known_counter_present_in_merged_pools": true,
+    "H1_falsified_any_question": true,
+    "H2_falsified_no_question_adds_net": false,
+    "departed_from_counter_only_by_question": {
+      "rent-default": [
+        "bge_BGE_117_II_415"
+      ],
+      "corporate-criminal-liability": [
+        "so_gerichte_BKBES.2026.74"
+      ],
+      "business-judgment-rule": [],
+      "petty-theft-dismissal": []
+    },
+    "added_over_baseline_by_question": {
+      "rent-default": [
+        "zh_mietgericht_MB170006-L"
+      ],
+      "corporate-criminal-liability": [],
+      "business-judgment-rule": [],
+      "petty-theft-dismissal": [
+        "bge_BGE_124_III_25"
+      ]
+    },
+    "diagnostic_pool_merge_loss_by_question_reported_only": {
+      "rent-default": [],
+      "corporate-criminal-liability": [],
+      "business-judgment-rule": [],
+      "petty-theft-dismissal": []
+    },
+    "diagnostic_user_query_loss_by_question_reported_only": {
+      "rent-default": [
+        "bge_BGE_117_II_415",
+        "gr_gerichte_PKG_2010_20"
+      ],
+      "corporate-criminal-liability": [
+        "so_gerichte_BKBES.2026.74"
+      ],
+      "business-judgment-rule": [],
+      "petty-theft-dismissal": []
+    },
+    "reach_counts": {
+      "rent-default": {
+        "B_baseline_product": 0,
+        "C_counter_product": 2,
+        "M_merged_product_user_query": 1,
+        "Mx_merged_counter_query_reported_only": 3,
+        "departed_from_counter_only": 1,
+        "added_over_baseline": 1
+      },
+      "corporate-criminal-liability": {
+        "B_baseline_product": 3,
+        "C_counter_product": 3,
+        "M_merged_product_user_query": 3,
+        "Mx_merged_counter_query_reported_only": 4,
+        "departed_from_counter_only": 1,
+        "added_over_baseline": 0
+      },
+      "business-judgment-rule": {
+        "B_baseline_product": 1,
+        "C_counter_product": 1,
+        "M_merged_product_user_query": 1,
+        "Mx_merged_counter_query_reported_only": 1,
+        "departed_from_counter_only": 0,
+        "added_over_baseline": 0
+      },
+      "petty-theft-dismissal": {
+        "B_baseline_product": 5,
+        "C_counter_product": 5,
+        "M_merged_product_user_query": 6,
+        "Mx_merged_counter_query_reported_only": 6,
+        "departed_from_counter_only": 0,
+        "added_over_baseline": 1
+      }
+    }
+  },
+  "verdict": "MERGED_BUNDLE_BURIES_COUNTER_AUTHORITY",
+  "exit_code": 1,
+  "failed_controls": [],
+  "n_controls": 11,
+  "n_controls_passed": 10,
+  "no_174k_benchmark_rerun": true
+}
