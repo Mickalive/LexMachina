@@ -1,0 +1,110 @@
+{
+  "schema": "lex-evaluation-fast-mvp-counter-channel-value-freeze/1",
+  "lane": "evaluation",
+  "run_id": "47280734286",
+  "direction_version": 68,
+  "frozen_at_utc": "2026-12-04T06:30:00Z",
+  "frozen_before_execution": true,
+  "purpose": "Pin the hypothesis, instrument, population, metric, controls and verdict rule of the FAST-MVP counter-channel value benchmark BEFORE any claim-bearing execution over the 24 cached cells.",
+  "question": "After the SHIPPED product reranker is applied to BOTH channels, does the frozen explicit counter-intent plan still reach more frozen known contrary/limiting authority than the frozen plain natural-language baseline plan on the same question, and how much of the input-order increment does the reranker erode?",
+  "hypothesis": {
+    "path": "evaluation/FAST_MVP_COUNTER_CHANNEL_VALUE_47280734286_HYPOTHESIS_V1.json",
+    "sha256": "68439ba891513054f8e39bc5189c412db67b57eb7e828f5656d16f1fac6e4336"
+  },
+  "hypothesis_sha256": "68439ba891513054f8e39bc5189c412db67b57eb7e828f5656d16f1fac6e4336",
+  "instrument": {
+    "path": "evaluation/fast_mvp_counter_channel_value_benchmark.py",
+    "sha256": "1753c8c572b1763cefcc1bb7c17f7ef0a8c7bc02ad10101769e0fdb86c1c78ac",
+    "entry_point": "python -m evaluation.fast_mvp_counter_channel_value_benchmark --run-id 47280734286 --out results/evaluation/fast_mvp_counter_channel_value_benchmark/47280734286.json"
+  },
+  "instrument_sha256": "1753c8c572b1763cefcc1bb7c17f7ef0a8c7bc02ad10101769e0fdb86c1c78ac",
+  "contract_tests": {
+    "path": "tests/evaluation/test_fast_mvp_counter_channel_value_benchmark.py",
+    "sha256": "e46a03cfa46c104214d6b7d30a202e26dfe980140f350ca956ebc4e583681be4"
+  },
+  "frozen_spec": {
+    "path": "evaluation/retrieval_gate/frozen_retrieval_benchmark.json",
+    "sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72"
+  },
+  "cache": {
+    "path": "results/evaluation/retrieval_benchmark/cache",
+    "n_files": 24,
+    "manifest_sha256": "8e17b95234c86f25420a473740c8242ff712415aa14908164d2d25a9709f0047",
+    "manifest_rule": "sha256 over sorted relative path + 0x00 + file bytes + 0x00 for each of the 24 cache files"
+  },
+  "population": {
+    "questions": [
+      "rent-default",
+      "corporate-criminal-liability",
+      "business-judgment-rule",
+      "petty-theft-dismissal"
+    ],
+    "cells": "4 questions x baseline|counter x fr|de|it = 24",
+    "ground_truth": "frozen spec known_counter_ids (28 total) applied identically to BOTH channels; label soundness not re-verified"
+  },
+  "metric": {
+    "k_primary": 20,
+    "k_secondary_reported_only": 10,
+    "baseline_product_reach_union": "per question, union over fr/de/it baseline cells of known-counter ids with SHIPPED-reranker rank < k",
+    "counter_product_reach_union": "per question, union over fr/de/it counter cells of known-counter ids with SHIPPED-reranker rank < k",
+    "incremental_reach_product": "counter_product_reach_union minus baseline_product_reach_union (verdict basis)",
+    "incremental_reach_input_reported_only": "same sets under the INPUT order (consistency echo of 47238138383; never the verdict basis)",
+    "erosion_reported_only": "|incremental_reach_input| - |incremental_reach_product|",
+    "named_anchor": "counter:petty-theft-dismissal:fr / ge_gerichte_CAPH_107_2004 presence; ranks reported, never gated"
+  },
+  "hypotheses": {
+    "H0_non_vacuity": "at least one frozen known-counter id present in a counter cell",
+    "H1_counter_no_deficit_after_rerank": "on every question |counter_product_reach_union| >= |baseline_product_reach_union|",
+    "H2_counter_adds_net_reach_after_rerank": "on at least one question incremental_reach_product is non-empty"
+  },
+  "verdict_rule_frozen": [
+    "NOT_MEASURED_VACUOUS (2) if H0 fails, any blocking control fails, or the named anchor id is absent from the anchor cell",
+    "PRODUCT_FALSIFIED_COUNTER_UNDERPERFORMS_BASELINE_AFTER_RERANK (1) if H1 is falsified",
+    "COUNTER_CHANNEL_FALSIFIED_NO_NET_ADVANTAGE_AFTER_RERANK (1) if H1 holds and H2 is falsified",
+    "COUNTER_CHANNEL_ADDS_NET_REACH_AFTER_SHIPPED_RERANK (0) otherwise"
+  ],
+  "product_mount": {
+    "path": "/tmp/lex_accepted/product",
+    "head_at_freeze": "7be4480ed3ca623b77ea082404ca3b5b7ac5ee83",
+    "head_provenance": "accept product cycle 40284658455 (gate PASS + accept commit; both halves of requirement 4)",
+    "shipped_product_arm": "product.query.relevance.rerank_product_bundle",
+    "shipped_arm_module_defaults": true
+  },
+  "prior_context_cited_not_rerun": {
+    "counter_reach_input_order": {
+      "path": "results/evaluation/fast_mvp_counter_reach_benchmark/47238138383.json",
+      "verdict": "COUNTER_PASS_ADDS_INCREMENTAL_REACH_NO_RERANKER_LOSS",
+      "note": "PENDING independent audit; its input-order increment is echoed reported-only, never used as the verdict basis here"
+    },
+    "shipped_reranker_retention": {
+      "path": "results/evaluation/fast_mvp_shipping_reranker_recall_benchmark/47065210832.json",
+      "verdict": "PRODUCT_FALSIFIED_RECALL_LOSS",
+      "note": "PENDING independent audit; cited so this cycle does not re-derive the named CAPH loss"
+    },
+    "loss_attribution": {
+      "path": "results/evaluation/fast_mvp_ca_loss_attribution_benchmark/47068475839.json",
+      "verdict": "H1_FALSIFIED_LOCAL_ORDERING",
+      "note": "PENDING independent audit; cited as context only"
+    }
+  },
+  "no_new_thresholds": true,
+  "no_frozen_edits": true,
+  "no_universal_174k_benchmarks": true,
+  "network_calls": 0,
+  "claim_ceiling": "Read-only per-question/per-channel reach measurement on the frozen 24-cell cache at k=20 under the input and shipped-product orders, plus an input-vs-product increment-erosion diagnostic; no absolute recall, live, serve, packet, label-soundness, jurist-utility, cluster or human-gate claim.",
+  "not_in_scope": [
+    "no universal-174k benchmark or geometry rerun",
+    "no live OpenCaseLaw fetch",
+    "no change to the frozen spec, GT ids, k, accepted tests or prior results",
+    "no serve verdict, packet admission, human gate or owner decision",
+    "no product code edit",
+    "no re-run of the shipped-reranker retention bench or its loss attribution"
+  ],
+  "tests": [
+    "tests/evaluation/test_fast_mvp_counter_channel_value_benchmark.py",
+    "tests/evaluation/test_retrieval_benchmark.py",
+    "tests/evaluation/test_fast_mvp_retrieval_recall_benchmark.py",
+    "tests/evaluation/test_fast_mvp_shipping_reranker_recall_benchmark.py",
+    "tests/evaluation/test_fast_mvp_ca_loss_attribution_benchmark.py"
+  ]
+}

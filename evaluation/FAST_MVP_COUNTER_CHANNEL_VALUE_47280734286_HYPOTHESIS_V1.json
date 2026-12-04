@@ -1,0 +1,97 @@
+{
+  "schema": "lex-evaluation-fast-mvp-counter-channel-value-hypothesis/1",
+  "lane": "evaluation",
+  "run_id": 47280734286,
+  "direction_version": 68,
+  "mode": "FAST MVP",
+  "frozen_before_execution": true,
+  "why_this_cycle": "The FAST-MVP program has measured two separate halves and never their product-facing composition. 47238138383 measured the frozen counter-intent plan's reach in the INPUT order and applied the shipped reranker only to the natural-language BASELINE cells; 47065210832 (PENDING audit) measured the shipped reranker on the counter cells but only as per-cell retention, and its one surviving loss is a counter-cell loss. Neither answers the question that decides whether the explicit counter pass is worth shipping: AFTER the SHIPPED product reranker runs on BOTH channels, does the counter channel still reach MORE frozen known contrary/limiting authority than the plain baseline channel on the same question? This cycle measures exactly that net channel value on the SAME frozen 24-cell multilingual cache, offline. It does not re-run either prior bench; it introduces the missing post-rerank channel-composition metric and its increment-erosion diagnostic.",
+  "reuse_first": {
+    "frozen_spec": "evaluation/retrieval_gate/frozen_retrieval_benchmark.json (sha256 187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72; NOT edited)",
+    "cached_corpus": "results/evaluation/retrieval_benchmark/cache (24 offline envelopes, raw-body sha256 re-hashed; manifest 8e17b95234c86f25420a473740c8242ff712415aa14908164d2d25a9709f0047)",
+    "replay_and_metric_helpers": "evaluation.fast_mvp_retrieval_recall_benchmark.replay_cells/presence_index/rank_of/hits_at/resolve_product_root/mount_head/numeric_environment (imported, not copied)",
+    "shipped_reranker_helpers": "evaluation.fast_mvp_shipping_reranker_recall_benchmark.build_product_decisions/rerank_order (imported; the shipped product arm is used, not a dead helper)",
+    "accepted_multilingual_provenance_suite": "tests/evaluation/test_retrieval_benchmark.py (sha-pinned accepted baseline; NEVER edited)",
+    "prior_artifacts_cited_not_rerun": {
+      "counter_reach_input_order": "results/evaluation/fast_mvp_counter_reach_benchmark/47238138383.json",
+      "shipped_reranker_retention": "results/evaluation/fast_mvp_shipping_reranker_recall_benchmark/47065210832.json",
+      "loss_attribution": "results/evaluation/fast_mvp_ca_loss_attribution_benchmark/47068475839.json"
+    },
+    "no_universal_174k_benchmarks": true
+  },
+  "population": {
+    "questions": [
+      "rent-default",
+      "corporate-criminal-liability",
+      "business-judgment-rule",
+      "petty-theft-dismissal"
+    ],
+    "cells": "4 frozen questions x 2 channels (baseline, counter) x 3 languages (fr, de, it) = 24 cached OpenCaseLaw cells from the frozen spec",
+    "ground_truth": "the frozen spec's known_counter_ids per question (9 + 6 + 4 + 9 = 28 ids), applied IDENTICALLY to BOTH channels so the comparison is same-id; label soundness NOT re-verified here",
+    "k_primary": 20,
+    "k_secondary_reported_only": 10,
+    "channel_limit_note": "the frozen plan fetches baseline top-50 and counter top-30; both are >= k=20, so scoring both channels at k=20 does not favour either channel at the rank cutoff. Candidate-pool size is reported for transparency; it is not used to adjust the metric."
+  },
+  "metric_definitions": {
+    "present": "a frozen known-counter id is present in a cell when the alnum-core of any id-bearing field of a returned row equals the alnum-core of the frozen id (accepted id_match_rules)",
+    "reach": "a frozen known-counter id is reached in a cell when it is present and its rank under the cell's ORDER is < k",
+    "input_order": "the OpenCaseLaw return order (identity index order of the frozen cached rows)",
+    "product_order": "the SHIPPED product reranker order from product.query.relevance.rerank_product_bundle on the same cell rows",
+    "channel_reach_union": "per question per channel: union over fr/de/it cells of that channel's reached ids",
+    "incremental_reach_input": "per question: counter_input_reach_union minus baseline_input_reach_union (reproduced as a reported-only consistency echo of 47238138383; never the verdict basis)",
+    "incremental_reach_product": "per question: counter_product_reach_union minus baseline_product_reach_union (THE verdict basis)",
+    "reach_count_product": "per question per channel: |channel_product_reach_union|",
+    "erosion": "per question: |incremental_reach_input| - |incremental_reach_product| (reported-only: how much net counter advantage the shipped reranker removes)"
+  },
+  "hypotheses": {
+    "H0_non_vacuity": "at least one frozen known-counter id is present in at least one counter cell; otherwise the benchmark is NOT_MEASURED_VACUOUS and never a pass",
+    "H1_counter_no_deficit_after_rerank": "on EVERY question, |counter_product_reach_union| >= |baseline_product_reach_union|. Falsified if any question has fewer. This is the same count-based comparison frozen in 47238138383 H2, now applied to the SHIPPED product order on both channels.",
+    "H2_counter_adds_net_reach_after_rerank": "on at least one question, incremental_reach_product is non-empty. Falsified if incremental_reach_product is empty on every question (after the shipped reranker the explicit counter pass adds no known contrary/limiting authority beyond the plain baseline)."
+  },
+  "verdict_rule_frozen": {
+    "precedence": [
+      {
+        "verdict": "NOT_MEASURED_VACUOUS",
+        "exit_code": 2,
+        "condition": "H0 fails, or any blocking control fails, or the named anchor cell does not contain ge_gerichte_CAPH_107_2004"
+      },
+      {
+        "verdict": "PRODUCT_FALSIFIED_COUNTER_UNDERPERFORMS_BASELINE_AFTER_RERANK",
+        "exit_code": 1,
+        "condition": "H0 holds and H1 is falsified (on some question the shipped-reranked counter channel reaches fewer known counter authorities than the shipped-reranked baseline channel)"
+      },
+      {
+        "verdict": "COUNTER_CHANNEL_FALSIFIED_NO_NET_ADVANTAGE_AFTER_RERANK",
+        "exit_code": 1,
+        "condition": "H0 and H1 hold and H2 is falsified (the counter channel reaches no id the baseline channel does not, on every question, under the shipped reranker)"
+      },
+      {
+        "verdict": "COUNTER_CHANNEL_ADDS_NET_REACH_AFTER_SHIPPED_RERANK",
+        "exit_code": 0,
+        "condition": "H0, H1 and H2 all hold (valid benchmark; the counter channel keeps at least baseline reach on every question and adds known counter authority on >=1 question under the shipped reranker)"
+      }
+    ],
+    "never_a_pass": "exit 2 (NOT_MEASURED_VACUOUS / ENVIRONMENT_ERROR) is never a pass"
+  },
+  "controls_frozen": {
+    "C1_frozen_spec_digest": "frozen.load_frozen() accepts the spec and on-disk sha == pre-execution pin",
+    "C2_cache_raw_sha_rehash": "all 24 cells status 200, from_cache, cache body re-hash == recorded raw sha, rows aligned",
+    "C3_non_vacuity_counter_channel": "H0 holds (>=1 known-counter id present in counter cells)",
+    "C4_determinism": "two offline replays give identical decision_id lists; two shipped-reranker executions on BOTH channels give identical id orders",
+    "C5_source_validity_blocking": "accepted gates.source_rows_valid passes for all four questions",
+    "C6_offline_no_network": "every cell served from cache; network_calls=0",
+    "C7_pins_before_after": "hypothesis and spec sha unchanged before/after; product mount head recorded before/after and unchanged",
+    "C8_duplicates_reported_only": "accepted gates.unique_ids reported-only (known frozen-cache duplicate cores; cannot favour either channel)",
+    "C9_metric_liveness": "empty order reaches 0 in every cell; present-first oracle order reaches every present known-counter id (union) per channel",
+    "C10_named_anchor_presence": "the named prior-loss cell counter:petty-theft-dismissal:fr contains ge_gerichte_CAPH_107_2004 (present at any rank). This only anchors environment consistency; the observed input/product ranks are reported, never gated, so a future FIX of that loss is not misreported as an invalid run"
+  },
+  "claim_ceiling": "Read-only measurements on the frozen 4-question/24-cell cached OpenCaseLaw population at k=20. It measures whether the frozen explicit counter-intent query plan, AFTER the shipped product reranker is applied to both channels, reaches more frozen known contrary/limiting authority than the frozen plain natural-language baseline plan on the same question, and how much of the input-order increment the reranker erodes. It does NOT measure absolute retrieval quality, absolute recall, the product's live/adversarial implementation, answer correctness, label soundness, jurist utility, serving readiness, cluster/visual utility, or any live network property (network_calls=0). It edits no frozen bar, rubric, threshold, predicate, tokeniser, stoplist or verdict contract, and issues no serve verdict.",
+  "posture": {
+    "human_gate_ready": false,
+    "machine_gate_ready": false,
+    "packet_admitted": false,
+    "owner_decision_required": false,
+    "no_174k_benchmark": true,
+    "network_calls": 0
+  }
+}
