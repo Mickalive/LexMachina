@@ -1,0 +1,104 @@
+{
+  "schema": "lex-evaluation-fast-mvp-counter-reach-freeze/1",
+  "lane": "evaluation",
+  "run_id": "47238138383",
+  "direction_version": 68,
+  "frozen_at_utc": "2026-12-04T00:53:53Z",
+  "frozen_before_execution": true,
+  "purpose": "Pin the hypothesis, instrument, population, metric, controls and verdict rule of the FAST-MVP counter-authority reach benchmark BEFORE any claim-bearing execution over the 24 cached cells.",
+  "hypothesis": {
+    "path": "evaluation/FAST_MVP_COUNTER_REACH_47238138383_HYPOTHESIS_V1.json",
+    "sha256": "f2c93d27a14ec605782a7036fb8140a27ebe3dfc02df3b8afe5973bd803ed816"
+  },
+  "hypothesis_sha256": "f2c93d27a14ec605782a7036fb8140a27ebe3dfc02df3b8afe5973bd803ed816",
+  "instrument": {
+    "path": "evaluation/fast_mvp_counter_reach_benchmark.py",
+    "sha256": "e13740f395586276d68da915bd2fe0cc88c6720cb42bba2362a010d479a45ba1",
+    "entry_point": "python -m evaluation.fast_mvp_counter_reach_benchmark --run-id 47238138383 --out results/evaluation/fast_mvp_counter_reach_benchmark/47238138383.json"
+  },
+  "instrument_sha256": "e13740f395586276d68da915bd2fe0cc88c6720cb42bba2362a010d479a45ba1",
+  "contract_tests": {
+    "path": "tests/evaluation/test_fast_mvp_counter_reach_benchmark.py",
+    "sha256": "3fb7cffcbd9eda33d6ebe67308734f8db69e363b806c9faf0f9aade03ff9f553"
+  },
+  "frozen_spec": {
+    "path": "evaluation/retrieval_gate/frozen_retrieval_benchmark.json",
+    "sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72"
+  },
+  "cache": {
+    "path": "results/evaluation/retrieval_benchmark/cache",
+    "n_files": 24,
+    "manifest_sha256": "8e17b95234c86f25420a473740c8242ff712415aa14908164d2d25a9709f0047",
+    "manifest_rule": "sha256 over sorted relative path + 0x00 + file bytes + 0x00 for each of the 24 cache files"
+  },
+  "population": {
+    "questions": [
+      "rent-default",
+      "corporate-criminal-liability",
+      "business-judgment-rule",
+      "petty-theft-dismissal"
+    ],
+    "cells": "4 questions x baseline|counter x fr|de|it = 24",
+    "ground_truth": "frozen spec known_counter_ids (28 total) applied to both channels; label soundness not re-verified"
+  },
+  "metric": {
+    "k_primary": 20,
+    "k_secondary_reported_only": 10,
+    "baseline_reach_union": "per question, union over fr/de/it baseline cells of known-counter ids with input rank < k",
+    "counter_reach_union": "per question, union over fr/de/it counter cells of known-counter ids with input rank < k",
+    "incremental_reach": "counter_reach_union minus baseline_reach_union",
+    "baseline_hidden": "baseline_present_union minus baseline_reach_union",
+    "reranker_baseline_counter_buried": "per baseline cell, input top-k reached ids minus shipped-reranker top-k reached ids"
+  },
+  "verdict_rule_frozen": [
+    "NOT_MEASURED_VACUOUS (2) if zero known-counter id present in any cell",
+    "PRODUCT_FALSIFIED_RERANKER_HIDES_BASELINE_COUNTER_AUTHORITY (1) if the shipped reranker buries a returned known counter authority on a baseline cell",
+    "COUNTER_PASS_FALSIFIED_UNDERPERFORMS_BASELINE (1) if counter_reach_union < baseline_reach_union on any question",
+    "COUNTER_PASS_FALSIFIED_NO_INCREMENTAL_REACH (1) if incremental_reach is empty on every question",
+    "COUNTER_PASS_ADDS_INCREMENTAL_REACH_NO_RERANKER_LOSS (0) otherwise"
+  ],
+  "product_mount": {
+    "path": "/tmp/lex_accepted/product",
+    "head": "7be4480ed3ca623b77ea082404ca3b5b7ac5ee83",
+    "head_provenance": "accept product cycle 40284658455 (gate PASS + accept commit; both halves of wide requirement 4)",
+    "shipped_product_arm": "product.query.relevance.rerank_product_bundle",
+    "shipped_arm_module_defaults": true
+  },
+  "prior_accepted_context": {
+    "shipped_reranker_recall": {
+      "path": "results/evaluation/fast_mvp_shipping_reranker_recall_benchmark/47065210832.json",
+      "sha256": "cddc78a754e85c5d0594a80972f6b642cfcaafa3369063811f4d2d17b42138d0",
+      "verdict": "PRODUCT_FALSIFIED_RECALL_LOSS",
+      "note": "NOT re-run here; cited so this cycle does not re-derive closed work"
+    },
+    "loss_attribution_pending_audit": {
+      "path": "results/evaluation/fast_mvp_ca_loss_attribution_benchmark/47068475839.json",
+      "sha256": "39aa05eafa042f184fb787552762a55dc2145ca1062323b35cb648e5a85b3305",
+      "verdict": "H1_FALSIFIED_LOCAL_ORDERING",
+      "note": "PENDING independent audit at freeze time; cited as context only"
+    },
+    "accepted_counter_reach_honest_negative": {
+      "run_id": 40111496300,
+      "note": "accepted counter-channel reach 3/9, 4/6, 1/4, 6/9 under the frozen marker rule on THIS lane's producer; this benchmark measures a DIFFERENT population (the frozen 24-cell cache) and a new baseline-vs-counter increment; it does not re-derive or upgrade 40111496300"
+    }
+  },
+  "no_new_thresholds": true,
+  "no_frozen_edits": true,
+  "no_universal_174k_benchmarks": true,
+  "network_calls": 0,
+  "claim_ceiling": "Read-only per-question/per-channel reach measurement on the frozen 24-cell cache at k=20 plus a shipped-reranker visibility check on baseline cells; no absolute recall, live, serve, packet, label-soundness, jurist-utility or human-gate claim.",
+  "not_in_scope": [
+    "no universal-174k benchmark or geometry rerun",
+    "no live OpenCaseLaw fetch",
+    "no change to the frozen spec, GT ids, k, accepted tests or prior results",
+    "no serve verdict, packet admission, human gate or owner decision",
+    "no product code edit",
+    "no re-run of the shipped-reranker retention bench or its loss attribution"
+  ],
+  "tests": [
+    "tests/evaluation/test_fast_mvp_counter_reach_benchmark.py",
+    "tests/evaluation/test_retrieval_benchmark.py",
+    "tests/evaluation/test_fast_mvp_shipping_reranker_recall_benchmark.py",
+    "tests/evaluation/test_fast_mvp_ca_loss_attribution_benchmark.py"
+  ]
+}
