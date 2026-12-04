@@ -1,0 +1,67 @@
+{
+  "schema": "lex-evaluation-fast-mvp-counter-preserving-remedy-freeze/1.0",
+  "lane": "evaluation",
+  "run_id": "47323519861",
+  "direction_version": 68,
+  "frozen_at_utc": "2026-12-04T11:28:00Z",
+  "frozen_before_execution": true,
+  "purpose": "Pin the hypothesis, instrument, population, metric, controls and verdict rule of the FAST-MVP counter-preserving remedy benchmark BEFORE the first claim-bearing execution over the 24 cached cells.",
+  "question": "At the fixed list budget k=20, on the frozen 24-cell cache and with the SHIPPED reranker, does a frozen counter-preserving composition (CPM or late-fusion LF, counter quota q in {5,10,15,20}) reach every frozen known counter authority the dedicated counter channel (C) reached alone on every question, while also reaching every frozen known counter AND relevant authority the baseline channel (B) reached?",
+  "why_this_cycle": "The prior FAST-MVP cycle 47292473016 (PENDING audit) falsified the merged-composition H1 and localised the loss to the single user-query rerank; it handed Product two composition remedies. This benchmark tests those remedies offline BEFORE Product invests in an implementation. It re-runs no prior benchmark; the B/C/M reach unions are reproduced only as control C11 against the committed 47292473016 record.",
+  "hypothesis": {
+    "path": "evaluation/FAST_MVP_COUNTER_PRESERVING_REMEDY_47323519861_HYPOTHESIS_V1.json",
+    "sha256": "2a96593cf91ce53dd8b9bd6f5277bed303fd5dcd79ccd190d2439bcb6c180f39"
+  },
+  "hypothesis_sha256": "2a96593cf91ce53dd8b9bd6f5277bed303fd5dcd79ccd190d2439bcb6c180f39",
+  "instrument": {
+    "path": "evaluation/fast_mvp_counter_preserving_remedy_benchmark.py",
+    "sha256": "df1e1f59e1befab83047fecefd8b03091e38fe0f624ee656f853504d7aea5d1b",
+    "entry_point": "python -m evaluation.fast_mvp_counter_preserving_remedy_benchmark --run-id 47323519861 --out results/evaluation/fast_mvp_counter_preserving_remedy_benchmark/47323519861.json"
+  },
+  "contract_tests": {
+    "path": "tests/evaluation/test_fast_mvp_counter_preserving_remedy_benchmark.py",
+    "pins": "hypothesis digest, freeze/instrument digest linkage, frozen quota/family vocabulary, pure remedy construction and reach helpers"
+  },
+  "frozen_spec": {
+    "path": "evaluation/retrieval_gate/frozen_retrieval_benchmark.json",
+    "sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72"
+  },
+  "cache_manifest_sha256": "8e17b95234c86f25420a473740c8242ff712415aa14908164d2d25a9709f0047",
+  "prior_result_cited_not_rerun": {
+    "path": "results/evaluation/fast_mvp_merged_bundle_composition_benchmark/47292473016.json",
+    "sha256": "fc6677023084d12c46fccfe81f08cd98e57917ac9c5dde24bb01c3dc781dc093",
+    "role": "control C11 only: current B/C/M reach unions must reproduce this committed record per question; no prior benchmark is re-run."
+  },
+  "population": {
+    "questions": ["rent-default", "corporate-criminal-liability", "business-judgment-rule", "petty-theft-dismissal"],
+    "cells": "4 questions x 2 channels x 3 languages = 24 cached OpenCaseLaw cells",
+    "counter_gt_ids": 28,
+    "relevant_gt_ids": 9,
+    "k_primary": 20
+  },
+  "remedy_rule_frozen": {
+    "families": {
+      "CPM": "priority = M[:k-q] then C[:q] then M[k-q:] then C[q:]; first k unique decision_ids",
+      "LF": "priority = B[:k-q] then C[:q] then B[k-q:] then C[q:]; first k unique decision_ids"
+    },
+    "quotas": [5, 10, 15, 20],
+    "k": 20,
+    "no_new_thresholds": true
+  },
+  "metric_frozen": {
+    "reach": "union over fr/de/it of frozen GT ids whose alnum core appears in the first k=20 ids of an arm",
+    "recover": "on every question, C_counter_reach subset of remedy counter reach",
+    "noharm": "on every question, B_counter_reach and B_relevant_reach subsets of remedy reaches",
+    "success": "recover AND noharm on every question"
+  },
+  "verdict_rule_frozen": [
+    "NOT_MEASURED_VACUOUS (exit 2) if vacuous or any blocking control fails",
+    "COUNTER_PRESERVING_REMEDY_RECOVERS_AT_BUDGET (exit 0) if a CPM remedy has success on every question; report smallest q",
+    "LATE_FUSION_REMEDY_RECOVERS_AT_BUDGET (exit 0) if no CPM succeeds but an LF remedy does; report smallest q",
+    "REMEDY_RECOVERS_COUNTER_BUT_TRADES_BASELINE (exit 1) if some remedy recovers counter on every question but loses baseline authority on at least one",
+    "COMPOSITION_REMEDY_INSUFFICIENT_AT_BUDGET (exit 1) if no remedy recovers counter authority on every question"
+  ],
+  "controls_frozen": ["C1_frozen_spec_digest", "C2_cache_raw_sha_rehash", "C3_non_vacuity", "C4_determinism", "C5_source_validity_blocking", "C6_offline_no_network", "C7_pins_before_after", "C8_duplicates_reported_only", "C9_metric_liveness", "C10_named_anchor_presence", "C11_M_reproduction", "C12_remedy_construction_validity"],
+  "claim_ceiling": "Read-only measurement on the frozen 4-question/24-cell cached OpenCaseLaw population at k=20 of a FROZEN OFFLINE PROXY of two named composition remedies. It does NOT measure the live multi-channel union, the actual late-fusion implementation, absolute retrieval quality/recall, answer correctness, label soundness, jurist utility, cluster/visual utility, serving readiness, or any live network property (network_calls=0). It edits no frozen bar/rubric/threshold/predicate/verdict contract and issues no serve verdict.",
+  "no_174k": "No universal-174k, citation-heritage, HNSW or cross-lingual-alignment benchmark is run. Offline cache replay only."
+}

@@ -1,0 +1,99 @@
+{
+  "schema": "lex-evaluation-fast-mvp-counter-preserving-remedy-hypothesis/1",
+  "lane": "evaluation",
+  "run_id": 47323519861,
+  "direction_version": 68,
+  "mode": "FAST MVP",
+  "frozen_before_execution": true,
+  "why_this_cycle": "The immediately prior FAST-MVP cycle (47292473016, PENDING audit) measured the product-facing merged composition and falsified H1: a single user-query rerank of the merged baseline+counter pool loses two frozen known counter authorities (bge_BGE_117_II_415 on rent-default/fr, so_gerichte_BKBES.2026.74 on corporate-criminal-liability/de) that the dedicated counter channel reached alone, while the diagnostic decomposition localised the loss to the user-query rerank stage (diagnostic_pool_merge_loss empty on all four questions). That cycle handed Product two composition options: (1) late fusion of the two independently reranked channel heads, or (2) a counter-preserving merge/splice that retains the counter-channel head after the user-query rerank. Product has NOT changed the shipped path (mount head still 7be4480e). This cycle is the smallest executable measurement that can falsify the remedy itself BEFORE Product invests in an implementation: at the SAME fixed list budget k=20, does a frozen counter-preserving composition recover every counter authority the dedicated counter channel reached, while preserving every frozen relevant AND counter authority the baseline channel reached, and if so what is the smallest counter quota q that does so? It re-runs none of the four prior benchmarks; it adds the remedy arms and their trade-off frontier.",
+  "reuse_first": {
+    "frozen_spec": "evaluation/retrieval_gate/frozen_retrieval_benchmark.json (sha256 187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72; NOT edited)",
+    "cached_corpus": "results/evaluation/retrieval_benchmark/cache (24 offline envelopes; manifest 8e17b95234c86f25420a473740c8242ff712415aa14908164d2d25a9709f0047)",
+    "replay_and_metric_helpers": "evaluation.fast_mvp_retrieval_recall_benchmark.replay_cells/presence_index/hits_at/rank_of/resolve_product_root/mount_head/numeric_environment/sha256_file/utc_now (imported, not copied)",
+    "shipped_reranker_helpers": "evaluation.fast_mvp_shipping_reranker_recall_benchmark.build_product_decisions/rerank_order (imported; the shipped product arm product.query.relevance.rerank_product_bundle is used, not a dead helper)",
+    "merged_pool_helpers": "evaluation.fast_mvp_merged_bundle_composition_benchmark.merge_rows/merged_cell/reach_and_present/union_of (imported; the merged pool is the SAME frozen construction as 47292473016)",
+    "accepted_multilingual_provenance_suite": "tests/evaluation/test_retrieval_benchmark.py (sha-pinned accepted baseline; NEVER edited)",
+    "prior_artifacts_cited_not_rerun": {
+      "merged_bundle_composition_pending_audit": "results/evaluation/fast_mvp_merged_bundle_composition_benchmark/47292473016.json (sha256 fc6677023084d12c46fccfe81f08cd98e57917ac9c5dde24bb01c3dc781dc093)",
+      "counter_channel_value": "results/evaluation/fast_mvp_counter_channel_value_benchmark/47280734286.json",
+      "counter_reach_input_order": "results/evaluation/fast_mvp_counter_reach_benchmark/47238138383.json",
+      "shipped_reranker_retention": "results/evaluation/fast_mvp_shipping_reranker_recall_benchmark/47065210832.json"
+    },
+    "no_universal_174k_benchmarks": true
+  },
+  "population": {
+    "questions": [
+      "rent-default",
+      "corporate-criminal-liability",
+      "business-judgment-rule",
+      "petty-theft-dismissal"
+    ],
+    "cells": "4 frozen questions x 2 channels (baseline, counter) x 3 languages (fr, de, it) = 24 cached OpenCaseLaw cells from the frozen spec",
+    "counter_ground_truth": "the frozen spec's known_counter_ids per question (9 + 6 + 4 + 9 = 28 ids), applied IDENTICALLY to every arm",
+    "relevant_ground_truth": "the frozen spec's authority_ids per question (0 + 2 + 5 + 2 = 9 ids), applied IDENTICALLY to every arm as the baseline no-harm set",
+    "label_soundness_not_reverified": true,
+    "k_primary": 20,
+    "k_secondary_reported_only": 10,
+    "channel_limit_note": "the frozen plan fetches baseline top-50 and counter top-30; both are >= k=20. Every arm is scored at the SAME fixed budget k=20 so a remedy cannot win by serving more rows than the current composition."
+  },
+  "merged_pool_construction_frozen": {
+    "definition": "For each question+language the merged pool is the baseline cell's rows in baseline return order followed by every counter cell row whose exact decision_id string is not already in the baseline rows (identical to 47292473016 merge_rows).",
+    "reranked_arms": {
+      "B_baseline_user": "baseline cell reranked by the shipped reranker against the baseline (user) query",
+      "C_counter_counter": "counter cell reranked by the shipped reranker against the counter query",
+      "M_merged_user": "merged pool reranked by the shipped reranker against the baseline (user) query (current shipped composition; reproduction control)"
+    }
+  },
+  "remedy_construction_frozen": {
+    "families": {
+      "CPM": "counter-preserving merge: priority = M[:k-q] then C[:q] then M[k-q:] then C[q:]; take the first k unique decision_ids",
+      "LF": "late fusion: priority = B[:k-q] then C[:q] then B[k-q:] then C[q:]; take the first k unique decision_ids"
+    },
+    "quotas_q": [5, 10, 15, 20],
+    "k": 20,
+    "rationale": "q is the guaranteed number of counter-channel head rows in the k=20 budget; the remaining k-q slots come from the base list (M for CPM, B for LF) and are then filled from the base and counter tails. q=20 degenerates to the counter head alone (the dedicated counter channel) and q=0 would degenerate to the current composition; both endpoints bound the trade-off frontier. The rule is frozen and deterministic, and no new similarity threshold is introduced."
+  },
+  "metric_frozen": {
+    "reach": "for one question, the UNION over fr/de/it of the frozen ground-truth ids whose alnum core appears in the first k=20 ids of the arm's reranked list",
+    "C_counter_reach": "union over languages of the counter GT ids reached by C at k=20 (the recovery target)",
+    "B_counter_reach": "union over languages of the counter GT ids reached by B at k=20 (baseline no-harm set for counter authority)",
+    "B_relevant_reach": "union over languages of the relevant GT ids (authority_ids) reached by B at k=20 (baseline no-harm set for relevant authority)",
+    "recover(family,q)": "on every question, C_counter_reach is a subset of the remedy's counter reach",
+    "noharm(family,q)": "on every question, both B_counter_reach and B_relevant_reach are subsets of the remedy's corresponding reaches",
+    "success(family,q)": "recover(family,q) AND noharm(family,q) on every question"
+  },
+  "hypotheses": {
+    "H_recover": "There exists a frozen remedy (family in {CPM,LF}, q in {5,10,15,20}) that reaches, at k=20 and on every question, every frozen known counter authority the dedicated counter channel reached alone.",
+    "H_noharm": "That same remedy also reaches, on every question, every frozen known counter authority AND every frozen known relevant authority the baseline channel reached at k=20.",
+    "H_success": "H_recover AND H_noharm hold for at least one frozen remedy."
+  },
+  "verdict_vocabulary_frozen": {
+    "NOT_MEASURED_VACUOUS": "exit 2; no frozen counter or relevant id is present in any pool, or a blocking control failed",
+    "COUNTER_PRESERVING_REMEDY_RECOVERS_AT_BUDGET": "exit 0; some CPM remedy satisfies H_success on every question (smallest q reported)",
+    "LATE_FUSION_REMEDY_RECOVERS_AT_BUDGET": "exit 0; no CPM remedy succeeds but some LF remedy does (smallest q reported)",
+    "REMEDY_RECOVERS_COUNTER_BUT_TRADES_BASELINE": "exit 1; some remedy recovers counter authority on every question but loses baseline-reached authority on at least one question",
+    "COMPOSITION_REMEDY_INSUFFICIENT_AT_BUDGET": "exit 1; no frozen remedy recovers counter authority on every question at k=20, so a composition-only change cannot fix the burial and the shipped reranker ordering is the bottleneck"
+  },
+  "success_rule": "Publish per-question, per-family, per-quota recover/noharm flags and the full reach sets. The headline is the smallest q (if any) that satisfies H_success, together with the exact ids any remedy loses. A PASS is COUNTER_PRESERVING_REMEDY_RECOVERS_AT_BUDGET or LATE_FUSION_REMEDY_RECOVERS_AT_BUDGET; COMPOSITION_REMEDY_INSUFFICIENT_AT_BUDGET and REMEDY_RECOVERS_COUNTER_BUT_TRADES_BASELINE are both valid falsifications of the remedy, not product passes.",
+  "controls_frozen": {
+    "C1_frozen_spec_digest": "frozen.load_frozen() accepts the spec and the on-disk sha matches the pre-execution pin",
+    "C2_cache_raw_sha_rehash": "all 24 cells are offline cache hits with body re-hash == raw_sha256 == body_sha256 field, rows aligned, and the cache manifest matches the freeze pin",
+    "C3_non_vacuity": "at least one frozen counter or relevant id is present in some merged/baseline pool",
+    "C4_determinism": "two replays produce identical id orders and two reranker executions agree",
+    "C5_source_validity_blocking": "the accepted source_rows_valid predicate passes for every question",
+    "C6_offline_no_network": "every cell is a cache hit and network_calls == 0",
+    "C7_pins_before_after": "spec, hypothesis and product mount head are unchanged during the run",
+    "C8_duplicates_reported_only": "duplicate alnum-core ids are a known frozen-cache property affecting every arm; REPORTED_ONLY, cannot favour an arm",
+    "C9_metric_liveness": "an empty order reaches nothing and a present-first oracle reaches every present id for B, C and M",
+    "C10_named_anchor_presence": "ge_gerichte_CAPH_107_2004 is present in the frozen anchor cell counter:petty-theft-dismissal:fr (environment consistency only; ranks reported, never gated)",
+    "C11_M_reproduction": "the M arm reproduces, per question, the committed 47292473016 reach unions for B, C and M (non-re-derivation anchor)",
+    "C12_remedy_construction_validity": "every remedy list is <= k unique non-empty ids drawn only from the merged pool, and the q=20 CPM arm reaches the same counter set as the C head"
+  },
+  "claim_ceiling": "Read-only measurements on the frozen 4-question/24-cell cached OpenCaseLaw population at k=20. It measures whether a FROZEN OFFLINE PROXY of two named composition remedies recovers frozen known counter authority while preserving frozen baseline authority, at the same list budget as the current composition. It does NOT measure the live product's multi-channel union, the actual late-fusion implementation, absolute retrieval quality, absolute recall, answer correctness, label soundness, jurist utility, cluster/visual utility, serving readiness, or any live network property (network_calls=0). It edits no frozen bar/rubric/threshold/predicate/verdict contract and issues no serve verdict.",
+  "no_174k": "No universal-174k, citation-heritage, HNSW or cross-lingual-alignment benchmark is run. Offline cache replay only.",
+  "expected_failure_modes": [
+    "If no remedy recovers all counter authority at k=20, the counter head itself (not the composition) is the limiting factor and the finding is COMPOSITION_REMEDY_INSUFFICIENT_AT_BUDGET.",
+    "If a remedy recovers counter authority only by dropping baseline-reached relevant authority, the finding is REMEDY_RECOVERS_COUNTER_BUT_TRADES_BASELINE and Product must choose a different budget or change the reranker.",
+    "If the merged pool is empty or no frozen id is present, the run is NOT_MEASURED_VACUOUS (never a pass)."
+  ]
+}
