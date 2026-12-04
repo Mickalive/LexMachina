@@ -83,6 +83,8 @@ HYPOTHESIS_RELPATH = (
 HYPOTHESIS_SHA256 = (
     "2a96593cf91ce53dd8b9bd6f5277bed303fd5dcd79ccd190d2439bcb6c180f39")
 FREEZE_RELPATH = (
+    "evaluation/FAST_MVP_COUNTER_PRESERVING_REMEDY_47323519861_FREEZE_V1_2.json")
+FREEZE_V1_1_RELPATH = (
     "evaluation/FAST_MVP_COUNTER_PRESERVING_REMEDY_47323519861_FREEZE_V1_1.json")
 FREEZE_V1_RELPATH = (
     "evaluation/FAST_MVP_COUNTER_PRESERVING_REMEDY_47323519861_FREEZE_V1.json")
@@ -107,6 +109,10 @@ REMEDY_QUOTAS = (5, 10, 15, 20)
 EXIT_OK = 0
 EXIT_FALSIFIED = 1
 EXIT_NOT_MEASURED = 2
+
+# Gates that report a known frozen-cache property but can never block or set the
+# verdict.  They are also excluded from the diagnostic failed-controls list.
+REPORTED_ONLY_GATES = frozenset({"C8_duplicates_reported_only"})
 
 CLAIM_CEILING = (
     "Read-only measurements on the frozen 4-question/24-cell cached OpenCaseLaw "
@@ -769,7 +775,8 @@ def run(run_id: str, out: Path | None, mount_arg: str | None,
         record["exit_code"] = EXIT_NOT_MEASURED
         record["failed_controls"] = [
             c["gate"] for c in record["controls"]
-            if c["gate"].startswith("C") and c["passed"] is False]
+            if c["gate"].startswith("C") and c["passed"] is False
+            and c["gate"] not in REPORTED_ONLY_GATES]
     elif vacuous:
         record["verdict"] = "NOT_MEASURED_VACUOUS"
         record["exit_code"] = EXIT_NOT_MEASURED
