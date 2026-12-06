@@ -1,0 +1,110 @@
+{
+  "schema": "lex-evaluation-fast-mvp-reach-protected-splice-hypothesis/1",
+  "lane": "evaluation",
+  "run_id": 47624947201,
+  "direction_version": 68,
+  "mode": "FAST MVP",
+  "frozen_before_execution": true,
+  "why_this_cycle": "The immediately prior FAST-MVP cycle (47323519861, verdict REMEDY_RECOVERS_COUNTER_BUT_TRADES_BASELINE, exit 1) measured the whole frozen counter-quota remedy family {CPM, LF} x q in {5,10,15,20} at the shipped list budget k=20 and found NO point that both (a) recovers every frozen known counter authority the dedicated counter channel reached and (b) preserves every frozen known counter AND relevant authority the baseline channel reached: q=15 recovers all counter authority on all four questions but trades exactly one baseline counter id (ar_gerichte_KG_ARGVP_2005_3462 on petty-theft-dismissal), and q=20 trades more. The accepted lane state names the next move explicitly: 'a NEW reach-protected-splice hypothesis'. The block-wise quota construction is the untested mechanism: CPM/LF cut the two ordered heads in BLOCKS (base head of k-q rows, then counter head of q rows), so a base row at rank k-q+1..k is discarded even when the counter head does not need the slot, and a counter row just past q is discarded even when the base head does not need it. This cycle tests the smallest label-free alternative: a rank-preserving SPLICE that orders the two heads jointly by each row's BEST rank across the two heads, so neither head's high-ranked rows are discarded at a block boundary. It re-runs none of the five prior FAST-MVP benchmarks; it adds one new construction family on the SAME frozen inputs and the SAME frozen metric, and it re-derives the prior CPM/LF frontier only as a sha-pinned non-re-derivation control.",
+  "reuse_first": {
+    "frozen_spec": "evaluation/retrieval_gate/frozen_retrieval_benchmark.json (sha256 187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72; NOT edited)",
+    "cached_corpus": "results/evaluation/retrieval_benchmark/cache (24 offline envelopes; manifest 8e17b95234c86f25420a473740c8242ff712415aa14908164d2d25a9709f0047)",
+    "replay_and_metric_helpers": "evaluation.fast_mvp_retrieval_recall_benchmark.replay_cells/presence_index/hits_at/rank_of/resolve_product_root/mount_head/numeric_environment/sha256_file/utc_now (imported, not copied)",
+    "shipped_reranker_helpers": "evaluation.fast_mvp_shipping_reranker_recall_benchmark.build_product_decisions/rerank_order (imported; the shipped product arm product.query.relevance.rerank_product_bundle is used, not a dead helper)",
+    "merged_pool_helpers": "evaluation.fast_mvp_merged_bundle_composition_benchmark.merge_rows/merged_cell/reach_and_present/union_of (imported; the merged pool is the SAME frozen construction as 47292473016)",
+    "prior_remedy_helpers": "evaluation.fast_mvp_counter_preserving_remedy_benchmark.remedy_ids/reached_from_ids/ids_to_pool_order (imported for the prior-frontier reproduction control only)",
+    "accepted_multilingual_provenance_suite": "tests/evaluation/test_retrieval_benchmark.py (sha-pinned accepted baseline 558e1f1b7143e09e704891d5e0d7401a9b688e8d9c3d4b389dc4229972dc47be; NEVER edited)",
+    "prior_artifacts_cited_not_rerun": {
+      "counter_preserving_remedy_accepted_record": "results/evaluation/fast_mvp_counter_preserving_remedy_benchmark/47323519861.json (sha256 9457ddc388f7e81fbb61dd4ec84eefbffe3aaefcddfdb1bdd6d18eade308834f)",
+      "merged_bundle_composition": "results/evaluation/fast_mvp_merged_bundle_composition_benchmark/47292473016.json (sha256 fc6677023084d12c46fccfe81f08cd98e57917ac9c5dde24bb01c3dc781dc093)",
+      "counter_channel_value": "results/evaluation/fast_mvp_counter_channel_value_benchmark/47280734286.json",
+      "counter_reach_input_order": "results/evaluation/fast_mvp_counter_reach_benchmark/47238138383.json",
+      "shipped_reranker_retention": "results/evaluation/fast_mvp_shipping_reranker_recall_benchmark/47065210832.json"
+    },
+    "no_universal_174k_benchmarks": true
+  },
+  "population": {
+    "questions": [
+      "rent-default",
+      "corporate-criminal-liability",
+      "business-judgment-rule",
+      "petty-theft-dismissal"
+    ],
+    "cells": "4 frozen questions x 2 channels (baseline, counter) x 3 languages (fr, de, it) = 24 cached OpenCaseLaw cells from the frozen spec",
+    "counter_ground_truth": "the frozen spec's known_counter_ids per question (9 + 6 + 4 + 9 = 28 ids), applied IDENTICALLY to every arm",
+    "relevant_ground_truth": "the frozen spec's authority_ids per question (0 + 2 + 5 + 2 = 9 ids), applied IDENTICALLY to every arm as the baseline no-harm set",
+    "label_soundness_not_reverified": true,
+    "k_primary": 20,
+    "k_secondary_reported_only": 10,
+    "channel_limit_note": "the frozen plan fetches baseline top-50 and counter top-30; both are >= k=20. Every arm is scored at the SAME fixed budget k=20 so a splice cannot win by serving more rows than the current composition."
+  },
+  "merged_pool_construction_frozen": {
+    "definition": "For each question+language the merged pool is the baseline cell's rows in baseline return order followed by every counter cell row whose exact decision_id string is not already in the baseline rows (identical to 47292473016 merge_rows).",
+    "reranked_arms": {
+      "B_baseline_user": "baseline cell reranked by the shipped reranker against the baseline (user) query",
+      "C_counter_counter": "counter cell reranked by the shipped reranker against the counter query",
+      "M_merged_user": "merged pool reranked by the shipped reranker against the baseline (user) query (current shipped composition; reproduction control)"
+    }
+  },
+  "splice_construction_frozen": {
+    "families": {
+      "MIN_M": "best-rank splice of the current composition head M with the counter head C: every candidate row is keyed by min(rank in M, rank in C) with a missing rank treated as +infinity, ties broken by (rank in M, rank in C, first occurrence in the candidate order); take the first k unique non-empty ids",
+      "ALT_M": "strict round-robin interleave of M and C: M[0], C[0], M[1], C[1], ... skipping ids already taken and ids already exhausted, continuing on whichever list still has rows, until k unique non-empty ids",
+      "MIN_B": "best-rank splice of the baseline head B with the counter head C, keyed identically to MIN_M (rank in B instead of rank in M)",
+      "ALT_B": "strict round-robin interleave of B and C, identical to ALT_M with B instead of M"
+    },
+    "candidate_order": "for base X in {M, B}: the ids of X in reranked order, followed by the ids of C that are not already present; a row absent from a head list carries rank +infinity for that head",
+    "label_free": "the construction reads ONLY the two ordered id lists produced by the shipped reranker. It never reads known_counter_ids, authority_ids, any ground-truth set, any frozen bar, threshold or rubric field.",
+    "no_new_constants": "no similarity threshold, quota, weight, discount or projection constant is introduced: MIN has no parameter at all, ALT is a strict alternation, and k is the same fixed budget the prior family was scored at.",
+    "rationale": "the prior family cuts the two heads in blocks (base[:k-q] then counter[:q]); a best-rank splice instead keeps any row that is highly ranked in EITHER head, which is the smallest label-free change that can protect both heads at the same budget. Whether the union of the two heads fits in k=20 is exactly what the run measures - it is not assumed."
+  },
+  "metric_frozen": {
+    "reach": "for one question, the UNION over fr/de/it of the frozen ground-truth ids whose alnum core appears in the first k=20 ids of the arm's reranked list, scored through the accepted reach_and_present row-core presence index helper",
+    "C_counter_reach": "union over languages of the counter GT ids reached by C at k=20 (the recovery target)",
+    "B_counter_reach": "union over languages of the counter GT ids reached by B at k=20 (baseline no-harm set for counter authority)",
+    "B_relevant_reach": "union over languages of the relevant GT ids (authority_ids) reached by B at k=20 (baseline no-harm set for relevant authority)",
+    "recover(family)": "on every question, C_counter_reach is a subset of the splice's counter reach",
+    "noharm(family)": "on every question, both B_counter_reach and B_relevant_reach are subsets of the splice's corresponding reaches",
+    "success(family)": "recover(family) AND noharm(family) on every question",
+    "identical_to_prior_metric": "byte-identical definitions to evaluation/FAST_MVP_COUNTER_PRESERVING_REMEDY_47323519861_HYPOTHESIS_V1.json metric_frozen, so the new frontier is directly comparable with the committed 47323519861 frontier"
+  },
+  "hypotheses": {
+    "H_recover": "There exists a frozen splice family (MIN_M, ALT_M, MIN_B or ALT_B) that reaches, at k=20 and on every question, every frozen known counter authority the dedicated counter channel reached alone.",
+    "H_noharm": "That same splice also reaches, on every question, every frozen known counter authority AND every frozen known relevant authority the baseline channel reached at k=20.",
+    "H_success": "H_recover AND H_noharm hold for at least one frozen splice family.",
+    "H_dominance": "If no splice achieves H_success, at least one splice still recovers all counter authority while losing strictly fewer baseline-reached ids than the best prior quota point (CPM_q15 / LF_q15, each of which loses exactly ar_gerichte_KG_ARGVP_2005_3462)."
+  },
+  "verdict_vocabulary_frozen": {
+    "NOT_MEASURED_VACUOUS": "exit 2; no frozen counter or relevant id is present in any pool, or a blocking control failed",
+    "NOT_MEASURED_ENVIRONMENT_ERROR": "exit 2; a pinned file, the cache, the frozen spec or the product mount could not be read or drifted",
+    "NOT_MEASURED_FAMILY_DEGENERATE": "exit 2; every splice construction produced an id list byte-identical to a prior CPM/LF construction on every cell, so the run could not measure anything the committed 47323519861 record did not already measure",
+    "REACH_PROTECTED_SPLICE_RECOVERS_AT_BUDGET": "exit 0; some splice family satisfies H_success on every question",
+    "REACH_PROTECTED_SPLICE_RECOVERS_COUNTER_BUT_TRADES_BASELINE": "exit 1; some splice family recovers counter authority on every question but loses baseline-reached authority on at least one question",
+    "REACH_PROTECTED_SPLICE_INSUFFICIENT_AT_BUDGET": "exit 1; no splice family recovers counter authority on every question at k=20, so even the best-rank composition cannot hold the counter head and the shipped reranker ordering or the budget itself is the bottleneck"
+  },
+  "success_rule": "Publish per-question, per-family recover/noharm flags and the full reach sets, plus the per-question best-rank depth curve |{id : min(rank in base, rank in C) <= t}| for t = 1..20 (reported-only, so any failure can be attributed to head overlap rather than to the metric). The headline is the smallest family (order MIN_M, ALT_M, MIN_B, ALT_B) that satisfies H_success, together with the exact ids any splice loses. A PASS is REACH_PROTECTED_SPLICE_RECOVERS_AT_BUDGET; the two exit-1 verdicts and both exit-2 verdicts are valid falsifications or non-measurements, never a product pass.",
+  "controls_frozen": {
+    "C1_frozen_spec_digest": "frozen.load_frozen() accepts the spec and the on-disk sha matches the pre-execution pin",
+    "C2_cache_raw_sha_rehash": "all 24 cells are offline cache hits with body re-hash == raw_sha256 == body_sha256 field, rows aligned, and the cache manifest matches the freeze pin",
+    "C3_non_vacuity": "at least one frozen counter or relevant id is present in some merged/baseline pool",
+    "C4_determinism": "two replays produce identical id orders and two reranker executions agree",
+    "C5_source_validity_blocking": "the accepted source_rows_valid predicate passes for every question",
+    "C6_offline_no_network": "every cell is a cache hit and network_calls == 0",
+    "C7_pins_before_after": "spec, hypothesis and product mount head are unchanged during the run",
+    "C8_duplicates_reported_only": "duplicate alnum-core ids are a known frozen-cache property affecting every arm; REPORTED_ONLY, cannot favour an arm",
+    "C9_metric_liveness": "an empty order reaches nothing and a present-first oracle reaches every present id for B, C and M",
+    "C10_named_anchor_presence": "ge_gerichte_CAPH_107_2004 is present in the frozen anchor cell counter:petty-theft-dismissal:fr (environment consistency only; ranks reported, never gated)",
+    "C11_M_reproduction": "the B/C/M reach unions reproduce the committed 47292473016 record exactly (non-re-derivation anchor)",
+    "C12_splice_construction_validity": "every splice list is <= k unique non-empty ids drawn only from the merged pool",
+    "C13_prior_frontier_reproduction": "the CPM/LF frontier recomputed inside this run is, for every (family, quota), identical on all_recover/all_noharm/success and on every per-question flag and missing-id list to the committed 47323519861 record (sha-pinned), proving the new frontier differs only by the new construction",
+    "C14_splice_family_distinctness": "at least one splice construction produces an id list that differs from every CPM/LF construction on at least one cell; if all four splices are degenerate the run is NOT_MEASURED_FAMILY_DEGENERATE"
+  },
+  "claim_ceiling": "Read-only measurements on the frozen 4-question/24-cell cached OpenCaseLaw population at k=20. It measures whether a FROZEN OFFLINE PROXY of four label-free splice constructions of the two reranked channel heads recovers frozen known counter authority while preserving frozen baseline counter and relevant authority, at the SAME list budget as the current composition. It does NOT measure the live product's composition, the actual implementation of any splice, absolute retrieval quality, absolute recall, answer correctness, label soundness, jurist utility, cluster/visual utility, serving readiness, or any live network property (network_calls=0). It edits no frozen bar/rubric/threshold/predicate/verdict contract and issues no serve verdict.",
+  "no_174k": "No universal-174k, citation-heritage, HNSW or cross-lingual-alignment benchmark is run. Offline cache replay only.",
+  "expected_failure_modes": [
+    "If the union of the two heads does not fit in k=20, the best-rank splice must truncate one head and the finding is REACH_PROTECTED_SPLICE_RECOVERS_COUNTER_BUT_TRADES_BASELINE or REACH_PROTECTED_SPLICE_INSUFFICIENT_AT_BUDGET with the binding overlap depth published; that is a budget/overlap result, not a metric defect.",
+    "If the two channel heads agree almost everywhere, MIN_M succeeds trivially and the finding is that the current single-rerank composition is the only thing discarding rows - still a product-actionable statement, reported with the union sizes so the triviality is visible rather than hidden.",
+    "If no splice recovers all counter authority, the composition axis is exhausted and the shipped reranker ordering or the list budget must change; this is the same boundary the quota family hit, now measured on a construction that never cuts a head at a block boundary.",
+    "If the merged pool is empty or no frozen id is present, the run is NOT_MEASURED_VACUOUS (never a pass)."
+  ]
+}
