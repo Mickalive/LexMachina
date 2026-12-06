@@ -195,11 +195,14 @@ def build_map(ranked: list[dict], n_clusters: int = 0, model: "MapModel | None" 
         if len(idx) == 0:
             continue
         mean = np.asarray(X[idx].mean(axis=0)).ravel()
-        label = ", ".join(label_terms(mean, terms))
+        # ``sort_label`` keeps the historical cluster-id ordering byte-stable;
+        # only the human-readable ``label`` is filtered for legibility.
+        sort_label = ", ".join(label_terms(mean, terms))
+        label = ", ".join(display_label_terms(mean, terms))
         centroid = coords[idx].mean(axis=0)
-        meta.append((old, idx, label, float(centroid[0]), float(centroid[1])))
+        meta.append((old, idx, sort_label, label, float(centroid[0]), float(centroid[1])))
 
-    ordered = sorted(meta, key=lambda x: (x[2], round(x[3], 4), round(x[4], 4)))
+    ordered = sorted(meta, key=lambda x: (x[2], round(x[4], 4), round(x[5], 4)))
     remap = {old: new for new, (old, *_rest) in enumerate(ordered)}
     labels = np.array([remap[int(x)] for x in raw_labels], dtype=int)
 
@@ -217,7 +220,7 @@ def build_map(ranked: list[dict], n_clusters: int = 0, model: "MapModel | None" 
             "_outlier_dist": dist,
         })
 
-    meta_by_old = {old: (idx, label) for old, idx, label, _x, _y in meta}
+    meta_by_old = {old: (idx, label) for old, idx, _sort, label, _x, _y in meta}
     clusters = []
     for old, new in sorted(remap.items(), key=lambda kv: kv[1]):
         idx, label = meta_by_old[old]
@@ -319,6 +322,52 @@ def label_terms(mean, terms, top_k: int = LABEL_TOP_K) -> list[str]:
     return [str(terms[i]) for i in order[:top_k]]
 
 
+#: Function words and legal-structure fragments that must never appear in a
+#: cluster's human-readable label.  A cluster label is supposed to explain *why
+#: a group exists* (MVP §7), but the raw TF-IDF means of short or pointer-only
+#: clusters routinely lead with ``in``, ``or``, ``abs``, ``lit``, ``iii`` and
+#: ``nicht`` — prepositions, statute-abbreviation scaffolding and Roman
+#: enumeration that explain nothing to a jurist.
+#:
+#: Kept SEPARATE from :data:`STOPWORDS` on purpose: ``STOPWORDS`` feeds the
+#: vectorizer, so adding to it would change the vocabulary, the SVD projection
+#: and the KMeans memberships — i.e. move points.  This set only filters which
+#: already-ranked terms are *displayed*, so coordinates and cluster ids are
+#: untouched.
+LABEL_FILLER = frozenset("""
+in or wegen abs lit ziff nicht sowie bzw vgl gem bzgl resp usw etc the of to
+and for with from that this have has had were was will dans pour les des une
+""".split())
+# Bounded to short enumerations on purpose: an unbounded ``[ivxlc]+`` also
+# matches real legal words such as "civil" (c-i-v-i-l).  Enumeration markers
+# are short; keep them short.
+_ROMAN = re.compile(r"^[ivxlc]{1,4}$")
+
+
+def _label_term_ok(term: str) -> bool:
+    """True if a ranked TF-IDF term is worth showing in a cluster label."""
+    t = str(term).strip().lower()
+    if not t or len(t) < 3 or t in LABEL_FILLER:
+        return False
+    if _ROMAN.match(t):  # ii / iii / iv / ... are enumeration, not topic
+        return False
+    return True
+
+
+def display_label_terms(mean, terms, top_k: int = LABEL_TOP_K) -> list[str]:
+    """The label shown to the user: readable terms from :func:`label_terms`.
+
+    Filters function words and legal-structure fragments but otherwise keeps the
+    same reproducible ranking.  When every ranked term is a filler (possible for
+    a one-word pointer cluster), this returns nothing so the caller can fall
+    back to a neutral ``Cluster N`` label instead of printing ``iii`` or
+    ``in, or``.
+    """
+    ranked = label_terms(mean, terms, top_k=len(terms))
+    shown = [t for t in ranked if _label_term_ok(t)]
+    return shown[:top_k]
+
+
 def _cluster_label(model: MapModel, members: list[dict], top_k: int = LABEL_TOP_K) -> str:
     """Top TF-IDF terms of a cluster's members, in the fitted vectorizer space.
 
@@ -343,7 +392,7 @@ def _cluster_label(model: MapModel, members: list[dict], top_k: int = LABEL_TOP_
         X = model.vectorizer.transform([_body(d)[:6000] for d in members])
         mean = np.asarray(X.mean(axis=0)).ravel()
         terms = [str(t) for t in model.vectorizer.get_feature_names_out()]
-        return ", ".join(label_terms(mean, terms, top_k))
+        return ", ".join(display_label_terms(mean, terms, top_k))
     except ValueError:  # empty vocabulary (e.g. every member is empty text)
         return ""
 
