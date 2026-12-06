@@ -1,0 +1,49 @@
+{
+  "schema": "lex-evaluation-fast-mvp-reach-protected-splice-freeze/1",
+  "lane": "evaluation",
+  "run_id": 47624947201,
+  "direction_version": 68,
+  "mode": "FAST MVP",
+  "frozen_at_utc": "2026-12-06T08:41:00Z",
+  "frozen_before_execution": true,
+  "supersedes": "evaluation/FAST_MVP_REACH_PROTECTED_SPLICE_47624947201_FREEZE_V1.json (sha256 recorded below; preserved, never deleted)",
+  "repair_of_v1": {
+    "defect": "FREEZE_V1 instrument crashed at its first execution with KeyError: 'quota' in the claim/report block. The frontiers had been computed in memory but NO artifact was written and NO value printed, so no measurement of this benchmark was observed before the repair.",
+    "first_execution_log": "reports/evaluation/FAST_MVP_REACH_PROTECTED_SPLICE_47624947201_attempt1_crash.log",
+    "fix": "evaluate_frontier now takes (reach_key, meta) points and merges meta into each published row, so prior-frontier rows carry family='CPM'|'LF' and quota=5|10|15|20 exactly as the committed 47323519861 record does, which is what control C13 compares; splice rows carry family=MIN_M|ALT_M|MIN_B|ALT_B. FREEZE_RELPATH now points at this V1_1 record.",
+    "frozen_predicates_untouched": [
+      "population, ground truth, k=20, metric, recover/noharm/success, verdict vocabulary, success rule, controls C1..C14, headline family order MIN_M, ALT_M, MIN_B, ALT_B"
+    ],
+    "no_result_was_seen": true
+  },
+  "pinned_digests": {
+    "evaluation/FAST_MVP_REACH_PROTECTED_SPLICE_47624947201_HYPOTHESIS_V1.json": "21c2a6084eeb27fc7d8cbf8492c77672864023ee890e957ba1eea92b7219a93c",
+    "evaluation/fast_mvp_reach_protected_splice_benchmark.py (V1_1, this freeze)": "950afff0026c2707a3e308a2c18cb66c9f9e567df2ffe2f595612e582634d15b",
+    "evaluation/fast_mvp_reach_protected_splice_benchmark.py (V1, crashed first execution)": "3f02b0918586ed96e2ef7ec7c2806b96373418afa59e5593d9a8867388319e43",
+    "evaluation/FAST_MVP_REACH_PROTECTED_SPLICE_47624947201_FREEZE_V1.json": "772864e166fa710ad9bc59b46a63b4e9e52ff238bb46908875089478205cd33c",
+    "tests/evaluation/test_fast_mvp_reach_protected_splice.py": "3bd3e2e19ca3726d52bfeccedf92444cfce13bb0809fd39b39f3c853fbf3144c",
+    "evaluation/retrieval_gate/frozen_retrieval_benchmark.json": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72",
+    "results/evaluation/retrieval_benchmark/cache (manifest over 24 files)": "8e17b95234c86f25420a473740c8242ff712415aa14908164d2d25a9709f0047",
+    "tests/evaluation/test_retrieval_benchmark.py (accepted multilingual baseline)": "558e1f1b7143e09e704891d5e0d7401a9b688e8d9c3d4b389dc4229972dc47be",
+    "results/evaluation/fast_mvp_counter_preserving_remedy_benchmark/47323519861.json": "9457ddc388f7e81fbb61dd4ec84eefbffe3aaefcddfdb1bdd6d18eade308834f",
+    "results/evaluation/fast_mvp_merged_bundle_composition_benchmark/47292473016.json": "fc6677023084d12c46fccfe81f08cd98e57917ac9c5dde24bb01c3dc781dc093"
+  },
+  "frozen_unchangeable": [
+    "population: 4 frozen questions x 2 channels x 3 languages = 24 cached cells",
+    "ground truth: known_counter_ids (28 ids) and authority_ids (9 ids) as read from the frozen spec",
+    "primary budget k=20; secondary k=10 reported-only",
+    "metric: union-over-languages reach at k=20 scored through the accepted reach_and_present row-core presence index",
+    "recover / noharm / success predicates exactly as in the remedy hypothesis",
+    "success rule and verdict vocabulary (six verdicts, exit codes 0/1/2)",
+    "controls C1..C14 including the reported-only status of C8",
+    "construction families MIN_M, ALT_M, MIN_B, ALT_B in headline order MIN_M, ALT_M, MIN_B, ALT_B"
+  ],
+  "no_frozen_bar_rubric_threshold_or_verdict_contract_edited": true,
+  "no_universal_174k_benchmark_rerun": true,
+  "network_calls_expected": 0,
+  "prior_attempt_records": [
+    "results/evaluation/fast_mvp_reach_protected_splice_benchmark/47624947201_calibration_env_numpy_missing.json (first attempt, NOT_MEASURED_ENVIRONMENT_ERROR: numpy absent from the executing shell; re-homed rather than overwritten)",
+    "reports/evaluation/FAST_MVP_REACH_PROTECTED_SPLICE_47624947201_attempt1_crash.log (second attempt, KeyError before any artifact; no result observed)"
+  ],
+  "calibration_policy": "Any further defect found during execution preserves the produced artifact verbatim under its own file name as a calibration record, is repaired without touching a frozen predicate, and is pinned by a V1_2 freeze; nothing deleted, nothing re-tuned after results are seen."
+}
