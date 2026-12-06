@@ -162,7 +162,11 @@
     "results/product/incidents/self_minted_gate_40278460732_producer_40283048553.QUARANTINED.json",
     "reports/product/CYCLE_40284658455.md",
     "product/tests/test_cycle_40284658455.py",
-    "results/product/audit_readiness/CYCLE_40284658455_audit_readiness.json"
+    "results/product/audit_readiness/CYCLE_40284658455_audit_readiness.json",
+    "product/cluster_focus_probe.js -> results/product/cluster_focus/CYCLE_47627550928.json",
+    "product/tests/test_cluster_focus.py (6 tests, includes missing-dim discrimination control)",
+    "product/static/query.html (focusCluster/resetClusterFocus, aria-pressed cluster buttons, FOCUS_DIM_ALPHA)",
+    "results/product/offline_slice/20261206T083536Z/rent-default.bundle.json + summary.json"
   ],
   "evidence_tier": "REPRODUCED",
   "human_gate_ready": false,
@@ -183,7 +187,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 47617844948 (this cycle). WHAT THIS CYCLE DID: shipped a deterministic, model-free cluster-label LEGIBILITY improvement to the query map. The shipped label is what a jurist reads to decide whether a group is the branch they care about (MVP section 7), but the raw TF-IDF means of short/pointer clusters led with prepositions, statute-abbreviation scaffolding and Roman enumeration (measured live on a 155-decision rent query: \"kuendigung, wegen, or, abs, in\" / \"in, iii, nicht, or, wohnung\"). product/query/qmap.py now filters ONLY the displayed terms via display_label_terms + _label_term_ok; the vectorizer STOPWORDS is deliberately untouched, so TF-IDF -> SVD -> KMeans geometry, memberships and cluster ids are byte-identical (proven by product/cluster_label_probe.py: geometry_identical=true, members_identical_all=true, filler tokens 11 -> 0 across 6 -> 0 clusters on the frozen rent-default fixture; artifact results/product/cluster_labels/CYCLE_47617844948.json; tests product/tests/test_cluster_label_legibility.py (7) + test_cycle_47617844948.py). Verification this cycle: query-map MVP (22) + progressive (22) + server/query/offline/counter suites (73) all green after bootstrap; product/offline_slice.py --verify PASS (100 decisions, 8 clusters, 100/100 source links, page contract 70 assertions). STATE HYGIENE: accepted pointer advanced CYCLE_40269774540/5adaa66d -> CYCLE_40284658455/7be4480e (accept commit + committed gate PASS; the old audit ref was not resolvable via ls-remote, disclosed in accepted_run_supersession). ORDERED-WORK STATUS (unchanged, do not re-derive): (1) P0 rejection/incumbent leg LANDED; (2) full-family regeneration PUBLISHED (content_family_probe re-run this cycle: fixed-path family 50 bundles, D2=D3=D4=0, false rejects 0, sound row bstger_SK.2023.49 still verified); (3) accepted findings CONSUMED; (4) fixture-anchor asymmetry MEASURED DO_NOT_CLOSE; (5) live latency/precision DEFERRED (budget 8); (6) frozen-rules profile gap DISCLOSED and evaluation-owned. NOT DONE / NOT CLAIMED: no live-latency re-measure, no frozen bar, no serve verdict, no packet admission, no human gate. NEXT CYCLE: keep executing FAST-MVP product deltas that reuse the shipped server/UI/clustering; the pivoting content-quality question is already landed, so the next candidate deltas are owner-visible map legibility/UX or the evaluation-gated full-family re-measure consumable when Evaluation lands its conditional re-measure. Posture stays FAIL-CLOSED: human_gate_ready, machine_gate_ready, packet_admitted and ready_for_owner_session all FALSE (both frozen bars unmet); owner_decision_required false; continue_recommended TRUE.",
+  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 47627550928 (this cycle). WHAT THIS CYCLE DID: shipped a deterministic, model-free MAP-INTERACTION delta. The cluster list in product/static/query.html is no longer inert caption text: each cluster renders as a native <button> with aria-pressed and a clear-focus control, and focusCluster()/resetClusterFocus() focus a branch on the SAME map by dimming (FOCUS_DIM_ALPHA=0.12) every other point rather than removing it, so an unselected counter-authority stays visible as context. Geometry, cluster ids and the bundle are unchanged; focus resets on each new bundle. Proof: product/cluster_focus_probe.js boots the shipped page via dom_shim + canvas_probe's recording context and calls the page's own renderBundle()/focusCluster()/draw(); on the stable fixture bundle results/product/CYCLE_fixture_bundle.json (105 decisions, 8 clusters) the largest cluster (C7, 33 members) paints 33 full-alpha + 72 dimmed fills out of 105, toggling restores 105 full / 0 dim, and geometry_identical=true. Artifact results/product/cluster_focus/CYCLE_47627550928.json; tests product/tests/test_cluster_focus.py (6, including a negative control that removes the dim branch and is detected). Verification: product/verify_query_page.js page contract PASS 77 assertions (was 70); product/offline_slice.py --verify PASS (100 decisions, 8 clusters, 100/100 source links, bundle results/product/offline_slice/20261206T083536Z/rent-default.bundle.json); query-map/server/offline/relation suites 46 passed; cluster-label/canvas/renderer suites 26 passed; human-gate/adversarial/counter-render suites 23 passed, 1 skipped. NOT DONE / NOT CLAIMED: no frozen bar scored, no serve verdict, no packet admission, no retrieval precision/recall, no legal-usefulness, no latency claim, no human gate. Posture stays FAIL-CLOSED: human_gate_ready, machine_gate_ready, packet_admitted and ready_for_owner_session all FALSE (both frozen bars unmet); owner_decision_required false; continue_recommended TRUE. NEXT CYCLE: keep executing FAST-MVP product deltas that reuse the shipped server/UI/clustering (owner-visible map legibility/UX remains the productive seam, e.g. point hover evidence tooltip or cluster-member list), or consume Evaluation's conditional full-family re-measure when it lands. Do not re-diagnose the landed P0 rejection/incumbent leg or the operational-resume chain.",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -231,7 +235,7 @@
       "clusters": 8,
       "counter_authorities": 3,
       "decisions": 154,
-      "fixture_query": "K\u00fcndigung Mietvertrag Mietrecht",
+      "fixture_query": "Kündigung Mietvertrag Mietrecht",
       "map_phase_latency_s": 0.3,
       "top_n": 150
     },
@@ -858,7 +862,7 @@
     "defects_repaired": [
       "BGE identity: court \"bge\" resolved through the raw docket before the citation, so docket-shaped aliases (\"113 II 52\" and \"BGE 113 II 52\") became two map points for one decision. Court \"bge\" now resolves through the canonical citation first; the merge is exported in provenance.identity_merge (method court_docket_or_bge_identity_merge_v2).",
       "Local inspectability: every row now carries content_state in {full_text,regeste,snippet,pointer} and provenance.content_coverage; bundle_summary publishes the same tally. Annotation is applied on the initial, progressive and enriched paths, and refreshed after lazy hydration.",
-      "UI honesty: the page labels reference-only points \"r\u00e9f\u00e9rence seule\", prints a coverage line (local vs total), and the detail panel states that no local excerpt exists while still offering the public source link.",
+      "UI honesty: the page labels reference-only points \"référence seule\", prints a coverage line (local vs total), and the detail panel states that no local excerpt exists while still offering the public source link.",
       "Offline summary honesty: rows_with_source_url is now the true source_url count; rows_with_source_link and rows_with_canonical_url are separate; fixture replay degraded/cache-miss/failure counts are surfaced, with degraded_scope=fixture_replay_only at the summary top level."
     ],
     "measurements": {
@@ -1069,9 +1073,9 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": 47617844948,
+  "current_cycle_run_id": 47627550928,
   "last_repair_round": 0,
-  "last_updated": "2026-12-06T06:50:00Z",
+  "last_updated": "2026-12-06T08:35:00Z",
   "cycle_47617844948_cluster_label_legibility": {
     "run_id": 47617844948,
     "direction_version": 68,
@@ -1231,6 +1235,14 @@
       "audit_gate": "NONE_YET",
       "summary": "Operational resume of snapshot 40283048553 (this run). Preserved all valid completed work; diagnosed the full six-run chain (40272586794 quantum-expiry-after-commit -> beam-free gateway rejection -> two zero-delta guard exits -> 40278460732 quantum expiry -> 40283048553 self-minted-gate scope failure); quarantined the minted gate NON-PROMOTING without deleting it; corrected the state attribution (current_cycle_run_id now names the executing run; the minted gate is never cited as an audit gate); pinned the chain with a cycle test; and regenerated the audit-readiness dossier so the next team job can reach an independent audit. No frozen bar scored; posture stays fail-closed. UNADJUDICATED pending independent audit.",
       "date": "2026-10-26T07:32:00Z"
+    },
+    {
+      "run_id": 47627550928,
+      "repair_round": 0,
+      "status": "FAST_MVP_CLUSTER_FOCUS_UX",
+      "audit_gate": "NONE_YET",
+      "summary": "Made the query-map cluster labels actionable: cluster cards are native buttons with aria-pressed; focusCluster()/resetClusterFocus() dim (never remove) non-focused points so counter-authorities stay visible; geometry/ids/bundle unchanged and focus resets per bundle. Probe artifact results/product/cluster_focus/CYCLE_47627550928.json; page contract 77 assertions PASS; offline slice --verify PASS. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
+      "date": "2026-12-06T08:35:00Z"
     }
   ],
   "cycle_40247041354_resume": {
@@ -1480,18 +1492,18 @@
         "Kundigung Mietvertrag Mietrecht",
         "Kundigung Mietvertrag Mietrecht miete loyer bail locazione mietzins",
         "kundigung mietvertrag mietrecht eccezione limite abuso di diritto buona fede restrizione miete loyer bail locazione mietzins",
-        "k\u00fcndigung bger nicht ausgesprochen abweichend a contrario contrario entgegen contraire respinto anderer auffassung contrairement inammissibile",
-        "k\u00fcndigung bger nicht ausgesprochen ausnahme exception eccezione vorbehalt r\u00e9serve riserva einschr\u00e4nkung except\u00e9 fatta eccezione",
-        "k\u00fcndigung bger nicht ausgesprochen minderheit minorit\u00e9 minoranza minderheitsmeinung minoritaire dissenso dissens avis minoritaire abweichende meinung",
-        "k\u00fcndigung bger nicht ausgesprochen \u00e4ltere rechtsprechung ancienne jurisprudence precedente giurisprudenza fr\u00fcher autrefois in passato fr\u00fcheren rechtsprechung d\u00e9sormais mittlerweile",
-        "k\u00fcndigung bger nicht kann abweichend a contrario contrario entgegen contraire respinto anderer auffassung contrairement inammissibile",
-        "k\u00fcndigung bger nicht kann ausnahme exception eccezione vorbehalt r\u00e9serve riserva einschr\u00e4nkung except\u00e9 fatta eccezione",
-        "k\u00fcndigung bger nicht kann minderheit minorit\u00e9 minoranza minderheitsmeinung minoritaire dissenso dissens avis minoritaire abweichende meinung",
-        "k\u00fcndigung bger nicht kann \u00e4ltere rechtsprechung ancienne jurisprudence precedente giurisprudenza fr\u00fcher autrefois in passato fr\u00fcheren rechtsprechung d\u00e9sormais mittlerweile",
-        "k\u00fcndigung nicht bger wenn abweichend a contrario contrario entgegen contraire respinto anderer auffassung contrairement inammissibile",
-        "k\u00fcndigung nicht bger wenn ausnahme exception eccezione vorbehalt r\u00e9serve riserva einschr\u00e4nkung except\u00e9 fatta eccezione",
-        "k\u00fcndigung nicht bger wenn minderheit minorit\u00e9 minoranza minderheitsmeinung minoritaire dissenso dissens avis minoritaire abweichende meinung",
-        "k\u00fcndigung nicht bger wenn \u00e4ltere rechtsprechung ancienne jurisprudence precedente giurisprudenza fr\u00fcher autrefois in passato fr\u00fcheren rechtsprechung d\u00e9sormais mittlerweile"
+        "kündigung bger nicht ausgesprochen abweichend a contrario contrario entgegen contraire respinto anderer auffassung contrairement inammissibile",
+        "kündigung bger nicht ausgesprochen ausnahme exception eccezione vorbehalt réserve riserva einschränkung excepté fatta eccezione",
+        "kündigung bger nicht ausgesprochen minderheit minorité minoranza minderheitsmeinung minoritaire dissenso dissens avis minoritaire abweichende meinung",
+        "kündigung bger nicht ausgesprochen ältere rechtsprechung ancienne jurisprudence precedente giurisprudenza früher autrefois in passato früheren rechtsprechung désormais mittlerweile",
+        "kündigung bger nicht kann abweichend a contrario contrario entgegen contraire respinto anderer auffassung contrairement inammissibile",
+        "kündigung bger nicht kann ausnahme exception eccezione vorbehalt réserve riserva einschränkung excepté fatta eccezione",
+        "kündigung bger nicht kann minderheit minorité minoranza minderheitsmeinung minoritaire dissenso dissens avis minoritaire abweichende meinung",
+        "kündigung bger nicht kann ältere rechtsprechung ancienne jurisprudence precedente giurisprudenza früher autrefois in passato früheren rechtsprechung désormais mittlerweile",
+        "kündigung nicht bger wenn abweichend a contrario contrario entgegen contraire respinto anderer auffassung contrairement inammissibile",
+        "kündigung nicht bger wenn ausnahme exception eccezione vorbehalt réserve riserva einschränkung excepté fatta eccezione",
+        "kündigung nicht bger wenn minderheit minorité minoranza minderheitsmeinung minoritaire dissenso dissens avis minoritaire abweichende meinung",
+        "kündigung nicht bger wenn ältere rechtsprechung ancienne jurisprudence precedente giurisprudenza früher autrefois in passato früheren rechtsprechung désormais mittlerweile"
       ],
       "decision_ids": [
         "bge_138 III 59",
@@ -1960,12 +1972,12 @@
         "rejected_ids": 0,
         "wall_seconds": 141.35
       },
-      "query": "Responsabilit\u00e9 p\u00e9nale de l'entreprise selon l'art. 102 CP subsidiaire ou primaire",
+      "query": "Responsabilité pénale de l'entreprise selon l'art. 102 CP subsidiaire ou primaire",
       "report": "reports/product/CYCLE_38641080245.md",
       "run_id": 38641080245,
       "server": "python product/query_app.py --port 8793 (one command, stdlib ThreadingHTTPServer)"
     },
-    "live_legs_this_run": "results/product/reality_check/summary_ci_38604340726.json (4/4 structural+truth, sequential) \u2014 durable run conclusion=success observed 2026-10-14T21:36:10Z",
+    "live_legs_this_run": "results/product/reality_check/summary_ci_38604340726.json (4/4 structural+truth, sequential) — durable run conclusion=success observed 2026-10-14T21:36:10Z",
     "pre_existing_collection_errors": "18 legacy 174k test modules fail collection with ModuleNotFoundError: sentence_transformers (optional dep, PAUSE'd legacy lane); unchanged by this cycle and not on the query-map path",
     "product_integration_tests": "91 passed (ci_reality_legs 20 + ci_run_evidence 26 + reality_check + audit_seam + query_map_mvp + answer_contract + human_gate_integration 12)",
     "resume_39014141628": "reports/product/CYCLE_39011220761_RESUME.md is this cycle's report (written by run 39014141628). Pre-existing-red follow-up: product/tests/test_cache_non_orphan claim-bundle identity (CORRECTED characterization, audit D2 repair r1: 2841 differing leaves, committed claim bundle 154 rows vs 120 from a fresh frozen-subset replay, all 120 present in the committed set - NOT only cluster label/size/member_ids) and test_audit_seam dead-model agreement fail identically at accepted base 3077b27 in this environment - re-measure in the numeric environment that produced the accepted claim artifact before quoting claim-cache identity again; never weaken content_sha256 or the seam's exclusion to make them pass.",
@@ -2015,6 +2027,53 @@
     "report": "reports/product/CYCLE_40284658455.md",
     "bundle_bytes_written": false,
     "frozen_bar_scored": false,
+    "posture_unchanged": true
+  },
+  "cycle_47627550928_cluster_focus": {
+    "run_id": 47627550928,
+    "direction_version": 68,
+    "mode": "FAST-MVP producer cycle; deterministic model-free map-interaction delta",
+    "status": "COMPLETE",
+    "adjudication": "UNADJUDICATED pending independent audit (no /audit ref and no accept commit exist for this run)",
+    "deliverable": "Cluster cards on the query map are now actionable navigation controls, not inert captions: product/static/query.html renders each cluster as a native <button> with aria-pressed and adds focusCluster()/resetClusterFocus(). Focusing a cluster dims (never removes) every other point on the SAME map, so an unselected counter-authority remains visible as context; geometry, cluster ids and the bundle are unchanged and focus resets on every new bundle. Adds a keyboard/assistive affordance and a clear-focus control.",
+    "why_it_is_not_cosmetic": "MVP section 7/9 requires an interactive map with cluster labels and §7 says the label is what a jurist uses to decide whether a group is the branch they care about. Before this cycle the label was a dead end: the jurist could read 'C3 - 26 decisions' but could not act on it. Focus lets the jurist isolate a branch without re-querying, while dimming preserves the counter-authority context the product exists to keep visible.",
+    "probe": "product/cluster_focus_probe.js -> results/product/cluster_focus/CYCLE_47627550928.json",
+    "probe_measurement": {
+      "bundle": "results/product/CYCLE_fixture_bundle.json",
+      "decisions": 105,
+      "clusters": 8,
+      "focus_cluster_id": 7,
+      "focus_members": 33,
+      "focused_full_alpha": 33,
+      "focused_dimmed": 72,
+      "focused_fills": 105,
+      "cleared_dimmed": 0,
+      "cleared_full": 105,
+      "geometry_identical": true,
+      "invariants": {
+        "focus_dims_exactly_the_other_rows": true,
+        "focus_never_deletes_a_point": true,
+        "toggle_clears_focus": true,
+        "toggle_restores_full_alpha": true,
+        "one_pressed_card": true,
+        "clear_control_present": true
+      }
+    },
+    "tests": [
+      "product/tests/test_cluster_focus.py (6 passed; includes a discrimination control that removes the dim branch and is detected)"
+    ],
+    "verification": [
+      "product/verify_query_page.js page contract PASS (77 assertions, up from 70: cluster cards actionable, aria-pressed, clear-focus, focus toggle)",
+      "product/offline_slice.py --verify PASS (100 decisions, 8 clusters, 100/100 source links, page contract PASS 77 assertions, bundle results/product/offline_slice/20261206T083536Z/rent-default.bundle.json)",
+      "product/tests/test_query_map_mvp.py + test_offline_slice.py + test_server_query_api.py + test_server_slice.py + test_relation_direction_render.py (46 passed)",
+      "product/tests/test_cluster_label_legibility.py + test_cycle_47617844948.py + test_canvas_ring_strokes.py + test_renderer_unclustered_context.py (26 passed)",
+      "product/tests/test_human_gate_integration.py + test_adversarial_discovery_ui.py + test_counter_evidence_render.py (23 passed, 1 skipped)"
+    ],
+    "state_hygiene": "current_cycle_run_id advanced to this run; accepted_run_id remains CYCLE_40284658455 / 7be4480e because no accept commit exists for this cycle (the last accepted head is unchanged).",
+    "frozen_bar_scored": false,
+    "serve_verdict_re_run": false,
+    "packet_admission_changed": false,
+    "human_gate": false,
     "posture_unchanged": true
   }
 }

@@ -86,4 +86,9 @@ def test_posture_flags_are_fail_closed():
     assert state["machine_gate_ready"] is False
     assert state["packet_admitted"] is False
     assert state["ready_for_owner_session"] is False
-    assert state["current_cycle_run_id"] == 47617844948
+    # current_cycle_run_id names the *executing* cycle and advances every run;
+    # this test must not pin a moving field to its own historical run id.  The
+    # cycle-specific record below remains the durable pin for this run.
+    assert isinstance(state["current_cycle_run_id"], int)
+    assert state["current_cycle_run_id"] >= 47617844948
+    assert state["cycle_47617844948_cluster_label_legibility"]["run_id"] == 47617844948

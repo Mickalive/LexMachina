@@ -88,6 +88,35 @@ check(!!documentShim.getElementById("lexSessionExport"), "boot mounts the sessio
 /* Render the real bundle the way a completed query does. */
 page.evaluate("renderBundle(__TEST_BUNDLE__);");
 
+/* Cluster cards are the map's navigation controls, not static captions: the
+ * MVP §7 label must be actionable.  Rendered as native <button>s with
+ * aria-pressed; focusing dims (never deletes) the other points; a clear
+ * control and the toggle restore the full map.  Guards on clusters.length so a
+ * minimal bundle without clusters is not failed by an absent feature. */
+const clusterDefs = bundle.clusters || [];
+if (clusterDefs.length) {
+  const clusterList = documentShim.getElementById("clusterList");
+  const initialClusters = clusterList.innerHTML || "";
+  check(initialClusters.indexOf('class="card cluster"') !== -1,
+        "cluster list renders actionable cluster cards");
+  check(initialClusters.indexOf('aria-pressed="false"') !== -1,
+        "cluster cards publish their unpressed state");
+  const focusId = Number(clusterDefs[0].cluster_id);
+  page.evaluate("focusCluster(" + focusId + ");");
+  const focusedClusters = clusterList.innerHTML || "";
+  check(focusedClusters.indexOf('aria-pressed="true"') !== -1,
+        "clicking a cluster focuses that branch on the map");
+  check(focusedClusters.indexOf('class="clear-focus"') !== -1,
+        "a focused map offers a clear-focus control");
+  check(page.evaluate("focusActive()") === true,
+        "cluster focus state is active after selection");
+  page.evaluate("resetClusterFocus();");
+  check(page.evaluate("focusActive()") === false,
+        "clear-focus returns the map to all clusters");
+  check((clusterList.innerHTML || "").indexOf('aria-pressed="true"') === -1,
+        "no cluster stays pressed after the clear control");
+}
+
 const listEl = documentShim.getElementById("lexListView");
 const mapEl = documentShim.getElementById("mapWrap");
 const statusEl = documentShim.getElementById("status");

@@ -63,13 +63,14 @@ function recordingContext() {
      * an accepted contract ring — the counts stayed green while the pixels were
      * replaced. */
     arc(x, y, r) { this._arc = { x, y, r }; },
-    fill() { this.ops.push({ kind: "fill", fillStyle: this.fillStyle }); },
+    fill() { this.ops.push({ kind: "fill", fillStyle: this.fillStyle, globalAlpha: this.globalAlpha }); },
     stroke() {
       const a = this._arc;
       this.ops.push({
         kind: "stroke",
         strokeStyle: this.strokeStyle,
         lineWidth: this.lineWidth,
+        globalAlpha: this.globalAlpha,
         dash: (this._dash || []).slice(),
         x: a ? a.x : null,
         y: a ? a.y : null,
