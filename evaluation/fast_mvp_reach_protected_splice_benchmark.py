@@ -86,6 +86,8 @@ HYPOTHESIS_RELPATH = (
 HYPOTHESIS_SHA256 = (
     "21c2a6084eeb27fc7d8cbf8492c77672864023ee890e957ba1eea92b7219a93c")
 FREEZE_RELPATH = (
+    "evaluation/FAST_MVP_REACH_PROTECTED_SPLICE_47624947201_FREEZE_V1_1.json")
+FREEZE_V1_RELPATH = (
     "evaluation/FAST_MVP_REACH_PROTECTED_SPLICE_47624947201_FREEZE_V1.json")
 SPEC_RELPATH = "evaluation/retrieval_gate/frozen_retrieval_benchmark.json"
 SPEC_SHA256 = "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72"
@@ -266,16 +268,18 @@ def ids_to_pool_order(ids: list[str], rows: list[dict]) -> list[int]:
 
 
 def evaluate_frontier(question_records: list[dict],
-                       points: list[tuple[str, str]],
+                       points: list[tuple[str, dict]],
                        lookup_key: str) -> list[dict]:
     """Score one family of constructions with the frozen recover/noharm rule.
 
-    ``points`` is a list of (label, per-question reach key) and ``lookup_key``
-    names the dict inside each question record that holds the reach sets.
+    ``points`` is a list of (per-question reach key, meta) where meta is merged
+    into the published frontier row (e.g. {"family": "CPM", "quota": 5}); the
+    second element of the point names the dict inside each question record that
+    holds the reach sets.
     """
     qmap = {q["slug"]: q for q in question_records}
     frontier: list[dict] = []
-    for label, _ in points:
+    for label, meta in points:
         per_question: dict[str, Any] = {}
         all_recover = True
         all_noharm = True
@@ -301,13 +305,14 @@ def evaluate_frontier(question_records: list[dict],
                 "counter_missing_vs_B": sorted(b_ctr - r_ctr),
                 "relevant_missing_vs_B": sorted(b_rel - r_rel),
             }
-        frontier.append({
-            "family": label,
+        row = dict(meta)
+        row.update({
             "all_recover": all_recover,
             "all_noharm": all_noharm,
             "success": all_recover and all_noharm,
             "per_question": per_question,
         })
+        frontier.append(row)
     return frontier
 
 
@@ -360,6 +365,19 @@ def run(run_id: str, out: Path | None, mount_arg: str | None,
         "frozen_hypothesis": HYPOTHESIS_RELPATH,
         "frozen_hypothesis_sha256": HYPOTHESIS_SHA256,
         "freeze_record": FREEZE_RELPATH,
+        "freeze_v1_record": FREEZE_V1_RELPATH,
+        "authoring_defect_disclosure": (
+            "The FREEZE_V1 instrument (sha256 3f02b0918586ed96e2ef7ec7c2806b"
+            "96373418afa59e5593d9a8867388319e43) crashed at its FIRST execution "
+            "with KeyError: 'quota' in the claim/report block AFTER the frontiers "
+            "were computed in memory and BEFORE any artifact was written or any "
+            "value printed: no measurement of this benchmark had been observed. "
+            "FREEZE_V1_1 pins the repaired instrument; the repair is metadata "
+            "only (frontier rows now carry {family, quota} from the point "
+            "descriptor). No reach set, no recover/noharm predicate, no control, "
+            "no verdict rule, no population and no threshold changed. The crash "
+            "log is preserved at reports/evaluation/ and the failed attempt is "
+            "recorded in the cycle report."),
         "frozen_spec": SPEC_RELPATH,
         "frozen_spec_sha256": SPEC_SHA256,
         "accepted_test_file": ACCEPTED_TEST_RELPATH,
@@ -705,10 +723,10 @@ def run(run_id: str, out: Path | None, mount_arg: str | None,
 
     # ---- frontiers ------------------------------------------------------ #
     qmap = {q["slug"]: q for q in question_records}
-    splice_points = [(label, label) for label in SPLICE_LABELS]
+    splice_points = [(label, {"family": label}) for label in SPLICE_LABELS]
     splice_frontier = evaluate_frontier(
         question_records, splice_points, "splices")
-    prior_points = [(f"{fam}_q{q}", f"{fam}_q{q}")
+    prior_points = [(f"{fam}_q{q}", {"family": fam, "quota": q})
                     for fam in PRIOR_FAMILIES for q in PRIOR_QUOTAS]
     prior_recomputed = evaluate_frontier(
         question_records, prior_points, "prior_frontier_recomputed")
