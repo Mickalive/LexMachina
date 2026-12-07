@@ -4,112 +4,306 @@ on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
+  workflow_run:
+    workflows:
+      - "LEX Core Lane"
+      - "LEX Frontier Team"
+      - "LEX Factory Director"
+      - "LEX Free Model Health"
+      - "LEX Factory Housekeeper"
+    types: [completed]
   push:
     branches: [main]
     paths:
       - 'state/factory_direction.json'
       - 'state/frontier_portfolio.json'
+      - 'state/model_health.json'
+      - 'state/control_epoch.json'
       - 'state/blockers/**'
       - '.github/workflows/factory-supervisor.yml'
+      - '.github/workflows/core-lane.yml'
+      - '.github/workflows/frontier-team.yml'
+      - '.github/workflows/factory-director.yml'
+      - '.github/workflows/factory-housekeeper.yml'
+      - '.github/scripts/run-ox-with-retry.sh'
 
 permissions:
   actions: write
-  contents: write
+  contents: read
 
 concurrency:
   group: lex-factory-supervisor
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   dispatch:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
         with:
           ref: main
-          fetch-depth: 0
-      - name: Fill useful factory capacity
+          fetch-depth: 1
+
+      - name: Keep useful factory capacity alive
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          TRIGGER_WORKFLOW: ${{ github.event.workflow_run.name || '' }}
+          TRIGGER_CONCLUSION: ${{ github.event.workflow_run.conclusion || '' }}
         run: |
           set -euo pipefail
+          CONTROL_EPOCH=$(jq -r '.started_at // "1970-01-01T00:00:00Z"' state/control_epoch.json 2>/dev/null || echo '1970-01-01T00:00:00Z')
+          STALE_JOB_SECONDS=3300
+          echo "Control epoch starts at $CONTROL_EPOCH; stale job threshold=${STALE_JOB_SECONDS}s"
 
-          commit_blockers() {
-            if ! git diff --quiet -- state/blockers 2>/dev/null || [[ -n "$(git ls-files --others --exclude-standard state/blockers 2>/dev/null)" ]]; then
-              git config user.name "lex-factory-supervisor"; git config user.email "lex-supervisor@autonomous.local"
-              git add state/blockers
-              git commit -m "supervisor: persist repeated operational blocker" || return 0
-              for i in 1 2 3 4 5; do if git pull --rebase origin main && git push origin HEAD:main; then break; fi; git rebase --abort 2>/dev/null || true; sleep $((i*2)); done
+          active_count() {
+            local workflow="$1" prefix="${2:-}"
+            gh run list --repo "$GITHUB_REPOSITORY" --workflow "$workflow" --limit 100 --json displayTitle,status,createdAt \
+              | jq --arg p "$prefix" --arg epoch "$CONTROL_EPOCH" '[.[] | select(.createdAt >= $epoch) | select(($p=="") or (.displayTitle|startswith($p))) | select(.status=="queued" or .status=="in_progress" or .status=="requested" or .status=="waiting" or .status=="pending")] | length'
+          }
+
+          consecutive_failures() {
+            local workflow="$1" prefix="$2" since="${3:-$CONTROL_EPOCH}"
+            gh run list --repo "$GITHUB_REPOSITORY" --workflow "$workflow" --limit 100 --json displayTitle,status,conclusion,createdAt \
+              | jq --arg p "$prefix" --arg since "$since" '[.[] | select(.createdAt >= $since) | select(.displayTitle|startswith($p)) | select(.status=="completed")] | reduce .[] as $r ({n:0,stop:false}; if .stop then . elif ($r.conclusion=="success") then .stop=true else .n += 1 end) | .n'
+          }
+
+          latest_operational_failure() {
+            local workflow="$1" prefix="$2" since="${3:-$CONTROL_EPOCH}"
+            gh run list --repo "$GITHUB_REPOSITORY" --workflow "$workflow" --limit 100 --json databaseId,displayTitle,status,conclusion,createdAt \
+              | jq -r --arg p "$prefix" --arg since "$since" '[.[] | select(.createdAt >= $since) | select(.displayTitle|startswith($p)) | select(.status=="completed")][0] as $r | if ($r != null and ($r.conclusion=="failure" or $r.conclusion=="cancelled" or $r.conclusion=="timed_out" or $r.conclusion=="stale" or $r.conclusion=="action_required")) then ($r.databaseId|tostring) else "" end'
+          }
+
+          cancel_legacy_active() {
+            echo "Scanning for pre-epoch active runs that could falsely occupy capacity..."
+            gh run list --repo "$GITHUB_REPOSITORY" --limit 100 --json databaseId,displayTitle,status,createdAt \
+              | jq -r --arg epoch "$CONTROL_EPOCH" '.[] | select(.createdAt < $epoch) | select(.status=="queued" or .status=="in_progress" or .status=="requested" or .status=="waiting" or .status=="pending") | select((.displayTitle|startswith("Core ")) or (.displayTitle|startswith("Frontier ")) or (.displayTitle|startswith("Factory Director")) or (.displayTitle|startswith("LEX Free Model Health"))) | [.databaseId,.displayTitle] | @tsv' \
+              | while IFS=$'\t' read -r id title; do
+                  [[ -n "$id" ]] || continue
+                  [[ "$id" == "$GITHUB_RUN_ID" ]] && continue
+                  echo "Cancelling legacy active run $id: $title"
+                  gh run cancel "$id" --repo "$GITHUB_REPOSITORY" || true
+                done
+          }
+
+          cancel_superseded_core_runs() {
+            local dirv id title rv
+            dirv=$(jq -r '.version' state/factory_direction.json)
+            echo "Scanning active Core runs for superseded direction versions (current v$dirv)..."
+            gh run list --repo "$GITHUB_REPOSITORY" --workflow core-lane.yml --limit 100 --json databaseId,displayTitle,status               | jq -r '.[] | select(.status=="queued" or .status=="in_progress" or .status=="requested" or .status=="waiting" or .status=="pending") | [.databaseId,.displayTitle] | @tsv'               | while IFS=$'\t' read -r id title; do
+                  [[ -n "$id" ]] || continue
+                  rv=$(sed -n 's/.* dirV\([0-9][0-9]*\) .*/\1/p' <<<"$title")
+                  [[ -n "$rv" ]] || continue
+                  if [[ "$rv" != "$dirv" ]]; then
+                    echo "::warning::Cancelling superseded Core run $id: $title (current direction v$dirv)"
+                    gh run cancel "$id" --repo "$GITHUB_REPOSITORY" || true
+                  fi
+                done
+          }
+
+          cancel_superseded_frontier_runs() {
+            local id title team ver status current_ver
+            echo "Scanning active Frontier runs for retired/superseded charters..."
+            gh run list --repo "$GITHUB_REPOSITORY" --workflow frontier-team.yml --limit 100 --json databaseId,displayTitle,status               | jq -r '.[] | select(.status=="queued" or .status=="in_progress" or .status=="requested" or .status=="waiting" or .status=="pending") | [.databaseId,.displayTitle] | @tsv'               | while IFS=$'\t' read -r id title; do
+                  [[ -n "$id" ]] || continue
+                  team=$(sed -n 's/^Frontier \([^ ]*\) v[0-9][0-9]* .*/\1/p' <<<"$title")
+                  ver=$(sed -n 's/^Frontier [^ ]* v\([0-9][0-9]*\) .*/\1/p' <<<"$title")
+                  [[ -n "$team" && -n "$ver" ]] || continue
+                  status=$(jq -r --arg team "$team" --argjson ver "$ver" '[.teams[] | select(.team_id==$team and .charter_version==$ver)][-1].status // "MISSING"' state/frontier_portfolio.json)
+                  current_ver=$(jq -r --arg team "$team" '[.teams[] | select(.team_id==$team)] | map(.charter_version) | max // -1' state/frontier_portfolio.json)
+                  if [[ "$status" != "RUN" || "$ver" != "$current_ver" ]]; then
+                    echo "::warning::Cancelling superseded Frontier run $id: $title (status=$status current_v=$current_ver)"
+                    gh run cancel "$id" --repo "$GITHUB_REPOSITORY" || true
+                  fi
+                done
+          }
+
+          cancel_predirection_directors() {
+            local changed id title created
+            changed=$(gh api "repos/${GITHUB_REPOSITORY}/commits?path=state/factory_direction.json&per_page=1" --jq '.[0].commit.committer.date' 2>/dev/null || true)
+            [[ -n "$changed" ]] || return 0
+            echo "Scanning active Directors older than latest direction change ($changed)..."
+            gh run list --repo "$GITHUB_REPOSITORY" --workflow factory-director.yml --limit 50 --json databaseId,displayTitle,status,createdAt               | jq -r --arg changed "$changed" '.[] | select(.status=="queued" or .status=="in_progress" or .status=="requested" or .status=="waiting" or .status=="pending") | select(.createdAt < $changed) | [.databaseId,.displayTitle,.createdAt] | @tsv'               | while IFS=$'\t' read -r id title created; do
+                  [[ -n "$id" ]] || continue
+                  echo "::warning::Cancelling pre-direction Director $id: $title created=$created"
+                  gh run cancel "$id" --repo "$GITHUB_REPOSITORY" || true
+                done
+          }
+
+          cancel_stale_agent_jobs() {
+            local now id title job_name started start_epoch age workflow
+            now=$(date -u +%s)
+            echo "Scanning current-epoch agent jobs for hard staleness..."
+            for workflow in core-lane.yml frontier-team.yml factory-director.yml; do
+              gh run list --repo "$GITHUB_REPOSITORY" --workflow "$workflow" --limit 100 --json databaseId,displayTitle,status,createdAt \
+                | jq -r --arg epoch "$CONTROL_EPOCH" '.[] | select(.createdAt >= $epoch) | select(.status=="in_progress") | [.databaseId,.displayTitle] | @tsv' \
+                | while IFS=$'\t' read -r id title; do
+                    [[ -n "$id" ]] || continue
+                    while IFS=$'\t' read -r job_name started; do
+                      [[ -n "$started" && "$started" != null ]] || continue
+                      start_epoch=$(date -u -d "$started" +%s 2>/dev/null || echo "$now")
+                      age=$((now-start_epoch))
+                      echo "Agent job age: run=$id job=$job_name age=${age}s title=$title"
+                      if (( age > STALE_JOB_SECONDS )); then
+                        echo "::warning::Cancelling stale agent run $id ($title), in-progress job '$job_name' age=${age}s > ${STALE_JOB_SECONDS}s"
+                        gh run cancel "$id" --repo "$GITHUB_REPOSITORY" || true
+                        break
+                      fi
+                    done < <(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${id}/jobs?per_page=100" --jq '.jobs[] | select(.status=="in_progress") | [.name,.started_at] | @tsv' 2>/dev/null || true)
+                  done
+            done
+          }
+
+          ensure_model_health() {
+            if [[ "$(active_count model-health.yml)" -eq 0 ]]; then
+              gh workflow run model-health.yml --repo "$GITHUB_REPOSITORY" --ref main
+              echo "Model health probe dispatched."
+            else
+              echo "Model health probe already active."
             fi
           }
 
-          core_active() {
-            local lane="$1" v="$2" prefix="Core ${lane} dirV${v} "
-            gh run list --repo "$GITHUB_REPOSITORY" --workflow core-lane.yml --limit 100 --json displayTitle,status \
-              | jq --arg p "$prefix" '[.[] | select(.displayTitle|startswith($p)) | select(.status=="queued" or .status=="in_progress" or .status=="requested" or .status=="waiting" or .status=="pending")] | length'
+          ensure_director() {
+            if [[ "$(active_count factory-director.yml)" -eq 0 ]]; then
+              gh workflow run factory-director.yml --repo "$GITHUB_REPOSITORY" --ref main
+              echo "Factory Director dispatched."
+            else
+              echo "Factory Director already active."
+            fi
           }
 
-          repeated_core_failure() {
-            local lane="$1" v="$2" prefix="Core ${lane} dirV${v} "
-            gh run list --repo "$GITHUB_REPOSITORY" --workflow core-lane.yml --limit 100 --json displayTitle,status,conclusion,createdAt \
-              | jq --arg p "$prefix" '[.[] | select(.displayTitle|startswith($p)) | select(.status=="completed")][0:3] as $r | (($r|length)>=3 and all($r[]; (.conclusion!="success")))'
-          }
+          cancel_legacy_active
+          cancel_superseded_core_runs
+          cancel_superseded_frontier_runs
+          cancel_predirection_directors
+          cancel_stale_agent_jobs
+
+          if [[ "$(jq -r '.healthy // false' state/model_health.json 2>/dev/null || echo false)" != true ]]; then
+            echo "::warning::No healthy free tool-capable model. Recovery probe will keep running."
+            ensure_model_health
+            exit 0
+          fi
+          HEALTH_TS=$(jq -r '.last_checked_at // "1970-01-01T00:00:00Z"' state/model_health.json)
+          HEALTH_EPOCH=$(date -u -d "$HEALTH_TS" +%s 2>/dev/null || echo 0)
+          NOW_EPOCH=$(date -u +%s)
+          HEALTH_AGE=$((NOW_EPOCH-HEALTH_EPOCH))
+          if (( HEALTH_AGE > 1200 )); then
+            echo "::warning::Model health is stale (${HEALTH_AGE}s); probing before dispatch instead of trusting an old green state."
+            ensure_model_health
+            exit 0
+          fi
+          echo "Factory model: $(jq -r '.resolved_model' state/model_health.json) (fallback=$(jq -r '.using_fallback' state/model_health.json), health_age=${HEALTH_AGE}s)"
+
+          NEED_DIRECTOR=0
+          NEED_HEALTH=0
+          DIRV=$(jq -r '.version' state/factory_direction.json)
+
+          CORE_RUN_DESIRED=$(jq '[.lanes[] | select(.status=="RUN")] | length' state/factory_direction.json)
+          CORE_HUMAN=$(jq '[.lanes[] | select(.status=="HUMAN_DECISION_REQUIRED")] | length' state/factory_direction.json)
+          FRONTIER_RUN_DESIRED=$(jq '[.teams[] | select(.status=="RUN")] | length' state/frontier_portfolio.json)
+          FRONTIER_HUMAN=$(jq '[.teams[] | select(.status=="HUMAN_DECISION_REQUIRED")] | length' state/frontier_portfolio.json)
 
           for lane in corpus legal-distance fractal-map evaluation product; do
             status=$(jq -r --arg lane "$lane" '.lanes[$lane].status // "PAUSE"' state/factory_direction.json)
+            if [[ "$status" == "HUMAN_DECISION_REQUIRED" ]]; then
+              echo "::warning::$lane explicitly requires human decision; this lane alone is paused."
+              continue
+            fi
             [[ "$status" == RUN ]] || { echo "$lane: $status"; continue; }
-            v=$(jq -r '.version' state/factory_direction.json)
+
             q=$(jq -r --arg lane "$lane" '.lanes[$lane].question // ""' state/factory_direction.json)
             qhash=$(printf '%s' "$q" | sha256sum | awk '{print $1}')
-
-            if [[ -f "state/blockers/$lane.json" ]] && [[ "$(jq -r '.question_hash // ""' "state/blockers/$lane.json")" == "$qhash" ]]; then
-              echo "$lane: blocked for current question; Director must change the question or status."
+            blocker="state/blockers/$lane.json"
+            if [[ -f "$blocker" ]] && [[ "$(jq -r '.question_hash // ""' "$blocker")" == "$qhash" ]]; then
+              if [[ "$(jq -r '.requires_human // false' "$blocker")" == true ]]; then
+                echo "::warning::$lane has HUMAN_DECISION_REQUIRED blocker; lane paused pending user decision."
+              else
+                echo "$lane: current question is scientifically/structurally blocked; Director must redirect it."
+                NEED_DIRECTOR=1
+              fi
               continue
             fi
 
-            # Respect an accepted no-more-identical-cycle recommendation for research lanes.
-            if [[ "$lane" != product ]] && git ls-remote --exit-code --heads origin "refs/heads/lab/$lane" >/dev/null 2>&1; then
+            if git ls-remote --exit-code --heads origin "refs/heads/lab/$lane" >/dev/null 2>&1; then
               raw=$(gh api "repos/${GITHUB_REPOSITORY}/contents/state/${lane}.json?ref=lab/${lane}" --jq '.content' 2>/dev/null | tr -d '\n' | base64 -d 2>/dev/null || true)
-              if [[ -n "$raw" ]] && [[ "$(jq -r '.continue_recommended // true' <<<"$raw")" == false ]] && [[ "$(jq -r '.direction_version // -1' <<<"$raw")" == "$v" ]]; then
-                echo "$lane: accepted state says no further identical cycle under direction v$v."
+              if [[ -n "$raw" ]] && [[ "$(jq -r '.continue_recommended // true' <<<"$raw")" == false ]] && [[ "$(jq -r '.direction_version // -1' <<<"$raw")" == "$DIRV" ]]; then
+                echo "$lane: same-direction work exhausted; asking Director for a new move."
+                NEED_DIRECTOR=1
                 continue
               fi
             fi
 
-            active=$(core_active "$lane" "$v")
-            [[ "$active" -eq 0 ]] || { echo "$lane: already active/queued"; continue; }
+            prefix="Core ${lane} dirV${DIRV} "
+            [[ "$(active_count core-lane.yml "$prefix")" -eq 0 ]] || { echo "$lane: already active/queued in current control epoch"; continue; }
 
-            if [[ "$(repeated_core_failure "$lane" "$v")" == true ]]; then
-              mkdir -p state/blockers
-              jq -n --arg lane "$lane" --argjson v "$v" --arg hash "$qhash" '{lane:$lane,direction_version:$v,question_hash:$hash,reason:"THREE_CONSECUTIVE_OPERATIONAL_FAILURES"}' > "state/blockers/$lane.json"
-              echo "::warning::$lane blocked after three consecutive operational failures under same direction."
+            fails=$(consecutive_failures core-lane.yml "$prefix" "$HEALTH_TS")
+            if (( fails >= 2 )); then
+              echo "::warning::$lane has $fails consecutive failures since model-health $HEALTH_TS; circuit breaker OPEN until a fresh health probe or direction change."
+              NEED_HEALTH=1
+              NEED_DIRECTOR=1
               continue
             fi
 
-            gh workflow run core-lane.yml --repo "$GITHUB_REPOSITORY" --ref main -f lane="$lane" -f direction_version="$v" -f repair_round=0
-            echo "$lane: dispatched direction v$v"
+            resume_id=$(latest_operational_failure core-lane.yml "$prefix" "$HEALTH_TS")
+            if [[ -n "$resume_id" ]] && git ls-remote --exit-code --heads origin "refs/heads/cycle/core/${lane}/${resume_id}/team" >/dev/null 2>&1; then
+              gh workflow run core-lane.yml --repo "$GITHUB_REPOSITORY" --ref main \
+                -f lane="$lane" -f direction_version="$DIRV" -f resume_from_run_id="$resume_id" -f repair_round=0
+              echo "$lane: one controlled resume after health-check (snapshot $resume_id)"
+              continue
+            fi
+
+            gh workflow run core-lane.yml --repo "$GITHUB_REPOSITORY" --ref main \
+              -f lane="$lane" -f direction_version="$DIRV" -f repair_round=0
+            echo "$lane: dispatched direction v$DIRV"
           done
 
-          portfolio_v=$(jq -r '.version' state/frontier_portfolio.json)
           jq -c '.teams[] | select(.status=="RUN")' state/frontier_portfolio.json | while IFS= read -r item; do
             team=$(jq -r .team_id <<<"$item"); ver=$(jq -r .charter_version <<<"$item")
             [[ "$team" =~ ^[a-z0-9][a-z0-9-]{1,62}$ ]] || continue
-            if [[ -f "state/blockers/frontier/$team.json" ]] && [[ "$(jq -r '.charter_version // -1' "state/blockers/frontier/$team.json")" == "$ver" ]]; then echo "Frontier $team v$ver blocked"; continue; fi
+            blocker="state/blockers/frontier/$team.json"
+            if [[ -f "$blocker" ]] && [[ "$(jq -r '.charter_version // -1' "$blocker")" == "$ver" ]]; then
+              if [[ "$(jq -r '.requires_human // false' "$blocker")" == true ]]; then
+                echo "::warning::Frontier $team v$ver requires human decision; this team alone is paused."
+              else
+                echo "Frontier $team v$ver blocked under current charter; Director must redirect/kill/recharter it."
+              fi
+              echo NEED_DIRECTOR > /tmp/lex_need_director_frontier
+              continue
+            fi
 
             if git ls-remote --exit-code --heads origin "refs/heads/lab/frontier/$team" >/dev/null 2>&1; then
               raw=$(gh api "repos/${GITHUB_REPOSITORY}/contents/state/frontier/${team}.json?ref=lab/frontier/${team}" --jq '.content' 2>/dev/null | tr -d '\n' | base64 -d 2>/dev/null || true)
-              if [[ -n "$raw" ]] && [[ "$(jq -r '.charter_version // -1' <<<"$raw")" == "$ver" ]] && [[ "$(jq -r '.continue_recommended // true' <<<"$raw")" == false ]]; then echo "Frontier $team v$ver completed its same-charter work; awaiting Director."; continue; fi
+              if [[ -n "$raw" ]] && [[ "$(jq -r '.charter_version // -1' <<<"$raw")" == "$ver" ]] && [[ "$(jq -r '.continue_recommended // true' <<<"$raw")" == false ]]; then
+                echo "Frontier $team v$ver exhausted same-charter work; awaiting Director."
+                echo NEED_DIRECTOR > /tmp/lex_need_director_frontier
+                continue
+              fi
             fi
 
             prefix="Frontier ${team} v${ver} "
-            active=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow frontier-team.yml --limit 100 --json displayTitle,status | jq --arg p "$prefix" '[.[] | select(.displayTitle|startswith($p)) | select(.status=="queued" or .status=="in_progress" or .status=="requested" or .status=="waiting" or .status=="pending")] | length')
-            [[ "$active" -eq 0 ]] || { echo "Frontier $team already active"; continue; }
-            failed=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow frontier-team.yml --limit 100 --json displayTitle,status,conclusion | jq --arg p "$prefix" '[.[] | select(.displayTitle|startswith($p)) | select(.status=="completed")][0:3] as $r | (($r|length)>=3 and all($r[]; (.conclusion!="success")))')
-            if [[ "$failed" == true ]]; then mkdir -p state/blockers/frontier; jq -n --arg team "$team" --argjson ver "$ver" '{team_id:$team,charter_version:$ver,reason:"THREE_CONSECUTIVE_OPERATIONAL_FAILURES"}' > "state/blockers/frontier/$team.json"; echo "::warning::Frontier $team blocked after repeated operational failure"; continue; fi
-            gh workflow run frontier-team.yml --repo "$GITHUB_REPOSITORY" --ref main -f team_id="$team" -f charter_version="$ver" -f repair_round=0
+            [[ "$(active_count frontier-team.yml "$prefix")" -eq 0 ]] || { echo "Frontier $team already active in current epoch"; continue; }
+            fails=$(consecutive_failures frontier-team.yml "$prefix" "$HEALTH_TS")
+            if (( fails >= 2 )); then
+              echo "::warning::Frontier $team has $fails consecutive failures since model-health $HEALTH_TS; circuit breaker OPEN until a fresh health probe or charter change."
+              echo NEED_HEALTH > /tmp/lex_need_health_frontier
+              echo NEED_DIRECTOR > /tmp/lex_need_director_frontier
+              continue
+            fi
+            gh workflow run frontier-team.yml --repo "$GITHUB_REPOSITORY" --ref main \
+              -f team_id="$team" -f charter_version="$ver" -f repair_round=0
             echo "Frontier $team v$ver dispatched"
           done
 
-          commit_blockers
+          [[ -f /tmp/lex_need_director_frontier ]] && NEED_DIRECTOR=1
+          [[ -f /tmp/lex_need_health_frontier ]] && NEED_HEALTH=1
+
+          if (( CORE_RUN_DESIRED + FRONTIER_RUN_DESIRED == 0 && CORE_HUMAN + FRONTIER_HUMAN == 0 )); then
+            echo "::warning::No RUN work and no human-decision gate: Director must create the next productive move."
+            NEED_DIRECTOR=1
+          fi
+
+          (( NEED_HEALTH == 0 )) || ensure_model_health
+          (( NEED_DIRECTOR == 0 )) || ensure_director
+
+          echo "Supervisor pass complete: legacy/stale agent runs reaped; failed snapshots resumed before fresh work; only explicit HUMAN_DECISION_REQUIRED state can justify idleness."
