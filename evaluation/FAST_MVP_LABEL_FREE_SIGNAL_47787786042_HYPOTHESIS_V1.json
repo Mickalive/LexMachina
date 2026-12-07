@@ -1,0 +1,103 @@
+{
+  "schema": "lex-evaluation-fast-mvp-label-free-signal-hypothesis/1",
+  "lane": "evaluation",
+  "run_id": 47787786042,
+  "direction_version": 68,
+  "mode": "FAST MVP",
+  "frozen_before_execution": true,
+  "why_this_cycle": "Cycle 47728627507 (PENDING audit) measured reciprocal rank fusion (RRF) of the two independently reranked channel heads B (baseline pool + user query) and C (counter pool + counter query) and returned RRF_INSUFFICIENT_AT_BUDGET. Its own next_recommendation says a further same-family RRF re-run would be non-discriminating and that a next evaluation cycle is justified ONLY if it pre-registers a genuinely new label-free importance signal (for example a per-channel rank-margin or cross-lingual-agreement score) on the same cache. This cycle is the smallest executable measurement of that open question: it pre-registers a small, fixed family of LABEL-FREE, RANK-ONLY protection signals that splice selected single-channel ids ahead of the RRF fusion, and asks whether ANY of them, at the SAME budget k=20, recovers every frozen known counter authority the dedicated counter channel C reached while preserving every frozen known counter and relevant authority the baseline channel B reached, on every question. It does not re-tune RRF, it does not re-run any prior benchmark, and it never treats the oracle splice as a product.",
+  "reuse_first": {
+    "frozen_spec": "evaluation/retrieval_gate/frozen_retrieval_benchmark.json (sha256 187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72; NOT edited)",
+    "cached_corpus": "results/evaluation/retrieval_benchmark/cache (24 offline envelopes; manifest 8e17b95234c86f25420a473740c8242ff712415aa14908164d2d25a9709f0047)",
+    "replay_and_metric_helpers": "evaluation.fast_mvp_retrieval_recall_benchmark.replay_cells/presence_index/hits_at/rank_of/resolve_product_root/mount_head/numeric_environment/sha256_file/utc_now (imported, not copied)",
+    "shipped_reranker_helpers": "evaluation.fast_mvp_shipping_reranker_recall_benchmark.build_product_decisions/rerank_order (imported; the shipped product arm product.query.relevance.rerank_product_bundle is used, not a dead helper)",
+    "merged_pool_helpers": "evaluation.fast_mvp_merged_bundle_composition_benchmark.merged_cell/reach_and_present/union_of (imported; the merged pool is the SAME frozen construction as 47292473016 and 47728627507)",
+    "rrf_helper": "evaluation.fast_mvp_rank_fusion_benchmark.rrf_ids (imported unchanged; RRF is only the FILL order behind the protected head, not the hypothesis under test)",
+    "accepted_multilingual_provenance_suite": "executed unchanged via evaluation/run_reused_multiling_prov_tests_47787786042.py (tests/evaluation/test_retrieval_benchmark.py and the four other multilingual/provenance suites are NEVER edited)",
+    "prior_artifacts_cited_not_rerun": {
+      "rank_fusion_pending_audit": "results/evaluation/fast_mvp_rank_fusion_benchmark/47728627507.json (sha256 24cf250e732e1315b6282ccb15a6c4d3f226950579bb6542a3768329bce2aad9)",
+      "merged_bundle_composition": "results/evaluation/fast_mvp_merged_bundle_composition_benchmark/47292473016.json (sha256 fc6677023084d12c46fccfe81f08cd98e57917ac9c5dde24bb01c3dc781dc093)",
+      "counter_preserving_remedy": "results/evaluation/fast_mvp_counter_preserving_remedy_benchmark/47323519861.json",
+      "counter_channel_value": "results/evaluation/fast_mvp_counter_channel_value_benchmark/47280734286.json",
+      "counter_reach_input_order": "results/evaluation/fast_mvp_counter_reach_benchmark/47238138383.json",
+      "shipped_reranker_retention": "results/evaluation/fast_mvp_shipping_reranker_recall_benchmark/47065210832.json"
+    },
+    "no_universal_174k_benchmarks": true
+  },
+  "population": {
+    "questions": [
+      "rent-default",
+      "corporate-criminal-liability",
+      "business-judgment-rule",
+      "petty-theft-dismissal"
+    ],
+    "cells": "4 frozen questions x 2 channels (baseline, counter) x 3 languages (fr, de, it) = 24 cached OpenCaseLaw cells from the frozen spec",
+    "counter_ground_truth": "the frozen spec's known_counter_ids per question (9 + 6 + 4 + 9 = 28 ids), applied IDENTICALLY to every arm",
+    "relevant_ground_truth": "the frozen spec's authority_ids per question (0 + 2 + 5 + 2 = 9 ids), applied IDENTICALLY to every arm",
+    "label_soundness_not_reverified": true,
+    "k_primary": 20,
+    "channel_limit_note": "the frozen plan fetches baseline top-50 and counter top-30; both are >= k=20. Every arm is scored at the SAME fixed budget k=20 so no signal can win by serving more rows than the current composition."
+  },
+  "arms_frozen": {
+    "B_baseline_user": "baseline cell reranked by the shipped reranker against the baseline (user) query; B[:k] is its first k ids",
+    "C_counter_counter": "counter cell reranked by the shipped reranker against the counter query; C[:k] is its first k ids",
+    "fill": "RRF(B,C) with rrf_k=60 exactly as committed in 47728627507: score(d)=1/(60+rank_B(d))+1/(60+rank_C(d)), rank 1-based, absent channel contributes 0; unique non-empty ids sorted by (-score, best_rank, decision_id); first k. RRF is the FILL behind the protected head; RRF itself is NOT re-tuned and its rrf_k is not swept in this cycle.",
+    "AGREE_ALT": "priority = agreement ids (ids in B[:k] whose alnum core is also in C[:k], ordered by (min(b_rank,c_rank), max(b_rank,c_rank), core)) followed by the channels' single-channel ids interleaved one-for-one (b_single[0], c_single[0], b_single[1], c_single[1], ...); take the first k unique non-empty ids, then fill from RRF. PARAMETER-FREE.",
+    "FLOOR_B12_C8": "priority = b_single[:12] then c_single[:8]; take the first k unique non-empty ids, then fill from RRF.",
+    "FLOOR_B8_C12": "priority = b_single[:8] then c_single[:12]; take the first k unique non-empty ids, then fill from RRF.",
+    "FLOOR_B10_C10": "priority = b_single[:10] then c_single[:10]; take the first k unique non-empty ids, then fill from RRF.",
+    "AGREE_FLOOR_B10_C10": "priority = agreement ids then b_single[:10] then c_single[:10]; take the first k unique non-empty ids, then fill from RRF.",
+    "definitions": {
+      "b_single": "unique-by-alnum-core ids in B[:k] whose core is ABSENT from C[:k], in B rank order (the baseline channel's single-channel primacy ids)",
+      "c_single": "unique-by-alnum-core ids in C[:k] whose core is ABSENT from B[:k], in C rank order (the counter channel's single-channel primacy ids)",
+      "agreement": "unique-by-alnum-core ids in B[:k] whose core is ALSO in C[:k] (multi-channel agreement ids)",
+      "label_free": "every protection decision above uses ONLY the two reranked id orders B and C and the integer k. No frozen ground-truth id, counter label, language label, score threshold or per-question tuning enters any protection rule."
+    }
+  },
+  "metric_frozen": {
+    "reach": "union over fr/de/it of frozen GT ids reached in the first k=20 positions of an arm, scored with the accepted reach_and_present row-core helper used by the committed 47292473016 and 47728627507 records",
+    "recover_counter": "on every question, C_counter_reach is a subset of the arm's counter reach",
+    "noharm_counter": "on every question, B_counter_reach is a subset of the arm's counter reach",
+    "noharm_relevant": "on every question, B_relevant_reach is a subset of the arm's relevant reach",
+    "success": "recover_counter AND noharm_counter AND noharm_relevant on every question (the SAME conjunctive rule as the RRF cycle, so the two cycles are directly comparable)",
+    "primary_arm_rule": "the family succeeds if AT LEAST ONE frozen arm above has success on every question; the frozen arm list and order were fixed before execution, so a winning arm cannot be invented after seeing data",
+    "reported_only": {
+      "recover_and_noharm_relevant": "per arm, recover_counter AND noharm_relevant on every question, i.e. the same rule with the DIAGNOSTIC exclusion of the baseline channel's incidental counter reach. REPORTED ONLY; it never sets the verdict and cannot weaken the primary conjunctive rule.",
+      "AGREE_ALT_budget_sensitivity": "AGREE_ALT recomputed at k in {20,30,40}; REPORTED ONLY. The headline verdict is fixed to k=20.",
+      "exact_id_divergence": "an exact-decision_id re-implementation of reach is compared to the accepted row-core helper and reported only; it never sets a gate or the verdict."
+    }
+  },
+  "verdict_rule_frozen": [
+    "NOT_MEASURED_VACUOUS (exit 2) if the population is vacuous or any blocking control fails",
+    "LABEL_FREE_SIGNAL_RECOVERS_AND_PRESERVES_AT_BUDGET (exit 0) if at least one frozen arm succeeds on every question at k=20",
+    "LABEL_FREE_SIGNAL_INSUFFICIENT_AT_BUDGET (exit 1) if no frozen arm succeeds on every question at k=20"
+  ],
+  "controls_frozen": [
+    "C1_frozen_spec_digest",
+    "C2_cache_raw_sha_rehash",
+    "C3_non_vacuity",
+    "C4_determinism",
+    "C5_source_validity_blocking",
+    "C6_offline_no_network",
+    "C7_pins_before_after",
+    "C8_duplicates_reported_only",
+    "C9_metric_liveness",
+    "C10_named_anchor_presence",
+    "C11_B_C_reach_reproduction",
+    "C12_arm_construction_validity",
+    "C13_label_free_purity"
+  ],
+  "pre_freeze_disclosure": {
+    "what_was_inspected_before_freezing": "Only (a) the frozen pool structure: which frozen GT ids are present in each of the 24 cached cells and their OCL raw relevance_score rank and shipped-reranker product rank in B and C; (b) the committed B/C reach unions of 47292473016/47728627507 and their reproduction on the current product mount; (c) the position of frozen GT ids inside the candidate single-channel/agreement priority orderings (a population-feasibility fact, computed from ranks alone); and (d) syntax/import checks. No arm's reach, no recover_counter / noharm_counter / noharm_relevant outcome, and no success flag was computed before this freeze.",
+    "what_was_not_inspected_before_freezing": "The primary verdict, any per-arm success flag, the recover/noharm outcomes of AGREE_ALT, FLOOR_B12_C8, FLOOR_B8_C12, FLOOR_B10_C10 or AGREE_FLOOR_B10_C10, and the reported-only budget sensitivity were not observed before this freeze.",
+    "why_the_inspection_is_design_not_outcome": "The inspected ranks and reach unions are already committed in the frozen cache and in 47292473016/47728627507. The position of a GT id inside a rank-ordered candidate list is a property of the frozen population, not the new family's verdict; it is the same class of pre-freeze rank inspection that the committed RRF cycle disclosed. The frozen family and its verdict rule do not depend on which arm is expected to win."
+  },
+  "environment": {
+    "product_mount": "/tmp/lex_accepted/product",
+    "product_mount_head_expected": "7d92530c1495822c3c7adc068409ac8f3f619480",
+    "network_calls": 0,
+    "deterministic_offline_only": true
+  },
+  "claim_ceiling": "Read-only measurement on the frozen 4-question/24-cell cached OpenCaseLaw population at k=20 of a FROZEN OFFLINE PROXY of a label-free rank-only protection signal spliced onto RRF. It does NOT measure the live multi-channel union, the actual live composition, absolute retrieval quality/recall, answer correctness, label soundness, jurist utility, cluster/visual utility, serving readiness, latency of a live system, or any live network property (network_calls=0). It edits no frozen bar/rubric/threshold/predicate/verdict contract and issues no serve verdict. A positive result would only show that a label-free rank signal can compose the two offline channel heads at k=20 on this frozen population; it would not prove that any such signal should ship.",
+  "no_174k": "No universal-174k, citation-heritage, HNSW or cross-lingual-alignment benchmark is run. Offline cache replay only."
+}

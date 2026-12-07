@@ -1,0 +1,102 @@
+{
+  "schema": "lex-evaluation-fast-mvp-label-free-signal-freeze/1",
+  "lane": "evaluation",
+  "run_id": "47787786042",
+  "direction_version": 68,
+  "frozen_at_utc": "2026-12-07T09:40:00Z",
+  "frozen_before_execution": true,
+  "purpose": "Pin the hypothesis and instrument BEFORE the first claim-bearing execution of the FAST-MVP label-free protection-signal benchmark.",
+  "pre_freeze_disclosure": {
+    "what_was_inspected_before_freezing": "Only (a) the frozen pool structure (which frozen GT ids are present per cached cell and their OCL raw relevance_score rank and shipped-reranker product rank in B and C), (b) the committed B/C reach unions of 47292473016/47728627507 and their reproduction on the current product mount, (c) the position of frozen GT ids inside the candidate single-channel/agreement priority orderings (a population-feasibility fact computed from ranks alone), and (d) syntax/import checks. No arm reach, recover/noharm outcome or success flag was computed before this freeze.",
+    "what_was_not_inspected_before_freezing": "The primary verdict, any per-arm success flag, the recover/noharm outcomes of AGREE_ALT, FLOOR_B12_C8, FLOOR_B8_C12, FLOOR_B10_C10 or AGREE_FLOOR_B10_C10, and the reported-only budget sensitivity were not observed before this freeze.",
+    "why_the_inspection_is_design_not_outcome": "The inspected ranks and reach unions are already committed in the frozen cache and in 47292473016/47728627507. The position of a GT id inside a rank-ordered candidate list is a property of the frozen population, not the new family's verdict, and it is the same class of pre-freeze rank inspection the committed RRF cycle disclosed. The frozen family and its verdict rule do not depend on which arm is expected to win."
+  },
+  "hypothesis": {
+    "path": "evaluation/FAST_MVP_LABEL_FREE_SIGNAL_47787786042_HYPOTHESIS_V1.json",
+    "sha256": "439be9836e69fea1f5489db2ed0150058d2e84efe424bab4887da84f485ba5cb"
+  },
+  "hypothesis_sha256": "439be9836e69fea1f5489db2ed0150058d2e84efe424bab4887da84f485ba5cb",
+  "instrument": {
+    "path": "evaluation/fast_mvp_label_free_signal_benchmark.py",
+    "sha256": "c0ce3659fb4f2b1c46aeaa4e32bfc90db707d89be28c503ac038e02872b59ede",
+    "entry_point": "python -m evaluation.fast_mvp_label_free_signal_benchmark --run-id 47787786042 --out results/evaluation/fast_mvp_label_free_signal_benchmark/47787786042.json --replication-out results/evaluation/fast_mvp_label_free_signal_benchmark/47787786042_replication.json"
+  },
+  "contract_tests": {
+    "path": "tests/evaluation/test_fast_mvp_label_free_signal_benchmark.py",
+    "sha256": "61f752f9b96887c9d974bed06bd3b6b4613e07fb8088742d0b538cde215a5694",
+    "pins": "hypothesis digest, freeze/instrument digest linkage, frozen arm vocabulary, pure partition/alternate/splice/arm/rank helpers, label-free signature check"
+  },
+  "dependency_pins": {
+    "evaluation/fast_mvp_rank_fusion_benchmark.py": "97a130061c689e3b0d457a41515933210108c6b639b6bdb274a7882ff2a10e04"
+  },
+  "frozen_spec": {
+    "path": "evaluation/retrieval_gate/frozen_retrieval_benchmark.json",
+    "sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72"
+  },
+  "cache_manifest_sha256": "8e17b95234c86f25420a473740c8242ff712415aa14908164d2d25a9709f0047",
+  "prior_result_cited_not_rerun": {
+    "path": "results/evaluation/fast_mvp_rank_fusion_benchmark/47728627507.json",
+    "sha256": "24cf250e732e1315b6282ccb15a6c4d3f226950579bb6542a3768329bce2aad9",
+    "role": "control C11 only: current B/C reach unions must reproduce this committed record per question; no prior benchmark is re-run."
+  },
+  "product_mount_at_freeze": {
+    "root": "/tmp/lex_accepted/product",
+    "head": "7d92530c1495822c3c7adc068409ac8f3f619480",
+    "note": "The same accepted mount head the committed 47728627507 cycle used; C11 reproduces its B/C reach unions."
+  },
+  "population": {
+    "questions": [
+      "rent-default",
+      "corporate-criminal-liability",
+      "business-judgment-rule",
+      "petty-theft-dismissal"
+    ],
+    "cells": "4 questions x 2 channels x 3 languages = 24 cached OpenCaseLaw cells",
+    "counter_gt_ids": 28,
+    "relevant_gt_ids": 9,
+    "k_primary": 20
+  },
+  "signals_frozen": {
+    "fill": "RRF(B,C) with rrf_k=60 exactly as committed in 47728627507; the protected head is prepended and the first k unique non-empty alnum-core ids are taken.",
+    "b_single": "unique-by-core ids in B[:k] whose core is absent from C[:k], B rank order",
+    "c_single": "unique-by-core ids in C[:k] whose core is absent from B[:k], C rank order",
+    "agreement": "unique-by-core ids in B[:k] whose core is also in C[:k], ordered by (min rank, max rank, core)",
+    "arms": {
+      "AGREE_ALT": "agreement then alternate(b_single, c_single); PARAMETER-FREE",
+      "FLOOR_B12_C8": "b_single[:12] then c_single[:8]",
+      "FLOOR_B8_C12": "b_single[:8] then c_single[:12]",
+      "FLOOR_B10_C10": "b_single[:10] then c_single[:10]",
+      "AGREE_FLOOR_B10_C10": "agreement then b_single[:10] then c_single[:10]"
+    },
+    "label_free_rule": "No protection rule receives a frozen GT id, counter label, language label, similarity threshold or per-question parameter; it receives only the two reranked id orders and an integer budget."
+  },
+  "metric_frozen": {
+    "reach": "union over fr/de/it of frozen GT ids reached in the first k=20 positions of an arm, scored with the accepted reach_and_present row-core helper",
+    "recover": "on every question, C_counter_reach subset of the arm's counter reach",
+    "noharm": "on every question, B_counter_reach AND B_relevant_reach subset of the arm's reaches",
+    "success": "recover AND noharm on every question; the family succeeds if at least one frozen arm succeeds",
+    "reported_only": "recover AND noharm_relevant (drops the baseline channel's incidental counter reach) and the AGREE_ALT budget sweep k in {20,30,40} are reported only and never set the verdict"
+  },
+  "verdict_rule_frozen": [
+    "NOT_MEASURED_VACUOUS (exit 2) if vacuous or any blocking control fails",
+    "LABEL_FREE_SIGNAL_RECOVERS_AND_PRESERVES_AT_BUDGET (exit 0) if at least one frozen arm succeeds on every question at k=20",
+    "LABEL_FREE_SIGNAL_INSUFFICIENT_AT_BUDGET (exit 1) if no frozen arm succeeds on every question at k=20"
+  ],
+  "controls_frozen": [
+    "C1_frozen_spec_digest",
+    "C2_cache_raw_sha_rehash",
+    "C3_non_vacuity",
+    "C4_determinism",
+    "C5_source_validity_blocking",
+    "C6_offline_no_network",
+    "C7_pins_before_after",
+    "C8_duplicates_reported_only",
+    "C9_metric_liveness",
+    "C10_named_anchor_presence",
+    "C11_B_C_reach_reproduction",
+    "C12_arm_construction_validity",
+    "C13_label_free_purity"
+  ],
+  "claim_ceiling": "Read-only measurement on the frozen 4-question/24-cell cached OpenCaseLaw population at k=20 of a FROZEN OFFLINE PROXY of a label-free rank-only protection signal spliced onto the RRF fill. It does NOT measure the live multi-channel union, the actual live composition, absolute retrieval quality/recall, answer correctness, label soundness, jurist utility, cluster/visual utility, serving readiness, or any live network property (network_calls=0). It edits no frozen bar/rubric/threshold/predicate/verdict contract and issues no serve verdict.",
+  "no_174k": "No universal-174k, citation-heritage, HNSW or cross-lingual-alignment benchmark is run. Offline cache replay only."
+}
