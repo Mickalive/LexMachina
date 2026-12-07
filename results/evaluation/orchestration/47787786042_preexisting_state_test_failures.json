@@ -1,0 +1,67 @@
+{
+  "schema": "lex-evaluation-preexisting-state-test-check/1",
+  "lane": "evaluation",
+  "run_id": 47787786042,
+  "direction_version": 68,
+  "generated_at_utc": "2026-12-07T10:01:04Z",
+  "command": "PYTHONPATH=$PWD:/tmp/lex_accepted/product python evaluation/run_preexisting_state_test_check_47787786042.py",
+  "freeze_head": "6106476ddce8d3b05e11d0ecb83ecbafb33bbdad",
+  "state_sha256_current_worktree": "25376930fccabb297a810113a082e53306cca31b48a5971acb08134aac2bd4f1",
+  "state_sha256_at_freeze_head": "528ea181e0b1a840eee3d369ed31dd5d35a12b6654a804f6b3f496db8b1fcd3a",
+  "state_changed_by_this_cycle": true,
+  "targets": [
+    "tests/evaluation/test_state_preservation_guard.py::test_root_and_lane_state_carry_the_same_run_identity",
+    "tests/evaluation/test_f3b_record_adjudication.py::test_state_file_no_longer_claims_an_owner_decision_is_required"
+  ],
+  "arm_a_current_worktree": {
+    "returncode": 1,
+    "passed": 0,
+    "failed": 2,
+    "failed_nodeids": [
+      "tests/evaluation/test_state_preservation_guard.py::test_root_and_lane_state_carry_the_same_run_identity",
+      "tests/evaluation/test_f3b_record_adjudication.py::test_state_file_no_longer_claims_an_owner_decision_is_required"
+    ],
+    "assertion_lines": [
+      "assert 40258497460 == 40159747851"
+    ],
+    "summary_line": "2 failed in 0.03s",
+    "tail": "FF                                                                       [100%]\n=================================== FAILURES ===================================\n_____________ test_root_and_lane_state_carry_the_same_run_identity _____________\n\n    def test_root_and_lane_state_carry_the_same_run_identity():\n        root, lane = _root(), _lane()\n        for field in (\"accepted_run_id\", \"direction_version\", \"github_run\"):\n            assert root[field] == lane[field], field\n>       assert root[\"accepted_run_id\"] == 40159747851\nE       assert 40258497460 == 40159747851\n\ntests/evaluation/test_state_preservation_guard.py:163: AssertionError\n________ test_state_file_no_longer_claims_an_owner_decision_is_required ________\n\n    def test_state_file_no_longer_claims_an_owner_decision_is_required():\n        st = json.loads((REPO / \"state\" / \"evaluation.json\").read_text(encoding=\"utf-8\"))\n>       assert st[\"summary\"][\"owner_decision_required\"] is False\n               ^^^^^^^^^^^^^\nE       KeyError: 'summary'\n\ntests/evaluation/test_f3b_record_adjudication.py:265: KeyError\n=========================== short test summary info ============================\nFAILED tests/evaluation/test_state_preservation_guard.py::test_root_and_lane_state_carry_the_same_run_identity - assert 40258497460 == 40159747851\nFAILED tests/evaluation/test_f3b_record_adjudication.py::test_state_file_no_longer_claims_an_owner_decision_is_required - KeyError: 'summary'\n2 failed in 0.03s"
+  },
+  "arm_b_freeze_head_worktree": {
+    "returncode": 1,
+    "passed": 0,
+    "failed": 2,
+    "failed_nodeids": [
+      "tests/evaluation/test_state_preservation_guard.py::test_root_and_lane_state_carry_the_same_run_identity",
+      "tests/evaluation/test_f3b_record_adjudication.py::test_state_file_no_longer_claims_an_owner_decision_is_required"
+    ],
+    "assertion_lines": [
+      "assert 40258497460 == 40159747851"
+    ],
+    "summary_line": "2 failed in 0.04s",
+    "tail": "FF                                                                       [100%]\n=================================== FAILURES ===================================\n_____________ test_root_and_lane_state_carry_the_same_run_identity _____________\n\n    def test_root_and_lane_state_carry_the_same_run_identity():\n        root, lane = _root(), _lane()\n        for field in (\"accepted_run_id\", \"direction_version\", \"github_run\"):\n            assert root[field] == lane[field], field\n>       assert root[\"accepted_run_id\"] == 40159747851\nE       assert 40258497460 == 40159747851\n\ntests/evaluation/test_state_preservation_guard.py:163: AssertionError\n________ test_state_file_no_longer_claims_an_owner_decision_is_required ________\n\n    def test_state_file_no_longer_claims_an_owner_decision_is_required():\n        st = json.loads((REPO / \"state\" / \"evaluation.json\").read_text(encoding=\"utf-8\"))\n>       assert st[\"summary\"][\"owner_decision_required\"] is False\n               ^^^^^^^^^^^^^\nE       KeyError: 'summary'\n\ntests/evaluation/test_f3b_record_adjudication.py:265: KeyError\n=========================== short test summary info ============================\nFAILED tests/evaluation/test_state_preservation_guard.py::test_root_and_lane_state_carry_the_same_run_identity - assert 40258497460 == 40159747851\nFAILED tests/evaluation/test_f3b_record_adjudication.py::test_state_file_no_longer_claims_an_owner_decision_is_required - KeyError: 'summary'\n2 failed in 0.04s"
+  },
+  "per_target": [
+    {
+      "nodeid": "tests/evaluation/test_state_preservation_guard.py::test_root_and_lane_state_carry_the_same_run_identity",
+      "failed_in_current_worktree": true,
+      "failed_at_freeze_head": true,
+      "pre_existing": true,
+      "stale_pin_observed": null
+    },
+    {
+      "nodeid": "tests/evaluation/test_f3b_record_adjudication.py::test_state_file_no_longer_claims_an_owner_decision_is_required",
+      "failed_in_current_worktree": true,
+      "failed_at_freeze_head": true,
+      "pre_existing": true,
+      "stale_pin_observed": null
+    }
+  ],
+  "all_observed_failures_pre_existing": true,
+  "regressions_introduced_by_this_cycle": [],
+  "verdict": "PRE_EXISTING_FAILURES_CONFIRMED",
+  "exit_code": 0,
+  "no_test_edited": true,
+  "no_frozen_edit": true,
+  "claim_ceiling": "proves only that these two state/f3b test failures reproduce identically in a throwaway worktree of this cycle's freeze head; it makes no product, bar, serve or acceptance claim and does not adjudicate whether the stale pins should be repaired"
+}
