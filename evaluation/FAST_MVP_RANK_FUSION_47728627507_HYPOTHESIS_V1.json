@@ -1,0 +1,105 @@
+{
+  "schema": "lex-evaluation-fast-mvp-rank-fusion-hypothesis/1",
+  "lane": "evaluation",
+  "run_id": 47728627507,
+  "direction_version": 68,
+  "mode": "FAST MVP",
+  "frozen_before_execution": true,
+  "why_this_cycle": "Cycle 47323519861 (PENDING audit) measured the counter-quota splice frontier to its boundary: CPM/LF q=15 recovers every frozen known counter authority the dedicated counter channel reached alone, but trades the baseline counter authority ar_gerichte_KG_ARGVP_2005_3462 on petty-theft-dismissal; q=20 loses more baseline authority. It handed Product three options and named a 'reach-protected splice (new hypothesis, new freeze)' as the untested variant. This cycle is the smallest executable measurement that can falsify a REAL, label-free late fusion of the two independently reranked channel heads: reciprocal rank fusion (RRF) of the baseline product order B and the counter product order C at the SAME fixed k=20. RRF is the canonical parameter-light late-fusion rule, it is deterministic and uses no ground-truth labels, and it is NOT the quota splice the prior cycle called 'LF' (that arm was B[:k-q]+C[:q], a positional splice). The cycle also reports two label-free/labelled reach-protection diagnostics as REPORTED-ONLY so Product can see whether headroom at k=20 exists, without any diagnostic setting the headline verdict.",
+  "reuse_first": {
+    "frozen_spec": "evaluation/retrieval_gate/frozen_retrieval_benchmark.json (sha256 187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72; NOT edited)",
+    "cached_corpus": "results/evaluation/retrieval_benchmark/cache (24 offline envelopes; manifest 8e17b95234c86f25420a473740c8242ff712415aa14908164d2d25a9709f0047)",
+    "replay_and_metric_helpers": "evaluation.fast_mvp_retrieval_recall_benchmark.replay_cells/presence_index/hits_at/rank_of/resolve_product_root/mount_head/numeric_environment/sha256_file/utc_now (imported, not copied)",
+    "shipped_reranker_helpers": "evaluation.fast_mvp_shipping_reranker_recall_benchmark.build_product_decisions/rerank_order (imported; the shipped product arm product.query.relevance.rerank_product_bundle is used, not a dead helper)",
+    "merged_pool_helpers": "evaluation.fast_mvp_merged_bundle_composition_benchmark.merge_rows/merged_cell/reach_and_present/union_of (imported; the merged pool is the SAME frozen construction as 47292473016)",
+    "accepted_multilingual_provenance_suite": "tests/evaluation/test_retrieval_benchmark.py (sha-pinned accepted baseline; NEVER edited)",
+    "prior_artifacts_cited_not_rerun": {
+      "counter_preserving_remedy_pending_audit": "results/evaluation/fast_mvp_counter_preserving_remedy_benchmark/47323519861.json",
+      "merged_bundle_composition": "results/evaluation/fast_mvp_merged_bundle_composition_benchmark/47292473016.json (sha256 fc6677023084d12c46fccfe81f08cd98e57917ac9c5dde24bb01c3dc781dc093)",
+      "counter_channel_value": "results/evaluation/fast_mvp_counter_channel_value_benchmark/47280734286.json",
+      "counter_reach_input_order": "results/evaluation/fast_mvp_counter_reach_benchmark/47238138383.json",
+      "shipped_reranker_retention": "results/evaluation/fast_mvp_shipping_reranker_recall_benchmark/47065210832.json"
+    },
+    "no_universal_174k_benchmarks": true
+  },
+  "population": {
+    "questions": [
+      "rent-default",
+      "corporate-criminal-liability",
+      "business-judgment-rule",
+      "petty-theft-dismissal"
+    ],
+    "cells": "4 frozen questions x 2 channels (baseline, counter) x 3 languages (fr, de, it) = 24 cached OpenCaseLaw cells from the frozen spec",
+    "counter_ground_truth": "the frozen spec's known_counter_ids per question (9 + 6 + 4 + 9 = 28 ids), applied IDENTICALLY to every arm",
+    "relevant_ground_truth": "the frozen spec's authority_ids per question (0 + 2 + 5 + 2 = 9 ids), applied IDENTICALLY to every arm",
+    "label_soundness_not_reverified": true,
+    "k_primary": 20,
+    "k_secondary_reported_only": 10,
+    "channel_limit_note": "the frozen plan fetches baseline top-50 and counter top-30; both are >= k=20. Every arm is scored at the SAME fixed budget k=20 so no fusion can win by serving more rows than the current composition."
+  },
+  "arms_frozen": {
+    "B_baseline_user": "baseline cell reranked by the shipped reranker against the baseline (user) query",
+    "C_counter_counter": "counter cell reranked by the shipped reranker against the counter query",
+    "M_merged_user": "merged pool (baseline rows then counter-only rows, exact decision_id dedupe) reranked by the shipped reranker against the baseline (user) query (current shipped composition; reproduction control)",
+    "RRF_primary": "reciprocal rank fusion of the B and C product id orders: score(d) = 1/(60 + rank_B(d)) + 1/(60 + rank_C(d)) where rank is 1-based and a channel that does not list d contributes 0; unique non-empty ids sorted by (-score, best_rank, decision_id); first k=20. RRF_K=60 is the canonical published default (Cormack, Clarke & Buettcher 2009), fixed A PRIORI and not tuned."
+  },
+  "remedy_construction_frozen": {
+    "primary_family": "RRF",
+    "rrf_k_primary": 60,
+    "k": 20,
+    "sensitivity_reported_only": {
+      "rrf_k_values": [0, 10, 60],
+      "note": "RRF_K=0/10 are reported only for sensitivity; the headline verdict is fixed to RRF_K=60 and cannot be moved by a sensitivity point."
+    },
+    "diagnostics_reported_only": {
+      "RPS_ORACLE": "reach-protected splice with an oracle protected head: protected = B[:k] ids whose alnum core is a frozen GT id the accepted helper counts as reached by B at k on this cell (counter or relevant), in B order; priority = protected then C[:q] then M then C[q:]; first k unique non-empty ids; q in {5,10,15,20}. LABELLED (uses frozen GT to choose what to protect), so it is an UPPER BOUND only and is never a product claim.",
+      "RPS_OVERLAP": "label-free reach-protected splice: protected = B[:k] ids whose alnum core appears anywhere in the counter cell's return pool (any rank), in B order; same splice and quotas. It uses only channel membership, never GT labels; reported only."
+    },
+    "no_new_similarity_thresholds": "RRF contains no similarity threshold; RRF_K=60 is a canonical constant fixed before execution. The splice diagnostics reuse the frozen quotas from 47323519861 and introduce no new threshold."
+  },
+  "metric_frozen": {
+    "reach": "for one question, the UNION over fr/de/it of the frozen ground-truth ids whose alnum core appears in the first k=20 ids of the arm's reranked list, scored with the accepted reach_and_present row-core helper used by the committed 47292473016 record",
+    "reach_divergence": "the exact-id re-implementation is reported only; it never sets a gate or the verdict",
+    "C_counter_reach": "union over languages of the counter GT ids reached by C at k=20 (the recovery target)",
+    "B_counter_reach": "union over languages of the counter GT ids reached by B at k=20 (baseline no-harm set for counter authority)",
+    "B_relevant_reach": "union over languages of the relevant GT ids (authority_ids) reached by B at k=20 (baseline no-harm set for relevant authority)",
+    "recover": "on every question, C_counter_reach is a subset of the arm's counter reach",
+    "noharm": "on every question, both B_counter_reach and B_relevant_reach are subsets of the arm's corresponding reaches",
+    "success": "recover AND noharm on every question"
+  },
+  "hypotheses": {
+    "H_recover": "At k=20, RRF_K=60 of the B and C product orders reaches, on every question, every frozen known counter authority the dedicated counter channel C reached alone.",
+    "H_noharm": "The same RRF arm also reaches, on every question, every frozen known counter authority AND every frozen known relevant authority the baseline channel B reached at k=20.",
+    "H_success": "H_recover AND H_noharm hold for RRF_K=60.",
+    "H_oracle_headroom_reported_only": "At least one oracle reach-protected splice quota in {5,10,15,20} satisfies recover AND noharm on every question, i.e. the k=20 budget is not by itself the binding constraint. Reported only; never a product claim."
+  },
+  "verdict_vocabulary_frozen": {
+    "NOT_MEASURED_VACUOUS": "exit 2; no frozen counter or relevant id is present in any pool, or a blocking control failed",
+    "RRF_RECOVERS_COUNTER_AND_PRESERVES_BASELINE_AT_BUDGET": "exit 0; RRF_K=60 satisfies H_success on every question",
+    "RRF_RECOVERS_COUNTER_BUT_TRADES_BASELINE": "exit 1; RRF_K=60 recovers every C counter authority on every question but loses B-reached counter or relevant authority on at least one question",
+    "RRF_INSUFFICIENT_AT_BUDGET": "exit 1; RRF_K=60 does not recover every C counter authority on every question at k=20"
+  },
+  "success_rule": "Publish per-question, per-arm recover/noharm flags and the full reach sets. The headline is the RRF_K=60 verdict and the exact ids RRF loses. If RRF fails, publish the oracle and overlap splice frontiers as REPORTED-ONLY headroom diagnostics. A PASS is RRF_RECOVERS_COUNTER_AND_PRESERVES_BASELINE_AT_BUDGET; both other non-vacuous verdicts are valid falsifications of this remedy, not product passes.",
+  "controls_frozen": {
+    "C1_frozen_spec_digest": "frozen.load_frozen() accepts the spec and the on-disk sha matches the pre-execution pin",
+    "C2_cache_raw_sha_rehash": "all 24 cells are offline cache hits with body re-hash == raw_sha256 == body_sha256 field, rows aligned, and the cache manifest matches the freeze pin",
+    "C3_non_vacuity": "at least one frozen counter or relevant id is present in some baseline/counter/merged pool",
+    "C4_determinism": "two replays produce identical id orders, two reranker executions agree, and two RRF constructions agree",
+    "C5_source_validity_blocking": "the accepted source_rows_valid predicate passes for every question",
+    "C6_offline_no_network": "every cell is a cache hit and network_calls == 0",
+    "C7_pins_before_after": "spec, hypothesis and product mount head are unchanged during the run",
+    "C8_duplicates_reported_only": "duplicate alnum-core ids are a known frozen-cache property affecting every arm; REPORTED_ONLY, cannot favour an arm",
+    "C9_metric_liveness": "an empty order reaches nothing and a present-first oracle reaches every present id for B, C, M and RRF",
+    "C10_named_anchor_presence": "ge_gerichte_CAPH_107_2004 is present in the frozen anchor cell counter:petty-theft-dismissal:fr (environment consistency only; ranks reported, never gated)",
+    "C11_M_reproduction": "the B/C/M arms reproduce, per question, the committed 47292473016 reach unions (non-re-derivation anchor)",
+    "C12_fusion_construction_validity": "every RRF and splice list is <= k unique non-empty ids drawn only from the merged pool; RRF is order-invariant and its q/family endpoints are well-formed"
+  },
+  "claim_ceiling": "Read-only measurement on the frozen 4-question/24-cell cached OpenCaseLaw population at k=20. It measures whether a FROZEN OFFLINE PROXY of reciprocal rank fusion of the two independently reranked channel heads recovers frozen known counter authority while preserving frozen baseline counter and relevant authority, at the SAME list budget as the current composition. It does NOT measure the live product's multi-channel union, the actual RRF implementation in the live pipeline, absolute retrieval quality/recall, answer correctness, label soundness, jurist utility, cluster/visual utility, serving readiness, or any live network property (network_calls=0). The oracle splice is an upper bound that uses frozen labels and is never a product claim. It edits no frozen bar/rubric/threshold/predicate/verdict contract and issues no serve verdict.",
+  "no_174k": "No universal-174k, citation-heritage, HNSW or cross-lingual-alignment benchmark is run. Offline cache replay only.",
+  "expected_failure_modes": [
+    "If RRF does not recover every C counter authority at k=20, the fusion rule or the counter head is the limiting factor and the finding is RRF_INSUFFICIENT_AT_BUDGET.",
+    "If RRF recovers counter authority only by dropping baseline-reached authority, the finding is RRF_RECOVERS_COUNTER_BUT_TRADES_BASELINE and Product must change budget, reranker or fusion weighting.",
+    "If no frozen id is present in any pool, the run is NOT_MEASURED_VACUOUS (never a pass).",
+    "If the oracle splice also fails recover-or-noharm, the k=20 budget is the binding constraint and no composition-only change can clear both at this budget; that is a bounded negative and must stop the composition search rather than escalate to a model."
+  ]
+}
