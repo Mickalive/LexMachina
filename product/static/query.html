@@ -194,6 +194,15 @@ let BUNDLE=null,PTS=[],RUN_ID=null,VIEW={scale:1,ox:0,oy:0};
    every new bundle because cluster ids are query-specific. */
 let FOCUS_CLUSTER=null,PRE_FOCUS_STATUS=null;
 const FOCUS_DIM_ALPHA=0.12;
+/* Selected-decision relation trace (MVP §7: citation/relation edges available on
+   selection).  Clicking a point selects it; the map then paints the citation /
+   shared-authority edges incident to that decision, with the selected point
+   ringed, so relationships the ranked list cannot show become visible in place.
+   This is a DISPLAY state only: geometry, cluster ids and the bundle are never
+   changed, and it resets on every new bundle. */
+let SELECTED_ID=null;
+const REL_EDGE="#3b5bdb";   /* selected relation edge (non-contract colour) */
+const SELECT_RING="#111318";/* selected point ring */
 
 /* Retrieval rank on every counter/discovery card.  The whole product thesis is
    that contrary and minority authority sits BELOW the ranked list's fold; if the
@@ -303,10 +312,38 @@ function focusDimmed(d){
   if(!focusActive())return false;
   const c=Number(d&&d.cluster_id);return !Number.isFinite(c)||c!==FOCUS_CLUSTER;
 }
+/* The edges a selection should paint: every bundle relation incident to
+   SELECTED_ID whose BOTH endpoints survive the current filter (so an edge is
+   never drawn to a point that is not on the map).  Pure and side-effect free so
+   a probe can compare the intended segments with the strokes actually painted. */
+function selectedRelationEdges(){
+  if(!SELECTED_ID||!BUNDLE)return[];
+  const byId=new Map();for(const p of PTS){if(p._px!=null)byId.set(p.decision_id,p)}
+  const out=[];
+  for(const r of (BUNDLE.relations||[])){
+    if(r.source!==SELECTED_ID&&r.target!==SELECTED_ID)continue;
+    const a=byId.get(r.source),b=byId.get(r.target);
+    if(!a||!b)continue;
+    out.push({source:r.source,target:r.target,kind:r.kind,
+      x1:a._px,y1:a._py,x2:b._px,y2:b._py});
+  }
+  return out;
+}
 function draw(){
-  ctx.clearRect(0,0,cv.width,cv.height);PTS=filtered().map(d=>({...d}));
+  ctx.clearRect(0,0,cv.width,cv.height);
+  PTS=filtered().map(d=>{const s=screenPos(d);return{...d,_px:s.x,_py:s.y}});
+  /* Relation edges paint UNDER the points so a point is never hidden by its
+     own edge.  Only while a decision is selected; a plain map is unchanged. */
+  if(SELECTED_ID){
+    const edges=selectedRelationEdges();
+    for(const e of edges){
+      ctx.beginPath();ctx.moveTo(e.x1,e.y1);ctx.lineTo(e.x2,e.y2);
+      ctx.strokeStyle=REL_EDGE;ctx.lineWidth=1.6;ctx.globalAlpha=0.55;ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+  }
   for(const p of PTS){
-    const s=screenPos(p);p._px=s.x;p._py=s.y;
+    const s={x:p._px,y:p._py};
     const r=p.counter_status==="cited"?7:5;
     const isDim=focusDimmed(p);
     ctx.globalAlpha=isDim?FOCUS_DIM_ALPHA:(p.is_outlier?.48:.88);
@@ -343,15 +380,24 @@ function draw(){
       ctx.strokeStyle=SURFACE_RING;ctx.stroke()}
     ctx.globalAlpha=1;
   }
+  /* Selected point ring, painted last so it is always visible.  The radius is
+     distinct from every contract ring so it never underpaints one. */
+  if(SELECTED_ID){
+    const sel=PTS.find(p=>p.decision_id===SELECTED_ID);
+    if(sel){ctx.beginPath();ctx.arc(sel._px,sel._py,9,0,Math.PI*2);
+      ctx.strokeStyle=SELECT_RING;ctx.lineWidth=2.4;ctx.globalAlpha=1;ctx.stroke()}
+    ctx.globalAlpha=1;
+  }
 }
 cv.onclick=e=>{
   const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
   let best=null,dist=Infinity;for(const p of PTS){const d=(p._px-mx)**2+(p._py-my)**2;if(d<dist){dist=d;best=p}}
   if(best&&dist<28*28)showDetail(best.decision_id);
+  else clearSelection();
 };
 
 function renderBundle(b){
-  BUNDLE=b;FOCUS_CLUSTER=null;PRE_FOCUS_STATUS=null;
+  BUNDLE=b;FOCUS_CLUSTER=null;PRE_FOCUS_STATUS=null;SELECTED_ID=null;
   renderAnswer();renderCounters();renderAdversarial();renderClusters();renderContentCoverage();renderRelationChannel();draw();
   /* accepted harness contract: the conventional list must follow every bundle
      replacement, otherwise it would show the previous query's results */
@@ -546,8 +592,15 @@ function renderRelationChannel(){
   const note=relationChannelNote();
   el.innerHTML=note?'<div class="card">'+esc(note)+"</div>":"";
 }
+function clearSelection(){
+  SELECTED_ID=null;
+  const panel=document.getElementById("detail");if(panel)panel.style.display="none";
+  draw();
+  return false;
+}
 function showDetail(id){
   const d=BUNDLE?.decisions.find(x=>x.decision_id===id);if(!d)return;
+  SELECTED_ID=id;
   const c=BUNDLE.clusters.find(x=>x.cluster_id===d.cluster_id);
   const rels=BUNDLE.relations.filter(r=>r.source===id||r.target===id).slice(0,8);
   // A typed citation edge has a direction the jurist cares about: whether this
@@ -559,20 +612,22 @@ function showDetail(id){
   // petty-theft-dismissal and corporate-criminal-liability failed the page
   // contract's "detail panel states the citation direction" assertion).
   const relLine=r=>{
+    const other=r.source===id?r.target:r.source;
+    const link='<a href="#" data-rel-id="'+esc(other)+'">'+esc(other)+'</a>';
     if(r.kind==="citation")
-      return (r.source===id?"→ cite ":"← cité par ")+esc(r.target)
+      return (r.source===id?"→ cite ":"← cité par ")+link
         +(r.confidence!=null?" (conf "+esc(r.confidence)+")":"");
     if(r.kind==="shared_citation"){
       const shared=Array.isArray(r.shared)&&r.shared.length
         ?esc(r.shared.join(", ")):"";
-      return "↔ "+esc(r.source===id?r.target:r.source)+" · cite en commun"
+      return "↔ "+link+" · cite en commun"
         +(shared?" « "+shared+" »":"");
     }
-    return "↔ "+esc(r.source===id?r.target:r.source)+" · "+esc(r.kind);
+    return "↔ "+link+" · "+esc(r.kind);
   };
   const cites=Array.isArray(d.citation)?d.citation.join("<br>"):esc(d.citation||"");
   const panel=document.getElementById("detail");panel.style.display="block";
-  panel.innerHTML='<button class="close" onclick="this.parentElement.style.display=\'none\'">×</button>'+
+  panel.innerHTML='<button class="close" onclick="return clearSelection()">×</button>'+
     '<b>'+esc(d.decision_id)+'</b><br><span class="muted">'+esc(d.court)+' · '+esc(d.language)+' · '+esc(d.decision_date||"")+'</span><br>'+
     '<span class="pill">rang '+esc(d.rank)+'</span><span class="pill">C'+esc(d.cluster_id)+'</span>'+
     (contentState(d)==="pointer"?'<span class="pill">référence seule</span>':"")+
@@ -597,6 +652,10 @@ function showDetail(id){
       (relationChannelNote()?'<p><b>Relations :</b> '+esc(relationChannelNote())+"</p>":""))+
     (cites?'<p><b>Citation :</b><br>'+cites+"</p>":"")+
     (d.canonical_url?'<p><a target="_blank" rel="noopener" href="'+esc(d.canonical_url)+'">Ouvrir la source ↗</a></p>':"");
+  /* Relation endpoints are hop links, using the same data-id pattern as the
+     counter list (a browser dispatches these; the DOM shim does not). */
+  panel.querySelectorAll("a[data-rel-id]").forEach(a=>a.onclick=e=>{e.preventDefault();showDetail(a.dataset.relId);return false});
+  draw();
 }
 
 async function getJSON(url){

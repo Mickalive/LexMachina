@@ -54,8 +54,16 @@ function recordingContext() {
     globalAlpha: 1,
     _dash: [],
     _arc: null,
+    _segments: [],
     clearRect() {},
-    beginPath() {},
+    /* A real beginPath() clears the current sub-path.  Resetting _arc here keeps
+     * the recorded circle honest across heterogeneous strokes (arc rings AND
+     * straight relation edges) so an edge stroke never inherits a stale centre. */
+    beginPath() { this._arc = null; this._segments = []; },
+    /* Line segments are recorded so a straight relation edge can be asserted by
+     * the probe (the arc-only recorder was blind to non-arc strokes). */
+    moveTo(x, y) { this._segments.push({ type: "moveTo", x, y }); },
+    lineTo(x, y) { this._segments.push({ type: "lineTo", x, y }); },
     /* Geometry-aware (cycle 39063665073 audit F1): the current path's centre and
      * radius are recorded so a stroke can be attributed to the exact circle it
      * paints.  The old probe kept only (strokeStyle, dash), so it was blind to
@@ -75,6 +83,7 @@ function recordingContext() {
         x: a ? a.x : null,
         y: a ? a.y : null,
         r: a ? a.r : null,
+        segments: (this._segments || []).slice(),
       });
     },
     setLineDash(d) { this._dash = Array.isArray(d) ? d.slice() : []; },

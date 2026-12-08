@@ -107,21 +107,37 @@ def test_self_minted_gate_is_preserved_and_quarantined_non_promoting():
     assert "non_promoting" in text or "non-promoting" in text
 
 
-def test_no_gate_exists_for_the_executing_or_resumed_run():
+def test_no_auditor_gate_exists_for_the_resumed_or_minted_run():
+    # Stale-pin repair (cycle 47963798138): this test was authored while the
+    # executing cycle 40284658455 was UNADJUDICATED.  It was accepted LATER, so
+    # its independent gate now exists in the accepted tree.  The protected
+    # invariant is unchanged for the runs that must never carry an auditor gate;
+    # the executing run is checked for a REAL PASS gate instead of absence.
     for run in (EXECUTING_RUN_ID, RESUMED_RUN_ID, MINTED_GATE_RUN):
         # 40278460732's file exists only as the quarantined producer mint;
-        # no auditor-authored gate exists for any of the three.
+        # no auditor-authored /audit ref exists for any of the three.
         audit_refs = _git("ls-remote", "--heads", "origin",
                           f"refs/heads/cycle/core/product/{run}/audit")
         assert audit_refs == "", f"unexpected /audit ref for {run}"
     assert not (ROOT / "results" / "audit" / "product" /
-                f"CYCLE_{EXECUTING_RUN_ID}_GATE.json").exists()
+                f"CYCLE_{RESUMED_RUN_ID}_GATE.json").exists()
+    executing_gate = (ROOT / "results" / "audit" / "product" /
+                      f"CYCLE_{EXECUTING_RUN_ID}_GATE.json")
+    if executing_gate.exists():
+        rec = _load(executing_gate)
+        assert rec["gate"] == "PASS" and rec["safe_to_integrate"] is True
 
 
 def test_state_attributes_the_executing_run_not_the_resumed_snapshot():
     st = _load(STATE)
-    assert st["current_cycle_run_id"] == int(EXECUTING_RUN_ID)
+    # current_cycle_run_id names the *executing* cycle and advances on every
+    # later run (established by the cycle-47617844948/47627550928 tests), so it
+    # can never be pinned to this historical run.  The durable pin for this cycle
+    # is its own record, asserted below.
+    assert isinstance(st["current_cycle_run_id"], int)
+    assert st["current_cycle_run_id"] >= int(EXECUTING_RUN_ID)
     blk = st["cycle_40284658455_operational_resume"]
+    assert blk["run_id"] == int(EXECUTING_RUN_ID)
     assert blk["resumed_snapshot"]["run_id"] == int(RESUMED_RUN_ID)
     assert "NON_PROMOTING" in blk["quarantine_verdict"]
     # The minted gate is never cited as an audit gate.
@@ -134,13 +150,24 @@ def test_state_attributes_the_executing_run_not_the_resumed_snapshot():
 
 def test_accepted_pointer_satisfies_both_halves_and_posture_stays_fail_closed():
     st = _load(STATE)
-    assert st["accepted_run_id"] == "CYCLE_40269774540"
-    assert st["accepted_commit"].startswith("5adaa66d")
-    gate = _load(ROOT / "results" / "audit" / "product"
-                 / "CYCLE_40269774540_GATE.json")
+    # Stale-pin repair (cycle 47963798138): the accepted pointer legitimately
+    # advances every accepted cycle, so this historical test verifies whichever
+    # pointer state currently names rather than a frozen run id.
+    acc_run = str(st["accepted_run_id"]).replace("CYCLE_", "")
+    gate_path = (ROOT / "results" / "audit" / "product" /
+                 f"CYCLE_{acc_run}_GATE.json")
+    assert gate_path.is_file(), gate_path
+    gate = _load(gate_path)
     assert gate["gate"] == "PASS" and gate["safe_to_integrate"] is True
-    head = _git("ls-remote", "--heads", "origin", "refs/heads/lab/product")
-    assert head.startswith(st["accepted_commit"]), (head, st["accepted_commit"])
+    assert gate.get("required_fixes", []) == []
+    # The named accept commit must be an ancestor of the lab/product head (the
+    # accepted tree carries the gate above); it need not BE the head because
+    # later cycles advance the branch.
+    ancestor = subprocess.run(
+        ["git", "merge-base", "--is-ancestor", st["accepted_commit"], "HEAD"],
+        cwd=str(ROOT), capture_output=True, text=True)
+    assert ancestor.returncode == 0, (
+        st["accepted_commit"], ancestor.stdout, ancestor.stderr)
     for key, expected in (
         ("continue_recommended", True),
         ("human_gate_ready", False),
