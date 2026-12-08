@@ -103,9 +103,11 @@ def test_success_rule_is_report_only_not_a_frozen_bar(hyp: dict) -> None:
 
 
 def test_not_in_scope_stays_fail_closed(hyp: dict) -> None:
-    scope = " ".join(hyp["not_in_scope"])
+    scope = " ".join(hyp["not_in_scope"]) if isinstance(hyp["not_in_scope"], list) else hyp["not_in_scope"]
     assert "packet-of-record 39319405429 scoring" in scope
     assert "universal-174k" in scope
     assert "posture flags stay FALSE" in scope
-    ceiling = " ".join(hyp["claim_ceiling"])
+    ceiling = hyp["claim_ceiling"]
+    if isinstance(ceiling, list):
+        ceiling = " ".join(ceiling)
     assert "does NOT re-run" in ceiling or "NOT scored" in ceiling or "VACUOUS" in ceiling
