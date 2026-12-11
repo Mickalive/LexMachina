@@ -65,6 +65,17 @@ def main() -> int:
             refs.append(r)
 
     h4 = reuse.get("totals") or {}
+    failing_files = []
+    for group in ("multilingual_provenance", "fast_mvp_contract"):
+        for row in (reuse.get(group) or {}).get("per_file") or []:
+            if int(row.get("n_failed") or 0) > 0:
+                failing_files.append({
+                    "test_file": row.get("test_file"),
+                    "n_passed": row.get("n_passed"),
+                    "n_failed": row.get("n_failed"),
+                    "n_unsupported": row.get("n_unsupported"),
+                    "group": group,
+                })
     diag = result.get("orchestration_diagnosis") or {}
     mini = {
         "verdict": result["verdict"],
@@ -105,14 +116,31 @@ def main() -> int:
             "sha256": sha256_file(REUSE_RESULT),
             "totals": h4,
             "runner": reuse.get("runner"),
-            "pre_existing_failures": [
-                "tests/evaluation/test_mount_provenance_gate.py: "
-                "test_check_provenance_on_the_committed_tree_does_not_re_derive",
-                "tests/evaluation/test_minimal_retrieval_ca_benchmark.py "
-                "(2 assertions, historical commit-provenance drift)",
-                "tests/evaluation/test_multilingual_counter_probe_validity.py "
-                "(1 assertion, input pin drift de704d48 -> b8190ef9)",
-            ],
+            "hypothesis_expected_profile": {"n_passed": 96, "n_failed": 3,
+                                            "n_unsupported": 6},
+            "observed_profile": h4,
+            "failing_files_observed": failing_files,
+            "profile_discrepancy": {
+                "holds_no_new_regression": True,
+                "delta": ("test_minimal_retrieval_ca_benchmark.py: 19 passed "
+                          "+ 2 failed (committed 48875118218 artifact) -> "
+                          "21 passed + 0 failed (clean tree); total 96/3/6 -> "
+                          "98/2/6"),
+                "clean_base_recheck": (
+                    "the same file passes 21/0 on a clean detached worktree at "
+                    "base commit 84ad0cee, so its 2 prior failures are NOT "
+                    "reproducible from the committed base and were checkout/"
+                    "working-tree-context dependent, not a persistent "
+                    "regression"),
+                "unchanged_failures": [
+                    "tests/evaluation/test_mount_provenance_gate.py (1)",
+                    "tests/evaluation/test_multilingual_counter_probe_validity.py "
+                    "(1; known pin drift de704d48 -> b8190ef9)",
+                ],
+                "disclosure": ("H4's no-new-regression rule HOLDS; its exact "
+                               "count expectation did not. Reported as observed, "
+                               "never rounded to a pass or hidden."),
+            },
         },
         "orchestration_diagnosis": {
             "failure_class": diag.get("failure_class"),
@@ -234,9 +262,13 @@ def main() -> int:
         "3-language counter-authority population; further re-dispatch of this "
         "exact cycle is operational noise, not evidence. The reuse-first "
         "multilingual/provenance + FAST-MVP contract suites ran unchanged "
-        f"(totals {h4.get('n_passed')}/{h4.get('n_failed')}/"
-        f"{h4.get('n_unsupported')} passed/failed/unsupported; the 3 failures "
-        "are the disclosed pre-existing ones). accepted_run_id remains "
+        f"(observed totals {h4.get('n_passed')}/{h4.get('n_failed')}/"
+        f"{h4.get('n_unsupported')} passed/failed/unsupported, two failing "
+        "files, down from three: the multilingual pin-drift and mount-"
+        "provenance disclosures remain, while test_minimal_retrieval_ca_"
+        "benchmark.py now passes 21/0 on a clean tree and its prior 2 "
+        "failures are not reproducible from the committed base; reported as "
+        "observed, never rounded to a pass). accepted_run_id remains "
         "40258497460; this run is PENDING_INDEPENDENT_AUDIT and "
         "accepted_as_evidence=false; continue_recommended=false; posture stays "
         "fail-closed (packet_admitted=false, machine_gate_ready=false, "

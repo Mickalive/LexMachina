@@ -1,0 +1,76 @@
+{
+  "schema": "lex-evaluation-operational-resume-freeze-amendment/1",
+  "amends": "evaluation/OPERATIONAL_RESUME_48891062356_FREEZE_V1.json",
+  "freeze_of_record_sha256": "a261e73ebeb3cf78b477fec379b7926453eade98488ed2bda5d9ad5d787aaf58",
+  "run_id": "48891062356",
+  "resumed_run_id": "48890263738",
+  "direction_version": 68,
+  "written_after_execution": true,
+  "why": "Two honest post-freeze observations require superseding exactly one pin and disclosing one count discrepancy. No measurement logic, hypothesis, instrument, reuse runner, contract test, threshold or frozen artifact is changed.",
+  "unchanged_pins": {
+    "hypothesis": {
+      "path": "evaluation/OPERATIONAL_RESUME_48891062356_HYPOTHESIS_V1.json",
+      "sha256": "82648a4e1257a6b7f4c9eba9fa62867db53063db0d0422f9763dc94a2d28b9eb"
+    },
+    "instrument": {
+      "path": "evaluation/operational_resume_48891062356.py",
+      "sha256": "e8df5c28e518f6229779f5dc8766342b4d7818a0479ac9730a37dd730d9f2a1c"
+    },
+    "reuse_runner": {
+      "path": "evaluation/run_reused_multiling_prov_tests_48891062356.py",
+      "sha256": "c4ae8a0e5bd5da45048c3b374d8de56e31ba10b69f0e1d48edfb0ec9063185b1"
+    },
+    "contract_test": {
+      "path": "tests/evaluation/test_operational_resume_48891062356.py",
+      "sha256": "29a92cde16a9c83b13474d64138c4d371a94d7d23ff6ef40020c969fef73aada",
+      "changed": false
+    }
+  },
+  "superseded_pin": {
+    "field": "state_updater",
+    "reason": "the committed updater hard-coded the hypothesis's 3-failure list; after observing 98/2/6 it now derives the failing-file list from the reuse artifact and reports the discrepancy instead of a stale list",
+    "original_sha256": "22b8c74440881a3c30bc5003dccc2c2e0b62264715b4900d0bf2b3976eceb9d1",
+    "superseded_sha256": "d1bbb2cf6cf03efed5e66f5a41e5a8e43e5fd68a9a0e965d818d63881d80cb30",
+    "scope": "operational plumbing only; it folds already-observed outputs into state and computes no measurement"
+  },
+  "disclosure_1_relative_out_path": {
+    "what": "The first execution passed a RELATIVE --out; the frozen instrument wrote the record first and then crashed in its final print at `out_path.relative_to(REPO)` (ValueError).",
+    "effect_on_measurement": "none; the record was complete and the crash was in the print path, after the write",
+    "remedy": "re-executed with an ABSOLUTE --out under the repo using the unchanged frozen instrument; verdict identical (OPERATIONAL_RESUME_VERIFIED, 0 failed controls)",
+    "not_hidden": "disclosed here; no integrity-failure artifact is fabricated and the successful rerun's record is the cited one"
+  },
+  "disclosure_2_h4_count_discrepancy": {
+    "hypothesis_expected": {"n_passed": 96, "n_failed": 3, "n_unsupported": 6},
+    "observed": {"n_passed": 98, "n_failed": 2, "n_unsupported": 6},
+    "no_new_regression": true,
+    "delta": "test_minimal_retrieval_ca_benchmark.py 19 passed + 2 failed (committed 48875118218 artifact) -> 21 passed + 0 failed (clean tree)",
+    "clean_base_recheck": "the same file passes 21/0 on a clean detached worktree at base commit 84ad0cee; the 2 prior failures are NOT reproducible from the committed base and are attributed to the prior run's checkout/working-tree context, not a persistent regression",
+    "unchanged_failures": [
+      "tests/evaluation/test_mount_provenance_gate.py (1 failing test)",
+      "tests/evaluation/test_multilingual_counter_probe_validity.py (1 failing test; known pin drift de704d48 -> b8190ef9)"
+    ],
+    "h4_rule_status": "HOLDS: no new failure beyond the enumerated pre-existing set; the exact count expectation did not hold and is reported as observed, never rounded to a pass",
+    "old_artifact_internal_note": "the committed 48875118218 fast_mvp per-file failures sum to 3 while its totals record 2; this pre-existing internal inconsistency is preserved untouched and not re-used to claim anything"
+  },
+  "observed_outputs_at_amendment": {
+    "result": {
+      "path": "results/evaluation/operational_resume/48891062356.json",
+      "sha256": "3b08f28bc7dd429d75ecb6dbf1e3f5a7690076b2ac870038cfed833fe2d73067",
+      "verdict": "OPERATIONAL_RESUME_VERIFIED"
+    },
+    "replay": {
+      "path": "results/evaluation/operational_resume/48891062356_v68_replay.json",
+      "sha256": "41991ae302a4082fe0fd12bfd21947b060e325815db28f06dc6e2cf2f29536eb"
+    },
+    "reuse": {
+      "path": "results/evaluation/orchestration/48891062356_reused_tests_multiling_prov.json",
+      "sha256": "3f9cc98ae4fc0f634e052da56948f16b21958618606ace6512defe1d3a096e4f",
+      "totals": {"n_passed": 98, "n_failed": 2, "n_skipped": 0, "n_unsupported": 6}
+    }
+  },
+  "no_frozen_edit": true,
+  "no_frozen_bar_moved": true,
+  "no_new_evidence": true,
+  "accepted_run_id_unchanged": 40258497460,
+  "declaration": "The freeze-first ordering for the claim-bearing measurement (hypothesis + verification instrument + reuse runner) is intact. This amendment only records post-observation operational facts and re-pins the non-measurement state updater; it changes no verdict and admits no packet."
+}
