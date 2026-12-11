@@ -92,6 +92,18 @@ function createPage(opts) {
         const byType = listeners.get(this) || {};
         for (const fn of byType.click || []) fn({ preventDefault() {} });
       },
+      /* Replay any registered listener type (mousemove/mouseleave/...), so a
+       driver can exercise real hover wiring instead of calling a predicate
+       copy.  Returns true like EventTarget.dispatchEvent. */
+      dispatchEvent(type, event) {
+        const byType = listeners.get(this) || {};
+        const ev = Object.assign(
+          { type, target: this, preventDefault() {}, stopPropagation() {} },
+          event || {}
+        );
+        for (const fn of byType[type] || []) fn(ev);
+        return true;
+      },
       getBoundingClientRect() { return { width: 900, height: 600, left: 0, top: 0 }; },
       getContext() {
         return new Proxy({}, {

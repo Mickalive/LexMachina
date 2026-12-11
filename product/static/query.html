@@ -45,6 +45,11 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
 #detail .close{float:right;border:0;padding:0 5px;font-size:18px}.muted{color:#737b88}.pill{display:inline-block;border-radius:20px;padding:2px 7px;background:#eef0f4;margin:2px 3px 2px 0}.pill.red{background:#fdecef;color:#941d2c}.pill.gold{background:#fff4d5;color:#815c00}.pill.amber{background:#fdf3e0;color:#7a5410;border:1px dashed #c9a24d}
 .pill.disc{background:#e2f8fb;color:#0a6b78}
 #legend{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.9);border:1px solid #e2e5ea;border-radius:8px;padding:7px 9px;font-size:11px;color:#59616d}
+/* Point-hover evidence preview (FAST-MVP map legibility).  A light card that
+   follows the cursor over a point; it is pointer-events:none, so it can never
+   intercept the click that opens the decision panel. */
+#tooltip{position:absolute;z-index:6;display:none;max-width:330px;pointer-events:none;background:rgba(255,255,255,.98);border:1px solid #d9dde5;border-radius:8px;padding:8px 10px;font-size:11.5px;line-height:1.45;box-shadow:0 6px 24px rgba(20,25,35,.18)}
+#tooltip .tt-ev{margin-top:4px}
 /* owner-gate answer card (product-owned): four Master Prompt questions, no
    invented answers — an untouched question simply stays out of the export */
 .gate-q{display:grid;gap:4px;margin:9px 0}
@@ -158,8 +163,8 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
     <button id="fit">Ajuster</button>
   </div>
   <div id="mapWrap">
-    <canvas id="cv"></canvas><div id="detail"></div>
-    <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic</div>
+    <canvas id="cv"></canvas><div id="tooltip"></div><div id="detail"></div>
+    <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic · survolez un point pour l’aperçu de la preuve</div>
     <!-- Relation-channel disclosure. MVP §7 asks for "citation/relation edges
          available on selection". When the channel is genuinely empty the jurist
          must be told WHY at the point of use, with the measured counts — an
@@ -329,7 +334,70 @@ function selectedRelationEdges(){
   }
   return out;
 }
+/* Point-hover evidence preview (FAST-MVP map legibility).  Hovering a point
+   shows WHO the decision is and WHY it is marked — id, court/language/date,
+   retrieval rank, cluster, and the verbatim counter evidence (or the snippet)
+   plus the discovery / surface / pointer marks — BEFORE the jurist commits to
+   opening the detail panel.  It is a pure DISPLAY read of the already-drawn
+   bundle: PTS, geometry, cluster ids, ranks and the bundle are never mutated.
+   It hides on mouseleave, on any redraw (filter/fit/selection/new bundle), so a
+   stale card can never describe a point that is no longer on the map. */
+const HOVER_RADIUS=20;
+let HOVER_ID=null;
+function pointAt(mx,my){
+  let best=null,bestD=HOVER_RADIUS*HOVER_RADIUS;
+  for(const p of PTS){
+    const d=(p._px-mx)**2+(p._py-my)**2;
+    if(d<=bestD){bestD=d;best=p}
+  }
+  return best;
+}
+function tooltipHtml(d){
+  const c=(BUNDLE?.clusters||[]).find(x=>x.cluster_id===d.cluster_id);
+  const marks=['<span class="pill">rang '+esc(d.rank??"—")+'</span>'];
+  if(d.cluster_id!=null)marks.push('<span class="pill">C'+esc(d.cluster_id)+'</span>');
+  if(c&&c.label)marks.push('<span class="pill">'+esc(String(c.label).slice(0,60))+'</span>');
+  if(counterEvidenced(d))marks.push('<span class="pill red">'+esc(d.counter_status)+'</span>');
+  else if(isCounter(d))marks.push('<span class="pill amber">non étayée · conservée</span>');
+  if(d.counter_status==="cited")marks.push('<span class="pill gold">citée</span>');
+  if(isAdversarial(d))marks.push('<span class="pill disc">passe contradictoire · '+esc(advChannels(d).map(advLabel).join(", "))+'</span>');
+  if(surfaceOnly(d))marks.push('<span class="pill disc">surface contraire</span>');
+  if(contentState(d)==="pointer")marks.push('<span class="pill">référence seule</span>');
+  const ev=counterEvidenced(d)
+    ?'<div class="tt-ev"><b>Élément contraire :</b> '+esc(String(d.counter_evidence||"").slice(0,200))+'</div>'
+    :'<div>'+esc(String(d.snippet||d.title||"").slice(0,200))+'</div>';
+  return '<b>'+esc(d.decision_id)+'</b>'
+    +'<div class="muted">'+esc([d.court,d.language,d.decision_date].filter(Boolean).join(" · "))+'</div>'
+    +'<div>'+marks.join("")+'</div>'+ev;
+}
+function hideTooltip(){
+  HOVER_ID=null;
+  const el=document.getElementById("tooltip");
+  if(el){el.style.display="none";el.innerHTML=""}
+}
+function showTooltipAt(p,mx,my){
+  const el=document.getElementById("tooltip");if(!el)return;
+  HOVER_ID=p.decision_id;
+  el.innerHTML=tooltipHtml(p);
+  const rect=cv.getBoundingClientRect();
+  const w=340,h=150;
+  let left=mx+14,top=my+14;
+  if(left+w>rect.width)left=Math.max(6,mx-w-14);
+  if(top+h>rect.height)top=Math.max(6,my-h-14);
+  el.style.left=Math.round(left)+"px";el.style.top=Math.round(top)+"px";el.style.display="block";
+}
+cv.addEventListener("mousemove",e=>{
+  const r=cv.getBoundingClientRect();
+  const p=pointAt(e.clientX-r.left,e.clientY-r.top);
+  if(!p){hideTooltip();return}
+  showTooltipAt(p,e.clientX-r.left,e.clientY-r.top);
+});
+cv.addEventListener("mouseleave",hideTooltip);
+
 function draw(){
+  /* Any redraw can change which points (and therefore which evidence) are on the
+     map; drop a hover card that was painted for the previous frame. */
+  hideTooltip();
   ctx.clearRect(0,0,cv.width,cv.height);
   PTS=filtered().map(d=>{const s=screenPos(d);return{...d,_px:s.x,_py:s.y}});
   /* Relation edges paint UNDER the points so a point is never hidden by its
