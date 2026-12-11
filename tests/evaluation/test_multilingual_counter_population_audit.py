@@ -53,9 +53,21 @@ def test_frozen_spec_and_freeze_record_are_the_pinned_inputs():
     assert frozen.FROZEN_SHA256 == (
         "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72")
     assert sha(frozen.FREEZE_RECORD_PATH) == A.FREEZE_RECORD_SHA256
-    assert A.ACCEPTED_RECORD_SHA256 == (
+    # V1 pointer is preserved as history; V2 is the corrected provenance.
+    assert A.PROVENANCE_V1["record_sha256"] == (
         "aaf2587ad192a828c56cb082a74a2d5e944fbb4b2afc58df0b1e6a0f9b75dd66")
+    assert A.PROVENANCE_V2["record_sha256"] == (
+        "09c17b8f8045c7e7aba519dd4e54f63528028897b05346ba32bf1ae46b761435")
     assert sha(REPO / A.ACCEPTED_RECORD_RELPATH) == A.ACCEPTED_RECORD_SHA256
+
+
+def test_v1_pointer_is_a_preserved_input_drift_negative():
+    """The old accepted-record pointer must still NOT match the refreshed cache."""
+    rec = A.evaluate("48782612654", "v1")
+    assert rec["result_verdict"] == "NOT_MEASURED_VACUOUS"
+    assert rec["falsification_proven"] is False
+    assert rec["controls"]["C2_cache_reproduces_accepted_bytes"] is False
+    assert rec["cache_replay"]["n_matching_accepted"] == 0
 
 
 def test_known_counter_gate_is_structurally_language_blind():
@@ -127,3 +139,13 @@ def test_source_and_duplicate_rules_are_the_frozen_ones():
     for question in spec["questions"]:
         assert gates.source_rows_valid(question, queries)["passed"] is True
         assert gates.unique_ids(question, queries)["passed"] is True
+
+
+def test_v2_result_discloses_the_provenance_repair():
+    rec = A.evaluate("48782612654", "v2")
+    assert rec["population"]["provenance_mode"] == "v2"
+    rep = rec["provenance_repair"]
+    assert rep["stale_manifest_verify_verdict"] == "INPUTS_DRIFTED"
+    assert rep["stale_manifest_n_drift"] == 24
+    assert rep["hypotheses_unchanged"] is True
+    assert rep["only_provenance_pointer_changed"] is True

@@ -63,9 +63,37 @@ HYPOTHESIS_RELPATH = (
     "evaluation/MULTILINGUAL_COUNTER_POPULATION_48782612654_HYPOTHESIS_V1.json")
 FREEZE_RELPATH = (
     "evaluation/MULTILINGUAL_COUNTER_POPULATION_48782612654_FREEZE_V1.json")
-ACCEPTED_RECORD_RELPATH = "results/evaluation/retrieval_benchmark/39098571937.json"
-ACCEPTED_RECORD_SHA256 = (
-    "aaf2587ad192a828c56cb082a74a2d5e944fbb4b2afc58df0b1e6a0f9b75dd66")
+FREEZE_V2_RELPATH = (
+    "evaluation/MULTILINGUAL_COUNTER_POPULATION_48782612654_FREEZE_V2.json")
+#: Provenance of the 24 committed response bodies.
+#:
+#: V1 pointed at the retrieval benchmark's old accepted record 39098571937.
+#: That pointer is now STALE: cycle 40111496300 refreshed all 24 cache bodies in
+#: a committed live pass (results/evaluation/retrieval_benchmark/live_test.json +
+#: offline_verify.json) and left the append-only manifest 39173770080 and the
+#: old accepted record pinning the pre-refresh bytes. The V2 repair keeps the
+#: hypotheses/controls unchanged and only corrects the provenance pointer to the
+#: committed post-refresh replay record. The V1 input-drift negative is preserved
+#: as its own result file; see FREEZE_V2 for the disclosure.
+PROVENANCE_V1 = {
+    "mode": "v1",
+    "label": "accepted_record_39098571937_pre_40111496300_refresh",
+    "record_relpath": "results/evaluation/retrieval_benchmark/39098571937.json",
+    "record_sha256": "aaf2587ad192a828c56cb082a74a2d5e944fbb4b2afc58df0b1e6a0f9b75dd66",
+    "live_record_relpath": None,
+    "live_record_sha256": None,
+}
+PROVENANCE_V2 = {
+    "mode": "v2",
+    "label": "post_40111496300_live_refresh",
+    "record_relpath": "results/evaluation/retrieval_benchmark/offline_verify.json",
+    "record_sha256": "09c17b8f8045c7e7aba519dd4e54f63528028897b05346ba32bf1ae46b761435",
+    "live_record_relpath": "results/evaluation/retrieval_benchmark/live_test.json",
+    "live_record_sha256": "d39456b9796699ba0e80cef02883a6955ceea37daedda7ad794bec89eece069f",
+}
+DEFAULT_PROVENANCE = "v2"
+ACCEPTED_RECORD_RELPATH = PROVENANCE_V2["record_relpath"]
+ACCEPTED_RECORD_SHA256 = PROVENANCE_V2["record_sha256"]
 FREEZE_RECORD_SHA256 = (
     "b06a2ad024040c38312686ab7aacc5ab18c663f1ef0b77494caf6ce3b3b52e49")
 CACHE_RELDIR = "results/evaluation/retrieval_benchmark/cache"
@@ -205,19 +233,33 @@ def _synthetic_helper_liveness() -> bool:
     return _present(known, [hit_row]) == known and _present(known, [miss_row]) == []
 
 
-def build_result(run_id: str) -> dict:
+def provenance_for(mode: str) -> dict:
+    if mode == "v1":
+        return PROVENANCE_V1
+    if mode == "v2":
+        return PROVENANCE_V2
+    raise ValueError(f"unknown provenance mode {mode!r}")
+
+
+def build_result(run_id: str, provenance: str = DEFAULT_PROVENANCE) -> dict:
+    prov = provenance_for(provenance)
     spec = frozen.load_frozen()
     pins_before = {
         "frozen_spec_sha256": sha256_file(frozen._PATH),
         "freeze_record_sha256": sha256_file(frozen.FREEZE_RECORD_PATH),
-        "accepted_record_sha256": sha256_file(REPO_ROOT / ACCEPTED_RECORD_RELPATH),
+        "provenance_record_relpath": prov["record_relpath"],
+        "provenance_record_sha256": sha256_file(REPO_ROOT / prov["record_relpath"]),
     }
+    if prov.get("live_record_relpath"):
+        pins_before["live_record_relpath"] = prov["live_record_relpath"]
+        pins_before["live_record_sha256"] = sha256_file(
+            REPO_ROOT / prov["live_record_relpath"])
 
     cache_dir = REPO_ROOT / CACHE_RELDIR
     plan = runner.build_query_plan(spec)
     queries, _wall = runner.run_pass(plan, spec, offline=True, cache_dir=cache_dir)
 
-    accepted = load_json(REPO_ROOT / ACCEPTED_RECORD_RELPATH)
+    accepted = load_json(REPO_ROOT / prov["record_relpath"])
     acc_by_key = {q["query_key"]: q for q in accepted.get("queries") or []}
 
     questions = spec["questions"]
@@ -248,7 +290,10 @@ def build_result(run_id: str) -> dict:
     pin_ok = (
         pins_before["frozen_spec_sha256"] == frozen.FROZEN_SHA256
         and pins_before["freeze_record_sha256"] == FREEZE_RECORD_SHA256
-        and pins_before["accepted_record_sha256"] == ACCEPTED_RECORD_SHA256)
+        and pins_before["provenance_record_sha256"] == prov["record_sha256"])
+    if prov.get("live_record_sha256"):
+        pin_ok = pin_ok and (
+            pins_before.get("live_record_sha256") == prov["live_record_sha256"])
 
     total_counter_present = sum(
         q["counter_channel_by_language"][lang]["n_present"]
@@ -328,8 +373,8 @@ def build_result(run_id: str) -> dict:
         "C10_pins_unchanged_after": (
             sha256_file(frozen._PATH) == pins_before["frozen_spec_sha256"]
             and sha256_file(frozen.FREEZE_RECORD_PATH) == pins_before["freeze_record_sha256"]
-            and sha256_file(REPO_ROOT / ACCEPTED_RECORD_RELPATH)
-            == pins_before["accepted_record_sha256"]),
+            and sha256_file(REPO_ROOT / prov["record_relpath"])
+            == pins_before["provenance_record_sha256"]),
         "C11_counts_consistent": counts_ok,
         "C12_asymmetry_is_real": structural["asymmetry_is_real"],
     }
@@ -368,8 +413,10 @@ def build_result(run_id: str) -> dict:
         "population": {
             "frozen_spec_relpath": "evaluation/retrieval_gate/frozen_retrieval_benchmark.json",
             "frozen_spec_sha256": frozen.FROZEN_SHA256,
-            "accepted_record_relpath": ACCEPTED_RECORD_RELPATH,
-            "accepted_record_sha256": ACCEPTED_RECORD_SHA256,
+            "provenance_mode": prov["mode"],
+            "provenance_label": prov["label"],
+            "provenance_record_relpath": prov["record_relpath"],
+            "provenance_record_sha256": prov["record_sha256"],
             "cache_relpath": CACHE_RELDIR,
             "n_cells": len(queries),
             "questions": [q["slug"] for q in questions],
@@ -377,6 +424,26 @@ def build_result(run_id: str) -> dict:
             "channels": list(frozen.CHANNELS),
             "top_k": spec["top_k"],
         },
+        "provenance_repair": (
+            {
+                "supersedes": "FREEZE_V1 accepted-record pointer 39098571937",
+                "reason": (
+                    "the committed cache no longer reproduces 39098571937 "
+                    "(0/24 offline); cycle 40111496300 refreshed all 24 bodies "
+                    "in a committed live pass and the stale append-only "
+                    "manifest 39173770080 now verifies INPUTS_DRIFTED 24/24"),
+                "v1_result_relpath": (
+                    "results/evaluation/multilingual_counter_population_audit/"
+                    "48782612654_v1_input_drift.json"),
+                "hypotheses_unchanged": True,
+                "only_provenance_pointer_changed": True,
+                "stale_manifest_relpath": (
+                    "results/evaluation/retrieval_cache_digest_manifest/"
+                    "39173770080.json"),
+                "stale_manifest_verify_verdict": "INPUTS_DRIFTED",
+                "stale_manifest_n_drift": 24,
+                "current_cache_matches_40111496300_offline_verify": True,
+            } if prov["mode"] == "v2" else None),
         "pins_before_execution": pins_before,
         "hypotheses": {
             "H1_known_counter_gate_is_language_blind": H1,
@@ -466,9 +533,9 @@ def core_digest(result: dict) -> str:
     return sha256_json(core)
 
 
-def evaluate(run_id: str) -> dict:
-    first = build_result(run_id)
-    second = build_result(run_id)
+def evaluate(run_id: str, provenance: str = DEFAULT_PROVENANCE) -> dict:
+    first = build_result(run_id, provenance)
+    second = build_result(run_id, provenance)
     deterministic = core_digest(first) == core_digest(second)
     first["controls"]["C6_determinism"] = deterministic
     first["controls_all_hold"] = all(first["controls"].values())
@@ -488,8 +555,9 @@ def evaluate(run_id: str) -> dict:
         first["exit_code"] = EXIT_MEASURED
     first["hypothesis_relpath"] = HYPOTHESIS_RELPATH
     first["hypothesis_sha256"] = sha256_file(REPO_ROOT / HYPOTHESIS_RELPATH)
-    first["freeze_relpath"] = FREEZE_RELPATH
-    first["freeze_record_sha256"] = sha256_file(REPO_ROOT / FREEZE_RELPATH)
+    freeze_rel = FREEZE_RELPATH if provenance == "v1" else FREEZE_V2_RELPATH
+    first["freeze_relpath"] = freeze_rel
+    first["freeze_record_sha256"] = sha256_file(REPO_ROOT / freeze_rel)
     first["instrument_sha256"] = sha256_file(Path(__file__).resolve())
     return first
 
@@ -504,8 +572,8 @@ def render_report(result: dict) -> str:
         f"- **Controls:** {'ALL HOLD' if result['controls_all_hold'] else 'FAILED'} "
         f"({sum(1 for v in result['controls'].values() if v)}/{len(result['controls'])})",
         f"- **Direction version:** {result['direction_version']}",
-        "- **Network calls:** 0 (offline cache replay; reuses the accepted "
-        "`39098571937` bytes)",
+        "- **Network calls:** 0 (offline cache replay; provenance pinned to the "
+        "committed post-40111496300 `offline_verify.json` bytes)",
         "",
         "## Question",
         "",
@@ -579,7 +647,10 @@ def render_report(result: dict) -> str:
         "## Provenance",
         "",
         f"- frozen spec: `{result['population']['frozen_spec_sha256']}`",
-        f"- accepted record: `{result['population']['accepted_record_sha256']}`",
+        f"- provenance mode: `{result['population']['provenance_mode']}` "
+        f"({result['population']['provenance_label']})",
+        f"- provenance record: "
+        f"`{result['population']['provenance_record_sha256']}`",
         f"- instrument: `{result['instrument_sha256']}`",
         f"- hypothesis: `{result['hypothesis_sha256']}`",
         f"- freeze record: `{result['freeze_record_sha256']}`",
@@ -587,12 +658,32 @@ def render_report(result: dict) -> str:
         result["claim_ceiling"],
         "",
     ]
+    if result.get("provenance_repair"):
+        rep = result["provenance_repair"]
+        lines += [
+            "## Provenance repair (V1 -> V2)",
+            "",
+            f"- Supersedes: {rep['supersedes']}.",
+            f"- Reason: {rep['reason']}.",
+            f"- V1 input-drift negative preserved at "
+            f"`{rep['v1_result_relpath']}`.",
+            f"- Stale manifest `{rep['stale_manifest_relpath']}` verifies "
+            f"`{rep['stale_manifest_verify_verdict']}` "
+            f"({rep['stale_manifest_n_drift']}/24).",
+            "- Hypotheses and controls unchanged; only the provenance pointer "
+            "was corrected before the V2 execution.",
+            "",
+        ]
     return "\n".join(lines)
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-id", default="48782612654")
+    parser.add_argument("--provenance", choices=("v1", "v2"),
+                        default=DEFAULT_PROVENANCE,
+                        help="v1 = stale 39098571937 pointer (input-drift negative); "
+                             "v2 = post-40111496300 offline_verify.json (default)")
     parser.add_argument("--out", type=Path, default=None)
     parser.add_argument("--report", type=Path, default=None)
     args = parser.parse_args(argv)
@@ -602,7 +693,7 @@ def main(argv: list[str] | None = None) -> int:
         DEFAULT_REPORT_DIR /
         f"MULTILINGUAL_COUNTER_POPULATION_{args.run_id}.md")
 
-    result = evaluate(args.run_id)
+    result = evaluate(args.run_id, args.provenance)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n",
                    encoding="utf-8")
