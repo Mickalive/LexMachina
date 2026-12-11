@@ -195,7 +195,8 @@ def measure_member(slug: str, lang: str, spec: dict, full_index: dict) -> dict:
             "found": labelled["found"],
             "recall": labelled["recall"],
             "missing": labelled["missing"],
-            "hit_ids": [h["id"] for h in labelled["hits"] if h.get("found")],
+            "hit_ids": [fid for fid in known_counter_ids
+                        if fid not in set(labelled["missing"])],
         },
         known_counter_retrieved={
             "expected": len(known_counter_ids),
