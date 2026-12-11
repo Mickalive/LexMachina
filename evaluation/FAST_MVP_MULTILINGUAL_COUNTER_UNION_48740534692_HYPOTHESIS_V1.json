@@ -1,0 +1,102 @@
+{
+  "schema": "lex-evaluation-fast-mvp-multilingual-counter-union-hypothesis/1",
+  "lane": "evaluation",
+  "run_id": 48740534692,
+  "direction_version": 68,
+  "mode": "FAST MVP",
+  "frozen_before_execution": true,
+  "why_this_cycle": "Run 48445475600 recorded MULTILINGUAL_COUNTER_PROBE_INVALID: the frozen 15-member probe family is only 2 distinct result sets (11 rent-default FR + 4 served DE), contains no IT query, and the de/fr/it packet-of-record is counter-vacuous (0 counter candidates, 0 verified) because the product has only ever run three frozen counter texts in more than one language for rent-default. The ordered conditional re-measure (direction item 2) stays NOT_YET_DISCRIMINATING because Product has not regenerated a strict 15/15 family. This cycle closes the unmeasured part of that handoff WITHOUT a synthetic stand-in and WITHOUT re-deriving closed verdicts: it uses the already-frozen 24-cell FR/DE/IT cache as the offline proxy of the product's shipped multilingual counter-text union, reranks that union against the user's natural-language question with the SHIPPED product reranker, and measures whether the shipped top-20 BURIES a known counter authority that is present in the union pool. Prior cycles measured (a) per-language retrieval aperture (39587184968) and (b) rerank loss on a single-language cell (47065210832); none measured the product's actual composition: union of the three counter-intent retrieval pools, then one user-query rerank, then top-n. That is the product-layer question the retrieval-first doctrine needs answered before another instrument is justified.",
+  "reuse_first": {
+    "frozen_spec": "evaluation/retrieval_gate/frozen_retrieval_benchmark.json (sha256 187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72; NOT edited)",
+    "cached_corpus": "results/evaluation/retrieval_benchmark/cache (24 offline envelopes; frozen-spec sha + cache manifest re-verified at execution)",
+    "replay_helpers": "evaluation.fast_mvp_retrieval_recall_benchmark.replay_cells/presence_index/hits_at/gt_for/resolve_product_root/mount_head (imported, not copied)",
+    "decisions_helpers": "evaluation.fast_mvp_shipping_reranker_recall_benchmark.build_product_decisions (imported; builds product decisions from the frozen cell rows)",
+    "shipped_reranker": "product.query.relevance.rerank_product_bundle (imported from the accepted Product mount; the shipped hot path, not a re-implementation)",
+    "accepted_multilingual_provenance_suite": "tests/evaluation/test_retrieval_benchmark.py (sha-pinned accepted baseline; NEVER edited)",
+    "no_universal_174k_benchmarks": true
+  },
+  "product_composition_under_test": {
+    "shipped_behavior": "product/query/pipeline.py _run_search_stage runs multilingual counter-intent texts, merges candidates additively (merge_coverage_candidates + dedupe), then run_query_initial calls product.query.relevance.rerank_product_bundle(product) against the user's question and truncates to top_n.",
+    "benchmark_emulation": "per question: take the FR + DE + IT counter cells, dedupe their rows by alnum identity core into one union pool, build the product decision rows, set product['query'] to the user's baseline question text in one of FR/DE/IT, and call the SHIPPED rerank_product_bundle; score top-20.",
+    "honest_proxy_statement": "The frozen counter queries are hand-written offline proxies for the product's three deterministic counter-intent texts (plan_query_texts); this is the same population boundary used by every accepted FAST-MVP counter cycle and is NOT the live planner's generated strings."
+  },
+  "population": {
+    "questions": [
+      "rent-default",
+      "corporate-criminal-liability",
+      "business-judgment-rule",
+      "petty-theft-dismissal"
+    ],
+    "cells": "4 frozen questions x fr|de|it = 12 counter cells (the union pool); the 12 baseline cells supply the user-language questions",
+    "user_language_arms": "for each question, all three of fr, de, it baseline question texts are run as the user query; the record_language arm is primary and the other two are pre-registered cross-language arms",
+    "ground_truth": "the frozen spec's known_counter_ids per question (9 + 6 + 4 + 9 = 28 ids); treated exactly as frozen, label soundness NOT re-verified here",
+    "k_primary": 20,
+    "k_secondary_reported_only": 10,
+    "channel_limit_note": "counter cells fetch top-30 and baseline cells fetch top-50 in the frozen plan; the union pool is the counter top-30 per language, and scoring at k=20 sits inside both limits"
+  },
+  "metric_definitions": {
+    "present": "a frozen known-counter id is present in a cell when the alnum-core of any id-bearing field of a returned row equals the alnum-core of the frozen id (accepted id_match_rules)",
+    "union_pool_present": "per question: the set of frozen known-counter ids present in ANY of the FR/DE/IT counter cells after dedupe (this is what the retrieval layer handed to the product)",
+    "product_reach": "per (question, user_language): the set of frozen known-counter ids whose decision row survives in the shipped reranker's top-k over the union pool",
+    "rerank_buried": "per (question, user_language): union_pool_present minus product_reach (present in the pool, buried out of the product top-k)",
+    "aperture_absent": "per question: the frozen known-counter ids that are ABSENT from the union pool entirely (a retrieval-layer aperture, not a reranker loss; reported and cited to 39587184968, not re-decided)",
+    "leave_one_language_out": "per question and language L: union_pool_present minus (union of the other two languages' present sets) = the known counter ids only L contributes",
+    "cross_language_fragility": "per question: whether the buried set differs across the three user-language arms"
+  },
+  "hypotheses": {
+    "H0_non_vacuity": "at least one frozen known-counter id is present in at least one of the 12 counter cells; otherwise the benchmark is NOT_MEASURED_VACUOUS and never a pass",
+    "H1_product_preserves_present_authority": "for EVERY question and EVERY user-language arm (fr, de, it), no known counter id present in the question's counter union pool is missing from the shipped reranker's top-k. Falsified if any (question, arm) has a non-empty rerank_buried set.",
+    "H2_multilingual_pool_is_real": "the union pool for at least one question draws present known-counter ids from more than one source language (i.e. the multilingual union genuinely composes languages rather than collapsing to one). Reported and gating only as a validity check: if the union were single-language, the product-layer test would not be a multilingual test.",
+    "H3_aperture_is_locatable": "the ids absent from the union pool are exactly the ids the accepted per-language counter cells also missed (recomputed control), so any H1 failure is unambiguously a product rerank loss and any remaining miss is a retrieval aperture. Reported-only decomposition, no new verdict.",
+    "H4_cross_language_stability": "the buried set is identical across the three user-language arms for every question; differences are reported as CROSS_LANGUAGE_FRAGILITY (reported-only, does not by itself change the headline verdict because the headline already fires if ANY arm buries a present id)."
+  },
+  "verdict_rule_frozen": {
+    "precedence": [
+      {
+        "verdict": "NOT_MEASURED_VACUOUS",
+        "exit_code": 2,
+        "condition": "H0 fails (zero known-counter id present in any counter cell) OR a blocking control fails (C1-C6)"
+      },
+      {
+        "verdict": "PRODUCT_FALSIFIED_MULTILINGUAL_UNION_BURIES_COUNTER_AUTHORITY",
+        "exit_code": 1,
+        "condition": "H0 and H2 hold and H1 is falsified (the shipped reranker leaves a present known counter authority out of the top-k under at least one user language)"
+      },
+      {
+        "verdict": "MULTILINGUAL_COUNTER_UNION_PRESERVES_PRESENT_AUTHORITY",
+        "exit_code": 0,
+        "condition": "H0, H1 and H2 all hold (valid multilingual union; the shipped reranker retains every present known counter authority at k under every user language)"
+      }
+    ],
+    "reported_only": [
+      "aperture_absent / H3 decomposition",
+      "H4 cross-language fragility",
+      "k=10 secondary reach",
+      "leave-one-language-out marginal contribution",
+      "source validity and duplicate cores"
+    ],
+    "never_a_pass": "exit 2 (NOT_MEASURED_VACUOUS / ENVIRONMENT_ERROR) is never a pass"
+  },
+  "controls_frozen": {
+    "C1_frozen_spec_digest": "frozen.load_frozen() accepts the spec and the on-disk sha equals the pre-execution pin 187b0e54...",
+    "C2_cache_replay_integrity": "all 24 cells are served from cache (status 200, from_cache, network_calls=0) and the cache manifest matches the pre-execution pin 8e17b952... (nul-bytes rule) and ffc78e55... (colon rule)",
+    "C3_non_vacuity": "H0 holds (>=1 known-counter id present in the counter cells)",
+    "C4_determinism": "two offline replays of the 12 counter cells give identical decision_id lists; two shipped-reranker executions over the same union give identical id orders",
+    "C5_metric_liveness": "an empty ordering reaches 0 ids; a present-first ORACLE ordering reaches every union_pool_present id, so the reach metric can detect both retention and burial",
+    "C6_offline_no_network": "every cell is cache-served; the run records network_calls=0 and makes no live request",
+    "C7_pins_before_after": "hypothesis/spec/cache/product-mount digests are recorded before and after and must be unchanged",
+    "C8_source_validity_and_duplicates_reported_only": "accepted gates.source_rows_valid is reported per question; duplicate alnum cores inside a cell are reported (known frozen-cache duplicates) and may not favour either arm",
+    "C9_prior_reach_reproduction": "recomputing the accepted per-language counter hit sets from 39587184968 must be set-equal to the accepted measurement; this is an environment/truth control, NOT a re-derivation of that verdict",
+    "C10_shipped_hot_path": "the product callable is exactly product.query.relevance.rerank_product_bundle imported from the mount; qualified name recorded",
+    "C11_product_mount_currency": "the mount head is recorded; the benchmark is valid on any head because it uses the shipped function, and the head is disclosed rather than hidden"
+  },
+  "claim_ceiling": "Read-only measurement on the frozen 4-question/24-cell cached OpenCaseLaw population at k=20. It measures whether the SHIPPED product reranker, applied to the deduped FR/DE/IT counter-union pool and a single user-language natural-language question, retains the known contrary/limiting authorities that the retrieval layer put in that pool. The union pool models the product's shipped multilingual counter-text composition; the frozen counter queries are offline proxies, not the live planner's generated strings. It does NOT measure baseline recall, the accepted per-language aperture (cited from 39587184968, not re-decided), absolute retrieval quality, label soundness, jurist utility, serving readiness, or any live network property (network_calls=0). It edits no frozen bar, rubric, threshold, predicate, tokeniser, stoplist or verdict contract, and issues no serve verdict.",
+  "posture": {
+    "human_gate_ready": false,
+    "machine_gate_ready": false,
+    "packet_admitted": false,
+    "owner_decision_required": false,
+    "no_174k_benchmark": true,
+    "network_calls": 0
+  }
+}

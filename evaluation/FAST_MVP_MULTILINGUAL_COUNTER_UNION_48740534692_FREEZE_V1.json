@@ -1,0 +1,102 @@
+{
+  "schema": "lex-evaluation-fast-mvp-multilingual-counter-union-freeze/1",
+  "lane": "evaluation",
+  "run_id": "48740534692",
+  "direction_version": 68,
+  "frozen_at_utc": "2026-12-11T08:11:38Z",
+  "frozen_before_execution": true,
+  "purpose": "Pin the hypothesis, instrument, contract tests, population, metric, controls and verdict rule of the FAST-MVP multilingual counter-authority union benchmark BEFORE any claim-bearing execution over the 24 cached cells.",
+  "hypothesis": {
+    "path": "evaluation/FAST_MVP_MULTILINGUAL_COUNTER_UNION_48740534692_HYPOTHESIS_V1.json",
+    "sha256": "c24949e227c3ff8b30ecda81a88be227a27916101e11526b87f360082e0a4441"
+  },
+  "hypothesis_sha256": "c24949e227c3ff8b30ecda81a88be227a27916101e11526b87f360082e0a4441",
+  "instrument": {
+    "path": "evaluation/fast_mvp_multilingual_counter_union_benchmark.py",
+    "sha256": "a463dd10034844521ef2c4d0bbfccb5bc84a704c0068b737913a1e481d90ded9",
+    "entry_point": "python -m evaluation.fast_mvp_multilingual_counter_union_benchmark --run-id 48740534692 --out results/evaluation/fast_mvp_multilingual_counter_union_benchmark/48740534692.json"
+  },
+  "instrument_sha256": "a463dd10034844521ef2c4d0bbfccb5bc84a704c0068b737913a1e481d90ded9",
+  "contract_tests": {
+    "path": "tests/evaluation/test_fast_mvp_multilingual_counter_union_benchmark.py",
+    "sha256": "ef95d7e22bf0cf879699b9178af51f07a7b217245ad954081d8f980cff12cc18",
+    "pre_freeze_result": "8 passed"
+  },
+  "frozen_spec": {
+    "path": "evaluation/retrieval_gate/frozen_retrieval_benchmark.json",
+    "sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72"
+  },
+  "cache": {
+    "path": "results/evaluation/retrieval_benchmark/cache",
+    "n_files": 24,
+    "manifest_sha256_nul": "8e17b95234c86f25420a473740c8242ff712415aa14908164d2d25a9709f0047",
+    "manifest_sha256_colon": "ffc78e555a4d20ad853237664f027363587cfed86d4fdc2c39649c95eb998a0b",
+    "manifest_rule": "nul: sha256 over sorted relpath + 0x00 + bytes + 0x00 per file; colon: sha256 over sorted 'relpath:sha256(bytes)' joined by newline"
+  },
+  "accepted_test_suite": {
+    "path": "tests/evaluation/test_retrieval_benchmark.py",
+    "sha256": "558e1f1b7143e09e704891d5e0d7401a9b688e8d9c3d4b389dc4229972dc47be",
+    "role": "reused, never edited; re-run after execution"
+  },
+  "population": {
+    "slugs": [
+      "rent-default",
+      "corporate-criminal-liability",
+      "business-judgment-rule",
+      "petty-theft-dismissal"
+    ],
+    "languages": ["fr", "de", "it"],
+    "counter_cells": "4 slugs x 3 languages = 12 union-source cells",
+    "user_language_arms": "per slug, each of fr/de/it baseline question texts is a pre-registered user language; the record_language arm is primary",
+    "ground_truth": "frozen spec known_counter_ids (28 total), verbatim; label soundness not re-verified"
+  },
+  "metric": {
+    "k_primary": 20,
+    "k_secondary_reported_only": 10,
+    "union_pool_present": "known counter ids present in any FR/DE/IT counter cell after identity dedupe",
+    "product_reach": "present ids whose union row survives the shipped reranker's top-k",
+    "rerank_buried": "union_pool_present minus product_reach",
+    "aperture_absent": "known ids absent from the union pool entirely (reported; cited to 39587184968)",
+    "leave_one_language_out": "per language, union_pool_present minus the other two languages' present union"
+  },
+  "verdict_rule_frozen": [
+    "NOT_MEASURED_VACUOUS (2) if a blocking control fails or zero known counter id is present",
+    "PRODUCT_FALSIFIED_MULTILINGUAL_UNION_BURIES_COUNTER_AUTHORITY (1) if any user-language arm buries a present known counter id",
+    "MULTILINGUAL_COUNTER_UNION_PRESERVES_PRESENT_AUTHORITY (0) otherwise"
+  ],
+  "product_mount": {
+    "path": "/tmp/lex_accepted/product",
+    "head": "de704d48d7235736b17e4d50f6e6617c3c0459c8",
+    "head_provenance": "current product lab head (cycle 47963798138); not re-gated here",
+    "requirement4_both_halves_disclosure": {
+      "accepted_product_cycle": 40284658455,
+      "accepted_commit": "7be4480e",
+      "gate": "CYCLE_40284658455_GATE.json PASS",
+      "reason": "the accepted product pointer covers both halves of wide requirement 4; the mount itself is the later lab head and is disclosed rather than hidden"
+    },
+    "shipped_product_arm": "product.query.relevance.rerank_product_bundle",
+    "shipped_arm_module_defaults": true
+  },
+  "prior_accepted_context_not_rederived": {
+    "counter_channel_language_reach": {
+      "path": "results/evaluation/counter_channel_language_reach/39587184968.json",
+      "sha256": "d74da05d39d9ec3c8e45cdcdfa2155956b1627447b43da67ae59336bd4940a0f",
+      "verdict": "COUNTER_SINGLE_LANGUAGE_REACH_LOST",
+      "role": "control C7 reproduces its per-language PRESENCE sets only"
+    },
+    "shipped_reranker_recall": {
+      "path": "results/evaluation/fast_mvp_shipping_reranker_recall_benchmark/47065210832.json",
+      "sha256": "cddc78a754e85c5d0594a80972f6b642cfcaafa3369063811f4d2d17b42138d0",
+      "verdict": "PRODUCT_FALSIFIED_RECALL_LOSS",
+      "role": "cited; NOT re-run"
+    }
+  },
+  "claim_ceiling": "Read-only measurement on the frozen 4-question/24-cell cached OpenCaseLaw population at k=20. It measures whether the SHIPPED product reranker, applied to the deduped FR/DE/IT counter-union pool and one user-language natural-language question, retains the known contrary/limiting authorities present in that pool. The union pool is an offline proxy for the product's three counter-intent texts. It does not measure baseline recall, the accepted per-language retrieval aperture, absolute retrieval quality, label soundness, jurist utility, serving readiness or any live network property (network_calls=0).",
+  "posture": {
+    "human_gate_ready": false,
+    "machine_gate_ready": false,
+    "packet_admitted": false,
+    "network_calls": 0,
+    "no_174k_benchmark": true
+  }
+}
