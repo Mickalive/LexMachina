@@ -76,13 +76,20 @@ def test_current_report_and_state_are_honest():
         assert needle in report, needle
 
     state = _load(STATE)
-    assert state["current_cycle_run_id"] == int(RUN_ID)
+    # current_cycle_run_id legitimately advances on every later cycle; the
+    # durable invariant is that this historical resume is not regressed, and
+    # its own block below still records the snapshot.  The accepted pointer
+    # likewise advances, so validate both halves of requirement 4 instead of
+    # freezing a predecessor's literal (stale-pin repair, cycle 48764263992).
+    assert state["current_cycle_run_id"] >= int(RUN_ID)
     assert state["continue_recommended"] is True
     assert state["human_gate_ready"] is False
     assert state["machine_gate_ready"] is False
     assert state["packet_admitted"] is False
     assert state["ready_for_owner_session"] is False
-    assert state["accepted_run_id"] == "CYCLE_40247189361"
+    from product.state_contract import accepted_pointer_evidence
+    pointer = accepted_pointer_evidence(state, ROOT)
+    assert not pointer["problems"], pointer
     block = state[f"cycle_{RUN_ID}_operational_resume"]
     assert int(block["snapshot_run_id"]) == int(SNAPSHOT)
     assert block["posture"]["human_gate_ready"] is False

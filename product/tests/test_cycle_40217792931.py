@@ -291,7 +291,11 @@ def test_lightweight_checks_reproduce_now() -> None:
         new = next(c for c in fresh["checks"] if c["id"] == check_id)
         assert old["status"] == new["status"] == "PASS", check_id
     assert fresh["overall_status"] == "PARTIAL"
-    assert set(fresh["skipped_checks"]) == {"progressive_smoke",
+    # cycle 48764263992: the instrument now always records its cycle-test
+    # check; when tests are skipped it is SKIP too.  The three skipped ids
+    # are stable and no mandatory check is skipped.
+    assert set(fresh["skipped_checks"]) == {"cycle_test",
+                                            "progressive_smoke",
                                             "mvp_core_tests"}
 
 
