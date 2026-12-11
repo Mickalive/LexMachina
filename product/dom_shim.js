@@ -87,10 +87,24 @@ function createPage(opts) {
         (byType[type] = byType[type] || []).push(fn);
         void key;
       },
+      /* Replay the listeners registered for `type` synchronously, in
+       * registration order, with a browser-shaped event object.  This lets a
+       * probe drive real page listeners (mousemove/mouseleave) instead of only
+       * calling the page's helper functions directly; the default event carries
+       * preventDefault()/stopPropagation() so existing click handlers are
+       * unchanged. */
+      dispatch(type, evt) {
+        const byType = listeners.get(this) || {};
+        const event = Object.assign(
+          { preventDefault() {}, stopPropagation() {} },
+          evt || {}
+        );
+        for (const fn of byType[type] || []) fn(event);
+        return event;
+      },
       /* click() replays registered listeners synchronously, in registration order */
       click() {
-        const byType = listeners.get(this) || {};
-        for (const fn of byType.click || []) fn({ preventDefault() {} });
+        this.dispatch("click", {});
       },
       getBoundingClientRect() { return { width: 900, height: 600, left: 0, top: 0 }; },
       getContext() {

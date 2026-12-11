@@ -42,6 +42,14 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
    scrolling pane; inside this flex column it must claim the same row as #mapWrap) */
 #lexListView{flex:1;min-height:0}
 #detail{position:absolute;right:14px;top:14px;width:min(360px,45%);max-height:calc(100% - 28px);overflow:auto;background:rgba(255,255,255,.98);border:1px solid #d9dde5;border-radius:10px;padding:13px;box-shadow:0 8px 30px rgba(20,25,35,.12);display:none;font-size:12px;line-height:1.45}
+/* Hover evidence tooltip (MVP §9 inspector): sweeping the map surfaces a
+   decision's rank / cluster / counter status and its VERBATIM counter evidence
+   (or an explicit "non étayée") without opening a panel per point.  Display
+   only: pointer-events:none so a hover can never swallow the click that opens
+   the detail panel. */
+.tip{position:absolute;z-index:5;display:none;pointer-events:none;max-width:300px;background:rgba(23,25,31,.96);color:#f4f6f9;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.4;box-shadow:0 6px 22px rgba(20,25,35,.22);white-space:normal;word-break:break-word}
+.tip .muted{color:#b7c0cd}.tip .pill{margin:3px 0 0;border:0}
+.tip .pill.red{background:#7a1a26;color:#ffe3e7}.tip .pill.amber{background:#5a4410;color:#ffe8bd;border:0}
 #detail .close{float:right;border:0;padding:0 5px;font-size:18px}.muted{color:#737b88}.pill{display:inline-block;border-radius:20px;padding:2px 7px;background:#eef0f4;margin:2px 3px 2px 0}.pill.red{background:#fdecef;color:#941d2c}.pill.gold{background:#fff4d5;color:#815c00}.pill.amber{background:#fdf3e0;color:#7a5410;border:1px dashed #c9a24d}
 .pill.disc{background:#e2f8fb;color:#0a6b78}
 #legend{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.9);border:1px solid #e2e5ea;border-radius:8px;padding:7px 9px;font-size:11px;color:#59616d}
@@ -158,7 +166,7 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
     <button id="fit">Ajuster</button>
   </div>
   <div id="mapWrap">
-    <canvas id="cv"></canvas><div id="detail"></div>
+    <canvas id="cv"></canvas><div id="detail"></div><div id="tip" class="tip" role="tooltip" aria-hidden="true"></div>
     <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic</div>
     <!-- Relation-channel disclosure. MVP §7 asks for "citation/relation edges
          available on selection". When the channel is genuinely empty the jurist
@@ -203,6 +211,15 @@ const FOCUS_DIM_ALPHA=0.12;
 let SELECTED_ID=null;
 const REL_EDGE="#3b5bdb";   /* selected relation edge (non-contract colour) */
 const SELECT_RING="#111318";/* selected point ring */
+/* Hover evidence tooltip (MVP §9: "let the user inspect any decision"; the map
+   must be auditable without opening a panel per point).  Hovering a point shows
+   its identity, retrieval rank, cluster label, counter status and the VERBATIM
+   counter evidence the bundle already carries — or the explicit "non étayée"
+   state.  This is a DISPLAY state only: geometry, cluster ids, ranks, the
+   selection and the bundle are never changed; it clears on mouseleave and on
+   every new bundle because ids/positions are query-specific. */
+let HOVER_ID=null;
+const HOVER_RADIUS=16;      /* screen px; nearest point within this radius wins */
 
 /* Retrieval rank on every counter/discovery card.  The whole product thesis is
    that contrary and minority authority sits BELOW the ranked list's fold; if the
@@ -329,9 +346,71 @@ function selectedRelationEdges(){
   }
   return out;
 }
+/* Everything the hover card says, derived ONLY from the row the map already
+   carries.  Kept pure so a probe can assert the exact text.  When a counter row
+   is not evidenced the card states that explicitly instead of showing an empty
+   evidence line, so an abstained/downgraded row can never read as a confident
+   contrary authority. */
+function hoverPayload(d){
+  if(!d)return null;
+  const c=(BUNDLE?.clusters||[]).find(x=>Number(x.cluster_id)===Number(d.cluster_id));
+  const isC=isCounter(d),evidenced=counterEvidenced(d);
+  const cls=c?('C'+c.cluster_id+(c.label?' · '+c.label:'')):('C'+d.cluster_id);
+  let evidence;
+  if(evidenced)evidence=String(d.counter_evidence||"");
+  else if(isC)evidence="non étayée · conservée pour visibilité";
+  else evidence=String(d.snippet||"");
+  return {
+    decision_id:d.decision_id,
+    rank:d.rank,
+    cluster:cls,
+    status:isC?String(d.counter_status||""):"aucune qualification contraire",
+    verified:evidenced,
+    is_counter:isC,
+    evidence:evidence.slice(0,220),
+  };
+}
+/* Nearest hoverable point in screen space, or null.  Pure so the probe and the
+   browser agree on exactly which point a cursor position targets. */
+function nearestHoverPoint(mx,my){
+  let best=null,dist=Infinity;
+  for(const p of PTS){
+    const dd=(p._px-mx)**2+(p._py-my)**2;
+    if(dd<dist){dist=dd;best=p}
+  }
+  return (best&&dist<=HOVER_RADIUS*HOVER_RADIUS)?best:null;
+}
+/* Show/refresh the hover card at a canvas-relative position, or hide it when no
+   point is within HOVER_RADIUS.  Returns the hovered decision id (or null) so a
+   probe can assert the hit test as well as the card. */
+function hoverAt(mx,my){
+  const p=nearestHoverPoint(mx,my);
+  const tip=document.getElementById("tip");
+  if(!p){hideHover();return null}
+  HOVER_ID=p.decision_id;
+  const x=hoverPayload(p);
+  if(tip){
+    tip.innerHTML='<b>'+esc(x.decision_id)+'</b> <span class="muted">rang '+esc(x.rank==null?"hors pool classé":x.rank)+' · '+esc(x.cluster)+'</span>'
+      +'<br><span class="pill '+(x.verified?"red":(x.is_counter?"amber":""))+'">'+esc(x.status)+'</span>'
+      +(x.evidence?'<br>'+esc(x.evidence):"");
+    tip.style.display="block";tip.setAttribute("aria-hidden","false");
+    const left=Math.min(Math.max(p._px+12,4),Math.max(4,cv.width-300));
+    tip.style.left=left+"px";
+    tip.style.top=Math.max(p._py-12,4)+"px";
+  }
+  return p.decision_id;
+}
+function hideHover(){
+  HOVER_ID=null;
+  const tip=document.getElementById("tip");
+  if(tip){tip.style.display="none";tip.setAttribute("aria-hidden","true")}
+}
 function draw(){
   ctx.clearRect(0,0,cv.width,cv.height);
   PTS=filtered().map(d=>{const s=screenPos(d);return{...d,_px:s.x,_py:s.y}});
+  /* A filter/redraw can remove the hovered point from the map; never leave a
+     stale card pointing at an id that is no longer drawn. */
+  if(HOVER_ID&&!PTS.some(p=>p.decision_id===HOVER_ID))hideHover();
   /* Relation edges paint UNDER the points so a point is never hidden by its
      own edge.  Only while a decision is selected; a plain map is unchanged. */
   if(SELECTED_ID){
@@ -395,9 +474,16 @@ cv.onclick=e=>{
   if(best&&dist<28*28)showDetail(best.decision_id);
   else clearSelection();
 };
+/* Hover is display-only and never blocks the click above: the tooltip has
+   pointer-events:none, and hovering changes no geometry/selection/cluster. */
+cv.addEventListener("mousemove",e=>{
+  const r=cv.getBoundingClientRect();
+  hoverAt(e.clientX-r.left,e.clientY-r.top);
+});
+cv.addEventListener("mouseleave",hideHover);
 
 function renderBundle(b){
-  BUNDLE=b;FOCUS_CLUSTER=null;PRE_FOCUS_STATUS=null;SELECTED_ID=null;
+  BUNDLE=b;FOCUS_CLUSTER=null;PRE_FOCUS_STATUS=null;SELECTED_ID=null;hideHover();
   renderAnswer();renderCounters();renderAdversarial();renderClusters();renderContentCoverage();renderRelationChannel();draw();
   /* accepted harness contract: the conventional list must follow every bundle
      replacement, otherwise it would show the previous query's results */
