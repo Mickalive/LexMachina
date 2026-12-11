@@ -168,7 +168,10 @@
     "product/static/query.html (focusCluster/resetClusterFocus, aria-pressed cluster buttons, FOCUS_DIM_ALPHA)",
     "results/product/offline_slice/20261206T083536Z/rent-default.bundle.json + summary.json",
     "product/relation_selection_probe.js -> results/product/relation_selection/CYCLE_47963798138.json",
-    "product/tests/test_relation_selection_47963798138.py (9 tests)"
+    "product/tests/test_relation_selection_47963798138.py (9 tests)",
+    "product/hover_preview_probe.js -> results/product/hover_preview/CYCLE_48753712030.json",
+    "product/tests/test_hover_preview_48753712030.py (11 passed)",
+    "product/static/query.html (#hoverTip point-hover evidence preview; display-only)"
   ],
   "evidence_tier": "REPRODUCED",
   "human_gate_ready": false,
@@ -189,7 +192,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 47963798138 (this cycle). WHAT THIS CYCLE DID: made the query map's relations visible on selection. product/static/query.html now, while a decision is selected, paints every incident BUNDLE relation edge whose BOTH endpoints survive the current filter, and rings the selected point; clicking empty map space or the detail-panel close button clears the trace; relation endpoints in the detail panel are hop links via the existing data-id pattern. This is a DISPLAY state only: geometry, cluster ids, ranks and the bundle are never changed, and the trace resets on every new bundle. product/canvas_probe.js records moveTo/lineTo segments so a straight edge is assertable. Proof: product/relation_selection_probe.js boots the unmodified page via dom_shim + canvas_probe's recording context and calls the page's own showDetail()/selectedRelationEdges()/draw(); on results/product/CYCLE_fixture_bundle.json the most connected decision (bge_BGE_123_III_124) paints 8/8 incident edges and 1 selected ring, switching to bge_54_II_183 paints 1/1, clearing paints 0 edges/0 rings and hides the panel, geometry_identical=true and all 7 invariants true. Artifact results/product/relation_selection/CYCLE_47963798138.json; tests product/tests/test_relation_selection_47963798138.py (9, including a discrimination control that removes the edge branch and is detected); page contract PASS 77 assertions. NEXT CANDIDATE DELTAS (not claims): a point-hover evidence tooltip on the same map; and consuming Evaluation's conditional full-family re-measure when it lands. The landed P0 rejection/incumbent leg is not re-diagnosed. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; both frozen bars unmet; owner_decision_required=false; zero external spend.",
+  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 48753712030 (this cycle). WHAT THIS CYCLE DID: added a point-hover evidence preview to the existing clickable query map. product/static/query.html now, while the pointer is over a point, shows a compact non-modal #hoverTip with the decision id, court/language/date, rank, cluster id+label, counter state on the evidenced/unevidenced axis, and the verbatim counter_evidence when present; empty space, mouseleave, a filter change and a new bundle all hide it; clicking a hovered point still opens the detail panel and dismisses the preview. This is a DISPLAY state only: geometry, ranks, cluster ids, selection and the bundle are never changed. Proof: product/hover_preview_probe.js boots the unmodified page via dom_shim and drives the page's own cv.onmousemove/cv.onclick; on results/product/CYCLE_fixture_bundle.json (105 decisions, 1 counter point) the preview is hidden at start and over empty space, appears with the correct id/cluster/counter status on hover, replaces itself when moving to another point, never selects before a click, and the click still opens the detail panel with geometry_identical=true and all 8 invariants true; artifact results/product/hover_preview/CYCLE_48753712030.json; tests product/tests/test_hover_preview_48753712030.py (11, including a discrimination control that removes the show-on-hover branch and is detected); page contract PASS 77 assertions. NEXT CANDIDATE DELTAS (not claims): keyboard/arrow-key traversal between map points so the preview and detail are reachable without a mouse; and consuming Evaluation's conditional full-family re-measure when it lands. The landed P0 rejection/incumbent leg is not re-diagnosed. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; both frozen bars unmet; owner_decision_required=false; zero external spend.",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -459,7 +462,8 @@
     "cycle_test_contract": true,
     "out_of_tree_replay": true,
     "fixture_anchor_exposure_instrument": true,
-    "fixture_mode_anchor_labels_gate": "closed=false (measured exposure != 0)"
+    "fixture_mode_anchor_labels_gate": "closed=false (measured exposure != 0)",
+    "hover_preview": true
   },
   "cycle_40154120551_operational_resume": {
     "kind": "OPERATIONAL RESUME of run 40152073380 (persisted producer snapshot a1de800)",
@@ -1075,9 +1079,9 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": 47963798138,
+  "current_cycle_run_id": 48753712030,
   "last_repair_round": 0,
-  "last_updated": "2026-12-08T01:50:00Z",
+  "last_updated": "2026-12-11T00:00:00Z",
   "cycle_47617844948_cluster_label_legibility": {
     "run_id": 47617844948,
     "direction_version": 68,
@@ -2132,5 +2136,54 @@
     ],
     "state_hygiene": "current_cycle_run_id advanced to this run and last_updated refreshed. accepted_run_id/accepted_commit are NOT advanced: no independent audit or accept commit exists for this run, so the accepted head stays CYCLE_40284658455 / 7be4480e. Posture flags stay FALSE.",
     "claim_ceiling": "Deterministic, model-free display state only. No retrieval, legal-usefulness, frozen-bar, serve-verdict, packet-admission or human-gate claim is made. Geometry, cluster ids, ranks and the bundle are unchanged; the trace resets on every new bundle."
+  },
+  "cycle_48753712030_hover_preview": {
+    "run_id": 48753712030,
+    "direction_version": 68,
+    "mode": "FAST-MVP producer cycle; deterministic model-free map-interaction delta",
+    "status": "COMPLETE",
+    "adjudication": "UNADJUDICATED pending independent audit (no /audit ref and no accept commit exist for this run)",
+    "deliverable": "Hovering a point on the query map now shows a compact, non-modal evidence preview before the jurist commits a click. product/static/query.html gains #hoverTip (pointer-events:none, hidden by default) and hoverHit()/hoverSummaryHTML()/showHover()/hideHover()/placeHover(); cv.onmousemove previews the nearest point within HOVER_RADIUS=18 px and cv.onmouseleave hides it. The preview carries the point's identity, court/language/date, rank, cluster id + label, counter state with the evidenced/unevidenced axis, and the verbatim counter_evidence when the row carries one. It is DISPLAY ONLY: geometry, ranks, cluster ids, selection and the bundle are never changed; a filter change removes a stale preview, a new bundle resets it, and clicking a hovered point still opens the detail panel (which dismisses the preview).",
+    "why_it_is_not_cosmetic": "MVP sections 7 and 9 require point=decision, a decision detail panel, and counter-authorities that are visually discoverable. Before this cycle the only way to read a point's identity, cluster, counter state or counter evidence was to CLICK it and lose the overview to the modal detail panel. The hover preview lets a jurist can audit a contrary or unevidenced line in place, and the unevidenced vs evidenced wording matches the accepted render contract so a non-etayee counter is never misread as a qualification.",
+    "probe": "product/hover_preview_probe.js -> results/product/hover_preview/CYCLE_48753712030.json",
+    "probe_measurement": {
+      "bundle": "results/product/CYCLE_fixture_bundle.json",
+      "decisions": 105,
+      "n_counter_points": 1,
+      "hover_radius": 18,
+      "first_target": "bge_BGE_121_III_260",
+      "moved_target": "sz_gerichte_ZK1_2023_26",
+      "empty_position": {
+        "x": 6,
+        "y": 6,
+        "mindist": 445.79816060634437
+      },
+      "initial_display": "none",
+      "hover_display": "block",
+      "hover_does_not_select": true,
+      "click_after_hover_opens_detail": true,
+      "geometry_identical": true,
+      "invariants": {
+        "preview_hidden_at_start": true,
+        "empty_space_hides_preview": true,
+        "hover_shows_matching_preview": true,
+        "hover_does_not_select": true,
+        "moving_between_points_replaces_preview": true,
+        "counter_preview_states_evidence": true,
+        "click_after_hover_opens_detail_and_dismisses_preview": true,
+        "geometry_identical": true
+      }
+    },
+    "tests": [
+      "product/tests/test_hover_preview_48753712030.py (11 passed; boots the real page and drives cv.onmousemove/cv.onclick, includes a discrimination control that removes the show-on-hover branch and is detected, and the shipped page-contract check)"
+    ],
+    "verification": [
+      "product/hover_preview_probe.js reports all 8 invariants true on results/product/CYCLE_fixture_bundle.json",
+      "product/verify_query_page.js page contract PASS (77 assertions) on the same bundle",
+      "product/tests/test_relation_selection_47963798138.py + test_cluster_focus.py + test_cluster_label_legibility.py + test_canvas_ring_strokes.py + test_hover_preview_48753712030.py (38 passed)",
+      "product/tests/test_query_map_mvp.py + test_server_query_api.py (28 passed)"
+    ],
+    "state_hygiene": "current_cycle_run_id advanced to this run and last_updated refreshed. accepted_run_id/accepted_commit are NOT advanced: no independent audit or accept commit exists for this run, so the accepted head stays CYCLE_40284658455 / 7be4480e. Posture flags stay FALSE.",
+    "claim_ceiling": "Deterministic, model-free display state only. No retrieval, legal-usefulness, frozen-bar, serve-verdict, packet-admission or human-gate claim is made. Geometry, cluster ids, ranks and the bundle are unchanged; the preview resets on every new bundle."
   }
 }

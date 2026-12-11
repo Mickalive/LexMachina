@@ -45,6 +45,14 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
 #detail .close{float:right;border:0;padding:0 5px;font-size:18px}.muted{color:#737b88}.pill{display:inline-block;border-radius:20px;padding:2px 7px;background:#eef0f4;margin:2px 3px 2px 0}.pill.red{background:#fdecef;color:#941d2c}.pill.gold{background:#fff4d5;color:#815c00}.pill.amber{background:#fdf3e0;color:#7a5410;border:1px dashed #c9a24d}
 .pill.disc{background:#e2f8fb;color:#0a6b78}
 #legend{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.9);border:1px solid #e2e5ea;border-radius:8px;padding:7px 9px;font-size:11px;color:#59616d}
+/* Point hover preview (FAST-MVP map legibility): a compact, non-modal card that
+   previews the point under the cursor BEFORE a click commits to the detail
+   panel.  It is a DISPLAY aid only: pointer-events:none so it can never block a
+   click, and it carries the same facts (identity, cluster, counter state and the
+   verbatim counter evidence when one exists) the detail panel does. */
+#hoverTip{position:absolute;z-index:5;max-width:280px;display:none;pointer-events:none;background:rgba(23,25,31,.96);color:#f3f5f8;border-radius:8px;padding:7px 9px;font-size:11.5px;line-height:1.4;box-shadow:0 6px 24px rgba(10,14,22,.28)}
+#hoverTip .ht-meta{color:#c8ced8}#hoverTip .ht-counter{color:#ffb4bd;margin-top:2px}
+#hoverTip .ht-pill{display:inline-block;border-radius:20px;padding:1px 6px;margin:2px 4px 0 0;background:#2c3340;color:#e7ebf1}
 /* owner-gate answer card (product-owned): four Master Prompt questions, no
    invented answers — an untouched question simply stays out of the export */
 .gate-q{display:grid;gap:4px;margin:9px 0}
@@ -158,7 +166,7 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
     <button id="fit">Ajuster</button>
   </div>
   <div id="mapWrap">
-    <canvas id="cv"></canvas><div id="detail"></div>
+    <canvas id="cv"></canvas><div id="detail"></div><div id="hoverTip" aria-hidden="true"></div>
     <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic</div>
     <!-- Relation-channel disclosure. MVP §7 asks for "citation/relation edges
          available on selection". When the channel is genuinely empty the jurist
@@ -203,6 +211,74 @@ const FOCUS_DIM_ALPHA=0.12;
 let SELECTED_ID=null;
 const REL_EDGE="#3b5bdb";   /* selected relation edge (non-contract colour) */
 const SELECT_RING="#111318";/* selected point ring */
+
+/* Point hover preview (FAST-MVP map legibility).  Hovering a point shows a
+   compact preview before the jurist commits a click.  It surfaces the same
+   facts the detail panel does — identity, rank, cluster, counter state and the
+   verbatim counter evidence when the row carries one — so a contrary or
+   unevidenced line is inspectable without leaving the map.  DISPLAY ONLY: it
+   never changes geometry, ranks, selection or the bundle, and it hides on
+   leave / filter change / new bundle.  Pure helpers (hoverHit/hoverSummaryHTML)
+   are exposed so a probe can assert the real paint path. */
+let HOVER_ID=null;
+const HOVER_RADIUS=18;
+function hoverHit(mx,my,pts){
+  let best=null,dist=Infinity;
+  for(const p of (pts||PTS)){
+    const d=(p._px-mx)**2+(p._py-my)**2;
+    if(d<dist){dist=d;best=p}
+  }
+  return best&&dist<=HOVER_RADIUS*HOVER_RADIUS?best:null;
+}
+function hoverSummaryHTML(d){
+  if(!d)return"";
+  const c=(BUNDLE?.clusters||[]).find(x=>Number(x.cluster_id)===Number(d.cluster_id));
+  let pills='<span class="ht-pill">C'+esc(d.cluster_id)+'</span>';
+  if(d.rank!=null&&d.rank!=="")pills+='<span class="ht-pill">rang '+esc(d.rank)+'</span>';
+  if(contentState(d)==="pointer")pills+='<span class="ht-pill">référence seule</span>';
+  let counter="";
+  if(counterEvidenced(d))counter='<div class="ht-counter">● '+esc(d.counter_status)+' · étayée</div>';
+  else if(isCounter(d))counter='<div class="ht-counter">○ '+esc(d.counter_status)+' · non étayée (conservée)</div>';
+  else if(d.counter_status==="cited")counter='<div class="ht-meta">◆ citée</div>';
+  let ev="";
+  if(isCounter(d)&&String(d.counter_evidence||"").trim())
+    ev='<div class="ht-meta">« '+esc(String(d.counter_evidence).slice(0,140))+' »</div>';
+  return '<b>'+esc(d.decision_id)+'</b>'
+    +'<div class="ht-meta">'+esc(d.court||"")+' · '+esc(d.language||"")+' · '+esc(d.decision_date||"")+'</div>'
+    +'<div>'+pills+'</div>'+counter
+    +((c&&c.label)?'<div class="ht-meta">'+esc(c.label)+'</div>':"")
+    +ev;
+}
+function placeHover(p){
+  const tip=document.getElementById("hoverTip");if(!tip)return;
+  const wrap=cv.parentElement&&cv.parentElement.getBoundingClientRect
+    ?cv.parentElement.getBoundingClientRect():{width:cv.width,height:cv.height};
+  const wrapW=wrap.width||cv.width,wrapH=wrap.height||cv.height;
+  const TIP_W=290,TIP_H=130;
+  let left=p._px+12,top=p._py+12;
+  if(left+TIP_W>wrapW-8)left=Math.max(6,p._px-TIP_W);
+  if(top+TIP_H>wrapH-8)top=Math.max(6,wrapH-TIP_H);
+  tip.style.left=left+"px";tip.style.top=top+"px";
+}
+function showHover(p){
+  HOVER_ID=p.decision_id;
+  const tip=document.getElementById("hoverTip");if(!tip)return;
+  tip.innerHTML=hoverSummaryHTML(p);tip.style.display="block";placeHover(p);
+  if(cv.style)cv.style.cursor="pointer";
+}
+function hideHover(){
+  HOVER_ID=null;
+  const tip=document.getElementById("hoverTip");
+  if(tip){tip.style.display="none";tip.innerHTML=""}
+  if(cv.style)cv.style.cursor="";
+}
+cv.onmousemove=e=>{
+  if(!BUNDLE){hideHover();return}
+  const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  const p=hoverHit(mx,my);
+  if(p)showHover(p);else hideHover();
+};
+cv.onmouseleave=()=>hideHover();
 
 /* Retrieval rank on every counter/discovery card.  The whole product thesis is
    that contrary and minority authority sits BELOW the ranked list's fold; if the
@@ -332,6 +408,9 @@ function selectedRelationEdges(){
 function draw(){
   ctx.clearRect(0,0,cv.width,cv.height);
   PTS=filtered().map(d=>{const s=screenPos(d);return{...d,_px:s.x,_py:s.y}});
+  /* A filter change can remove the hovered point from the map; the preview must
+     not outlive the point it describes. */
+  if(HOVER_ID&&!PTS.some(p=>p.decision_id===HOVER_ID))hideHover();
   /* Relation edges paint UNDER the points so a point is never hidden by its
      own edge.  Only while a decision is selected; a plain map is unchanged. */
   if(SELECTED_ID){
@@ -397,7 +476,7 @@ cv.onclick=e=>{
 };
 
 function renderBundle(b){
-  BUNDLE=b;FOCUS_CLUSTER=null;PRE_FOCUS_STATUS=null;SELECTED_ID=null;
+  BUNDLE=b;FOCUS_CLUSTER=null;PRE_FOCUS_STATUS=null;SELECTED_ID=null;hideHover();
   renderAnswer();renderCounters();renderAdversarial();renderClusters();renderContentCoverage();renderRelationChannel();draw();
   /* accepted harness contract: the conventional list must follow every bundle
      replacement, otherwise it would show the previous query's results */
@@ -600,6 +679,7 @@ function clearSelection(){
 }
 function showDetail(id){
   const d=BUNDLE?.decisions.find(x=>x.decision_id===id);if(!d)return;
+  hideHover();
   SELECTED_ID=id;
   const c=BUNDLE.clusters.find(x=>x.cluster_id===d.cluster_id);
   const rels=BUNDLE.relations.filter(r=>r.source===id||r.target===id).slice(0,8);
@@ -846,6 +926,10 @@ function wireGateAnswers(controller){
 }
 if(window.__LEX_PRODUCT_SWITCH__)wireGateAnswers(window.__LEX_PRODUCT_SWITCH__.controller);
 window.__LEX_GATE_ANSWERS__={questions:GATE_UI_QUESTIONS,read:readGateAnswers,wire:wireGateAnswers};
+/* Hover-preview contract surface for the executable probe.  The probe drives the
+   real cv.onmousemove handler and reads the real #hoverTip element; these helpers
+   only let it name the hit radius and the current hovered id from outside. */
+window.__LEX_HOVER__={hit:hoverHit,summary:hoverSummaryHTML,current:function(){return HOVER_ID},radius:HOVER_RADIUS};
 /* The boot promise is published so an offline harness can await the deep-link
    decision instead of racing it; the page itself never uses it. */
 window.__LEX_BOOT_PROMISE__=boot();
