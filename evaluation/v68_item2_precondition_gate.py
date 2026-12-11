@@ -441,10 +441,14 @@ def run(out_path: Path) -> int:
                   "identical before and after execution",
     }
     ctrl["C8_hypothesis_and_freeze_pins"] = {
-        "holds": (sha256_file(REPO / HYP_REL) == freeze.get("hypothesis_sha256")
+        "holds": (sha256_file(REPO / HYP_REL) == (
+                      freeze.get("hypothesis_sha256")
+                      or (freeze.get("hypothesis") or {}).get("sha256"))
                   and sha256_file(REPO / FREEZE_REL) is not None),
         "detail": {"hypothesis_sha256": sha256_file(REPO / HYP_REL),
-                   "frozen_hypothesis_sha256": freeze.get("hypothesis_sha256")},
+                   "frozen_hypothesis_sha256": (
+                       freeze.get("hypothesis_sha256")
+                       or (freeze.get("hypothesis") or {}).get("sha256"))},
     }
     ctrl["C9_mount_head_is_git_resolved"] = {
         "holds": r4["mount_head"] is not None,
