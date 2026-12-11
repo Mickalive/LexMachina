@@ -45,6 +45,13 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
 #detail .close{float:right;border:0;padding:0 5px;font-size:18px}.muted{color:#737b88}.pill{display:inline-block;border-radius:20px;padding:2px 7px;background:#eef0f4;margin:2px 3px 2px 0}.pill.red{background:#fdecef;color:#941d2c}.pill.gold{background:#fff4d5;color:#815c00}.pill.amber{background:#fdf3e0;color:#7a5410;border:1px dashed #c9a24d}
 .pill.disc{background:#e2f8fb;color:#0a6b78}
 #legend{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.9);border:1px solid #e2e5ea;border-radius:8px;padding:7px 9px;font-size:11px;color:#59616d}
+/* Hover evidence preview: point inspection without leaving the map.  Display
+   only — it reads the already-loaded bundle and never changes a rank, cluster,
+   geometry or counter field.  pointer-events:none so it can never swallow the
+   click that opens the full detail panel. */
+#hover{position:absolute;display:none;max-width:330px;background:rgba(255,255,255,.98);border:1px solid #cfd5df;border-radius:9px;padding:9px 10px;box-shadow:0 8px 24px rgba(20,25,35,.16);font-size:12px;line-height:1.4;pointer-events:none;z-index:5}
+#hover .hoverbody{margin-top:5px;color:#2b303a;max-height:6.6em;overflow:hidden}
+#hover .pill{margin:1px 3px 1px 0}
 /* owner-gate answer card (product-owned): four Master Prompt questions, no
    invented answers — an untouched question simply stays out of the export */
 .gate-q{display:grid;gap:4px;margin:9px 0}
@@ -158,7 +165,7 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
     <button id="fit">Ajuster</button>
   </div>
   <div id="mapWrap">
-    <canvas id="cv"></canvas><div id="detail"></div>
+    <canvas id="cv"></canvas><div id="hover"></div><div id="detail"></div>
     <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic</div>
     <!-- Relation-channel disclosure. MVP §7 asks for "citation/relation edges
          available on selection". When the channel is genuinely empty the jurist
@@ -203,6 +210,14 @@ const FOCUS_DIM_ALPHA=0.12;
 let SELECTED_ID=null;
 const REL_EDGE="#3b5bdb";   /* selected relation edge (non-contract colour) */
 const SELECT_RING="#111318";/* selected point ring */
+/* Hover evidence preview.  While the pointer rests on a point the page reads
+   the row's already-loaded evidence and shows it beside the cursor, so a jurist
+   can compare counter-authority evidence across the map without opening the
+   detail panel and losing the branch context.  Display state only. */
+let HOVER_ID=null;
+const HOVER_RING="#3f4753"; /* hover inspection ring (own radius; non-contract) */
+const HOVER_RADIUS=8.4;
+const HOVER_HIT_PX=22;
 
 /* Retrieval rank on every counter/discovery card.  The whole product thesis is
    that contrary and minority authority sits BELOW the ranked list's fold; if the
@@ -274,6 +289,62 @@ function hasSurface(d){return !!(d.counter_surface_signal&&d.counter_surface_sig
 function surfaceOnly(d){return hasSurface(d)&&!isCounter(d)}
 function bodyText(d){return [d.decision_id,d.court,d.docket_number,d.snippet,Array.isArray(d.citation)?d.citation.join(" "):d.citation].join(" ").toLowerCase()}
 
+/* Nearest rendered point to a canvas-local coordinate.  Pure so the click and
+   the hover preview share one hit rule (a tooltip must describe the point the
+   next click would actually open). */
+function nearestPoint(mx,my,limitPx){
+  let best=null,dist=Infinity;
+  for(const p of PTS){const d=(p._px-mx)**2+(p._py-my)**2;if(d<dist){dist=d;best=p}}
+  return (best&&dist<limitPx*limitPx)?best:null;
+}
+/* The hover preview shows the SAME evidence state the detail panel and the map
+   contours use: a verified counter row shows its verbatim evidence; an
+   unverified counter row says so instead of styling a snippet as proof; a
+   discovery-only row names the retrieval channel that found it.  Every value is
+   escaped; nothing here asserts a legal classification. */
+function hoverCardHTML(d){
+  const chips=[rankPill(d),'<span class="pill">C'+esc(d.cluster_id)+'</span>'];
+  if(contentState(d)==="pointer")chips.push('<span class="pill">référence seule</span>');
+  if(counterEvidenced(d))chips.push('<span class="pill red">contre-autorité étayée</span>');
+  else if(isCounter(d))chips.push('<span class="pill amber">non étayée · conservée</span>');
+  if(d.counter_status==="cited")chips.push('<span class="pill gold">citée</span>');
+  for(const c of advChannels(d))chips.push('<span class="pill disc">passe contradictoire · '+esc(advLabel(c))+'</span>');
+  if(surfaceOnly(d))chips.push('<span class="pill disc">surface contraire</span>');
+  const evidence=counterEvidenced(d)?String(d.counter_evidence||""):String(d.snippet||d.regeste||"");
+  const body=evidence?('<div class="hoverbody">'+esc(evidence.slice(0,240))+(evidence.length>240?"…":"")+'</div>'):"";
+  return '<b>'+esc(d.decision_id)+'</b>'
+    +'<div class="muted">'+esc(d.court||"")+(d.language?" · "+esc(d.language):"")+(d.decision_date?" · "+esc(d.decision_date):"")+'</div>'
+    +chips.join("")+body
+    +'<div class="muted">Cliquer pour ouvrir la décision et ses relations.</div>';
+}
+function hideHoverCard(){
+  const el=document.getElementById("hover");
+  if(el){el.style.display="none";el.innerHTML="";}
+}
+function hoverPointAt(mx,my){
+  const best=nearestPoint(mx,my,HOVER_HIT_PX);
+  const id=best?best.decision_id:null;
+  const el=document.getElementById("hover");
+  if(id===HOVER_ID){
+    /* Same point: move the card with the cursor, no redraw needed. */
+    if(el&&best){el.style.left=Math.max(0,best._px+14)+"px";el.style.top=Math.max(0,best._py+14)+"px"}
+    return;
+  }
+  HOVER_ID=id;
+  if(!best){hideHoverCard();draw();return}
+  if(el){
+    el.innerHTML=hoverCardHTML(best);
+    el.style.left=Math.max(0,best._px+14)+"px";
+    el.style.top=Math.max(0,best._py+14)+"px";
+    el.style.display="block";
+  }
+  draw();
+}
+function clearHover(){
+  if(HOVER_ID===null)return;
+  HOVER_ID=null;hideHoverCard();draw();
+}
+
 function filtered(){
   if(!BUNDLE)return[];
   const q=document.getElementById("filter").value.trim().toLowerCase();
@@ -295,7 +366,9 @@ function fit(){
   VIEW={scale:1,ox:0,oy:0};draw();
 }
 window.addEventListener("resize",fit);document.getElementById("fit").onclick=fit;
-["filter","counterFilter","langFilter"].forEach(id=>document.getElementById(id).addEventListener(id==="filter"?"input":"change",draw));
+/* A filter can hide the hovered row; drop a stale preview before redrawing so
+   the tooltip can never describe a point that is no longer on the map. */
+["filter","counterFilter","langFilter"].forEach(id=>document.getElementById(id).addEventListener(id==="filter"?"input":"change",()=>{HOVER_ID=null;hideHoverCard();draw()}));
 
 function screenPos(p){
   const pad=46,W=cv.width-2*pad,H=cv.height-2*pad;
@@ -380,6 +453,14 @@ function draw(){
       ctx.strokeStyle=SURFACE_RING;ctx.stroke()}
     ctx.globalAlpha=1;
   }
+  /* Hover inspection ring, at its own radius so it never underpaints a contract
+     contour.  It is suppressed while the same point is selected: the selection
+     ring already marks it and two rings would be noise. */
+  if(HOVER_ID&&HOVER_ID!==SELECTED_ID){
+    const hov=PTS.find(p=>p.decision_id===HOVER_ID);
+    if(hov){ctx.beginPath();ctx.arc(hov._px,hov._py,HOVER_RADIUS,0,Math.PI*2);
+      ctx.strokeStyle=HOVER_RING;ctx.lineWidth=1.6;ctx.globalAlpha=1;ctx.stroke()}
+  }
   /* Selected point ring, painted last so it is always visible.  The radius is
      distinct from every contract ring so it never underpaints one. */
   if(SELECTED_ID){
@@ -391,13 +472,18 @@ function draw(){
 }
 cv.onclick=e=>{
   const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
-  let best=null,dist=Infinity;for(const p of PTS){const d=(p._px-mx)**2+(p._py-my)**2;if(d<dist){dist=d;best=p}}
-  if(best&&dist<28*28)showDetail(best.decision_id);
+  const best=nearestPoint(mx,my,28);
+  if(best)showDetail(best.decision_id);
   else clearSelection();
 };
+cv.onmousemove=e=>{
+  const r=cv.getBoundingClientRect();
+  hoverPointAt(e.clientX-r.left,e.clientY-r.top);
+};
+cv.onmouseleave=()=>clearHover();
 
 function renderBundle(b){
-  BUNDLE=b;FOCUS_CLUSTER=null;PRE_FOCUS_STATUS=null;SELECTED_ID=null;
+  BUNDLE=b;FOCUS_CLUSTER=null;PRE_FOCUS_STATUS=null;SELECTED_ID=null;HOVER_ID=null;hideHoverCard();
   renderAnswer();renderCounters();renderAdversarial();renderClusters();renderContentCoverage();renderRelationChannel();draw();
   /* accepted harness contract: the conventional list must follow every bundle
      replacement, otherwise it would show the previous query's results */
@@ -522,6 +608,30 @@ function renderAdversarial(){
       +', accessible'+(hidden>1?"s":"")+' via le filtre « passe contradictoire ».</div>':"");
 }
 function openDiscovered(id){showDetail(id);status("Passe contradictoire : "+id,"carte");return false}
+/* Per-cluster evidence tally.  A branch is not just a colour and a label: if a
+   contrary line sits inside it, the jurist must be able to see that BEFORE
+   clicking every point.  Counts are derived from the rows actually rendered in
+   that cluster (the same predicates the map paints), so they cannot drift from
+   the contours.  Display only: no label is inferred for a row. */
+function clusterTally(cid){
+  const rows=(BUNDLE?.decisions||[]).filter(d=>Number(d.cluster_id)===Number(cid));
+  return {
+    n:rows.length,
+    counters:rows.filter(counterEvidenced).length,
+    unevidenced:rows.filter(d=>isCounter(d)&&!counterEvidenced(d)).length,
+    discovered:rows.filter(isAdversarial).length,
+    surface:rows.filter(surfaceOnly).length,
+  };
+}
+function clusterTallyHTML(cid){
+  const t=clusterTally(cid);const tags=[];
+  const plural=(n,s)=>n+" "+s+(n>1?"s":"");
+  if(t.counters)tags.push('<span class="pill red">'+plural(t.counters,"contre-autorité")+' étayée'+(t.counters>1?"s":"")+'</span>');
+  if(t.unevidenced)tags.push('<span class="pill amber">'+plural(t.unevidenced,"non étayée")+'</span>');
+  if(t.discovered)tags.push('<span class="pill disc">'+plural(t.discovered,"découverte")+'</span>');
+  if(t.surface)tags.push('<span class="pill disc">'+plural(t.surface,"surface contraire")+'</span>');
+  return tags.join("");
+}
 function renderClusters(){
   const cs=BUNDLE?.clusters||[];
   const clear=focusActive()
@@ -529,11 +639,13 @@ function renderClusters(){
     :"";
   document.getElementById("clusterList").innerHTML=clear+cs.map(c=>{
     const on=clusterIsFocused(c.cluster_id);
+    const tally=clusterTallyHTML(c.cluster_id);
     return '<button type="button" class="card cluster" data-cluster="'+esc(c.cluster_id)+'"'
       +' aria-pressed="'+(on?"true":"false")+'" title="'+(on?"Cliquer pour afficher toutes les décisions":"Cliquer pour isoler ce cluster sur la carte")+'"'
       +' onclick="return focusCluster('+Number(c.cluster_id)+')">'
       +'<span class="dot" style="background:'+colorFor(c.cluster_id)+'"></span><div><b>C'+esc(c.cluster_id)+'</b> · '+esc(c.size)+' décisions'
-      +(on?' · <b>sélectionné</b>':"")+'<br>'+esc(c.label)+'</div></button>';
+      +(on?' · <b>sélectionné</b>':"")+'<br>'+esc(c.label)
+      +(tally?'<br>'+tally:"")+'</div></button>';
   }).join("");
 }
 /* Display-only cluster focus.  Same bundle, same coordinates, same cluster ids:

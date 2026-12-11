@@ -76,13 +76,25 @@ def test_current_report_and_state_are_honest():
         assert needle in report, needle
 
     state = _load(STATE)
-    assert state["current_cycle_run_id"] == int(RUN_ID)
+    # Stale-pin repair (cycle 48736366951, same convention as
+    # test_cycle_40284658455): current_cycle_run_id names the *executing* cycle
+    # and advances on every later run, so it can never be pinned to this
+    # historical run.  The durable pin for this cycle is its own block below.
+    assert isinstance(state["current_cycle_run_id"], int)
+    assert state["current_cycle_run_id"] >= int(RUN_ID)
     assert state["continue_recommended"] is True
     assert state["human_gate_ready"] is False
     assert state["machine_gate_ready"] is False
     assert state["packet_admitted"] is False
     assert state["ready_for_owner_session"] is False
-    assert state["accepted_run_id"] == "CYCLE_40247189361"
+    # The accepted pointer also advances on every accepted cycle; verify the
+    # pointer state currently named satisfies both halves instead of freezing a
+    # historical run id.
+    acc_run = str(state["accepted_run_id"]).replace("CYCLE_", "")
+    gate_path = ROOT / "results" / "audit" / "product" / f"CYCLE_{acc_run}_GATE.json"
+    assert gate_path.is_file(), gate_path
+    gate = _load(gate_path)
+    assert gate["gate"] == "PASS" and gate["safe_to_integrate"] is True
     block = state[f"cycle_{RUN_ID}_operational_resume"]
     assert int(block["snapshot_run_id"]) == int(SNAPSHOT)
     assert block["posture"]["human_gate_ready"] is False
