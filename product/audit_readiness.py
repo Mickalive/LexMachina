@@ -369,6 +369,47 @@ PROFILES: dict[str, dict[str, Any]] = {
                              / "self_minted_gate_40278460732_producer_"
                                "40283048553.QUARANTINED.json",
     },
+    "48885171768": {
+        # Operational resume of run 48875081003 (keyboard navigation on the
+        # query map).  The team ref exists; no audit ref and no accept commit
+        # exist, and no run/jobs snapshot or logs were reachable, so the
+        # mechanism stays unobserved while the committed delta is read from
+        # git refs.  Dossier:
+        # results/product/audit_readiness/CYCLE_48885171768_audit_readiness.json
+        "resumed_run_id": "48875081003",
+        "predecessor_run_id": "48791442480",
+        "raw": None,
+        "resume_diag": ORCH / "CYCLE_48875081003_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_48875081003.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_48885171768.md",
+        "classification": "RAW_SNAPSHOT_UNAVAILABLE",
+        "mechanism_kind": "unobserved",
+        "delta_kind": "committed",
+        "failed_job": None,
+        "quantum_seconds": None,
+        "exit_code": None,
+        "changed_files": 7,
+        "changed_paths_include": (
+            "product/keyboard_map_probe.js",
+            "product/static/query.html",
+            "results/product/keyboard_nav/CYCLE_48875081003.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_48885171768.py",
+        "state_block": "cycle_48885171768_operational_resume",
+        # No new counter-content family this cycle: consume the accepted
+        # fixed-path family pins unchanged (REPORTED-ONLY).
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -744,9 +785,17 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                    "work quantum reached, audit skipped), durable delta "
                    "present, run unadjudicated")
     else:
+        # The mechanism is unobserved, but the durable delta is NOT: it is
+        # read from git refs and can be committed or zero.  Wording every
+        # unobserved run as "zero durable delta" would misreport a committed
+        # snapshot (requirement 33: no false attribution in published text).
+        delta_words = ("team ref carries zero durable delta over its "
+                       "predecessor" if delta_kind == "zero" else
+                       "team ref carries a committed durable delta over its "
+                       "predecessor")
         summary = (f"Resumed run {resumed_id}: raw run/jobs snapshot "
-                   "unavailable (mechanism unobserved), team ref carries zero "
-                   "durable delta over its predecessor, run unadjudicated")
+                   f"unavailable (mechanism unobserved), {delta_words}, "
+                   "run unadjudicated")
     evidence = ([str(raw.relative_to(ROOT))] if raw is not None else [])
     evidence.append(str(resume_diag.relative_to(ROOT)))
     if mechanism_kind == "observed_log":
