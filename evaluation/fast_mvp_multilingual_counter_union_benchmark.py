@@ -69,7 +69,7 @@ HYPOTHESIS_RELPATH = (
 HYPOTHESIS_SHA256 = (
     "c24949e227c3ff8b30ecda81a88be227a27916101e11526b87f360082e0a4441")
 FREEZE_RELPATH = (
-    "evaluation/FAST_MVP_MULTILINGUAL_COUNTER_UNION_48740534692_FREEZE_V1.json")
+    "evaluation/FAST_MVP_MULTILINGUAL_COUNTER_UNION_48740534692_FREEZE_V2.json")
 CACHE_RELPATH = "results/evaluation/retrieval_benchmark/cache"
 CACHE_MANIFEST_NUL = (
     "8e17b95234c86f25420a473740c8242ff712415aa14908164d2d25a9709f0047")
@@ -363,6 +363,8 @@ def measure(run_id: str, repo: Path, mount_arg: str | None) -> tuple[int, dict, 
             "record_language": rec_lang,
             "known_counter_ids": known,
             "n_known": len(known),
+            "n_present": len(present),
+            "n_aperture_absent": len(absent),
             "union_pool": {
                 "n_rows": len(union["rows"]),
                 "source_languages": present_sources,
