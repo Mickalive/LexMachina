@@ -168,7 +168,10 @@
     "product/static/query.html (focusCluster/resetClusterFocus, aria-pressed cluster buttons, FOCUS_DIM_ALPHA)",
     "results/product/offline_slice/20261206T083536Z/rent-default.bundle.json + summary.json",
     "product/relation_selection_probe.js -> results/product/relation_selection/CYCLE_47963798138.json",
-    "product/tests/test_relation_selection_47963798138.py (9 tests)"
+    "product/tests/test_relation_selection_47963798138.py (9 tests)",
+    "product/counter_emphasis_probe.js -> results/product/counter_emphasis/CYCLE_48863125267.json",
+    "product/tests/test_counter_emphasis_toggle.py (10 tests)",
+    "reports/product/CYCLE_48863125267.md"
   ],
   "evidence_tier": "REPRODUCED",
   "human_gate_ready": false,
@@ -189,7 +192,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 48791442480 (this cycle). WHAT THIS CYCLE DID: added a point-hover evidence preview to the clickable query map. Hovering a point now shows id, court/language/date, retrieval rank, cluster id/label, counter status (evidenced/unevidenced/cited), adversarial discovery channels, heuristic counter surface, reference-only state, and the verbatim counter evidence (or snippet) in a pointer-events:none card. product/static/query.html adds #tooltip, pointAt(), tooltipHtml(), showTooltipAt(), hideTooltip(), cv mousemove/mouseleave wiring, and hideTooltip() at the start of draw() so a redraw never leaves a stale card; product/dom_shim.js gains generic dispatchEvent(type,event) so the shipped hover wiring is driven offline (click() unchanged). DISPLAY ONLY: geometry, ranks, cluster ids and the bundle are never mutated. Proof: product/point_hover_probe.js boots the unmodified page via dom_shim and dispatches real mousemove/mouseleave; on results/product/CYCLE_fixture_bundle.json it shows the counter row bge_BGE_121_III_260 with rang 3/C6/candidate-limiting/\u00c9l\u00e9ment contraire, the plain row bge_BGE_123_III_124 with rang 1/C7/cit\u00e9e/snippet, hides on empty space, mouseleave and new bundle, geometry_identical=true and all 9 invariants true. Artifact results/product/point_hover/CYCLE_48791442480.json; tests product/tests/test_point_hover_tooltip.py (9, incl. a discrimination control that removes the hit test and is detected); offline slice --verify PASS with page contract 77 assertions; 94-test map/render batch and 78-test server/state batch pass. NEXT CANDIDATE DELTAS (not claims): consume Evaluation's conditional full-family re-measure when it lands; a keyboard path to the same detail/tooltip affordances. The landed P0 rejection/incumbent leg is not re-diagnosed. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; both frozen bars unmet; owner_decision_required=false; zero external spend.",
+  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 48863125267 (this cycle). WHAT THIS CYCLE DID: added a counter-authority emphasis toggle to the clickable query map, closing the MVP sec.9 'toggle / emphasis for counter-authorities' requirement the hiding counter filter did not satisfy. The #counterEmphasis toolbar button (aria-pressed) keeps isCounter rows (evidenced or unevidenced-but-kept) at full intensity and dims every other drawn point to 0.12 alpha without removing it; emphasis composes with cluster focus by intersection (pointDimmed = focusDimmed || counterDimmed), resets on every new bundle, and the status line publishes counters/evidenced/unevidenced over the displayed total so emphasis asserts no qualification. Proof: product/counter_emphasis_probe.js boots the unmodified page via dom_shim + canvas recording and drives the real button click; on the fixture bundle (105 decisions, 1 evidenced counter) emphasis dims exactly 104 and keeps 1 full while still painting all 105 points, toggling off and a fresh bundle restore full alpha, geometry is byte-identical. product/tests/test_counter_emphasis_toggle.py (10 tests, incl. a discrimination control mutating the shipped counterDimmed return) green; 81-test map/P0 batch and 78-test server/state batch green. v68 ordered work items 1-6 status consumed from accepted evidence, not re-derived (P0 LANDED, family regeneration PUBLISHED, fixture-anchor DO_NOT_CLOSE, live latency deferred, profile gap evaluation-owned). NEXT CANDIDATE DELTAS (not claims): a keyboard path to the same detail/tooltip/emphasis affordances; a multi-counter fixture bundle to strengthen the emphasis x cluster-focus composition discrimination. POSTURE UNCHANGED FAIL-CLOSED: human_gate_ready=false, machine_gate_ready=false, packet_admitted=false, ready_for_owner_session=false, continue_recommended=true; no frozen bar scored, no serve verdict re-run, zero external spend.",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -1075,7 +1078,7 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": 48791442480,
+  "current_cycle_run_id": 48863125267,
   "last_repair_round": 0,
   "last_updated": "2026-12-11T00:00:00Z",
   "cycle_47617844948_cluster_label_legibility": {
@@ -2194,5 +2197,51 @@
     },
     "claim_ceiling": "Display-state only. No retrieval, legal-usefulness, frozen-bar, serve-verdict or human-gate claim. The v68 P0 rejection/incumbent leg is not re-diagnosed and the full-family regeneration is not re-run.",
     "date": "2026-12-11T00:00:00Z"
+  },
+  "cycle_48863125267_counter_emphasis": {
+    "run_id": 48863125267,
+    "direction_version": 68,
+    "mode": "FAST-MVP producer cycle; deterministic model-free map-interaction delta",
+    "status": "COMPLETE",
+    "adjudication": "UNADJUDICATED pending independent audit (no /audit ref and no accept commit exist for this run)",
+    "deliverable": "Counter-authority emphasis toggle on the query map (MVP \u00a79 'toggle / emphasis for counter-authorities', \u00a77 'counter-authorities are visually discoverable'): product/static/query.html adds a #counterEmphasis toolbar button (aria-pressed) plus counterEmphasisActive()/counterDimmed()/pointDimmed()/counterEmphasisCounts() and toggleCounterEmphasis(). Counter rows (evidenced or unevidenced-but-kept, the page's existing isCounter) stay at full intensity; every other drawn point is dimmed to the existing 0.12 alpha but never removed, unlike the pre-existing counter filter which hides non-counters. Emphasis composes with cluster focus by intersection (pointDimmed = focusDimmed || counterDimmed) and resets on every new bundle. The status line always publishes counters/evidenced/unevidenced over the displayed total, so emphasis asserts no qualification. Geometry, cluster ids, ranks, labels, the bundle and the frozen gate are untouched.",
+    "why_it_is_not_cosmetic": "Before this cycle the only counter-discoverability affordance hid all non-counter points, destroying the clusters/outliers/context structure the map exists to show (MVP \u00a77). Emphasis makes the contrary/minority rows findable at a glance while preserving that structure, and it discloses the evidenced/unevidenced split at the point of use so a kept-but-unevidenced row is never misread as qualified.",
+    "probe": "product/counter_emphasis_probe.js -> results/product/counter_emphasis/CYCLE_48863125267.json",
+    "probe_measurement": {
+      "fixture_bundle_decisions": 105,
+      "clusters": 8,
+      "page_counterEmphasisCounts": {
+        "shown": 105,
+        "counters": 1,
+        "evidenced": 1,
+        "unevidenced": 0
+      },
+      "baseline": {
+        "fills": 105,
+        "dimmed": 0,
+        "full": 105
+      },
+      "emphasis_on_via_real_button_click": {
+        "fills": 105,
+        "dimmed": 104,
+        "full": 1,
+        "aria_pressed": "true"
+      },
+      "emphasis_plus_cluster_focus_C6": {
+        "fills": 105,
+        "dimmed": 104,
+        "full": 1
+      },
+      "toggle_off_restores": {
+        "dimmed": 0,
+        "full": 105
+      },
+      "new_bundle_resets": true,
+      "geometry_identical": true,
+      "limitation": "fixture bundle carries exactly one counter row, so the composed full count (1) coincides with the emphasis-only count; intersection semantics are asserted against the page's own predicate counts and the pytest discrimination control mutates the shipped counterDimmed return"
+    },
+    "tests": "product/tests/test_counter_emphasis_toggle.py (10 tests, incl. discrimination control replacing 'return !isCounter(d);' with 'return false;'); emphasis+hover+cluster-focus+relation-selection+canvas-rings+query-map-MVP+counter-evidence-render+unclustered-renderer+P0-v68 batch 81 passed; server/state batch 78 passed (test_server_query_api, test_server_slice, test_no_test_writes_into_tracked_results, test_state_contract, test_test_accounting_is_anchored)",
+    "report": "reports/product/CYCLE_48863125267.md",
+    "ordered_work_status_consumed": "v68 items 1-2 LANDED/PUBLISHED (accepted 40125024681 / 40247189361; family CYCLE_40257275384), item 3 consumed, item 4 measured DO_NOT_CLOSE, item 5 deferred, item 6 disclosed evaluation-owned; not re-derived this cycle"
   }
 }

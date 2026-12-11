@@ -37,6 +37,7 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
 #clusterList .clear-focus{width:100%;text-align:left;font-family:inherit;font-size:12px;margin:6px 0;padding:7px 9px;background:#fff;border:1px dashed #b8bfca;border-radius:8px;cursor:pointer}
 #toolbar{height:54px;background:#fff;border-bottom:1px solid #e2e5ea;display:flex;gap:7px;align-items:center;padding:9px 12px}
 #toolbar input{border:1px solid #d7dbe2;border-radius:7px;padding:7px;width:220px}#toolbar select{border:1px solid #d7dbe2;border-radius:7px;padding:7px}
+#counterEmphasis.on{background:#17191f;color:#fff;border-color:#17191f}
 #mapWrap{position:relative;flex:1;min-height:0}canvas{width:100%;height:100%;display:block;background:#fafbfc}
 /* host sizing for the accepted baseline list view (the harness styles it as a
    scrolling pane; inside this flex column it must claim the same row as #mapWrap) */
@@ -160,11 +161,12 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
       <option value="outlier">Outliers</option>
     </select>
     <select id="langFilter"><option value="all">Toutes langues</option><option value="de">DE</option><option value="fr">FR</option><option value="it">IT</option><option value="und">Langue non déterminée</option></select>
+    <button id="counterEmphasis" type="button" aria-pressed="false" title="Met en avant les contre-autorités sur la carte : les autres décisions restent visibles, atténuées (ceci ne masque rien, contrairement au filtre)">Contre-autorités en avant</button>
     <button id="fit">Ajuster</button>
   </div>
   <div id="mapWrap">
     <canvas id="cv"></canvas><div id="tooltip"></div><div id="detail"></div>
-    <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic · survolez un point pour l’aperçu de la preuve</div>
+    <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic · survolez un point pour l’aperçu de la preuve · bouton « Contre-autorités en avant » = les contre-autorités restent à pleine intensité, les autres points sont atténués mais visibles</div>
     <!-- Relation-channel disclosure. MVP §7 asks for "citation/relation edges
          available on selection". When the channel is genuinely empty the jurist
          must be told WHY at the point of use, with the measured counts — an
@@ -206,6 +208,17 @@ const FOCUS_DIM_ALPHA=0.12;
    This is a DISPLAY state only: geometry, cluster ids and the bundle are never
    changed, and it resets on every new bundle. */
 let SELECTED_ID=null;
+/* Counter-authority emphasis (MVP §7 "counter-authorities are visually
+   discoverable", §9 "toggle / emphasis for counter-authorities").  The
+   counter FILTER already existed, but it hides every non-counter point, so
+   the jurist loses the very structure the map is meant to show.  Emphasis is
+   the complementary display state: counter rows (isCounter, evidenced or
+   explicitly unevidenced-but-kept) stay at full intensity and every other
+   point is dimmed, never removed.  Pure display state: the bundle, geometry,
+   cluster ids, ranks and labels are untouched, no label is asserted, and it
+   resets on every new bundle.  Composes with cluster focus by intersection:
+   a point is at full intensity only if it passes every active emphasis. */
+let COUNTER_EMPHASIS=false,PRE_EMPH_STATUS=null;
 const REL_EDGE="#3b5bdb";   /* selected relation edge (non-contract colour) */
 const SELECT_RING="#111318";/* selected point ring */
 
@@ -317,6 +330,25 @@ function focusDimmed(d){
   if(!focusActive())return false;
   const c=Number(d&&d.cluster_id);return !Number.isFinite(c)||c!==FOCUS_CLUSTER;
 }
+/* Counter-emphasis predicates are pure so a probe can assert the actual
+   paint.  counterDimmed is the exact complement of isCounter over the drawn
+   (filtered) set: evidenced counters and unevidenced-but-kept counters both
+   stay full, because both are the rows the jurist must be able to find; the
+   status line always publishes that evidenced/unevidenced split so emphasis
+   never reads as a qualification. */
+function counterEmphasisActive(){return COUNTER_EMPHASIS===true}
+function counterDimmed(d){
+  if(!counterEmphasisActive())return false;
+  return !isCounter(d);
+}
+function pointDimmed(d){return focusDimmed(d)||counterDimmed(d)}
+function counterEmphasisCounts(){
+  const ds=filtered();
+  const counters=ds.filter(isCounter);
+  return {shown:ds.length,counters:counters.length,
+    evidenced:counters.filter(counterEvidenced).length,
+    unevidenced:counters.filter(d=>!counterEvidenced(d)).length};
+}
 /* The edges a selection should paint: every bundle relation incident to
    SELECTED_ID whose BOTH endpoints survive the current filter (so an edge is
    never drawn to a point that is not on the map).  Pure and side-effect free so
@@ -413,7 +445,7 @@ function draw(){
   for(const p of PTS){
     const s={x:p._px,y:p._py};
     const r=p.counter_status==="cited"?7:5;
-    const isDim=focusDimmed(p);
+    const isDim=pointDimmed(p);
     ctx.globalAlpha=isDim?FOCUS_DIM_ALPHA:(p.is_outlier?.48:.88);
     ctx.beginPath();ctx.arc(s.x,s.y,r,0,Math.PI*2);
     ctx.fillStyle=colorFor(p.cluster_id);ctx.fill();
@@ -466,6 +498,7 @@ cv.onclick=e=>{
 
 function renderBundle(b){
   BUNDLE=b;FOCUS_CLUSTER=null;PRE_FOCUS_STATUS=null;SELECTED_ID=null;
+  COUNTER_EMPHASIS=false;PRE_EMPH_STATUS=null;renderCounterEmphasis();
   renderAnswer();renderCounters();renderAdversarial();renderClusters();renderContentCoverage();renderRelationChannel();draw();
   /* accepted harness contract: the conventional list must follow every bundle
      replacement, otherwise it would show the previous query's results */
@@ -628,6 +661,28 @@ function resetClusterFocus(){
   else restoreStatus();
   return false;
 }
+/* Counter-emphasis toggle (display state only, see the state comment above).
+   Turning it on publishes the counts that keep emphasis honest: how many
+   counter rows are on the map, how many of those are evidenced versus kept
+   unevidenced, and over how many displayed decisions — so "en avant" can
+   never be mistaken for "qualifiée". */
+function renderCounterEmphasis(){
+  const b=document.getElementById("counterEmphasis");if(!b)return;
+  b.setAttribute("aria-pressed",COUNTER_EMPHASIS?"true":"false");
+  b.className=COUNTER_EMPHASIS?"on":"";
+}
+function toggleCounterEmphasis(){
+  if(!COUNTER_EMPHASIS)PRE_EMPH_STATUS={...LAST_STATUS};
+  COUNTER_EMPHASIS=!COUNTER_EMPHASIS;
+  renderCounterEmphasis();draw();
+  if(COUNTER_EMPHASIS){
+    const c=counterEmphasisCounts();
+    status("Contre-autorités en avant : "+c.counters+" ("+c.evidenced+" étayée"+(c.evidenced>1?"s":"")+", "+c.unevidenced+" non étayée"+(c.unevidenced>1?"s":"")+" conservée"+(c.unevidenced>1?"s":"")+") sur "+c.shown+" décisions affichées — les autres restent visibles en contexte.",'contre-autorités');
+  }else if(PRE_EMPH_STATUS){LAST_STATUS=PRE_EMPH_STATUS;PRE_EMPH_STATUS=null;restoreStatus()}
+  else restoreStatus();
+  return false;
+}
+document.getElementById("counterEmphasis").addEventListener("click",toggleCounterEmphasis);
 /* Relation-channel state, published server-side by
    product/query/relation_channel.py from MEASURED counts on the rows actually on
    the map.  The browser never derives it: if the bundle predates the field the
