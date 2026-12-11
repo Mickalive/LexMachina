@@ -1,0 +1,85 @@
+{
+  "schema": "lex-evaluation-multilingual-counter-population-audit/1",
+  "lane": "evaluation",
+  "direction_version": 68,
+  "github_run": 48782612654,
+  "frozen_at_utc": "2026-12-11T12:45:00Z",
+  "frozen_before_execution": true,
+  "fast_mvp_directive": "FAST MVP MODE: the smallest executable benchmark-VALIDITY audit that can falsify the evaluation instrument on the already-frozen 24-cell retrieval population. It reuses the accepted frozen spec, offline client, row matcher and source/duplicate gates by import; it does NOT re-run the 51-bundle content bench, the D2 letterhead profile, the standing falsification, the 15-member family or any universal-174k benchmark, and it makes no live OpenCaseLaw call.",
+  "question_FROZEN": "Does the accepted frozen retrieval benchmark's known-counter gate actually test the lane directive's FR/DE/IT query-robustness requirement for COUNTER-AUTHORITY discovery, or is it a language-blind UNION gate that returns a FALSE GREEN on the committed 24-cell FR/DE/IT population?",
+  "why_now": "The accepted frozen benchmark has a per-language recall gate for CONTROLLING authority (authority::baseline_lang_recall::<slug>::<lang>) but the known-counter gate (counter::known_counter_recall::<slug>) is scored on the union of all channels and all languages. The immediately preceding cycle 48445475600 proved two OTHER populations invalid but overgeneralised that 'no current evaluation population' can test the requirement; it never examined the 24-cell frozen cache, which does span FR/DE/IT. This cycle closes that specific gap with an executable gate-parity audit.",
+  "pre_freeze_disclosure": {
+    "inspected_before_freeze": [
+      "reports/evaluation/MULTILINGUAL_COUNTER_PROBE_VALIDITY_48445475600.md (the overbroad statement to correct)",
+      "results/evaluation/fast_mvp_counter_reach_benchmark/47238138383.json per_language block (committed per-language counter present/reached sets; DE-skew already visible there)",
+      "evaluation/retrieval_gate/frozen_retrieval_benchmark.json and FREEZE_RECORD.json (read-only)",
+      "evaluation/retrieval_gate/gates.py (structural asymmetry: authority_recall emits per-language gates; known_counter_recall does not)",
+      "evaluation/retrieval_gate/run_retrieval_benchmark.py build_query_plan/run_pass (reuse target)",
+      "results/evaluation/retrieval_benchmark/39098571937.json (accepted run of record; body/ids sha pins)",
+      "results/evaluation/retrieval_benchmark/cache/ (24/24 plan cells present, URL+body_sha self-consistent)"
+    ],
+    "not_yet_observed_before_freeze": [
+      "the new instrument's computed per-question per-language present/reached matrix",
+      "the frozen union gate's pass/fail on the replayed 24-cell population",
+      "H1/H2/H3/H4 truth values and the resulting verdict",
+      "all controls C1-C12 outcomes"
+    ],
+    "disclosure": "The per-language ground-truth presence is already published in committed result 47238138383, so this cycle is a CONFIRMATION + STRUCTURAL-GAP PROOF, not a novel discovery. The genuinely new, pre-registered outcome is the frozen union gate's FALSE GREEN on a linguistically unbalanced population plus the executable per-language counter gate that exposes it. Freeze ordering is preserved: the verdict rule below is fixed before the new instrument is executed."
+  },
+  "population_FROZEN": {
+    "frozen_spec_relpath": "evaluation/retrieval_gate/frozen_retrieval_benchmark.json",
+    "frozen_spec_sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72",
+    "freeze_record_relpath": "evaluation/retrieval_gate/FREEZE_RECORD.json",
+    "freeze_record_sha256": "b06a2ad024040c38312686ab7aacc5ab18c663f1ef0b77494caf6ce3b3b52e49",
+    "accepted_record_relpath": "results/evaluation/retrieval_benchmark/39098571937.json",
+    "accepted_record_sha256": "aaf2587ad192a828c56cb082a74a2d5e944fbb4b2afc58df0b1e6a0f9b75dd66",
+    "cache_relpath": "results/evaluation/retrieval_benchmark/cache",
+    "questions": ["rent-default", "corporate-criminal-liability", "business-judgment-rule", "petty-theft-dismissal"],
+    "languages": ["fr", "de", "it"],
+    "channels": ["baseline", "counter"],
+    "n_cells": 24,
+    "top_k": {"baseline": 50, "counter": 30},
+    "known_counter_ids_total": 28,
+    "known_counter_ids_per_question": {
+      "rent-default": 9,
+      "corporate-criminal-liability": 6,
+      "business-judgment-rule": 4,
+      "petty-theft-dismissal": 9
+    },
+    "language_role": "The 24 cells are 4 questions x 3 query languages x {baseline, counter}; every cell must replay offline from the accepted cache and reproduce the accepted record's raw/ids sha256."
+  },
+  "hypotheses_FROZEN": {
+    "H1_known_counter_gate_is_language_blind": "counter::known_counter_recall::<slug> scores the UNION of all channels/languages and exposes no per-language pass/fail dimension, while authority::baseline_lang_recall::<slug>::<lang> DOES emit one gate per FR/DE/IT language for controlling authority. Expected TRUE (structural, verified from gate output shape, not from the population).",
+    "H2_frozen_union_gate_passes_on_all_four_questions": "replayed offline, counter::known_counter_recall::<slug> returns passed=true for all 4 frozen questions (each question's FR/DE/IT union contains >=1 known counter id). This is the FALSE GREEN if H3 also holds. Expected TRUE.",
+    "H3_mirrored_per_language_counter_leg_fails": "under a per-language counter gate that mirrors the frozen authority::baseline_lang_recall semantics (>=1 known counter id retrieved in that language's counter-channel cell), fewer than 4 of 4 questions have all three of FR/DE/IT satisfied. Expected TRUE (predicted 1/4: petty-theft-dismissal; the known-counter ground truth is DE-dominated and nearly absent in IT).",
+    "H4_language_blind_false_green": "H1 AND H2 AND H3 together prove the accepted frozen counter gate would certify multilingual counter-authority robustness on a population where the mirrored per-language gate fails for at least one question. Expected TRUE; benchmark-validity NEGATIVE, not a product verdict."
+  },
+  "success_rule_FROZEN": "MEASURED only when every control C1-C12 holds. Then: if H4 TRUE -> result_verdict LANGUAGE_BLIND_COUNTER_GATE_FALSE_GREEN, falsification_proven=true. If H2 TRUE and H3 FALSE -> MULTILINGUAL_COUNTER_POPULATION_VALID, falsification_proven=false. If H2 FALSE -> UNION_COUNTER_GATE_DOES_NOT_FALSE_GREEN, falsification_proven=false (population still invalid, but the frozen gate is not the false-green source). Any control failure -> NOT_MEASURED_VACUOUS, never a pass and never a product verdict. No frozen spec, freeze record, bar, rubric, threshold, predicate, population member or verdict contract is edited.",
+  "controls_FROZEN": {
+    "C1_frozen_pins_match": "frozen spec sha256 == 187b0e54..., FREEZE_RECORD.json sha256 == b06a2ad0..., accepted record 39098571937.json sha256 == aaf2587a.... Failure => NOT_MEASURED_VACUOUS.",
+    "C2_cache_reproduces_accepted_bytes": "for all 24 planned cells the offline replay returns status 200, from_cache=true, and raw_sha256 + ids_sha256 identical to the accepted record 39098571937.json. Failure => NOT_MEASURED_VACUOUS (input drift / tamper).",
+    "C3_population_non_vacuous": "the frozen known-counter matcher finds at least one known counter id somewhere in the counter-channel cells, so the per-language measurement is live rather than a matcher no-op. Failure => NOT_MEASURED_VACUOUS.",
+    "C4_union_gate_liveness": "all 4 replayed counter::known_counter_recall results return a real boolean passed (not null/not-measurable) and carry measured.required equal to the frozen known ids. Failure => NOT_MEASURED_VACUOUS.",
+    "C5_per_language_helper_liveness": "the per-language counter helper reports a synthetic known id present when it is in that language's rows and absent when it is not (pure self-test, no product data). Failure => NOT_MEASURED_VACUOUS.",
+    "C6_determinism": "two independent evaluate() passes over the same committed bytes produce the same core digest (excluding generated_at/environment). Failure => NOT_MEASURED_VACUOUS.",
+    "C7_source_validity_reused": "gates.source_rows_valid passes for all 4 questions on the replayed rows (same frozen source-validity rule). Failure => NOT_MEASURED_VACUOUS.",
+    "C8_duplicate_rule_reused": "gates.unique_ids passes for all 4 questions on the replayed rows (same frozen duplicate rule). Failure => NOT_MEASURED_VACUOUS.",
+    "C9_offline_only": "all 24 replayed searches are from_cache=true and network_calls=0. Failure => NOT_MEASURED_VACUOUS.",
+    "C10_pins_unchanged_after": "spec/freeze/accepted-record sha256 re-hashed after execution equal their pre-execution pins. Failure => NOT_MEASURED_VACUOUS.",
+    "C11_counts_consistent": "aggregate per-language counts equal the row-wise recomputation from the per-question matrix. Failure => NOT_MEASURED_VACUOUS.",
+    "C12_asymmetry_is_real": "on the corporate-criminal-liability question, gates.authority_recall emits >=3 authority::baseline_lang_recall::...::<lang> gates while gates.known_counter_recall emits exactly one language-blind counter gate. Failure => NOT_MEASURED_VACUOUS."
+  },
+  "claim_ceiling": "ONE narrowly scoped thing only: an offline, read-only audit of whether the accepted frozen known-counter gate is language-blind and whether the committed 24-cell FR/DE/IT population can support a mirrored per-language counter-authority leg. It (a) does NOT re-run the 51-bundle content bench, the D2 letterhead profile, the 15-member family, the standing falsification or any universal-174k benchmark; (b) does NOT edit or move any frozen spec/bar/rubric/threshold/predicate/verdict contract and does NOT re-freeze the accepted benchmark; (c) issues NO serve verdict, lifts NO DO-NOT-SERVE order, admits NO packet and makes NO product-quality claim; (d) makes NO claim that the map helps a jurist; (e) makes NO live network call. Posture stays fail-closed: packet_admitted=false, machine_gate_ready=false, human_gate_ready=false, ready_for_owner_session=false, owner_decision_required=false.",
+  "exit_codes_FROZEN": {
+    "0": "MEASURED (all controls hold; falsification_proven is the data bit, not a lane pass/fail)",
+    "2": "NOT_MEASURED_VACUOUS (pin drift, cache mismatch, control failure) -> never a product verdict"
+  },
+  "what_was_not_run": [
+    "51-bundle content bench (47970439386) - cited by sha256, not re-derived",
+    "D2 letterhead pattern profile (40089391202)",
+    "15-member post-repair probe family (48445475600 population)",
+    "standing content falsification (40105794124)",
+    "universal-174k / global-geometry benchmark",
+    "any live OpenCaseLaw search"
+  ]
+}
