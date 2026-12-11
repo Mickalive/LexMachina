@@ -1,0 +1,85 @@
+{
+  "schema": "lex-evaluation-operational-resume-hypothesis/1",
+  "lane": "evaluation",
+  "run_id": 48800155537,
+  "direction_version": 68,
+  "operational_resume_of": 48799200550,
+  "frozen_before_execution": true,
+  "question": "The failed run 48799200550 persisted a producer snapshot with NO committed delta. Did any valid completed work need recovering, what failed, and does the latest complete (but never independently audited) evaluation producer cycle 48782612654 reproduce from the committed frozen 24-cell cache? In particular, is the frozen union counter-recall gate language-blind and false-green, and can the open recommendation to 're-freeze with a per-language counter gate and explicit language scope' be validly executed on this population?",
+  "what_this_is_not": [
+    "not a new live retrieval benchmark (replays committed cache bytes only)",
+    "not a product reranker measurement",
+    "not a re-freeze or edit of the frozen retrieval benchmark",
+    "not an absolute recall, label-soundness, serve-readiness or jurist-utility verdict",
+    "not a universal-174k benchmark"
+  ],
+  "prior_record": {
+    "run_id": 48782612654,
+    "repo": "Mickalive/LexMachina",
+    "branch": "cycle/core/evaluation/48782612654/team",
+    "commit": "ad1106d82",
+    "result_relpath": "results/evaluation/multilingual_counter_population_audit/48782612654.json",
+    "result_sha256": "f8b9ca018adfaae1b2e06d7c82bf25373ce9a8f9101a9606aa33edb80b0d550b",
+    "accepted": false,
+    "audit_status": "PENDING_INDEPENDENT_AUDIT",
+    "present_in_snapshot": false,
+    "use": "external provenance for the reproduction null only; not consumed as an accepted input"
+  },
+  "frozen_inputs": {
+    "frozen_spec_relpath": "evaluation/retrieval_gate/frozen_retrieval_benchmark.json",
+    "frozen_spec_sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72",
+    "offline_verify_relpath": "results/evaluation/retrieval_benchmark/offline_verify.json",
+    "offline_verify_sha256": "09c17b8f8045c7e7aba519dd4e54f63528028897b05346ba32bf1ae46b761435",
+    "cache_rel_dir": "results/evaluation/retrieval_benchmark/cache",
+    "n_cells": 24,
+    "top_k_counter": 30,
+    "top_k_baseline": 50,
+    "languages": ["fr", "de", "it"]
+  },
+  "orchestration_diagnosis_expectations": {
+    "prior_run": 48799200550,
+    "raw_jobs_relpath": "results/evaluation/orchestration/48800155537_prior_run_48799200550_raw.json",
+    "prior_run_head_sha": "1b60c3d73bf52f9abc0321510c663c9669c2e7fa",
+    "team_job_conclusion": "failure",
+    "failed_step": "Run lane cycle",
+    "failed_step_seconds_min": 60,
+    "skipped_steps_include": ["Validate active MVP producer state", "Enforce lane write scope"],
+    "persist_step_conclusion": "success",
+    "audit_job_conclusion": "skipped",
+    "integrate_job_conclusion": "skipped",
+    "team_branch": "cycle/core/evaluation/48799200550/team",
+    "persisted_sha": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+    "resume_base_sha": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+    "expected_diagnosis": "AGENT_STEP_FAILURE_BEFORE_DURABLE_WRITE",
+    "logs_available": false
+  },
+  "expected_reproduction": {
+    "union_counter_gate_passed_questions": 4,
+    "n_questions": 4,
+    "per_language_counter_testable_questions": {"fr": 2, "de": 4, "it": 1},
+    "per_language_counter_present_total": {"fr": 4, "de": 8, "it": 1},
+    "n_known_counter_ids_total": 28,
+    "n_known_counter_ids_present_in_zero_languages": 16,
+    "n_known_counter_ids_present_in_all_three_languages": 0,
+    "n_questions_language_valid_counter_channel": 1
+  },
+  "hypotheses": {
+    "H1_union_counter_gate_is_language_blind": "The frozen known-counter gate is scored on the union of all channels and query languages; it has no per-language dimension, while the controlling-authority gates do (asymmetry).",
+    "H2_union_gate_false_green": "The frozen union counter gate passes for every question (4/4) while the per-query-language counter leg is satisfied for only a minority of questions (1/4).",
+    "H3_per_language_gate_not_constructible": "The open recommendation's option (b) cannot be executed as a valid per-language gate on this population because the frozen known-counter ground truth carries no per-language metadata and is unevenly testable: no known counter id is reachable in all three query languages, most are reachable in zero, and at least one question has fewer than three testable language legs."
+  },
+  "controls": {
+    "C1_frozen_spec_sha_pinned": true,
+    "C2_cache_replays_offline_verify_bytes_24_of_24": true,
+    "C3_population_non_vacuous": true,
+    "C4_union_gate_reproduced": true,
+    "C5_per_language_reproduction_matches_pinned_prior_values": true,
+    "C6_determinism_two_replays_identical": true,
+    "C7_pins_unchanged_after_execution": true,
+    "C8_offline_only_no_network": true,
+    "C9_orchestration_diagnosis_matches_raw_jobs": true
+  },
+  "success_rule": "all controls hold AND H1 AND H2 AND H3 => PRIOR_FINDING_REPRODUCED_PER_LANGUAGE_GATE_NOT_CONSTRUCTIBLE (falsification_proven=true for H2); all controls hold AND NOT H2 => PRIOR_FINDING_DIVERGED; any control failure => NOT_MEASURED_VACUOUS (exit 2)",
+  "claim_ceiling": "offline reproduction of a prior never-audited producer finding on the committed 24-cell cache plus an adjudication of whether its open per-language recommendation is executable on the frozen population; no absolute recall, no product reranker, no label soundness, no frozen edit, no serve verdict, network_calls=0",
+  "pre_freeze_disclosure": "This is a reproduction/verification, not a discovery. The expected reproduction values are pinned from prior producer record 48782612654 (sha f8b9ca01..., not accepted). The per-language union false-green and testability asymmetry were also observed in a pre-freeze exploratory replay of the same committed cache while scoping this resume; the exploratory counts are not a new claim and are superseded by the frozen controls above. H3 is an analytic testability claim, not a measured product outcome."
+}
