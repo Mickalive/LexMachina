@@ -5,17 +5,45 @@
   "direction_version": 68,
   "factory_cycle_at_freeze": 48770656142,
   "frozen_at": "2026-12-11T00:00:00Z",
+  "freeze_revision": 2,
+  "freeze_revision_reason": "revision 1 pinned the hypothesis, instrument and tests before execution; revision 2 re-pins the instrument and tests after repair_1 (see instrument_repairs) and adds a regression test. The hypothesis digest, the population, the legs, the verdict vocabulary, the falsification bar and the exit codes are UNCHANGED between revisions.",
   "frozen_before_execution": true,
   "executed_before_freeze": false,
+  "executed_before_freeze_revision_1": false,
+  "executed_before_freeze_revision_2": "execution #1 ran once and returned only NOT_MEASURED_VACUOUS (exit 2); no claim-bearing outcome existed at the time of revision 2",
   "hit_reconnaissance_before_freeze": false,
   "note": "This record pins the exact bytes of the hypothesis, the instrument and its contract tests as they stood BEFORE any shipped-bundle decision id was compared with any frozen authority or counter id, and BEFORE the instrument was executed once. The instrument itself re-hashes the accepted matcher modules and the frozen retrieval spec before AND after the measurement and reports drift as control failure (exit 2).",
 
   "hypothesis_file": "evaluation/FAST_MVP_SHIPPED_FAMILY_POOL_RECALL_48770656142_HYPOTHESIS_V1.json",
   "hypothesis_sha256_at_freeze": "383f13b54321549984519e933ad2c31e8aed148093bf538c15d41aad87570fba",
   "instrument_file": "evaluation/fast_mvp_shipped_family_pool_recall.py",
-  "instrument_sha256_at_freeze": "e38365ed80ca65eaa50c9b94082fcb659bfc176c458fcb405d06ff68fe6e6ae7",
+  "instrument_sha256_at_freeze": "6db9b84337279996c0c1bcf46dabc0b003987c38b98cf9981f3c09ab1d24a6b2",
+  "instrument_sha256_at_initial_freeze": "e38365ed80ca65eaa50c9b94082fcb659bfc176c458fcb405d06ff68fe6e6ae7",
   "contract_tests_file": "tests/evaluation/test_fast_mvp_shipped_family_pool_recall.py",
-  "contract_tests_sha256_at_freeze": "851fe239507c182eb34ad6b71651c489c54b38b59a6c1334d1e4df8fdffd3dd3",
+  "contract_tests_sha256_at_freeze": "4556ef54c40dc95bcad6dcb178f04a9dfb13a02dcfc958cefd3fb1315b698a7b",
+  "contract_tests_sha256_at_initial_freeze": "851fe239507c182eb34ad6b71651c489c54b38b59a6c1334d1e4df8fdffd3dd3",
+
+  "instrument_repairs": [
+    {
+      "id": "repair_1_c5_partition_predicate",
+      "trigger": "execution #1 returned NOT_MEASURED_VACUOUS (exit 2) with controls_failed=['C5_set_relation_discipline']",
+      "preserved_negative_result": "results/evaluation/fast_mvp_shipped_family_pool_recall/48770656142.execution1_NOT_MEASURED_VACUOUS.json",
+      "defect": "The C5 implementation compared sorted(present) + sorted(absent) against sorted(frozen_ids). That concatenates two separately sorted lists and compares them to one globally sorted list, so any interleaving of present and absent ids alphabetically is reported as a false partition failure. The frozen hypothesis rule itself ('present_ids and absent_ids lists partition the frozen set') was correct; only its implementation was wrong.",
+      "repair": "Sort the union instead: sorted(present + absent) == sorted(frozen_ids), plus disjointness, union-equality and length-equality assertions.",
+      "what_changed": ["C5 predicate inside run_controls()"],
+      "what_did_not_change": [
+        "hypothesis file and its digest",
+        "population selection rule, admissibility rule and member inventory",
+        "frozen ground truth and its digest",
+        "leg A, leg B and leg C measurement logic",
+        "the imported matcher, gates and language classifier",
+        "verdict vocabulary, falsification bar and exit codes",
+        "every other control"
+      ],
+      "claim_bearing_outcome_seen_before_repair": false,
+      "note": "Execution #1 produced no verdict other than NOT_MEASURED_VACUOUS; a vacuous run is never a claim. The repair cannot alter any measured number because it only rewrites a boolean assertion over already-produced lists."
+    }
+  ],
 
   "reused_accepted_inputs_sha256": {
     "evaluation/retrieval_gate/frozen_retrieval_benchmark.json": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72",

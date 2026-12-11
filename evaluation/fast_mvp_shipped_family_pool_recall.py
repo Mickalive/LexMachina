@@ -547,19 +547,32 @@ def run_controls(hyp: dict, mount: Path, population: dict,
                        slugs_with_counter_set=leg_a_out["slugs_with_counter_set"],
                        slugs_with_authority_set=leg_a_out["slugs_with_authority_set"]))
 
-    # C5: present/absent lists must partition each frozen set
+    # C5: present/absent lists must partition each frozen set.
+    # Frozen hypothesis rule (verbatim): "present_ids and absent_ids lists
+    # partition the frozen set".  Implementation note - repair_1: the first
+    # implementation compared ``sorted(present) + sorted(absent)`` against
+    # ``sorted(frozen_ids)``, which compares a concatenation of two separately
+    # sorted lists against one globally sorted list and therefore reports a
+    # false partition failure whenever present and absent interleave
+    # alphabetically.  The predicate below sorts the UNION, which is what
+    # "partition" means.  This repair changes no measured number, no frozen
+    # input, no threshold, no verdict vocabulary and no exit code.
     partition_ok = True
     detail = []
     for slug, blk in leg_a_out["per_slug"].items():
         for key, frozen_ids in (("authority", blk["frozen_authority_ids"]),
                                 ("known_counter", blk["frozen_known_counter_ids"])):
-            present = blk[key]["present_ids"]
-            absent = blk[key]["absent_ids"]
-            ok = (sorted(present) + sorted(absent) == sorted(frozen_ids)
-                  and not (set(present) & set(absent)))
+            present = list(blk[key]["present_ids"])
+            absent = list(blk[key]["absent_ids"])
+            ok = (sorted(present + absent) == sorted(frozen_ids)
+                  and not (set(present) & set(absent))
+                  and set(present) | set(absent) == set(frozen_ids)
+                  and len(present) + len(absent) == len(frozen_ids))
             if not ok:
                 partition_ok = False
-                detail.append({"slug": slug, "set": key})
+                detail.append({"slug": slug, "set": key,
+                               "present": present, "absent": absent,
+                               "frozen": frozen_ids})
     out.append(control("C5_set_relation_discipline", partition_ok,
                        "present/absent lists partition every frozen id set",
                        offenders=detail))

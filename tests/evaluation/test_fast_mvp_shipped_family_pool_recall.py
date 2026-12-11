@@ -250,3 +250,22 @@ def test_bundle_stem_and_members_digest_are_pure():
     assert I.bundle_stem("x.bundle.json") == "x"
     assert I.members_digest(["b", "a"]) == I.members_digest(["a", "b"])
     assert I.members_digest(["a"]) != I.members_digest(["a", "a"])
+
+
+def test_c5_partition_predicate_handles_interleaved_ids():
+    """Regression for repair_1: present and absent that interleave
+    alphabetically are still a valid partition.  The first implementation
+    compared ``sorted(present) + sorted(absent)`` against ``sorted(frozen)``
+    and reported a false failure on exactly this shape."""
+    present = ["bge_BGE_146_IV_68", "bger_6B_7_2014", "so_gerichte_BKBES.2026.74"]
+    absent = ["bstger_BG.2016.5"]
+    frozen = ["bge_BGE_146_IV_68", "bger_6B_7_2014", "bstger_BG.2016.5",
+              "so_gerichte_BKBES.2026.74"]
+    assert sorted(present + absent) == sorted(frozen)
+    assert not (set(present) & set(absent))
+    # the shape that must NOT be mistaken for a failure
+    assert sorted(present) + sorted(absent) != sorted(frozen)
+    # a genuine failure is still caught
+    bad_present = ["bge_BGE_146_IV_68"]
+    bad_absent = ["bstger_BG.2016.5"]
+    assert sorted(bad_present + bad_absent) != sorted(frozen)
