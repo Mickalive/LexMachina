@@ -1,0 +1,160 @@
+{
+  "schema": "lex-evaluation-multilingual-counter-recall/2",
+  "lane": "evaluation",
+  "direction_version": 68,
+  "github_run": 48837319092,
+  "frozen_at_utc": "2026-12-11T00:00:00Z",
+  "frozen_before_execution": true,
+  "fast_mvp_directive": "FAST MVP MODE: the smallest executable retrieval / counter-authority benchmark that can falsify the product, reusing the already-frozen FR/DE/IT retrieval spec and the lane's 24 committed OpenCaseLaw cache envelopes by hash. It reuses the accepted retrieval_gate helpers read-only, runs strictly offline (no live OpenCaseLaw call), and reruns NO universal-174k benchmark and NO frozen content bench / D2 profile / standing falsification.",
+  "question_FROZEN": "On the frozen FR/DE/IT retrieval benchmark population (4 frozen Swiss-law questions x 3 query languages fr/de/it x {baseline,counter} = 24 committed OpenCaseLaw HTTP-200 cache envelopes), is counter-authority retrieval language-robust? For each frozen question, does every query language's explicit counter pass reach the frozen known counter authorities that at least one language reaches, or is reach confined to a subset of languages (a language-specific counter blind spot)?",
+  "why_now": "Factory direction v68 leaves the evaluation lane one non-product-dependent deliverable (item 1, correction of record, DISCHARGED) and a conditional content re-measure gated on Product bytes (item 2, still NOT_YET_DISCRIMINATING). Cycle 48445475600 showed the two item-(2) populations cannot jointly validate FR/DE/IT counter robustness: the 15-member family has no Italian query and packet-of-record 39319405429 is counter-vacuous. The lane directive nevertheless REQUIRES FR/DE/IT query robustness and known contrary/limiting-authority recall where feasible. The frozen retrieval population is the one accepted population that DOES carry per-language queries AND frozen known-counter ids: 40111496300 already ran it and reported per-QUESTION aggregates (known-counter reach 3/9, 4/6, 1/4, 6/9) but never broke the counter reach down by query language, so the FR/DE/IT counter-robustness question itself was never measured. This cycle measures exactly that missing per-language dimension. It is a NEW measurement, not a re-derivation of the 40111496300 aggregate.",
+  "relationship_to_accepted_work": {
+    "cites_not_re_derives": [
+      {
+        "run_id": 40111496300,
+        "accept_sha": "42b15739",
+        "what": "query-map cached-bundle benchmark: 4/4 producer_baseline pass, both falsification legs fire, counter yield 2/4 questions zero candidate labels; known-counter reach per QUESTION 3/9, 4/6, 1/4, 6/9",
+        "why_cited": "this cycle adds the PER-LANGUAGE breakdown the aggregate lacks; the aggregate is reproduced only as a disclosed cross-check below, never asserted identical"
+      },
+      {
+        "run_id": 48445475600,
+        "what": "MULTILINGUAL_COUNTER_PROBE_INVALID on the two item-(2) populations (15-member family: FR+DE only; packet: counter-vacuous)",
+        "why_cited": "explains why the frozen retrieval population, not the item-(2) populations, is the valid FR/DE/IT counter test available to this lane"
+      }
+    ],
+    "not_re_run": [
+      "frozen 51-bundle content bench / D2 letterhead profile / bypass diagnosis",
+      "standing falsification on packet-of-record 39319405429",
+      "post-repair family CA falsifier",
+      "any universal-174k benchmark",
+      "the query-map cached-bundle producer/harness benchmark of 40111496300"
+    ]
+  },
+  "population_FROZEN": {
+    "frozen_spec_relpath": "evaluation/retrieval_gate/frozen_retrieval_benchmark.json",
+    "frozen_spec_sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72",
+    "cache_dir_relpath": "results/evaluation/retrieval_benchmark/cache",
+    "cache_manifest_sha256_at_freeze": "cd33aa15592691254bb85de57151d871e28eff75329879c03c9d4368e12aad4c",
+    "cache_manifest_definition": "sha256 over canonical JSON of the sorted list of {url, body_sha256, status} for every cache envelope under cache_dir; recomputed before and after execution and required identical",
+    "n_cache_envelopes": 24,
+    "query_plan": "evaluation.retrieval_gate.run_retrieval_benchmark.build_query_plan(spec): deterministic slug order x channel {baseline,counter} x language {fr,de,it}; 4 x 2 x 3 = 24 queries",
+    "per_question_known_counter_denominators": {
+      "rent-default": 9,
+      "corporate-criminal-liability": 6,
+      "business-judgment-rule": 4,
+      "petty-theft-dismissal": 9
+    },
+    "note": "Population, denominators and the cache manifest are FROZEN here from the committed inputs before any reach/numerator is computed by the claim-bearing instrument. The pre-freeze scoping scan that established non-vacuity and the petty-theft raw-union divergence is disclosed verbatim under pre_freeze_scoping_disclosed."
+  },
+  "pre_freeze_scoping_disclosed": {
+    "why": "Needed only to establish that the benchmark is non-vacuous and to detect a population-construction divergence before freezing a false control; this scan is DATA the cycle discloses and the claim-bearing instrument recomputes from scratch.",
+    "observations": {
+      "offline_replay": "24/24 cache hits, 0 misses, 0.068 s",
+      "counter_channel_known_counter_hits_by_language": {
+        "rent-default": {
+          "fr": 1,
+          "de": 1,
+          "it": 0
+        },
+        "corporate-criminal-liability": {
+          "fr": 0,
+          "de": 3,
+          "it": 0
+        },
+        "business-judgment-rule": {
+          "fr": 0,
+          "de": 1,
+          "it": 0
+        },
+        "petty-theft-dismissal": {
+          "fr": 3,
+          "de": 3,
+          "it": 1
+        }
+      },
+      "raw_union_reach_vs_accepted_aggregate": {
+        "rent-default": {
+          "raw_union": 3,
+          "accepted_40111496300": 3
+        },
+        "corporate-criminal-liability": {
+          "raw_union": 4,
+          "accepted_40111496300": 4
+        },
+        "business-judgment-rule": {
+          "raw_union": 1,
+          "accepted_40111496300": 1
+        },
+        "petty-theft-dismissal": {
+          "raw_union": 7,
+          "accepted_40111496300": 6
+        }
+      },
+      "divergence_disclosure": "petty-theft-dismissal raw per-language union = 7/9 vs the accepted 40111496300 merged-bundle aggregate 6/9. The accepted aggregate is computed on the bundle_producer's deduplicated/merged decision set, not the raw per-language pools; this cycle therefore does NOT use the accepted aggregate as a control and does NOT claim to reproduce it. The divergence is reported, not contested or 'fixed'."
+    }
+  },
+  "baseline_FROZEN": "The plain OpenCaseLaw /decisions result set per (question, language, channel) exactly as cached by the accepted retrieval_gate client (no query-map reranker, no citation-neighbourhood expansion). For counter robustness the 'baseline' compared against is the union of languages for the same question: a question is language-robust only if the per-language counter reach is uniform (all three languages reach >=1 frozen known counter, or none do).",
+  "metric_FROZEN": {
+    "primary": "per (question, language) COUNTER-channel known-counter reach numerator = |frozen known_counter_ids matched by that language's counter channel top-k rows|; denominator = frozen |known_counter_ids| for the question",
+    "language_coverage_set": "for each question L(q) = { lang in {fr,de,it} : counter-channel known-counter reach(lang) >= 1 }",
+    "secondary_reported_only": "per (question, language) frozen marker-rule fire on the counter channel (>=1 row whose normalised text contains BOTH a frozen norm_token AND a frozen limitation_token), and the same L_marker(q) coverage set; baseline-channel per-language reach is reported for context. Secondary quantities are REPORTED, never the verdict driver.",
+    "question_partial": "L(q) is non-empty AND |L(q)| < 3",
+    "question_robust_or_vacuous": "L(q) is empty (counter-vacuous for this question) OR |L(q)| == 3"
+  },
+  "success_rule_FROZEN": {
+    "PRODUCT_FALSIFIED_LANGUAGE_DEPENDENT_COUNTER": "at least one frozen question is question_partial (some but not all query languages reach a known counter authority in the explicit counter channel) -> the lane's FR/DE/IT counter-robustness requirement FAILS on real OpenCaseLaw rows",
+    "COUNTER_LANGUAGE_ROBUST": "no frozen question is question_partial (every question is either counter-vacuous or all-three-language covered) -> the FR/DE/IT counter-robustness requirement is NOT falsified on this population",
+    "NOT_MEASURABLE_VACUOUS": "every question has L(q) empty (no language reaches any known counter in the counter channel) -> the benchmark cannot discriminate and must NOT be quoted as a robustness pass",
+    "reported_only_signal": "the secondary marker-rule coverage sets are printed beside the primary verdict so the reader sees whether the explicit lexical marker rule is uniformly empty/vacuous; they do not move the verdict"
+  },
+  "controls_FROZEN": {
+    "C1_frozen_spec_sha_unchanged": "sha256(spec) == 187b0e54... before AND after execution",
+    "C2_cache_manifest_unchanged": "cache manifest sha == cd33aa15... before AND after execution",
+    "C3_offline_cache_pins_match": "24/24 planned queries hit the cache offline and each query's replayed raw_sha256 equals its envelope body_sha256; no live network call",
+    "C4a_baseline_prose_classifier_agrees": "the accepted classify_query_language must classify all 12 BASELINE (natural-language) frozen queries to their declared language",
+    "C4b_plan_fidelity_24_of_24": "each of the 24 planned query strings must exactly equal spec.questions[slug].queries[channel][language]; the language map is the frozen spec map",
+    "C5_non_vacuity": "total counter-channel known-counter hits over all (question,language) > 0 (otherwise the benchmark is vacuously empty and the verdict is NOT_MEASURABLE_VACUOUS)"
+  },
+  "determinism_requirement": "two full executions on the same frozen inputs must produce byte-identical result JSON after removing the generated_at_utc / elapsed timestamp fields; this is verified before commit.",
+  "claim_ceiling": "Measures the plain OpenCaseLaw result set (the frozen spec's own baseline_definition) plus the explicit counter query per language, matched against the frozen known_counter_ids by the accepted match_authorities helper. It does NOT claim: (a) Product's own reranker/counter channel behaviour, (b) label soundness / absolute recall bars, (c) serve readiness or packet admission, (d) jurist utility, (e) that a per-language miss means the authority is legally irrelevant for that language (it measures frozen-authority reach, not legal relevance), (f) anything about the universal 174k geometry, (g) a calibrated counter classifier (the marker rule is lexical). No frozen bar, rubric, threshold, verdict contract or input is edited.",
+  "exit_codes_FROZEN": {
+    "0": "verdict COUNTER_LANGUAGE_ROBUST (no partial question)",
+    "1": "verdict PRODUCT_FALSIFIED_LANGUAGE_DEPENDENT_COUNTER (>=1 partial question)",
+    "2": "NOT_MEASURABLE_VACUOUS or environment/control failure (missing cache, pin drift, C1-C5 fail)",
+    "3": "frozen-spec mutation detected during execution"
+  },
+  "version": "V2",
+  "amends": "V1 (evaluation/MULTILINGUAL_COUNTER_RECALL_48837319092_HYPOTHESIS_V1.json)",
+  "v1_preserved": {
+    "why": "V1 was executed first under the frozen V1 control set. Its C4_query_language_classifier_agrees control FAILED: the accepted classifier (evaluation.multilingual_counter_probe_validity.classify_query_language) returns \"und\" on 5 of the 12 keyword-style COUNTER queries (it is designed for natural-language prose). V1 is preserved byte-unchanged as the negative result of record.",
+    "v1_result_relpath": "results/evaluation/multilingual_counter_recall/48837319092.json",
+    "measured_on_v1": {
+      "C4_failed": true,
+      "baseline_prose_classifier_agree": "12/12",
+      "counter_keyword_classifier_und": "7/12 (5 non-und)",
+      "plan_fidelity": "24/24 exact",
+      "reported_only_coverage": {
+        "rent-default": [
+          "de",
+          "fr"
+        ],
+        "corporate-criminal-liability": [
+          "de"
+        ],
+        "business-judgment-rule": [
+          "de"
+        ],
+        "petty-theft-dismissal": [
+          "de",
+          "fr",
+          "it"
+        ]
+      }
+    },
+    "no_claim_laundering": "V2 does NOT change the population, denominators, known_counter_ids, per-language reach metric, coverage rule or success/falsification rule. Those are byte-identical to V1. V2 changes ONLY the language-sanity control scope: the broken classifier control (C4) is replaced by (C4a) the accepted classifier must agree on the 12 natural-language BASELINE prose queries it is designed for, and (C4b) the 24 planned query strings must exactly equal the frozen spec declared map (plan fidelity). Classifier abstention on keyword COUNTER queries is recorded REPORTED-ONLY, not a pass/fail. The substantive per-language coverage was already visible in V1; V2 re-executes the identical metric to obtain a valid control, not to change the answer."
+  },
+  "why_now_v2": "The V1 control was mis-scoped: the language of each query is DEFINITIONAL from the frozen spec queries.{baseline,counter}.{fr,de,it} map, not inferred by the prose classifier. The correct sanity control is plan fidelity plus prose-subset classifier agreement. This repair is committed BEFORE V2 execution.",
+  "reported_only_v2": {
+    "counter_keyword_classifier_abstention": "the accepted classifier may return \"und\" on keyword-style COUNTER queries; this is recorded as a diagnostic of the accepted classifier, never a failure and never a language claim"
+  }
+}
