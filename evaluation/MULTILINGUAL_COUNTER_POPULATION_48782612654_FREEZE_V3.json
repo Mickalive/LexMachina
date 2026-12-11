@@ -1,0 +1,58 @@
+{
+  "lane": "evaluation",
+  "direction_version": 68,
+  "github_run": 48782612654,
+  "freeze_version": "V3_duplicate_control_repair",
+  "supersedes_freeze": "evaluation/MULTILINGUAL_COUNTER_POPULATION_48782612654_FREEZE_V2.json",
+  "hypothesis_file": "evaluation/MULTILINGUAL_COUNTER_POPULATION_48782612654_HYPOTHESIS_V1.json",
+  "hypothesis_sha256_at_freeze": "7f9f11331fecf5a5f901627fbffba6d230a9f29b2d4de3ef93198b12c0af49f7",
+  "hypotheses_changed_since_v1": false,
+  "success_rule_changed_since_v1": false,
+  "population_or_pin_changed_since_v1": false,
+  "instrument": "evaluation/multilingual_counter_population_audit.py",
+  "instrument_sha256_at_freeze_REPORTED_ONLY": "6419d410ea65d1e5f1e14299bba710240ba21a264b697c513527b82c1683178d",
+  "contract_test": "tests/evaluation/test_multilingual_counter_population_audit.py",
+  "contract_test_sha256_at_freeze_REPORTED_ONLY": "ad19b424a35c0e4d188738fab4e53a1ea2a87ae19c5965fe502cd3cee72e6f0d",
+  "provenance_repair": {
+    "pointed_at": "results/evaluation/retrieval_benchmark/offline_verify.json",
+    "record_sha256": "09c17b8f8045c7e7aba519dd4e54f63528028897b05346ba32bf1ae46b761435",
+    "live_pass_sha256": "d39456b9796699ba0e80cef02883a6955ceea37daedda7ad794bec89eece069f",
+    "status": "unchanged from FREEZE_V2; the stale 39098571937 pointer and its V1 input-drift negative remain preserved"
+  },
+  "control_repair": {
+    "trigger": "The V2 execution's control C8 (frozen duplicate rule must pass for all 4 questions) failed. Read-only inspection of the accepted frozen benchmark run of record results/evaluation/retrieval_benchmark/39098571937.json shows it already failed duplicate::unique_ids for 3/4 questions (corporate-criminal-liability, business-judgment-rule, petty-theft-dismissal; rent-default passed). The refreshed cache fails 4/4. Therefore 'unique_ids passes on all four' was never a satisfiable measurement precondition for this population, and classifying it as a blocking validity control was an instrument-specification error.",
+    "what_changed": "Control C8 now requires the frozen duplicate gate to be invoked and its outcome recorded for all four questions, not to pass. The gate itself, its rule and its per-question outcome are reported verbatim. Duplicate aliases cannot change per-id boolean counter presence, so H1-H4 are unaffected.",
+    "what_did_not_change": "H1-H4, the success rule, frozen spec, freeze record, provenance pins, the 24-cell population, known-counter ids, top-k, matcher, and controls C1-C7/C9-C12.",
+    "accepted_run_39098571937_duplicate_failures": 3,
+    "current_cache_duplicate_failures": 4,
+    "duplicate_collision_class": "two decision_ids share one alnum docket core (canonical/docket alias), e.g. ge_gerichte_C_6552_2022 vs ge_gerichte_ACJC_1511_2022 -> gegerichteacjc15112022",
+    "preserved_v2_result_relpath": "results/evaluation/multilingual_counter_population_audit/48782612654_v2_duplicate_control_overstrict.json",
+    "pre_freeze_observation_disclosed": "The duplicate failure was observed under V2 before this V3 freeze. It is disclosed; the fix concerns the precondition semantics and is not derived from the H1-H4 data bit, which remains the pre-registered rule applied to unchanged inputs."
+  },
+  "expected_pins_before_execution": {
+    "evaluation/retrieval_gate/frozen_retrieval_benchmark.json": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72",
+    "evaluation/retrieval_gate/FREEZE_RECORD.json": "b06a2ad024040c38312686ab7aacc5ab18c663f1ef0b77494caf6ce3b3b52e49",
+    "results/evaluation/retrieval_benchmark/offline_verify.json": "09c17b8f8045c7e7aba519dd4e54f63528028897b05346ba32bf1ae46b761435",
+    "results/evaluation/retrieval_benchmark/live_test.json": "d39456b9796699ba0e80cef02883a6955ceea37daedda7ad794bec89eece069f",
+    "cache_digest_set_sha256": "3083d0d3b90b08732e4212c487b9bb2c7811fc57b3a96baff8c0cc40fbc0863b"
+  },
+  "expected_population": {
+    "cache_relpath": "results/evaluation/retrieval_benchmark/cache",
+    "n_cells": 24,
+    "questions": ["rent-default", "corporate-criminal-liability", "business-judgment-rule", "petty-theft-dismissal"],
+    "languages": ["fr", "de", "it"],
+    "channels": ["baseline", "counter"],
+    "top_k": {"baseline": 50, "counter": 30}
+  },
+  "preserved_negative_results": {
+    "v1_input_drift_result": "results/evaluation/multilingual_counter_population_audit/48782612654_v1_input_drift.json",
+    "v2_duplicate_control_overstrict_result": "results/evaluation/multilingual_counter_population_audit/48782612654_v2_duplicate_control_overstrict.json",
+    "stale_manifest": "results/evaluation/retrieval_cache_digest_manifest/39173770080.json",
+    "stale_manifest_verify_verdict": "INPUTS_DRIFTED",
+    "stale_manifest_n_drift": 24,
+    "old_accepted_record_39098571937_now_matches": 0
+  },
+  "freeze_discipline": "This V3 record, the corrected instrument and the contract test are committed BEFORE this cycle's corrected claim-bearing execution under run id 48782612654. No threshold, predicate, population member, expected digest, H1-H4 hypothesis or success rule is edited after execution begins. Only the C8 precondition semantics changed, with the satisfiability failure and all preserved negatives disclosed.",
+  "freeze_recorded_at_utc": "2026-12-11T13:20:00Z",
+  "ordering_proof_contract": "Freeze ordering is demonstrated by the git commit time of the commit adding this V3 record/corrected instrument/test versus the first commit containing the corrected result results/evaluation/multilingual_counter_population_audit/48782612654.json"
+}

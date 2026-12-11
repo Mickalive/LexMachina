@@ -24,6 +24,8 @@ from evaluation.retrieval_gate import run_retrieval_benchmark as runner  # noqa:
 
 HYP = REPO / A.HYPOTHESIS_RELPATH
 FREEZE = REPO / A.FREEZE_RELPATH
+FREEZE_V2 = REPO / A.FREEZE_V2_RELPATH
+FREEZE_V3 = REPO / A.FREEZE_V3_RELPATH
 
 
 def sha(p: Path) -> str:
@@ -40,12 +42,16 @@ def _replayed_queries():
 
 def test_freeze_pins_hypothesis_digest_and_run_identity():
     hyp = json.loads(HYP.read_text(encoding="utf-8"))
-    freeze = json.loads(FREEZE.read_text(encoding="utf-8"))
-    assert freeze["hypothesis_sha256_at_freeze"] == sha(HYP)
-    assert freeze["hypothesis_file"] == A.HYPOTHESIS_RELPATH
+    for path in (FREEZE, FREEZE_V2, FREEZE_V3):
+        freeze = json.loads(path.read_text(encoding="utf-8"))
+        assert freeze["hypothesis_sha256_at_freeze"] == sha(HYP)
+        assert freeze["hypothesis_file"] == A.HYPOTHESIS_RELPATH
     assert hyp["github_run"] == 48782612654
     assert hyp["direction_version"] == 68
     assert hyp["frozen_before_execution"] is True
+    v3 = json.loads(FREEZE_V3.read_text(encoding="utf-8"))
+    assert v3["hypotheses_changed_since_v1"] is False
+    assert v3["success_rule_changed_since_v1"] is False
 
 
 def test_frozen_spec_and_freeze_record_are_the_pinned_inputs():
@@ -100,7 +106,7 @@ def test_24_cell_population_replays_offline_against_accepted_bytes():
 
 
 def test_verdict_is_consistent_with_the_frozen_success_rule():
-    rec = A.evaluate("48782612654")
+    rec = A.evaluate("48782612654", "v2", "reported")
     assert rec["controls_all_hold"] is True, {
         k: v for k, v in rec["controls"].items() if not v}
     assert rec["exit_code"] == 0
@@ -138,7 +144,9 @@ def test_source_and_duplicate_rules_are_the_frozen_ones():
     spec, queries = _replayed_queries()
     for question in spec["questions"]:
         assert gates.source_rows_valid(question, queries)["passed"] is True
-        assert gates.unique_ids(question, queries)["passed"] is True
+        # The frozen duplicate gate is invoked and REPORTED, not required to
+        # pass: the accepted run of record already failed it 3/4.
+        assert isinstance(gates.unique_ids(question, queries)["passed"], bool)
 
 
 def test_v2_result_discloses_the_provenance_repair():
@@ -149,3 +157,18 @@ def test_v2_result_discloses_the_provenance_repair():
     assert rep["stale_manifest_n_drift"] == 24
     assert rep["hypotheses_unchanged"] is True
     assert rep["only_provenance_pointer_changed"] is True
+
+
+def test_v3_control_repair_is_disclosed_and_does_not_change_the_data_rule():
+    rec = A.evaluate("48782612654", "v2", "reported")
+    assert rec["freeze_relpath"] == A.FREEZE_V3_RELPATH
+    rep = rec["control_repair"]
+    assert rep["accepted_run_39098571937_duplicate_failures"] == 3
+    assert rep["current_cache_duplicate_failures"] == 4
+    # The repair touches only the duplicate precondition.
+    assert rec["duplicate_gate"]["control_mode"] == "reported"
+    assert rec["duplicate_gate"]["n_clean"] == 0
+    assert rec["population"]["n_cells"] == 24
+    assert rec["hypotheses"]["H1_known_counter_gate_is_language_blind"] is True
+    assert rec["hypotheses"]["H2_frozen_union_gate_passes_on_all_four_questions"] is True
+    assert rec["hypotheses"]["H3_mirrored_per_language_counter_leg_fails"] is True

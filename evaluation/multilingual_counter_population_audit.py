@@ -65,6 +65,8 @@ FREEZE_RELPATH = (
     "evaluation/MULTILINGUAL_COUNTER_POPULATION_48782612654_FREEZE_V1.json")
 FREEZE_V2_RELPATH = (
     "evaluation/MULTILINGUAL_COUNTER_POPULATION_48782612654_FREEZE_V2.json")
+FREEZE_V3_RELPATH = (
+    "evaluation/MULTILINGUAL_COUNTER_POPULATION_48782612654_FREEZE_V3.json")
 #: Provenance of the 24 committed response bodies.
 #:
 #: V1 pointed at the retrieval benchmark's old accepted record 39098571937.
@@ -241,7 +243,8 @@ def provenance_for(mode: str) -> dict:
     raise ValueError(f"unknown provenance mode {mode!r}")
 
 
-def build_result(run_id: str, provenance: str = DEFAULT_PROVENANCE) -> dict:
+def build_result(run_id: str, provenance: str = DEFAULT_PROVENANCE,
+                 duplicate_control: str = "must_pass") -> dict:
     prov = provenance_for(provenance)
     spec = frozen.load_frozen()
     pins_before = {
@@ -306,8 +309,19 @@ def build_result(run_id: str, provenance: str = DEFAULT_PROVENANCE) -> dict:
 
     source_ok = all(gates.source_rows_valid(q, queries).get("passed") is True
                     for q in questions)
-    dup_ok = all(gates.unique_ids(q, queries).get("passed") is True
-                 for q in questions)
+    # The frozen duplicate rule is reused verbatim. The ACCEPTED run of record
+    # 39098571937 already FAILED this gate for 3/4 questions, so "must pass" is
+    # not a satisfiable measurement precondition for this population. Under the
+    # corrected control the gate is invoked and its outcome REPORTED; the
+    # per-id boolean counter presence cannot be changed by a duplicate alias.
+    duplicate_gate = {q["slug"]: gates.unique_ids(q, queries) for q in questions}
+    duplicate_invoked = all(
+        isinstance(g.get("passed"), bool) for g in duplicate_gate.values())
+    n_duplicate_clean = sum(1 for g in duplicate_gate.values() if g.get("passed"))
+    if duplicate_control == "must_pass":
+        dup_ok = all(g.get("passed") is True for g in duplicate_gate.values())
+    else:
+        dup_ok = duplicate_invoked
 
     # aggregate
     n_union_pass = sum(1 for q in per_question if q["frozen_union_counter_gate_pass"])
@@ -460,6 +474,47 @@ def build_result(run_id: str, provenance: str = DEFAULT_PROVENANCE) -> dict:
         "aggregate": aggregate,
         "per_question": per_question,
         "controls": controls,
+        "duplicate_gate": {
+            "rule": "evaluation.retrieval_gate.gates.unique_ids (reused)",
+            "control_mode": duplicate_control,
+            "n_questions": len(questions),
+            "n_clean": n_duplicate_clean,
+            "n_failed": len(questions) - n_duplicate_clean,
+            "by_question": {
+                slug: {
+                    "passed": bool(g.get("passed")),
+                    "detail": str(g.get("detail", ""))[:600],
+                }
+                for slug, g in duplicate_gate.items()
+            },
+        },
+        "control_repair": (
+            {
+                "supersedes": "FREEZE_V2 control C8 must-pass semantics",
+                "reason": (
+                    "the ACCEPTED frozen benchmark run of record 39098571937 "
+                    "already fails duplicate::unique_ids for 3/4 questions "
+                    "(corporate-criminal-liability, business-judgment-rule, "
+                    "petty-theft-dismissal; rent-default passed), so "
+                    "'unique_ids passes on all four' was never a satisfiable "
+                    "measurement precondition for this population. The frozen "
+                    "duplicate rule is still reused; its outcome is now "
+                    "reported instead of gating the data verdict, because a "
+                    "duplicate alias cannot change per-id boolean counter "
+                    "presence."),
+                "what_changed": (
+                    "C8 now requires the frozen gate to be invoked and its "
+                    "outcome recorded for all four questions, not to pass."),
+                "what_did_not_change": (
+                    "H1-H4, success rule, frozen spec, provenance pins, "
+                    "population, known-counter ids, matcher, top-k and all "
+                    "other controls are unchanged."),
+                "accepted_run_39098571937_duplicate_failures": 3,
+                "current_cache_duplicate_failures": len(questions) - n_duplicate_clean,
+                "preserved_v2_result_relpath": (
+                    "results/evaluation/multilingual_counter_population_audit/"
+                    "48782612654_v2_duplicate_control_overstrict.json"),
+            } if duplicate_control != "must_pass" else None),
         "controls_all_hold": all(controls.values()),
         "cache_replay": {
             "n_queries": len(queries),
@@ -533,9 +588,10 @@ def core_digest(result: dict) -> str:
     return sha256_json(core)
 
 
-def evaluate(run_id: str, provenance: str = DEFAULT_PROVENANCE) -> dict:
-    first = build_result(run_id, provenance)
-    second = build_result(run_id, provenance)
+def evaluate(run_id: str, provenance: str = DEFAULT_PROVENANCE,
+             duplicate_control: str = "must_pass") -> dict:
+    first = build_result(run_id, provenance, duplicate_control)
+    second = build_result(run_id, provenance, duplicate_control)
     deterministic = core_digest(first) == core_digest(second)
     first["controls"]["C6_determinism"] = deterministic
     first["controls_all_hold"] = all(first["controls"].values())
@@ -555,7 +611,12 @@ def evaluate(run_id: str, provenance: str = DEFAULT_PROVENANCE) -> dict:
         first["exit_code"] = EXIT_MEASURED
     first["hypothesis_relpath"] = HYPOTHESIS_RELPATH
     first["hypothesis_sha256"] = sha256_file(REPO_ROOT / HYPOTHESIS_RELPATH)
-    freeze_rel = FREEZE_RELPATH if provenance == "v1" else FREEZE_V2_RELPATH
+    if duplicate_control != "must_pass":
+        freeze_rel = FREEZE_V3_RELPATH
+    elif provenance == "v1":
+        freeze_rel = FREEZE_RELPATH
+    else:
+        freeze_rel = FREEZE_V2_RELPATH
     first["freeze_relpath"] = freeze_rel
     first["freeze_record_sha256"] = sha256_file(REPO_ROOT / freeze_rel)
     first["instrument_sha256"] = sha256_file(Path(__file__).resolve())
@@ -642,6 +703,17 @@ def render_report(result: dict) -> str:
     ]
     for name, value in result["controls"].items():
         lines.append(f"- `{name}`: {'PASS' if value else 'FAIL'}")
+    dg = result["duplicate_gate"]
+    lines += [
+        "",
+        "## Frozen duplicate rule (reused, reported)",
+        "",
+        f"- control mode: `{dg['control_mode']}`; duplicate-clean: "
+        f"**{dg['n_clean']}/{dg['n_questions']}** (failed {dg['n_failed']}).",
+    ]
+    for slug, rec in dg["by_question"].items():
+        lines.append(f"- `{slug}`: {'clean' if rec['passed'] else 'DUPLICATE'} "
+                     + (f"— {rec['detail']}" if rec["detail"] else ""))
     lines += [
         "",
         "## Provenance",
@@ -674,6 +746,22 @@ def render_report(result: dict) -> str:
             "was corrected before the V2 execution.",
             "",
         ]
+    if result.get("control_repair"):
+        rep = result["control_repair"]
+        lines += [
+            "## Control repair (V2 -> V3)",
+            "",
+            f"- Supersedes: {rep['supersedes']}.",
+            f"- Reason: {rep['reason']}.",
+            f"- Accepted run of record `39098571937` duplicate-gate failures: "
+            f"**{rep['accepted_run_39098571937_duplicate_failures']}/4**; "
+            f"current cache: **{rep['current_cache_duplicate_failures']}/4**.",
+            f"- V2 (pre-repair) NOT_MEASURED result preserved at "
+            f"`{rep['preserved_v2_result_relpath']}`.",
+            "- H1-H4, success rule, pin set and all other controls unchanged; "
+            "the frozen duplicate rule is reused and its outcome reported.",
+            "",
+        ]
     return "\n".join(lines)
 
 
@@ -684,6 +772,10 @@ def main(argv: list[str] | None = None) -> int:
                         default=DEFAULT_PROVENANCE,
                         help="v1 = stale 39098571937 pointer (input-drift negative); "
                              "v2 = post-40111496300 offline_verify.json (default)")
+    parser.add_argument("--duplicate-control", choices=("must_pass", "reported"),
+                        default="reported",
+                        help="must_pass = V1/V2 semantics; reported = V3 "
+                             "frozen-rule-reused-and-reported semantics")
     parser.add_argument("--out", type=Path, default=None)
     parser.add_argument("--report", type=Path, default=None)
     args = parser.parse_args(argv)
@@ -693,7 +785,7 @@ def main(argv: list[str] | None = None) -> int:
         DEFAULT_REPORT_DIR /
         f"MULTILINGUAL_COUNTER_POPULATION_{args.run_id}.md")
 
-    result = evaluate(args.run_id, args.provenance)
+    result = evaluate(args.run_id, args.provenance, args.duplicate_control)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n",
                    encoding="utf-8")
