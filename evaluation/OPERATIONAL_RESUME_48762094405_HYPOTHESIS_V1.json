@@ -1,0 +1,49 @@
+{
+  "schema": "lex-evaluation-operational-resume-hypothesis/1",
+  "lane": "evaluation",
+  "run_id": 48762094405,
+  "resumed_run_id": 48761346351,
+  "deliverable_run_id": 48740534692,
+  "direction_version": 68,
+  "frozen_before_execution": true,
+  "frozen_at_utc": "2026-12-11T10:33:20Z",
+  "research_protocol_step": "3+4 (state hypothesis/baseline/decision, freeze before observing the recorded result)",
+  "scope": "Operational-resume verification of an already-completed cycle; no new scientific claim, no frozen bar moved.",
+  "pre_freeze_local_inspection_disclosed": {
+    "note": "Before writing this freeze the resume path was inspected read-only to locate the failure and confirm the deliverable is not corrupt: committed artifacts were hashed and the public run/job JSON was read. No benchmark instrument was executed before the freeze. The recorded battery below is a FRESH re-execution under run 48762094405.",
+    "probes": [
+      "sha256 of committed deliverable artifacts (read-only, pre-freeze)",
+      "read public GitHub run/job step conclusions for 48761346351, 48740534692 and the recovery chain (pre-freeze)"
+    ]
+  },
+  "hypotheses": {
+    "H1_deliverable_reproduces": "A fresh in-process re-execution of evaluation.fast_mvp_multilingual_counter_union_benchmark.measure() with the same pinned accepted product mount head de704d48 and the same deliverable run id 48740534692, written to a NEW scratch path under this resume's results directory, reproduces the committed measurement after removing only run-volatile fields: verdict PRODUCT_FALSIFIED_MULTILINGUAL_UNION_BURIES_COUNTER_AUTHORITY, exit 1, identical per-slug/per-arm retention, all 10 controls holding, pins before/after all matching.",
+    "H2_deliverable_contract_and_gates_pass": "The committed deliverable's frozen contract tests pass (7/7 under the producer-native no-pytest shim and under pytest when available), and the lane's state-integrity gate, nested-evidence-ref guard and write-scope classifier return their PASS verdicts on this snapshot after this resume's additive state update.",
+    "H3_failure_is_audit_starvation_then_agent_failure_on_stale_base": "Run 48740534692's team job SUCCEEDED and persisted the latest valid producer commit 1f44f3b4; its independent audit failed at 'Independent audit' after ~2750s (the 2700s work quantum), so no gate was written. The later recovery runs 48751979840, 48753102361, 48760481212 failed at 'Run lane cycle' AND their 'Persist team snapshot' steps failed, so no newer snapshot survived. Run 48761346351 was then dispatched on the stale lab base 01c87d65 and failed at 'Run lane cycle'; its persist step succeeded but pushed that unchanged base. The precise wrapper exit code is NOT publicly retrievable (job logs require repo admin, HTTP 403) and is recorded as UNRESOLVED with candidate classes, never asserted.",
+    "H4_requirement4_both_halves": "For the product gate the deliverable used: (i) the gate file at the accepted mount is gate=PASS, safe_to_integrate=true, required_fixes=[]; (ii) the accept commit 7be4480ed3ca623b77ea082404ca3b5b7ac5ee83 ('accept product cycle 40284658455') is reachable in origin/lab/product and is an ancestor of the mounted product head de704d48d7235736b17e4d50f6e6617c3c0459c8.",
+    "H5_state_update_is_additive_and_valid": "After the additive state update both state/evaluation.json files keep direction_version 68 and accepted_run_id 40258497460, set cycle_status COMPLETE / audit_status PENDING_INDEPENDENT_AUDIT / github_run and proposed_run_id 48762094405, make their github_run fields equal (repairing the root/lane parity the interrupted producer left broken), remove no prior key, add only evidence refs that resolve, and the state-integrity gate returns ALL_CHECKS_PASS."
+  },
+  "baseline": {
+    "committed_measurement": "results/evaluation/fast_mvp_multilingual_counter_union_benchmark/48740534692.json",
+    "committed_measurement_sha256": "c3fb4c95345f0615e1a1feb2e01d2585b19796228515addd9a50117cc892ad09",
+    "committed_measurement_verdict": "PRODUCT_FALSIFIED_MULTILINGUAL_UNION_BURIES_COUNTER_AUTHORITY",
+    "deliverable_run": 48740534692,
+    "deliverable_commit": "1f44f3b4c5a4fc3cf29959cb1020687b87baf9ad",
+    "resume_snapshot_commit": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+    "resumed_run": 48761346351,
+    "prior_accepted_run": 40258497460,
+    "product_mount_head": "de704d48d7235736b17e4d50f6e6617c3c0459c8"
+  },
+  "product_decision_unlocked": "Whether the latest valid producer snapshot is audit-ready as-is (its committed deliverable reproduces and its gates pass) or needs an in-lane repair, and whether the resume can cite requirement-4 both halves for the product gate the deliverable used. Either outcome is publishable and moves no frozen bar.",
+  "success_rules": {
+    "H1": "rc==1, verdict PRODUCT_FALSIFIED_..., normalized records identical, pins all match, controls all hold",
+    "H2": "contract tests 7/7 and SHIM_PASS; state-integrity ALL_CHECKS_PASS; nested refs 0 unresolved; write scope SCOPE_CLEAN",
+    "H3": "diagnosis checks all True with the named step conclusions",
+    "H4": "gate fields match and accept commit reachable + ancestral",
+    "H5": "both state files additive, direction 68, accepted_run_id 40258497460, parity repaired, gate ALL_CHECKS_PASS"
+  },
+  "no_new_thresholds": true,
+  "no_frozen_edit": true,
+  "no_174k_benchmark_rerun": true,
+  "claim_ceiling": "Pre-registration only. This file claims no outcome. The operational resume verifies an already-committed cycle; it is not a new product measurement and issues no serve verdict."
+}
