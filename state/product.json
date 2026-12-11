@@ -189,7 +189,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 48791442480 (this cycle). WHAT THIS CYCLE DID: added a point-hover evidence preview to the clickable query map. Hovering a point now shows id, court/language/date, retrieval rank, cluster id/label, counter status (evidenced/unevidenced/cited), adversarial discovery channels, heuristic counter surface, reference-only state, and the verbatim counter evidence (or snippet) in a pointer-events:none card. product/static/query.html adds #tooltip, pointAt(), tooltipHtml(), showTooltipAt(), hideTooltip(), cv mousemove/mouseleave wiring, and hideTooltip() at the start of draw() so a redraw never leaves a stale card; product/dom_shim.js gains generic dispatchEvent(type,event) so the shipped hover wiring is driven offline (click() unchanged). DISPLAY ONLY: geometry, ranks, cluster ids and the bundle are never mutated. Proof: product/point_hover_probe.js boots the unmodified page via dom_shim and dispatches real mousemove/mouseleave; on results/product/CYCLE_fixture_bundle.json it shows the counter row bge_BGE_121_III_260 with rang 3/C6/candidate-limiting/\u00c9l\u00e9ment contraire, the plain row bge_BGE_123_III_124 with rang 1/C7/cit\u00e9e/snippet, hides on empty space, mouseleave and new bundle, geometry_identical=true and all 9 invariants true. Artifact results/product/point_hover/CYCLE_48791442480.json; tests product/tests/test_point_hover_tooltip.py (9, incl. a discrimination control that removes the hit test and is detected); offline slice --verify PASS with page contract 77 assertions; 94-test map/render batch and 78-test server/state batch pass. NEXT CANDIDATE DELTAS (not claims): consume Evaluation's conditional full-family re-measure when it lands; a keyboard path to the same detail/tooltip affordances. The landed P0 rejection/incumbent leg is not re-diagnosed. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; both frozen bars unmet; owner_decision_required=false; zero external spend.",
+  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 48875081003 (this cycle). WHAT THIS CYCLE DID: made the clickable query map operable by keyboard without a mouse. The #cv canvas is now focusable (tabindex=0, role=application, aria-label/aria-describedby, visible :focus-visible outline); ArrowLeft/Right/Up/Down walk the drawn points in map order, Home/End jump to first/last, Enter opens the same decision detail panel a click opens, Escape closes it and drops the cursor, and every move is announced in the #kbdStatus aria-live region. The focused point shows the same evidence tooltip as hover, anchored at the point, and is drawn with a two-tone focus ring at its own radius (r+6.5) so it never underpaints a contract ring or impersonates a qualification mark. A filter change drops a stale cursor. DISPLAY ONLY: bundle, geometry, ranks and cluster ids are never mutated (probe asserts byte-identity). Proof: product/keyboard_map_probe.js boots the unmodified page via dom_shim and dispatches real keydown events; artifact results/product/keyboard_nav/CYCLE_48875081003.json with 13/13 invariants true (the ring is asserted as PAINTED through canvas_probe recording context); tests product/tests/test_keyboard_map_navigation.py (11, incl. a discrimination control that removes the keydown listener and is detected, and a markup reachability test); page contract PASS 84 assertions (up from 77); 114-test map/render/offline batch passes. NEXT CANDIDATE DELTAS (not claims): consume Evaluation full-family re-measure when it lands; extend the same keyboard affordance to the conventional list view. The landed P0 rejection/incumbent leg is not re-diagnosed. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; both frozen bars unmet; owner_decision_required=false; zero external spend.",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -459,7 +459,8 @@
     "cycle_test_contract": true,
     "out_of_tree_replay": true,
     "fixture_anchor_exposure_instrument": true,
-    "fixture_mode_anchor_labels_gate": "closed=false (measured exposure != 0)"
+    "fixture_mode_anchor_labels_gate": "closed=false (measured exposure != 0)",
+    "keyboard_map_navigation": true
   },
   "cycle_40154120551_operational_resume": {
     "kind": "OPERATIONAL RESUME of run 40152073380 (persisted producer snapshot a1de800)",
@@ -1075,7 +1076,7 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": 48791442480,
+  "current_cycle_run_id": 48875081003,
   "last_repair_round": 0,
   "last_updated": "2026-12-11T00:00:00Z",
   "cycle_47617844948_cluster_label_legibility": {
@@ -2181,6 +2182,60 @@
       "product/offline_slice.py --verify (question -> bundle -> sourced answer -> counter-authority -> clickable map; page contract PASS 77 assertions)",
       "test_relation_selection_47963798138.py + test_query_map_mvp.py + test_progressive_query.py + test_relation_direction_render.py + test_relations_and_labels.py + test_canvas_ring_strokes.py + test_offline_slice.py + test_renderer_unclustered_context.py (94 passed)",
       "test_server_query_api.py + test_server_slice.py + test_no_test_writes_into_tracked_results.py + test_state_contract.py + test_test_accounting_is_anchored.py (78 passed)"
+    ],
+    "posture": {
+      "continue_recommended": true,
+      "human_gate_ready": false,
+      "machine_gate_ready": false,
+      "packet_admitted": false,
+      "ready_for_owner_session": false,
+      "owner_decision_required": false,
+      "frozen_bars_met": false,
+      "external_spend": "zero"
+    },
+    "claim_ceiling": "Display-state only. No retrieval, legal-usefulness, frozen-bar, serve-verdict or human-gate claim. The v68 P0 rejection/incumbent leg is not re-diagnosed and the full-family regeneration is not re-run.",
+    "date": "2026-12-11T00:00:00Z"
+  },
+  "cycle_48875081003_keyboard_nav": {
+    "run_id": 48875081003,
+    "direction_version": 68,
+    "mode": "FAST-MVP producer cycle; deterministic model-free map-interaction delta",
+    "status": "COMPLETE",
+    "adjudication": "UNADJUDICATED pending independent audit (no /audit ref and no accept commit exist for this run)",
+    "deliverable": "The clickable query map is now operable by keyboard: #cv is focusable (tabindex=0, role=application, aria-label/aria-describedby, visible :focus-visible outline); ArrowLeft/Right/Up/Down walk the DRAWN points in map order, Home/End jump to the first/last point, Enter opens the same decision detail panel a click opens, Escape closes it and drops the cursor, and blur clears the cursor. The focused point shows the SAME evidence tooltip as hover (anchored at the point) and is drawn with a two-tone focus ring at its own radius r+6.5; every move is announced through the #kbdStatus aria-live region; a filter change drops a stale cursor. product/static/query.html only; no bundle, geometry, rank or cluster mutation.",
+    "why_it_is_not_cosmetic": "MVP sections 7 and 9 make the map the research interface, but a canvas is unreachable by keyboard and invisible to a screen reader unless the page exposes it. Before this cycle a jurist without a mouse could not preview, open or close a decision on the map at all. The keyboard path reuses the existing tooltip/detail/filter wiring, so it adds no second interaction model.",
+    "probe": "product/keyboard_map_probe.js -> results/product/keyboard_nav/CYCLE_48875081003.json",
+    "probe_measurement": {
+      "bundle": "results/product/CYCLE_fixture_bundle.json",
+      "n_points": 105,
+      "first_focused": "bge_BGE_123_III_124",
+      "announcement": "1 / 105 \u00b7 bge_BGE_123_III_124 \u00b7 rang 1",
+      "focus_ring_radius": 13.5,
+      "focus_ring_strokes": {
+        "dark": 1,
+        "background": 1
+      },
+      "geometry_identical": true,
+      "invariants": {
+        "no_cursor_before_keys": true,
+        "arrow_right_focuses_first": true,
+        "arrow_right_advances": true,
+        "arrow_left_returns": true,
+        "end_focuses_last": true,
+        "home_focuses_first": true,
+        "tooltip_follows_keyboard": true,
+        "move_is_announced": true,
+        "focus_ring_painted": true,
+        "enter_opens_detail": true,
+        "escape_closes": true,
+        "filter_change_drops_stale_cursor": true,
+        "geometry_identical": true
+      }
+    },
+    "tests": [
+      "product/tests/test_keyboard_map_navigation.py (11 passed, incl. a discrimination control that removes the keydown listener and is detected, and a markup reachability test for tabindex/role/aria-label/aria-live)",
+      "product/verify_query_page.js page contract PASS 84 assertions on results/product/CYCLE_fixture_bundle.json (was 77; +7 keyboard behavioural assertions)",
+      "test_canvas_ring_strokes + test_cluster_focus + test_cluster_label_legibility + test_point_hover_tooltip + test_offline_slice + test_query_map_mvp + test_relation_channel + test_relation_direction_render + test_relation_selection_47963798138 + test_relations_and_labels + test_renderer_unclustered_context + test_keyboard_map_navigation (114 passed)"
     ],
     "posture": {
       "continue_recommended": true,

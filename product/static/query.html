@@ -50,6 +50,13 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
    intercept the click that opens the decision panel. */
 #tooltip{position:absolute;z-index:6;display:none;max-width:330px;pointer-events:none;background:rgba(255,255,255,.98);border:1px solid #d9dde5;border-radius:8px;padding:8px 10px;font-size:11.5px;line-height:1.45;box-shadow:0 6px 24px rgba(20,25,35,.18)}
 #tooltip .tt-ev{margin-top:4px}
+/* Keyboard path (FAST-MVP map accessibility).  The canvas is the map's
+   interaction surface, so it must be focusable and carry a visible focus
+   indicator; the focused POINT is drawn by draw() and announced through the
+   live region below.  .sr-only keeps the instructions/announcements available
+   to assistive technology without adding visual chrome. */
+canvas:focus-visible{outline:2px solid #17191f;outline-offset:-3px}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* owner-gate answer card (product-owned): four Master Prompt questions, no
    invented answers — an untouched question simply stays out of the export */
 .gate-q{display:grid;gap:4px;margin:9px 0}
@@ -163,7 +170,9 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
     <button id="fit">Ajuster</button>
   </div>
   <div id="mapWrap">
-    <canvas id="cv"></canvas><div id="tooltip"></div><div id="detail"></div>
+    <canvas id="cv" tabindex="0" role="application" aria-label="Carte interactive des décisions. Flèches : parcourir les points. Entrée : ouvrir la décision. Échap : fermer." aria-describedby="kbdHelp legend"></canvas><div id="tooltip"></div><div id="detail"></div>
+    <div id="kbdHelp" class="sr-only">Utilisez les flèches gauche/droite ou haut/bas pour parcourir les décisions de la carte, Début/Fin pour aller au premier ou au dernier point, Entrée pour ouvrir la décision, Échap pour fermer.</div>
+    <div id="kbdStatus" class="sr-only" aria-live="polite"></div>
     <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic · survolez un point pour l’aperçu de la preuve</div>
     <!-- Relation-channel disclosure. MVP §7 asks for "citation/relation edges
          available on selection". When the channel is genuinely empty the jurist
@@ -208,6 +217,11 @@ const FOCUS_DIM_ALPHA=0.12;
 let SELECTED_ID=null;
 const REL_EDGE="#3b5bdb";   /* selected relation edge (non-contract colour) */
 const SELECT_RING="#111318";/* selected point ring */
+/* Keyboard focus ring.  Painted at its OWN radius (r+6.5) so it can never be
+   concentric with a contract ring (r, r+2.6, r+4.2) or the selection ring (9),
+   and drawn with a white under-stroke so it stays visible on every fill colour.
+   It is a focus indicator, never a qualification mark. */
+const KEY_RING="#17191f",KEY_RING_BG="#ffffff";
 
 /* Retrieval rank on every counter/discovery card.  The whole product thesis is
    that contrary and minority authority sits BELOW the ranked list's fold; if the
@@ -389,10 +403,64 @@ function showTooltipAt(p,mx,my){
 cv.addEventListener("mousemove",e=>{
   const r=cv.getBoundingClientRect();
   const p=pointAt(e.clientX-r.left,e.clientY-r.top);
-  if(!p){hideTooltip();return}
+  if(!p){hideTooltip();const kp=keyPoint();if(kp)showTooltipAt(kp,kp._px,kp._py);return}
   showTooltipAt(p,e.clientX-r.left,e.clientY-r.top);
 });
-cv.addEventListener("mouseleave",hideTooltip);
+cv.addEventListener("mouseleave",()=>{
+  hideTooltip();
+  const kp=keyPoint();if(kp)showTooltipAt(kp,kp._px,kp._py);
+});
+
+/* Keyboard path (FAST-MVP map accessibility).  The jurist can Tab to the map,
+   walk the DRAWN points in map order with the arrow keys / Home / End, preview
+   the same evidence card the mouse shows, open the decision with Enter and
+   close it with Escape.  KEY_ID is a DISPLAY cursor only: it never changes the
+   bundle, the geometry, a rank or a cluster id, and draw() drops it when a
+   filter removes its point.  Every move is announced in #kbdStatus (aria-live)
+   so the interaction is usable without seeing the canvas. */
+let KEY_ID=null;
+function keyPoint(){
+  if(!KEY_ID)return null;
+  return PTS.find(p=>p.decision_id===KEY_ID)||null;
+}
+function keyAnnounce(p){
+  const el=document.getElementById("kbdStatus");if(!el)return;
+  const marks=[];
+  if(counterEvidenced(p))marks.push("contre-autorité étayée");
+  else if(isCounter(p))marks.push("contre-autorité non étayée");
+  if(isAdversarial(p))marks.push("trouvée par la passe contradictoire");
+  el.textContent=(PTS.indexOf(p)+1)+" / "+PTS.length+" · "+p.decision_id
+    +(p.rank!=null?" · rang "+p.rank:"")
+    +(marks.length?" · "+marks.join(" · "):"");
+}
+function keyTo(i){
+  if(!PTS.length)return;
+  i=Math.max(0,Math.min(PTS.length-1,i));
+  KEY_ID=PTS[i].decision_id;keyAnnounce(PTS[i]);draw();
+}
+function keyMove(delta){
+  if(!PTS.length)return;
+  let i=PTS.findIndex(p=>p.decision_id===KEY_ID);
+  if(i<0)i=delta>0?-1:0;
+  keyTo((i+delta+PTS.length)%PTS.length);
+}
+cv.addEventListener("keydown",e=>{
+  const k=e.key;
+  if(k==="ArrowRight"||k==="ArrowDown"){e.preventDefault();keyMove(1)}
+  else if(k==="ArrowLeft"||k==="ArrowUp"){e.preventDefault();keyMove(-1)}
+  else if(k==="Home"){e.preventDefault();keyTo(0)}
+  else if(k==="End"){e.preventDefault();keyTo(PTS.length-1)}
+  else if(k==="Enter"||k===" "||k==="Spacebar"){
+    if(KEY_ID){e.preventDefault();showDetail(KEY_ID)}
+  }
+  else if(k==="Escape"){
+    e.preventDefault();KEY_ID=null;hideTooltip();
+    if(SELECTED_ID)clearSelection();else draw();
+  }
+});
+/* Leaving the map drops the keyboard cursor; a stale ring on an unfocused
+   canvas would claim a focus that is no longer there. */
+cv.addEventListener("blur",()=>{KEY_ID=null;hideTooltip();draw()});
 
 function draw(){
   /* Any redraw can change which points (and therefore which evidence) are on the
@@ -400,6 +468,9 @@ function draw(){
   hideTooltip();
   ctx.clearRect(0,0,cv.width,cv.height);
   PTS=filtered().map(d=>{const s=screenPos(d);return{...d,_px:s.x,_py:s.y}});
+  /* A filter change can remove the keyboard-focused point; never leave a
+     cursor/announcement naming a decision that is no longer drawn. */
+  if(KEY_ID&&!PTS.some(p=>p.decision_id===KEY_ID))KEY_ID=null;
   /* Relation edges paint UNDER the points so a point is never hidden by its
      own edge.  Only while a decision is selected; a plain map is unchanged. */
   if(SELECTED_ID){
@@ -446,6 +517,16 @@ function draw(){
     if(surfaceOnly(p)){ctx.lineWidth=1.4;
       ctx.beginPath();ctx.arc(s.x,s.y,r+4.2,0,Math.PI*2);
       ctx.strokeStyle=SURFACE_RING;ctx.stroke()}
+    /* Keyboard focus indicator: a two-tone ring at its OWN radius (r+6.5), so
+       it neither underpaints a contract ring nor impersonates a qualification
+       mark.  Painted for the focused point only. */
+    if(p.decision_id===KEY_ID){
+      ctx.globalAlpha=1;
+      ctx.beginPath();ctx.arc(s.x,s.y,r+6.5,0,Math.PI*2);
+      ctx.strokeStyle=KEY_RING_BG;ctx.lineWidth=4;ctx.stroke();
+      ctx.beginPath();ctx.arc(s.x,s.y,r+6.5,0,Math.PI*2);
+      ctx.strokeStyle=KEY_RING;ctx.lineWidth=1.8;ctx.stroke();
+    }
     ctx.globalAlpha=1;
   }
   /* Selected point ring, painted last so it is always visible.  The radius is
@@ -456,6 +537,10 @@ function draw(){
       ctx.strokeStyle=SELECT_RING;ctx.lineWidth=2.4;ctx.globalAlpha=1;ctx.stroke()}
     ctx.globalAlpha=1;
   }
+  /* The keyboard cursor uses the SAME evidence card as hover, anchored at the
+     focused point; a redraw must restore it (hideTooltip ran at entry). */
+  const kp=keyPoint();
+  if(kp)showTooltipAt(kp,kp._px,kp._py);
 }
 cv.onclick=e=>{
   const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
@@ -465,7 +550,7 @@ cv.onclick=e=>{
 };
 
 function renderBundle(b){
-  BUNDLE=b;FOCUS_CLUSTER=null;PRE_FOCUS_STATUS=null;SELECTED_ID=null;
+  BUNDLE=b;FOCUS_CLUSTER=null;PRE_FOCUS_STATUS=null;SELECTED_ID=null;KEY_ID=null;
   renderAnswer();renderCounters();renderAdversarial();renderClusters();renderContentCoverage();renderRelationChannel();draw();
   /* accepted harness contract: the conventional list must follow every bundle
      replacement, otherwise it would show the previous query's results */

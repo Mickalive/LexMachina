@@ -133,16 +133,16 @@ if (!deepLinkRun) {
 toggle.click();
 
 setTimeout(async () => {
-  const html = listEl.innerHTML;
-  const rows = (html.match(/class="lex-row"/g) || []).length;
+  const listHtml = listEl.innerHTML;
+  const rows = (listHtml.match(/class="lex-row"/g) || []).length;
   const controller = page.evaluate("__LEX_GATE_SWITCH__.controller");
   const statusAfter = statusEl.innerHTML;
 
   check(controller.viewMode === "list", "controller reports the list view");
   check(rows === bundle.decisions.length,
         "baseline renders one row per decision (" + rows + "/" + bundle.decisions.length + ")");
-  check(html.indexOf("cluster") === -1, "baseline shows no cluster information");
-  check(html.indexOf('class="lex-source"') !== -1, "baseline links every row to its source");
+  check(listHtml.indexOf("cluster") === -1, "baseline shows no cluster information");
+  check(listHtml.indexOf('class="lex-source"') !== -1, "baseline links every row to its source");
   check(listEl.hidden === false, "list is shown after the toggle");
   check(mapEl.hidden === true, "map is hidden after the toggle");
   if (!deepLinkRun) {
@@ -212,6 +212,48 @@ setTimeout(async () => {
   } else {
     check(true, "bundle carries no reference-only row (nothing to exercise)");
   }
+
+  /* 6c. Keyboard path (FAST-MVP map accessibility).  The map is a canvas, so
+   *     keyboard reachability is a page contract, not an optional extra: the
+   *     canvas must be focusable, arrows must walk the DRAWN points, Enter must
+   *     open the same panel a click opens, Escape must close it, and each move
+   *     must be announced in the live region.  Asserted behaviourally against
+   *     the shipped keydown wiring, not by hook-string presence. */
+  const cvEl = documentShim.getElementById("cv");
+  const cvTag = /<canvas id="cv"[^>]*>/.exec(html);
+  check(!!cvEl && !!cvTag && /\btabindex="0"/.test(cvTag[0]),
+        "the map canvas is keyboard focusable");
+  check(!!cvEl && !!cvTag && /\brole="application"/.test(cvTag[0]),
+        "the map canvas exposes an application role");
+  const kbdFirst = page.evaluate(
+    "(function(){ KEY_ID=null; hideTooltip(); draw();" +
+    "  const ids=PTS.map(p=>p.decision_id);" +
+    "  cv.dispatchEvent('keydown',{key:'ArrowRight'});" +
+    "  return { id: KEY_ID, expected: ids[0], n: ids.length," +
+    "           tooltip: document.getElementById('tooltip').style.display," +
+    "           status: document.getElementById('kbdStatus').textContent }; })()");
+  check(kbdFirst.id === kbdFirst.expected,
+        "ArrowRight focuses the first drawn point (" + kbdFirst.id + ")");
+  check(kbdFirst.tooltip === "block",
+        "the focused point previews its evidence card");
+  check(typeof kbdFirst.status === "string" &&
+        kbdFirst.status.indexOf(kbdFirst.id) !== -1 &&
+        kbdFirst.status.indexOf("1 / " + kbdFirst.n) !== -1,
+        "the focused point is announced in the live region");
+  const kbdEnter = page.evaluate(
+    "(function(){ cv.dispatchEvent('keydown',{key:'Enter'});" +
+    "  return { id: KEY_ID, selected: SELECTED_ID," +
+    "           detail: document.getElementById('detail').innerHTML }; })()");
+  check(kbdEnter.selected === kbdEnter.id &&
+        kbdEnter.detail.indexOf(esc(kbdEnter.id)) !== -1,
+        "Enter opens the focused decision in the detail panel (" + kbdEnter.id + ")");
+  const kbdEscape = page.evaluate(
+    "(function(){ cv.dispatchEvent('keydown',{key:'Escape'});" +
+    "  return { id: KEY_ID, selected: SELECTED_ID," +
+    "           tooltip: document.getElementById('tooltip').style.display }; })()");
+  check(kbdEscape.id === null && kbdEscape.selected === null &&
+        kbdEscape.tooltip === "none",
+        "Escape closes the panel and drops the keyboard cursor");
 
   /* 7. Deep links.  The gate packet hands the owner one link per question
    *    (?q=&n= runs it, ?run_id= opens the bundle that was verified at run time).
