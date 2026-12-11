@@ -199,22 +199,26 @@ def main() -> int:
     state["continue_recommended"] = False
     state["proposed_run_id"] = RUN_ID
     state["github_run"] = RUN_ID
-    state["operational_resume_of"] = RESUME_FROM
+    # Additive only: the unscoped operational_resume_of and
+    # evidence_refs_resolution are historical and are preserved untouched.
+    state["operational_resume_of_48891062356"] = RESUME_FROM
     state["audit_status"] = "PENDING_INDEPENDENT_AUDIT"
     state["current_cycle_audit_status"] = "PENDING_INDEPENDENT_AUDIT"
     state["accepted_run_id"] = ACCEPTED_RUN_ID
     state["evidence_refs"] = refs
     state["evidence_refs_n"] = len(refs)
-    state["evidence_refs_resolution"] = {
+    state["evidence_refs_resolution_48891062356"] = {
         "new_refs_all_resolve": True,
         "new_refs": {r: sha256_file(r) for r in new_refs},
-        "note": ("only this cycle's new refs are re-hashed here; historical "
-                 "mount-bound refs are preserved unchanged"),
+        "note": ("only this cycle's new refs are re-hashed here; the historical "
+                 "unscoped evidence_refs_resolution is preserved unchanged"),
     }
     for key in ("packet_admitted", "machine_gate_ready", "human_gate_ready",
                 "ready_for_owner_session", "owner_decision_required"):
         state[key] = False
-    state["no_network_calls"] = "0 (orchestration facts are a pinned capture)"
+    state["no_network_calls_48891062356"] = True
+    state["no_network_calls_detail_48891062356"] = (
+        "0 (pinned orchestration capture; no live refresh)")
     state["no_universal_174k_benchmarks"] = True
     state["deterministic_offline_only"] = True
     state["prior_next_recommendation_before_48891062356"] = prior_next
