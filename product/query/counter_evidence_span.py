@@ -518,11 +518,18 @@ def select_span(
 #   the same frozen D1-D4 content filter;
 # * it only touches rows that carry a ``counter_surface_signal.heuristic_status``
 #   AND no ``counter_evidence_span`` record (i.e. rows stage 1 never saw);
-# * a row is written ONLY when the frozen gate confirms a byte-exact verbatim
-#   span that also passes the content predicates.  Every other row keeps
-#   ``counter_status`` / ``counter_evidence_verified`` exactly as it was, and
-#   the abstention is published in provenance with its reason code instead of
-#   being silently converted into a label;
+# * a scored label is written ONLY when the frozen gate confirms a byte-exact
+#   verbatim span that also passes the content predicates.  Every other row
+#   keeps ``counter_status`` exactly as it was, and the abstention is published
+#   in provenance with its reason code instead of being silently converted
+#   into a label.  The ONE exception mirrors stage 1's v68 rejection/incumbent
+#   leg: a row still claiming ``counter_evidence_verified=True`` whose
+#   incumbent evidence fails the frozen D1-D4 predicates is downgraded to an
+#   explicitly-unevidenced row (evidence string kept for audit) rather than
+#   left verified — on the abstention path and in a final whole-bundle sweep,
+#   so stage 2 alone (e.g. ``adversarial_retrieval=False``) cannot ship a
+#   verified defective incumbent.  A content-sound incumbent is never
+#   downgraded by this leg;
 # * geometry, ranks, clusters and relations are never touched.
 #
 # It never edits, re-tunes or re-derives the frozen gate, the rubric, a
@@ -683,9 +690,16 @@ def apply_surface_span_confirmation(
         return out
     profile = resolve_anchor_profile(rules, qid=qid, query=query)
     if profile is None:
-        # The frozen gate cannot decide without a profile, so no row may be
-        # written.  The OBSERVED population is still published: a reader must be
-        # able to see that the signals existed and were not silently dropped.
+        # The frozen gate cannot decide without a profile, so no scored row
+        # may be written.  The OBSERVED population is still published: a reader
+        # must be able to see that the signals existed and were not silently
+        # dropped.  The v68 rejection/incumbent leg still runs (mirroring
+        # stage 1's content-only no-profile leg): the frozen D1-D4 content
+        # predicates need no gate, so a verified defective incumbent is
+        # downgraded to explicitly-unevidenced instead of left verified when
+        # stage 1 did not run or did not own the row.  No stage-2 span record
+        # is written by the sweep.
+        downgrades = _content_rejection_sweep(out)
         out.setdefault("provenance", {})["counter_evidence_span_surface"] = {
             **prov,
             "applied": False,
@@ -693,6 +707,12 @@ def apply_surface_span_confirmation(
             "frozen_rules_sha256": digest,
             "n_selected": 0,
             "n_abstained": 0,
+            "content_filter_applied": True,
+            "content_filter_leg": "content_only_no_anchor_profile",
+            "n_downgraded": len(downgrades),
+            "n_incumbent_downgraded": len(downgrades),
+            "downgraded_ids": [d["decision_id"] for d in downgrades],
+            "downgrades": downgrades,
         }
         return out
 
@@ -709,6 +729,7 @@ def apply_surface_span_confirmation(
     selected_ids: list[str] = [str(d.get("decision_id") or "") for d in prior]
     abstained: list[dict[str, Any]] = []
     reasons: dict[str, int] = {}
+    downgrades: list[dict[str, Any]] = []
     for d in pending:
         status = _surface_status(d)
         if status is None:  # defensive: _surface_candidates already filtered
@@ -740,10 +761,41 @@ def apply_surface_span_confirmation(
                 "decision_id": did,
                 "reason_code": sel.reason_code,
                 "proposal_status": status,
-                # The row keeps its pre-stage values: no label, no verified flag.
+                # The row keeps its pre-stage status: no label is written.
+                # (Its verified flag is only ever cleared by the v68
+                # rejection/incumbent leg below, never set here.)
                 "counter_status_unchanged": d.get("counter_status"),
                 "counter_evidence_verified_unchanged": d.get("counter_evidence_verified"),
             })
+            # REJECTION/INCUMBENT LEG (direction v68 P0), mirroring stage 1's
+            # seam-abstention handling scoped to the frozen predicates: a row
+            # whose incumbent evidence FAILS D1-D4 must not remain
+            # counter_evidence_verified=True just because this stage abstained
+            # (e.g. when stage 1 never ran or never owned the row).  A
+            # content-sound incumbent is NOT downgraded by this leg.
+            if d.get("counter_evidence_verified") is True:
+                incumbent_ev = str(d.get("counter_evidence") or "")
+                incumbent_defects = frozen_content_defects(incumbent_ev, d)
+                if incumbent_defects:
+                    d["counter_evidence_verified"] = False
+                    d["counter_evidence_unevidenced"] = True
+                    d["counter_evidence_unevidenced_reason"] = sel.reason_code
+                    downgrades.append({
+                        "decision_id": did,
+                        "leg": "surface_seam_abstention",
+                        "before": {
+                            "counter_evidence_verified": True,
+                            "counter_status": d.get("counter_status"),
+                            "counter_evidence_head": incumbent_ev[:160],
+                        },
+                        "after": {
+                            "counter_evidence_verified": False,
+                            "counter_status": d.get("counter_status"),
+                            "counter_evidence_unevidenced_reason": sel.reason_code,
+                        },
+                        "reason_code": sel.reason_code,
+                        "defects": incumbent_defects,
+                    })
             continue
         n_selected += 1
         selected_ids.append(did)
@@ -761,6 +813,15 @@ def apply_surface_span_confirmation(
             d["counter_proposal_channels"] = [
                 *d["counter_proposal_channels"], "counter_surface_signal",
             ]
+
+    # Final incumbent sweep (v68 rejection/incumbent leg): any row this stage
+    # did not iterate (no surface signal, a stage-1 record, ``cited``) that
+    # still claims verified counter evidence failing the frozen D1-D4
+    # predicates is downgraded to explicitly-unevidenced rather than left
+    # verified.  Rows carrying a span record are skipped by the sweep (stage 1
+    # owns them; stage-2 confirmations passed the same filter at selection).
+    sweep = _content_rejection_sweep(out)
+    downgrades.extend(sweep)
 
     out.setdefault("provenance", {})["counter_evidence_span_surface"] = {
         **prov,
@@ -786,6 +847,11 @@ def apply_surface_span_confirmation(
         "abstained": abstained,
         "abstention_reasons": dict(sorted(reasons.items())),
         "content_filter": content_filter_provenance(),
+        # Rejection/incumbent leg audit trail (direction v68 P0).
+        "n_downgraded": len(downgrades),
+        "n_incumbent_downgraded": len(sweep),
+        "downgraded_ids": [d["decision_id"] for d in downgrades],
+        "downgrades": downgrades,
         "stage_1_provenance_block": "provenance.counter_evidence_span (unchanged)",
         "writes_scored_counter_fields_only_on_frozen_gate_confirmation": True,
     }

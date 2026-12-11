@@ -1,0 +1,91 @@
+{
+  "schema": "product-stage2-incumbent-leg/1",
+  "run_id": "48864821867",
+  "direction_version": 68,
+  "lane": "product",
+  "evidence_tier": "REPRODUCED",
+  "question": "Direction v68 ordered work (1): on the shipped emission path, every row whose selected OR incumbent counter evidence fails the frozen D2/D3/D4 predicates is rejected/downgraded rather than left counter_evidence_verified=true.",
+  "consumed_not_rederived": {
+    "routing_leg_landed": "51d306c (cycle 40093776552) removed the fixture-mode gate on apply_verified_span_selection; accepted bundle results/product/offline_slice/20261024T142517Z/rent-default.bundle.json at 8b5b08dd carries provenance.counter_evidence_span.applied=true, abstained_ids=['gr_gerichte_ERZ 2010 25'], abstention_reasons={pivot_absent:1}. Not re-diagnosed.",
+    "stage1_rejection_leg_landed": "e840de1d (cycle 40118487798), first accepted run 40125024681 (accept 22e0d6b3), re-verified at 40247189361; state/product.json v68_delivery.status=LANDED. Not re-derived; its seam-abstention downgrade and final sweep are mirrored, not replaced.",
+    "accepted_evaluation_findings_cited": [
+      "40070818687 PATH_SCOPE_RESIDUAL (routing leg now closed at 8b5b08dd)",
+      "40068038783 per-class D2/D3/D4 verdict (CONFIRMED-REPAIRED on class-eligible rows only)",
+      "40105794124 FAST-MVP falsifier on 8b5b08dd: 4/5 bundles emit one verified defective row (D2 2, D3 2, D4 1 over 4 decisions), 1 sound row bstger_SK.2023.49"
+    ]
+  },
+  "new_finding_stage2_leak": {
+    "statement": "Stage 2 (apply_surface_span_confirmation, counter_evidence_span_surface) runs after stage 1 in product/query/pipeline.py:1453 and is the only span stage when adversarial_retrieval=False (a supported enrich_query_bundle parameter). It had NO rejection/incumbent leg: its abstention path preserved counter_evidence_verified verbatim and it ran no final sweep, so a verified defective incumbent survived the shipped path whenever stage 1 did not own the row.",
+    "reproduction_pre_fix": {
+      "method": "Committed bundle results/product/offline_slice/20261025T204600Z/rent-default.bundle.json; planted verified incumbents; ran only apply_surface_span_confirmation (stage2_applied=true, n_selected=2, n_abstained=8 from shipped provenance).",
+      "candidate_row": {"decision_id": "bge_BGE_119_II_147", "planted_defects": ["D3_markup_residue"], "after_verified": true, "leak": true},
+      "noncandidate_row": {"decision_id": "bger_4A_417_2015", "planted_defects": ["D2_letterhead_zone"], "after_verified": true, "leak": true},
+      "clean_control_row": {"decision_id": "vd_findinfo_HC___2009___267", "after_verified": true}
+    },
+    "fix": {
+      "file": "product/query/counter_evidence_span.py",
+      "changes": [
+        "Stage-2 abstention path: verified incumbent failing frozen D1-D4 predicates is downgraded (verified=false, unevidenced=true, unevidenced_reason=gate reason_code, leg=surface_seam_abstention, before/after+defects published); content-sound incumbents untouched.",
+        "Final whole-bundle _content_rejection_sweep at the end of the applied stage-2 path (leg=incumbent_sweep); span-record rows skipped (stage-1 owned / stage-2 confirmed-clean).",
+        "No-frozen-anchor-profile early return: content-only sweep runs and is published (content_filter_leg=content_only_no_anchor_profile, applied=false, n_selected=0, no stage-2 span record written), mirroring stage 1's no-profile leg.",
+        "Kill-switch (LEXMACHINA_COUNTER_SPAN_SURFACE=off) and mode!=select remain inert by the accepted stage-2 contract; provenance gains n_downgraded/n_incumbent_downgraded/downgraded_ids/downgrades on the applied and no-profile paths."
+      ],
+      "frozen_gate_touched": false,
+      "reproduction_post_fix_stage2_only_on_planted_bundle": {
+        "candidate_row_after_verified": false,
+        "candidate_unevidenced_reason": "pivot_absent",
+        "noncandidate_row_after_verified": false,
+        "noncandidate_unevidenced_reason": "d2_letterhead_zone",
+        "clean_control_after_verified": true,
+        "stage2_n_downgraded": 2,
+        "stage2_n_incumbent_downgraded": 1
+      }
+    }
+  },
+  "fresh_family_regeneration_current_head": {
+    "generator": "python3 product/offline_slice.py --slug <slug> --out results/product/offline_slice/CYCLE_48864821867 --verify",
+    "page_contract": {"rent-default": "PASS 77 assertions", "petty-theft-dismissal": "PASS 77 assertions", "corporate-criminal-liability": "PASS 76 assertions", "business-judgment-rule": "PASS 78 assertions"},
+    "geometry_preserved_by_enrich_all": true,
+    "bundles": {
+      "rent-default": {"n_verified": 3, "n_verified_defective": 0, "defect_histogram": {"D1_empty_evidence": 0, "D2_letterhead_zone": 0, "D3_markup_residue": 0, "D4_language_marker_mismatch": 0}, "stage1_n_downgraded": 1, "stage2_n_selected": 3, "stage2_n_abstained": 9, "stage2_n_downgraded": 0, "verified_ids": ["bger_4A_556_2024", "vd_findinfo_HC___2009___267", "vd_findinfo_HC___2013___801"]},
+      "petty-theft-dismissal": {"n_verified": 0, "n_verified_defective": 0, "defect_histogram": {"D1_empty_evidence": 0, "D2_letterhead_zone": 0, "D3_markup_residue": 0, "D4_language_marker_mismatch": 0}, "stage1_applied": false, "stage1_n_downgraded": 1, "stage2_applied": false, "verified_ids": []},
+      "corporate-criminal-liability": {"n_verified": 6, "n_verified_defective": 0, "defect_histogram": {"D1_empty_evidence": 0, "D2_letterhead_zone": 0, "D3_markup_residue": 0, "D4_language_marker_mismatch": 0}, "stage1_n_downgraded": 0, "stage2_n_selected": 5, "stage2_n_abstained": 2, "stage2_n_downgraded": 0, "verified_ids": ["bstger_SK.2023.49", "bge_BGE_142_IV_333", "bge_BGE_146_IV_68", "bger_6B_750_2020", "bger_6B_7_2014", "bger_6B_31_2019"]},
+      "business-judgment-rule": {"n_verified": 0, "n_verified_defective": 0, "defect_histogram": {"D1_empty_evidence": 0, "D2_letterhead_zone": 0, "D3_markup_residue": 0, "D4_language_marker_mismatch": 0}, "stage1_n_downgraded": 1, "stage2_n_selected": 0, "stage2_n_abstained": 23, "stage2_n_downgraded": 0, "verified_ids": []}
+    },
+    "sound_row_bstger_SK2023_49_still_verified_in_fresh_corporate_bundle": true,
+    "note": "Stage-2 downgrades are 0 on the natural freshly generated bundles: no natural verified-defective stage-2 row existed there (stage 1 already swept its population). The fix closes the stage2-only / stage1-not-owning configuration proven by the planted reproduction; guarded-arm yield on packet-of-record v3 is unchanged (see full probe)."
+  },
+  "full_family_probe": {
+    "artifact": "results/product/counter_content_family/CYCLE_48864821867.json",
+    "command": "python3 product/content_family_probe.py --run-id 48864821867 --direction-version 68",
+    "fixed_path_family": {"n_bundles": 55, "n_decisions": 5500, "n_verified": 70, "n_verified_defective": 0, "defect_histogram": {"D1_empty_evidence": 0, "D2_letterhead_zone": 0, "D3_markup_residue": 0, "D4_language_marker_mismatch": 0}},
+    "historical_population_preserved": {"n_bundles_total_committed": 153, "defect_histogram": {"D2_letterhead_zone": 44, "D3_markup_residue": 31, "D4_language_marker_mismatch": 7}},
+    "ordered_work_2_full_success_rule_met": true,
+    "false_reject_count": 0,
+    "packet_v3": {"bytes_unchanged": true, "baseline_reproduced": true, "unguarded_reproduced": true, "guarded_reproduced": true, "guarded_yield_not_decreased": true, "guarded_emitted_content_clean": true}
+  },
+  "tests": {
+    "new_file": "product/tests/test_counter_stage2_incumbent_v68.py (8 tests)",
+    "batches_run_this_cycle": [
+      "test_counter_stage2_incumbent_v68 + test_counter_surface_confirmation + test_counter_content_rejection_v68: 35 passed",
+      "test_counter_evidence_span + test_counter_surface + test_counter_emission_repair + test_counter_precision + test_offline_slice + test_server_slice: 81 passed",
+      "test_server_query_api + test_progressive_query: 28 passed"
+    ],
+    "total_passed_across_batches": 144,
+    "environment": "Python 3.14.4, numpy 2.5.4 / scipy 1.18.1 / scikit-learn 1.9.1 / pytest 9.1.1 via product/bootstrap_query_env.sh (fresh runner had none installed)"
+  },
+  "ordered_work_disposition": {
+    "(1) P0 rejection/incumbent leg": "EXTENDED to stage 2 (abstention downgrade + final sweep + no-profile sweep) on top of the landed stage-1 leg; planted before/after published for the stage-2 configurations; the accepted four + sound row before/after remain published by the full probe (all_four_present=true, all_four_after_unevidenced=true, false_reject_count=0).",
+    "(2) full-family regeneration": "Fresh 4-query family regenerated on current HEAD (page contract PASS x4) + full committed-family probe artifact CYCLE_48864821867.json; D2/D3/D4 histograms 0 on the fixed-path family; packet-of-record v3 side by side, bytes unchanged, guarded yield not decreased.",
+    "(3) consume accepted findings": "Routing leg and stage-1 leg cited as landed, not re-derived (see consumed_not_rederived).",
+    "(4) state-pointer hygiene": "accepted_run_id pointer (CYCLE_40284658455 / 7be4480e) unchanged — it supersedes the v68-propose-time pointer 40100397058/8b5b08dd and is not regressed; direction_version stays 68; next_recommendation rewritten to this cycle. Fixture-mode apply_anchor_labels asymmetry NOT touched this cycle (measured exposure 0 rows in CYCLE_40272586794; closing it remains optional and claim-neutral work outside the P0 budget).",
+    "(5) live latency/precision": "DEFERRED as ordered; no live budget change (stays 8).",
+    "(6) frozen-rules profile coverage gap": "DISCLOSED and TRANSFERRED unchanged: business-judgment-rule -> fr-bail-entretien and petty-theft -> None still need an evaluation-lane profile freeze decision; product re-derives no profile. (Fresh bundles this cycle: petty-theft stage1/stage2 applied=false with content leg downgrading 1; business-judgment-rule resolved a profile, stage2 abstained 23/0.)"
+  },
+  "bounded_residuals": [
+    "Both span stages disabled by operator kill-switches (LEXMACHINA_COUNTER_SPAN_SURFACE=off and stage-1 selection off) leave incumbents untouched by design: those are the accepted comparison/inert configurations, pinned by test_kill_switch_is_inert_and_says_so.",
+    "Stage 2's leg is predicates-only (D1-D4), mirroring stage 1's sweep; stage 1's additional ungrounded-incumbent downgrade on its own abstention path is not mirrored at stage 2 (a content-sound but ungrounded verified incumbent is a verbatim claim issue for the anchor seam, not a D1-D4 content defect)."
+  ],
+  "claim_ceiling": "REPORTED-ONLY measurement plus a deterministic seam fix. No frozen gate/rubric/threshold/bar edited or re-scored; no serve verdict; packet admission stays fail-closed (packet_admitted=false, machine_gate_ready=false, human_gate_ready=false, ready_for_owner_session=false); both frozen bars remain unmet on packet-of-record v3 bytes; the comparative map-versus-ranked-list question stays VACUOUS until evidenced sound counter rows exist on a packet that could be served under the frozen bars as written. The vertical slice remains locally runnable (offline slice page contract PASS on all four flagship queries).",
+  "posture": {"continue_recommended": true, "human_gate_ready": false, "machine_gate_ready": false, "packet_admitted": false, "ready_for_owner_session": false, "owner_decision_required": false, "external_spend": 0}
+}

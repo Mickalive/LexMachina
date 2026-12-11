@@ -168,7 +168,15 @@
     "product/static/query.html (focusCluster/resetClusterFocus, aria-pressed cluster buttons, FOCUS_DIM_ALPHA)",
     "results/product/offline_slice/20261206T083536Z/rent-default.bundle.json + summary.json",
     "product/relation_selection_probe.js -> results/product/relation_selection/CYCLE_47963798138.json",
-    "product/tests/test_relation_selection_47963798138.py (9 tests)"
+    "product/tests/test_relation_selection_47963798138.py (9 tests)",
+    "results/product/counter_stage2_incumbent/CYCLE_48864821867.json",
+    "reports/product/CYCLE_48864821867.md",
+    "product/tests/test_counter_stage2_incumbent_v68.py (8 tests)",
+    "results/product/offline_slice/CYCLE_48864821867/rent-default.bundle.json",
+    "results/product/offline_slice/CYCLE_48864821867/petty-theft-dismissal.bundle.json",
+    "results/product/offline_slice/CYCLE_48864821867/corporate-criminal-liability.bundle.json",
+    "results/product/offline_slice/CYCLE_48864821867/business-judgment-rule.bundle.json",
+    "results/product/counter_content_family/CYCLE_48864821867.json"
   ],
   "evidence_tier": "REPRODUCED",
   "human_gate_ready": false,
@@ -189,7 +197,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 48791442480 (this cycle). WHAT THIS CYCLE DID: added a point-hover evidence preview to the clickable query map. Hovering a point now shows id, court/language/date, retrieval rank, cluster id/label, counter status (evidenced/unevidenced/cited), adversarial discovery channels, heuristic counter surface, reference-only state, and the verbatim counter evidence (or snippet) in a pointer-events:none card. product/static/query.html adds #tooltip, pointAt(), tooltipHtml(), showTooltipAt(), hideTooltip(), cv mousemove/mouseleave wiring, and hideTooltip() at the start of draw() so a redraw never leaves a stale card; product/dom_shim.js gains generic dispatchEvent(type,event) so the shipped hover wiring is driven offline (click() unchanged). DISPLAY ONLY: geometry, ranks, cluster ids and the bundle are never mutated. Proof: product/point_hover_probe.js boots the unmodified page via dom_shim and dispatches real mousemove/mouseleave; on results/product/CYCLE_fixture_bundle.json it shows the counter row bge_BGE_121_III_260 with rang 3/C6/candidate-limiting/\u00c9l\u00e9ment contraire, the plain row bge_BGE_123_III_124 with rang 1/C7/cit\u00e9e/snippet, hides on empty space, mouseleave and new bundle, geometry_identical=true and all 9 invariants true. Artifact results/product/point_hover/CYCLE_48791442480.json; tests product/tests/test_point_hover_tooltip.py (9, incl. a discrimination control that removes the hit test and is detected); offline slice --verify PASS with page contract 77 assertions; 94-test map/render batch and 78-test server/state batch pass. NEXT CANDIDATE DELTAS (not claims): consume Evaluation's conditional full-family re-measure when it lands; a keyboard path to the same detail/tooltip affordances. The landed P0 rejection/incumbent leg is not re-diagnosed. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; both frozen bars unmet; owner_decision_required=false; zero external spend.",
+  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 48864821867 (this cycle). WHAT THIS CYCLE DID: closed the stage-2 incumbent-leg leak in product/query/counter_evidence_span.py. Stage 1's landed v68 rejection leg (e840de1d, accepted 40125024681/40247189361) had no stage-2 counterpart: apply_surface_span_confirmation preserved counter_evidence_verified on abstention and ran no sweep, so a verified D1-D4-defective incumbent survived whenever stage 1 did not own the row (incl. the shipped adversarial_retrieval=False path). Reproduced pre-fix on planted rows (bge_BGE_119_II_147 D3-markup and bger_4A_417_2015 D2-letterhead both stayed verified through stage 2 only; clean control vd_findinfo_HC___2009___267 verified throughout), then fixed: abstention-path downgrade (leg=surface_seam_abstention), final whole-bundle sweep (leg=incumbent_sweep), and a content-only sweep on the no-profile path \u2014 predicates-only, status/evidence preserved, kill-switch still inert, no frozen gate/bar touched. Fresh 4-query flagship family regenerated on current HEAD (offline_slice --verify PASS 77/77/76/78, geometry preserved; 9 verified, 0 defective; bstger_SK.2023.49 verified in fresh corporate bundle; stage-2 downgrades 0 on natural bundles). Full probe results/product/counter_content_family/CYCLE_48864821867.json: 55 fixed-path bundles, 70 verified, 0 defective, ordered_work_2_full_success_rule.met=true, false_reject_count=0, packet-of-record v3 bytes unchanged with arms reproduced and guarded yield not decreased. Tests: new product/tests/test_counter_stage2_incumbent_v68.py (8) + batches 35/81/28 = 144 passed. Machine artifact results/product/counter_stage2_incumbent/CYCLE_48864821867.json; report reports/product/CYCLE_48864821867.md. Routing leg (51d306c at 8b5b08dd) and stage-1 leg cited as landed, not re-derived. NEXT: Evaluation's conditional full-family re-measure on the new bundles when it lands; keyboard path to map detail affordances remains a candidate UI delta. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; both frozen bars unmet; owner_decision_required=false; zero external spend. Live latency/precision stays deferred (budget 8); profile coverage gap stays disclosed/transferred to evaluation.",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -2194,5 +2202,29 @@
     },
     "claim_ceiling": "Display-state only. No retrieval, legal-usefulness, frozen-bar, serve-verdict or human-gate claim. The v68 P0 rejection/incumbent leg is not re-diagnosed and the full-family regeneration is not re-run.",
     "date": "2026-12-11T00:00:00Z"
+  },
+  "cycle_48864821867_stage2_incumbent_leg": {
+    "component": "counter_evidence_span stage-2 (surface) rejection/incumbent leg",
+    "status": "LANDED_THIS_CYCLE_PROPOSED",
+    "proposed_run_id": "48864821867",
+    "direction_version": 68,
+    "finding": "Stage 2 (apply_surface_span_confirmation) ran after stage 1 with no incumbent leg: abstention preserved counter_evidence_verified verbatim and no final sweep ran, so verified defective incumbents survived whenever stage 1 did not own the row (including the shipped adversarial_retrieval=False configuration). Reproduced pre-fix on planted rows bge_BGE_119_II_147 (D3) and bger_4A_417_2015 (D2), both verified=true after stage 2 only; clean control vd_findinfo_HC___2009___267 verified throughout.",
+    "fix": "product/query/counter_evidence_span.py: stage-2 abstention-path downgrade for D1-D4-failing verified incumbents (leg=surface_seam_abstention, status/evidence preserved), final whole-bundle _content_rejection_sweep on the applied path (leg=incumbent_sweep), content-only sweep on the no-frozen-anchor-profile path (applied=false, n_selected=0, no stage-2 span record). Kill-switch off stays inert. No frozen gate/rubric/threshold/bar touched.",
+    "evidence_refs": [
+      "results/product/counter_stage2_incumbent/CYCLE_48864821867.json",
+      "reports/product/CYCLE_48864821867.md",
+      "product/tests/test_counter_stage2_incumbent_v68.py (8 tests)",
+      "results/product/offline_slice/CYCLE_48864821867/rent-default.bundle.json",
+      "results/product/offline_slice/CYCLE_48864821867/petty-theft-dismissal.bundle.json",
+      "results/product/offline_slice/CYCLE_48864821867/corporate-criminal-liability.bundle.json",
+      "results/product/offline_slice/CYCLE_48864821867/business-judgment-rule.bundle.json",
+      "results/product/counter_content_family/CYCLE_48864821867.json"
+    ],
+    "fresh_family": "4/4 flagship queries regenerated on current HEAD via product/offline_slice.py --verify (page contract PASS 77/77/76/78 assertions, geometry preserved); 9 verified rows, 0 verified-defective (D1-D4 all 0); sound row bstger_SK.2023.49 verified in fresh corporate bundle; stage-2 downgrades 0 on natural bundles (leak required stage-2-only configuration).",
+    "full_probe": "results/product/counter_content_family/CYCLE_48864821867.json: fixed-path family 55 bundles/5500 decisions/70 verified/0 defective; ordered_work_2_full_success_rule.met=true; false_reject_count=0; packet-of-record v3 bytes unchanged, arms reproduced, guarded yield not decreased. Historical committed population preserved (D2=44 D3=31 D4=7).",
+    "tests_run": "144 passed across 11 files this cycle (35 seam+surface-confirmation+content-rejection incl. 8 new; 81 counter-span/surface/emission-repair/precision/offline-slice/server-slice; 28 server-query-api/progressive). Env: Python 3.14.4 + pinned numpy 2.5.4/scipy 1.18.1/scikit-learn 1.9.1/pytest 9.1.1 via product/bootstrap_query_env.sh.",
+    "consumed_not_rederived": "Routing leg landed 51d306c at accepted 8b5b08dd; stage-1 rejection leg landed e840de1d accepted 40125024681 re-verified 40247189361; evaluation 40070818687/40068038783/40105794124 cited, not re-traced.",
+    "ordered_work_4_5_6": "(4) accepted pointer CYCLE_40284658455/7be4480e unchanged (supersedes v68-propose-time 40100397058/8b5b08dd; not regressed); fixture-mode apply_anchor_labels asymmetry untouched (exposure 0 rows, CYCLE_40272586794). (5) Live latency/precision deferred, budget stays 8. (6) Profile coverage gap (business-judgment-rule->fr-bail-entretien, petty-theft->None) disclosed/transferred to evaluation unchanged.",
+    "claim_ceiling": "REPORTED-ONLY measurement + deterministic seam fix. No frozen bar scored; serve verdict unchanged BOUNDED-NEGATIVE; packet_admitted=false; human_gate_ready=false; machine_gate_ready=false; ready_for_owner_session=false; both frozen bars unmet on v3 bytes; comparative map-vs-list question VACUOUS until evidenced sound counter rows exist on a servable packet."
   }
 }
