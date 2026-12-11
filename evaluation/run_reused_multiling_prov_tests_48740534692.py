@@ -37,6 +37,7 @@ RUN_ID = "48740534692"
 OUT = REPO / f"results/evaluation/orchestration/{RUN_ID}_reused_tests_multiling_prov.json"
 
 MULTILING_PROV_SUITES = [
+    "tests/evaluation/test_retrieval_benchmark.py",
     "tests/evaluation/test_stand_ready_multilingual_probe.py",
     "tests/evaluation/test_counter_channel_language_reach.py",
     "tests/evaluation/test_disclosure_provenance_crosscheck.py",
