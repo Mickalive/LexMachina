@@ -111,6 +111,18 @@ def _utc_now() -> str:
             .isoformat().replace("+00:00", "Z"))
 
 
+def _rel(path: Path) -> str:
+    """Repo-relative description where possible; keep external paths verbatim.
+
+    Tests deliberately replay tampered caches from a pytest tmp dir, so the
+    provenance field must not depend on the path being under the repo root.
+    """
+    try:
+        return str(path.resolve().relative_to(_REPO_ROOT))
+    except ValueError:
+        return str(path)
+
+
 def cache_manifest(cache_dir: Path) -> tuple[str, list[dict]]:
     """Content-addressed manifest of {url, body_sha256, status} envelopes."""
     entries: list[dict] = []
@@ -336,10 +348,10 @@ def evaluate(run_id: str, spec_path: Path, cache_dir: Path) -> dict:
         "controls_all_hold": controls_all_hold,
         "controls": controls,
         "frozen_inputs": {
-            "spec": {"path": str(spec_path.relative_to(_REPO_ROOT)),
+            "spec": {"path": _rel(spec_path),
                      "sha256_before": spec_sha_before,
                      "sha256_after": spec_sha_after},
-            "cache": {"path": str(cache_dir.relative_to(_REPO_ROOT)),
+            "cache": {"path": _rel(cache_dir),
                       "manifest_sha256_before": manifest_before,
                       "manifest_sha256_after": manifest_after,
                       "n_envelopes": len(entries_before)},

@@ -124,17 +124,24 @@ def test_evaluate_is_internally_consistent_and_controls_hold():
     assert rec["population"] == {
         "n_questions": 4, "languages": ["fr", "de", "it"],
         "channels": ["baseline", "counter"], "n_queries": 24}
-    assert rec["controls_all_hold"] is True
+    # V1 froze C4 as prose-classifier agreement on all 24 queries. The
+    # accepted classifier abstains ("und") on keyword COUNTER queries, so V1's
+    # own control MUST fail and V1 must refuse to claim. This is the preserved
+    # V1 negative (V2 repairs only this control).
+    assert rec["controls_all_hold"] is False
+    assert rec["controls"]["C4_query_language_classifier_agrees"]["passed"] is False
     for name in ("C1_frozen_spec_sha_unchanged", "C2_cache_manifest_unchanged",
-                 "C3_offline_cache_pins_match",
-                 "C4_query_language_classifier_agrees", "C5_non_vacuity"):
+                 "C3_offline_cache_pins_match", "C5_non_vacuity"):
         assert rec["controls"][name]["passed"] is True, name
-    # verdict must be the frozen rule applied to the recorded coverages
+    assert rec["verdict"] == "NOT_MEASURED_CONTROL_FAILURE"
+    assert rec["exit_code"] == B.EXIT_VACUOUS
+    # verdict must be the frozen rule applied to the recorded coverages, gated
+    # by the control outcome
     verdict, _ = B.verdict_for(
         [q["counter_language_coverage"] for q in rec["questions"]],
         rec["controls"]["C5_non_vacuity"]["observed"][
             "total_counter_channel_known_counter_hits"])
-    assert rec["verdict"] == verdict
+    assert verdict == "PRODUCT_FALSIFIED_LANGUAGE_DEPENDENT_COUNTER"
     # every question carries all three languages and a disclosure string
     for q in rec["questions"]:
         assert set(q["per_language"]) == {"fr", "de", "it"}
