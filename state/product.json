@@ -173,7 +173,13 @@
     "product/tests/test_hover_preview_48753712030.py (11 passed)",
     "product/static/query.html (#hoverTip point-hover evidence preview; display-only)",
     "product/map_keyboard_probe.js -> results/product/map_keyboard/CYCLE_48753712030.json",
-    "product/tests/test_map_keyboard_48753712030.py (10 passed)"
+    "product/tests/test_map_keyboard_48753712030.py (10 passed)",
+    "results/product/orchestration/CYCLE_48753712030_github_run_evidence.json (public GitHub run/jobs/annotations evidence)",
+    "results/product/orchestration/CYCLE_48753712030_resume_diagnosis.json",
+    "results/product/audit_readiness/CYCLE_48764263992_audit_readiness.json",
+    "product/tests/test_cycle_48764263992.py",
+    "reports/product/CYCLE_48764263992.md",
+    "results/product/resume_verification/CYCLE_48764263992.json"
   ],
   "evidence_tier": "REPRODUCED",
   "human_gate_ready": false,
@@ -194,7 +200,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 48753712030 (this cycle). WHAT THIS CYCLE DID: two verified, display-only map-interaction deltas on the SAME shipped query map. (1) Point-hover evidence preview: #hoverTip shows the decision id, court/language/date, rank, cluster id+label, counter state on the evidenced/unevidenced axis, and the verbatim counter_evidence when present; it hides on empty space/mouseleave/filter change/new bundle and never blocks a click. (2) Keyboard traversal: the canvas is now focusable (tabindex=0, role=application, French aria-label); Arrow keys walk to the nearest point in that direction and show the same preview, Enter opens the focused detail panel, Escape closes it; a focus ring marks the cursor and never moves a point. Proof: product/hover_preview_probe.js and product/map_keyboard_probe.js boot the unmodified page via dom_shim and drive the page's own cv.onmousemove/cv.onfocus/cv.onkeydown/cv.onclick handlers; on results/product/CYCLE_fixture_bundle.json (105 decisions, 1 counter point) the hover probe reports all 8 invariants true and the keyboard probe all 9 (focus starts on rank 1, all four arrows move in their arrow half-plane with the preview following, Enter opens bge_BGE_123_III_124 and dismisses the preview, Escape closes, geometry_identical=true); artifacts results/product/hover_preview/CYCLE_48753712030.json and results/product/map_keyboard/CYCLE_48753712030.json; tests product/tests/test_hover_preview_48753712030.py (11) and test_map_keyboard_48753712030.py (10), each with a discrimination control that removes the real branch and is detected; page contract PASS 77 assertions; adjacent suites 48 passed and query/server/state suites 57 passed. NEXT CANDIDATE DELTAS (not claims): consuming Evaluation's conditional full-family re-measure when it lands; and an accessible focus path from the sourced-answer citation chips into the same detail panel (default anchors already hop, but it is not yet probe-asserted). The landed P0 rejection/incumbent leg is not re-diagnosed. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; both frozen bars unmet; owner_decision_required=false; zero external spend.",
+  "next_recommendation": "Direction v68 / FAST MVP. The snapshot work (point-hover evidence preview + keyboard map traversal) is verified and the snapshot is audit-ready; await the independent audit for run 48764263992. When accepted, continue FAST-MVP deltas that reuse the shipped server/UI/clustering; the next candidate is making sourced-answer citation chips probe-asserted for keyboard users. Read the audit-readiness dossier at results/product/audit_readiness/CYCLE_48764263992_audit_readiness.json. The product still cannot set human_gate_ready=true while both frozen bars are unmet.",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -466,7 +472,9 @@
     "fixture_anchor_exposure_instrument": true,
     "fixture_mode_anchor_labels_gate": "closed=false (measured exposure != 0)",
     "hover_preview": true,
-    "keyboard_map_traversal": true
+    "keyboard_map_traversal": true,
+    "operational_resume_diagnosis": true,
+    "audit_readiness_profile_48764263992": true
   },
   "cycle_40154120551_operational_resume": {
     "kind": "OPERATIONAL RESUME of run 40152073380 (persisted producer snapshot a1de800)",
@@ -1082,9 +1090,9 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": 48753712030,
+  "current_cycle_run_id": 48764263992,
   "last_repair_round": 0,
-  "last_updated": "2026-12-11T00:00:00Z",
+  "last_updated": "2026-12-11T10:40:00Z",
   "cycle_47617844948_cluster_label_legibility": {
     "run_id": 47617844948,
     "direction_version": 68,
@@ -1260,6 +1268,22 @@
       "audit_gate": "NONE_YET",
       "summary": "Selected-decision relation trace on the query map: clicking a point paints its incident citation/shared-authority edges on the SAME map and rings the selected point; empty-space/close clears it; geometry and bundle unchanged. Probe artifact results/product/relation_selection/CYCLE_47963798138.json; page contract 77 assertions PASS; 20 relation/cluster/canvas tests and 57 relation/offline/progressive tests pass. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
       "date": "2026-12-08T01:50:00Z"
+    },
+    {
+      "run_id": 48753712030,
+      "repair_round": 0,
+      "status": "AUDIT_QUANTUM_EXPIRED_AFTER_COMMITTED_DELTA",
+      "audit_gate": "NONE",
+      "summary": "FAST-MVP producer cycle: point-hover evidence preview and keyboard traversal of the query map, with two node probes, two test suites and the 77-assertion page contract passing; the team job succeeded and persisted a 9-file delta (snapshot head 076e60ee over de704d48). The independent audit job reached LEX_WORK_QUANTUM_EXPIRED seconds=2700 and exited 78 before writing a gate (public check-run annotations), so audit/integrate were skipped and the run is UNADJUDICATED. No frozen bar, serve verdict, packet admission or human gate.",
+      "date": "2026-12-11T10:30:15Z"
+    },
+    {
+      "run_id": 48764263992,
+      "repair_round": 0,
+      "status": "OPERATIONAL_RESUME_AUDIT_READINESS_REPAIR",
+      "audit_gate": "NONE_YET",
+      "summary": "Operational resume of snapshot 48753712030. Preserved the committed hover-preview and keyboard work; diagnosed the run-48753712030 audit failure as a 2700 s work-quantum expiry (exit 78, no gate) sourced from public check-run annotations; re-ran both probes and the 21 cycle tests plus the 77-assertion page contract; added an audit-readiness profile and this cycle test; regenerated the audit-readiness dossier. No frozen bar scored, no serve verdict re-run, posture stays fail-closed. UNADJUDICATED pending independent audit.",
+      "date": "2026-12-11T10:40:00Z"
     }
   ],
   "cycle_40247041354_resume": {
@@ -2247,5 +2271,60 @@
     ],
     "state_hygiene": "current_cycle_run_id advanced to this run and last_updated refreshed. accepted_run_id/accepted_commit are NOT advanced: no independent audit or accept commit exists for this run, so the accepted head stays CYCLE_40284658455 / 7be4480e. Posture flags stay FALSE.",
     "claim_ceiling": "Deterministic, model-free display state only. No retrieval, legal-usefulness, frozen-bar, serve-verdict, packet-admission or human-gate claim is made. Geometry, cluster ids, ranks and the bundle are unchanged; hover and keyboard state reset on every new bundle."
+  },
+  "cycle_48764263992_operational_resume": {
+    "schema": "product-operational-resume/1",
+    "run_id": 48764263992,
+    "repair_round": 0,
+    "direction_version": 68,
+    "mode": "OPERATIONAL RESUME from persisted producer snapshot of run 48753712030; inherited hover-preview and keyboard-traversal work preserved, audit failure diagnosed and the snapshot made audit-ready",
+    "resumed_snapshot": {
+      "run_id": 48753712030,
+      "team_ref_head": "076e60eea5c4f82aa6f49f7efa85dd7034e35640",
+      "predecessor_run_id": 47963798138,
+      "predecessor_head": "de704d48d7235736b17e4d50f6e6617c3c0459c8",
+      "team_job": "success",
+      "failure": "the INDEPENDENT AUDIT job reached LEX_WORK_QUANTUM_EXPIRED seconds=2700 and exited 78 before writing a gate; audit-scope and persist steps skipped; integrate skipped; no /audit ref exists"
+    },
+    "diagnosis": "results/product/orchestration/CYCLE_48753712030_resume_diagnosis.json",
+    "github_evidence": "results/product/orchestration/CYCLE_48753712030_github_run_evidence.json",
+    "diagnosis_basis": "public GitHub REST check-run annotations for check-run 149886123891: \"LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2746\" and exit code 78; the team job step conclusions are all success",
+    "preserved_valid_work": [
+      "ef94bed2 (cycle 48753712030): point-hover evidence preview with #hoverTip, probe and 11-test suite",
+      "076e60ee (cycle 48753712030): keyboard traversal (Arrow keys, Enter, Escape) with probe and 10-test suite",
+      "both probes re-run in this resume: all hover (8/8) and keyboard (9/9) invariants true; shipped page contract PASS 77 assertions; geometry_identical=true",
+      "the snapshot state block cycle_48753712030_hover_preview is preserved unchanged"
+    ],
+    "verification": {
+      "cycle_tests": "product/tests/test_hover_preview_48753712030.py + product/tests/test_map_keyboard_48753712030.py: 21 passed",
+      "page_contract": "product/verify_query_page.js: PASS 77 assertions",
+      "hover_probe": "results/product/hover_preview/CYCLE_48753712030.json reproduces (all 8 invariants true)",
+      "keyboard_probe": "results/product/map_keyboard/CYCLE_48753712030.json reproduces (all 9 invariants true)",
+      "runtime": "fresh runner lacked numpy/sklearn/pytest; bootstrapped with product/bootstrap_query_env.sh to the lane pins before any test was run"
+    },
+    "audit_readiness_dossier": "results/product/audit_readiness/CYCLE_48764263992_audit_readiness.json",
+    "cycle_test": "product/tests/test_cycle_48764263992.py",
+    "report": "reports/product/CYCLE_48764263992.md",
+    "adjudication": {
+      "status": "UNADJUDICATED",
+      "accepted": false,
+      "gate_file_written": false,
+      "accept_commit": null,
+      "reason": "this resume has neither an independent PASS gate on a cycle audit ref nor an accept commit on origin/lab/product for run 48764263992"
+    },
+    "posture": {
+      "human_gate_ready": false,
+      "machine_gate_ready": false,
+      "packet_admitted": false,
+      "ready_for_owner_session": false,
+      "continue_recommended": true,
+      "frozen_bar_scored": false,
+      "serve_verdict_rerun": false
+    },
+    "bundle_bytes_written": false,
+    "frozen_bar_scored": false,
+    "posture_unchanged": true,
+    "claim_ceiling": "The preserved snapshot work is a deterministic, model-free display-state change. This resume verifies it and makes the snapshot audit-ready; it does not measure live latency, answer quality, legal usefulness, any frozen bar, packet admission or human-gate readiness.",
+    "resume_verification": "results/product/resume_verification/CYCLE_48764263992.json"
   }
 }

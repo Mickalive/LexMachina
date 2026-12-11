@@ -1,0 +1,100 @@
+{
+  "schema": "product-resume-diagnosis/1",
+  "run_id": "48753712030",
+  "predecessor_run_id": "47963798138",
+  "direction_version": 68,
+  "generated_at": "2026-12-11T10:40:00Z",
+  "generated_by_run": 48764263992,
+  "orchestration": {
+    "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+    "failed_job": "audit",
+    "failed_step": "Independent audit",
+    "mechanism": {
+      "status": "OBSERVED_QUANTUM_EXPIRED",
+      "source": "public GitHub check-run annotations for the audit job (check-run 149886123891)",
+      "quantum_expired": true,
+      "quantum_seconds": 2700,
+      "exit_code": 78,
+      "pid": 2746,
+      "annotations": [
+        "Process completed with exit code 78.",
+        "Agent quantum ended cleanly; workflow must snapshot and resume rather than hang.",
+        "LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2746"
+      ],
+      "audit_job_started_at": "2026-12-11T09:43:29Z",
+      "audit_job_completed_at": "2026-12-11T10:30:15Z",
+      "audit_job_duration_seconds": 2806,
+      "note": "The 2700 s work quantum was reached and the independent-audit step exited 78; the audit-scope and persist steps were skipped and no gate was written. The mechanism is observed from GitHub, not inferred."
+    },
+    "team": {
+      "conclusion": "success",
+      "started_at": "2026-12-11T09:24:08Z",
+      "completed_at": "2026-12-11T09:43:26Z",
+      "lane_cycle_step_conclusion": "success",
+      "producer_state_validation_conclusion": "success",
+      "write_scope_conclusion": "success",
+      "snapshot_persisted": true
+    },
+    "audit": {
+      "conclusion": "failure",
+      "gate_file_written": false,
+      "audit_ref_present": false,
+      "independent_audit_step_seconds": 2806,
+      "skipped_steps": [
+        "Enforce audit scope and read gate",
+        "Persist audit snapshot"
+      ]
+    },
+    "integrate": {
+      "conclusion": "skipped"
+    },
+    "resilience": {
+      "conclusion": "success"
+    },
+    "raw_snapshot": null,
+    "evidence_files": {
+      "github_run_evidence": "results/product/orchestration/CYCLE_48753712030_github_run_evidence.json"
+    },
+    "meaning": "The team job succeeded and persisted a committed 9-file producer delta. The independent audit job reached the workflow work quantum and exited 78 before writing a gate; audit/integrate therefore produced no acceptance. The persisted team ref is not evidence that the team job failed."
+  },
+  "durable_delta": {
+    "classification": "COMMITTED_DELTA",
+    "snapshot_ref": "origin/cycle/core/product/48753712030/team",
+    "snapshot_head": "076e60eea5c4f82aa6f49f7efa85dd7034e35640",
+    "predecessor_head": "de704d48d7235736b17e4d50f6e6617c3c0459c8",
+    "changed_files": 9,
+    "changed_paths_sample": [
+      "product/hover_preview_probe.js",
+      "product/map_keyboard_probe.js",
+      "product/static/query.html",
+      "product/tests/test_hover_preview_48753712030.py",
+      "product/tests/test_map_keyboard_48753712030.py",
+      "reports/product/CYCLE_48753712030.md",
+      "results/product/hover_preview/CYCLE_48753712030.json",
+      "results/product/map_keyboard/CYCLE_48753712030.json",
+      "state/product.json"
+    ],
+    "commits": [
+      {
+        "sha": "ef94bed2758f57ae71b56d6076c4c7e174213edc",
+        "committed_at": "2026-12-11T09:37:19Z",
+        "subject": "product cycle 48753712030 point-hover evidence preview"
+      },
+      {
+        "sha": "076e60eea5c4f82aa6f49f7efa85dd7034e35640",
+        "committed_at": "2026-12-11T09:42:59Z",
+        "subject": "product cycle 48753712030 keyboard traversal of query map"
+      }
+    ],
+    "meaning": "The producer delta is preserved; this resume verifies it and makes the snapshot audit-ready rather than reimplementing it."
+  },
+  "adjudication": {
+    "status": "UNADJUDICATED",
+    "accepted": false,
+    "product_defect": false,
+    "gate_file_written": false,
+    "accept_commit": null,
+    "reason": "no independent PASS gate exists on a cycle audit ref and no accept commit exists on origin/lab/product for run 48753712030"
+  },
+  "claim_ceiling": "Orchestration/validation diagnosis only. The snapshot delta is a deterministic, model-free display-state change; no frozen bar, serve verdict, packet admission, legal-usefulness or human-gate claim is made or re-run."
+}

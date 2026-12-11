@@ -369,6 +369,49 @@ PROFILES: dict[str, dict[str, Any]] = {
                              / "self_minted_gate_40278460732_producer_"
                                "40283048553.QUARANTINED.json",
     },
+    "48764263992": {
+        # Run 48753712030's TEAM job succeeded and persisted a real 9-file
+        # delta (point-hover evidence preview + keyboard map traversal), but
+        # the INDEPENDENT AUDIT job reached the 2700 s work quantum and exited
+        # 78 before writing a gate.  This is the original observed mechanism
+        # kind, now sourced from the public check-run annotations rather than
+        # an in-checkout job snapshot: the diagnosis embeds the annotation
+        # text and pins the committed evidence file.
+        "resumed_run_id": "48753712030",
+        "predecessor_run_id": "47963798138",
+        "raw": None,
+        "resume_diag": ORCH / "CYCLE_48753712030_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_47963798138.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_48764263992.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed",
+        "failed_job": "audit",
+        "quantum_seconds": 2700,
+        "exit_code": 78,
+        "changed_files": 9,
+        "changed_paths_include": (
+            "product/hover_preview_probe.js",
+            "product/map_keyboard_probe.js",
+            "product/static/query.html",
+            "results/product/hover_preview/",
+            "results/product/map_keyboard/",
+        ),
+        "cycle_test": "product/tests/test_cycle_48764263992.py",
+        "state_block": "cycle_48764263992_operational_resume",
+        # No new counter-content family this cycle: consume the accepted
+        # fixed-path family pins unchanged (REPORTED-ONLY).
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
