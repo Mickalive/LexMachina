@@ -278,8 +278,11 @@ def main() -> int:
     )
     state["next_recommendation"] = next_rec
 
-    STATE.write_text(json.dumps(state, indent=2, ensure_ascii=False,
-                                sort_keys=True) + "\n", encoding="utf-8")
+    # Preserve the file's existing key order: state/evaluation.json is ordered
+    # intentionally, and re-sorting it would bury the real change in a huge
+    # reorder diff. Values are identical either way.
+    STATE.write_text(json.dumps(state, indent=2, ensure_ascii=False) + "\n",
+                     encoding="utf-8")
 
     # Post-write self-check for H5.
     written = json.loads(STATE.read_text(encoding="utf-8"))
