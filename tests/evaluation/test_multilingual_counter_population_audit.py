@@ -112,7 +112,8 @@ def test_verdict_is_consistent_with_the_frozen_success_rule():
     assert rec["exit_code"] == 0
     assert rec["network_calls"] == 0
     assert rec["no_frozen_edits"] is True
-    assert all(v is False for v in rec["posture"].values())
+    assert all(v is False for v in rec["posture"].values() if isinstance(v, bool))
+    assert rec["posture"]["both_do_not_serve_orders"] == "stand"
 
     H = rec["hypotheses"]
     assert H["H4_language_blind_false_green"] == (
