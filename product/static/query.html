@@ -166,7 +166,7 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
     <button id="fit">Ajuster</button>
   </div>
   <div id="mapWrap">
-    <canvas id="cv"></canvas><div id="detail"></div><div id="hoverTip" aria-hidden="true"></div>
+    <canvas id="cv" tabindex="0" role="application" aria-label="Carte des décisions : flèches pour parcourir, Entrée pour ouvrir, Échap pour fermer"></canvas><div id="detail"></div><div id="hoverTip" aria-hidden="true"></div>
     <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic</div>
     <!-- Relation-channel disclosure. MVP §7 asks for "citation/relation edges
          available on selection". When the channel is genuinely empty the jurist
@@ -279,6 +279,62 @@ cv.onmousemove=e=>{
   if(p)showHover(p);else hideHover();
 };
 cv.onmouseleave=()=>hideHover();
+
+/* Keyboard traversal (FAST-MVP map reachability).  The canvas is focusable and
+   Arrow keys walk to the nearest point in that direction, showing the SAME
+   hover preview; Enter opens the detail panel for the focused point and Escape
+   closes it.  Spatial navigation is used instead of DOM/list order because the
+   map's meaning IS position (cluster + similarity), so "right" must move right
+   on the map.  DISPLAY state only; KEY_ID is a cursor, never a selection until
+   Enter, and it resets on every new bundle or when its point is filtered out. */
+let KEY_ID=null;
+const KEY_RING="#1f6f3f"; /* keyboard focus ring (non-contract colour) */
+function rankNum(d){const r=d&&d.rank;const n=Number(r);return Number.isFinite(n)?n:Infinity}
+function keyboardStart(){
+  if(KEY_ID&&PTS.some(p=>p.decision_id===KEY_ID))return PTS.find(p=>p.decision_id===KEY_ID);
+  let best=null,bestRank=Infinity;
+  for(const p of PTS){const r=rankNum(p);if(r<bestRank){bestRank=r;best=p}}
+  if(!best)best=PTS[0]||null;
+  if(best){KEY_ID=best.decision_id;showHover(best);draw()}
+  return best;
+}
+function keyMove(dx,dy){
+  if(!PTS.length)return null;
+  const cur=(KEY_ID&&PTS.find(p=>p.decision_id===KEY_ID))||keyboardStart();
+  if(!cur)return null;
+  let best=null,bestScore=Infinity;
+  for(const p of PTS){
+    if(p.decision_id===cur.decision_id)continue;
+    const vx=p._px-cur._px,vy=p._py-cur._py;
+    const along=vx*dx+vy*dy;
+    if(along<=1)continue;                  /* not in this half-plane */
+    const perp=Math.abs(vx*dy-vy*dx);      /* misalignment from the arrow axis */
+    const score=along+perp*2.5;
+    if(score<bestScore){bestScore=score;best=p}
+  }
+  if(best){KEY_ID=best.decision_id;showHover(best);draw()}
+  return best;
+}
+function keyActivate(){
+  if(!KEY_ID)keyboardStart();
+  if(KEY_ID)showDetail(KEY_ID);
+}
+function keyCancel(){
+  const had=SELECTED_ID;
+  clearSelection();
+  hideHover();
+  return had;
+}
+cv.onfocus=()=>{keyboardStart()};
+cv.onkeydown=e=>{
+  const k=e&&e.key;
+  if(k==="ArrowRight"){e.preventDefault();keyMove(1,0)}
+  else if(k==="ArrowLeft"){e.preventDefault();keyMove(-1,0)}
+  else if(k==="ArrowDown"){e.preventDefault();keyMove(0,1)}
+  else if(k==="ArrowUp"){e.preventDefault();keyMove(0,-1)}
+  else if(k==="Enter"||k===" "){e.preventDefault();keyActivate()}
+  else if(k==="Escape"){e.preventDefault();keyCancel()}
+};
 
 /* Retrieval rank on every counter/discovery card.  The whole product thesis is
    that contrary and minority authority sits BELOW the ranked list's fold; if the
@@ -411,6 +467,8 @@ function draw(){
   /* A filter change can remove the hovered point from the map; the preview must
      not outlive the point it describes. */
   if(HOVER_ID&&!PTS.some(p=>p.decision_id===HOVER_ID))hideHover();
+  /* A filter change can also remove the keyboard cursor's point. */
+  if(KEY_ID&&!PTS.some(p=>p.decision_id===KEY_ID))KEY_ID=null;
   /* Relation edges paint UNDER the points so a point is never hidden by its
      own edge.  Only while a decision is selected; a plain map is unchanged. */
   if(SELECTED_ID){
@@ -467,16 +525,24 @@ function draw(){
       ctx.strokeStyle=SELECT_RING;ctx.lineWidth=2.4;ctx.globalAlpha=1;ctx.stroke()}
     ctx.globalAlpha=1;
   }
+  /* Keyboard focus ring, distinct radius from every contract/discovery ring and
+     suppressed while a point is selected (the selection ring then speaks). */
+  if(KEY_ID&&!SELECTED_ID){
+    const k=PTS.find(p=>p.decision_id===KEY_ID);
+    if(k){ctx.beginPath();ctx.arc(k._px,k._py,10.4,0,Math.PI*2);
+      ctx.strokeStyle=KEY_RING;ctx.lineWidth=1.8;ctx.globalAlpha=1;ctx.stroke()}
+  }
+  ctx.globalAlpha=1;
 }
 cv.onclick=e=>{
   const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
   let best=null,dist=Infinity;for(const p of PTS){const d=(p._px-mx)**2+(p._py-my)**2;if(d<dist){dist=d;best=p}}
   if(best&&dist<28*28)showDetail(best.decision_id);
-  else clearSelection();
+  else {KEY_ID=null;clearSelection()}
 };
 
 function renderBundle(b){
-  BUNDLE=b;FOCUS_CLUSTER=null;PRE_FOCUS_STATUS=null;SELECTED_ID=null;hideHover();
+  BUNDLE=b;FOCUS_CLUSTER=null;PRE_FOCUS_STATUS=null;SELECTED_ID=null;KEY_ID=null;hideHover();
   renderAnswer();renderCounters();renderAdversarial();renderClusters();renderContentCoverage();renderRelationChannel();draw();
   /* accepted harness contract: the conventional list must follow every bundle
      replacement, otherwise it would show the previous query's results */
@@ -930,6 +996,8 @@ window.__LEX_GATE_ANSWERS__={questions:GATE_UI_QUESTIONS,read:readGateAnswers,wi
    real cv.onmousemove handler and reads the real #hoverTip element; these helpers
    only let it name the hit radius and the current hovered id from outside. */
 window.__LEX_HOVER__={hit:hoverHit,summary:hoverSummaryHTML,current:function(){return HOVER_ID},radius:HOVER_RADIUS};
+/* Keyboard-traversal contract surface for the executable probe. */
+window.__LEX_KEYBOARD__={start:keyboardStart,move:keyMove,activate:keyActivate,cancel:keyCancel,current:function(){return KEY_ID}};
 /* The boot promise is published so an offline harness can await the deep-link
    decision instead of racing it; the page itself never uses it. */
 window.__LEX_BOOT_PROMISE__=boot();

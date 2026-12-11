@@ -171,7 +171,9 @@
     "product/tests/test_relation_selection_47963798138.py (9 tests)",
     "product/hover_preview_probe.js -> results/product/hover_preview/CYCLE_48753712030.json",
     "product/tests/test_hover_preview_48753712030.py (11 passed)",
-    "product/static/query.html (#hoverTip point-hover evidence preview; display-only)"
+    "product/static/query.html (#hoverTip point-hover evidence preview; display-only)",
+    "product/map_keyboard_probe.js -> results/product/map_keyboard/CYCLE_48753712030.json",
+    "product/tests/test_map_keyboard_48753712030.py (10 passed)"
   ],
   "evidence_tier": "REPRODUCED",
   "human_gate_ready": false,
@@ -192,7 +194,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 48753712030 (this cycle). WHAT THIS CYCLE DID: added a point-hover evidence preview to the existing clickable query map. product/static/query.html now, while the pointer is over a point, shows a compact non-modal #hoverTip with the decision id, court/language/date, rank, cluster id+label, counter state on the evidenced/unevidenced axis, and the verbatim counter_evidence when present; empty space, mouseleave, a filter change and a new bundle all hide it; clicking a hovered point still opens the detail panel and dismisses the preview. This is a DISPLAY state only: geometry, ranks, cluster ids, selection and the bundle are never changed. Proof: product/hover_preview_probe.js boots the unmodified page via dom_shim and drives the page's own cv.onmousemove/cv.onclick; on results/product/CYCLE_fixture_bundle.json (105 decisions, 1 counter point) the preview is hidden at start and over empty space, appears with the correct id/cluster/counter status on hover, replaces itself when moving to another point, never selects before a click, and the click still opens the detail panel with geometry_identical=true and all 8 invariants true; artifact results/product/hover_preview/CYCLE_48753712030.json; tests product/tests/test_hover_preview_48753712030.py (11, including a discrimination control that removes the show-on-hover branch and is detected); page contract PASS 77 assertions. NEXT CANDIDATE DELTAS (not claims): keyboard/arrow-key traversal between map points so the preview and detail are reachable without a mouse; and consuming Evaluation's conditional full-family re-measure when it lands. The landed P0 rejection/incumbent leg is not re-diagnosed. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; both frozen bars unmet; owner_decision_required=false; zero external spend.",
+  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 48753712030 (this cycle). WHAT THIS CYCLE DID: two verified, display-only map-interaction deltas on the SAME shipped query map. (1) Point-hover evidence preview: #hoverTip shows the decision id, court/language/date, rank, cluster id+label, counter state on the evidenced/unevidenced axis, and the verbatim counter_evidence when present; it hides on empty space/mouseleave/filter change/new bundle and never blocks a click. (2) Keyboard traversal: the canvas is now focusable (tabindex=0, role=application, French aria-label); Arrow keys walk to the nearest point in that direction and show the same preview, Enter opens the focused detail panel, Escape closes it; a focus ring marks the cursor and never moves a point. Proof: product/hover_preview_probe.js and product/map_keyboard_probe.js boot the unmodified page via dom_shim and drive the page's own cv.onmousemove/cv.onfocus/cv.onkeydown/cv.onclick handlers; on results/product/CYCLE_fixture_bundle.json (105 decisions, 1 counter point) the hover probe reports all 8 invariants true and the keyboard probe all 9 (focus starts on rank 1, all four arrows move in their arrow half-plane with the preview following, Enter opens bge_BGE_123_III_124 and dismisses the preview, Escape closes, geometry_identical=true); artifacts results/product/hover_preview/CYCLE_48753712030.json and results/product/map_keyboard/CYCLE_48753712030.json; tests product/tests/test_hover_preview_48753712030.py (11) and test_map_keyboard_48753712030.py (10), each with a discrimination control that removes the real branch and is detected; page contract PASS 77 assertions; adjacent suites 48 passed and query/server/state suites 57 passed. NEXT CANDIDATE DELTAS (not claims): consuming Evaluation's conditional full-family re-measure when it lands; and an accessible focus path from the sourced-answer citation chips into the same detail panel (default anchors already hop, but it is not yet probe-asserted). The landed P0 rejection/incumbent leg is not re-diagnosed. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; both frozen bars unmet; owner_decision_required=false; zero external spend.",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -463,7 +465,8 @@
     "out_of_tree_replay": true,
     "fixture_anchor_exposure_instrument": true,
     "fixture_mode_anchor_labels_gate": "closed=false (measured exposure != 0)",
-    "hover_preview": true
+    "hover_preview": true,
+    "keyboard_map_traversal": true
   },
   "cycle_40154120551_operational_resume": {
     "kind": "OPERATIONAL RESUME of run 40152073380 (persisted producer snapshot a1de800)",
@@ -2143,9 +2146,9 @@
     "mode": "FAST-MVP producer cycle; deterministic model-free map-interaction delta",
     "status": "COMPLETE",
     "adjudication": "UNADJUDICATED pending independent audit (no /audit ref and no accept commit exist for this run)",
-    "deliverable": "Hovering a point on the query map now shows a compact, non-modal evidence preview before the jurist commits a click. product/static/query.html gains #hoverTip (pointer-events:none, hidden by default) and hoverHit()/hoverSummaryHTML()/showHover()/hideHover()/placeHover(); cv.onmousemove previews the nearest point within HOVER_RADIUS=18 px and cv.onmouseleave hides it. The preview carries the point's identity, court/language/date, rank, cluster id + label, counter state with the evidenced/unevidenced axis, and the verbatim counter_evidence when the row carries one. It is DISPLAY ONLY: geometry, ranks, cluster ids, selection and the bundle are never changed; a filter change removes a stale preview, a new bundle resets it, and clicking a hovered point still opens the detail panel (which dismisses the preview).",
-    "why_it_is_not_cosmetic": "MVP sections 7 and 9 require point=decision, a decision detail panel, and counter-authorities that are visually discoverable. Before this cycle the only way to read a point's identity, cluster, counter state or counter evidence was to CLICK it and lose the overview to the modal detail panel. The hover preview lets a jurist can audit a contrary or unevidenced line in place, and the unevidenced vs evidenced wording matches the accepted render contract so a non-etayee counter is never misread as a qualification.",
-    "probe": "product/hover_preview_probe.js -> results/product/hover_preview/CYCLE_48753712030.json",
+    "deliverable": "Hovering a point on the query map now shows a compact, non-modal evidence preview before the jurist commits a click. product/static/query.html gains #hoverTip (pointer-events:none, hidden by default) and hoverHit()/hoverSummaryHTML()/showHover()/hideHover()/placeHover(); cv.onmousemove previews the nearest point within HOVER_RADIUS=18 px and cv.onmouseleave hides it. The preview carries the point's identity, court/language/date, rank, cluster id + label, counter state with the evidenced/unevidenced axis, and the verbatim counter_evidence when the row carries one. It is DISPLAY ONLY: geometry, ranks, cluster ids, selection and the bundle are never changed; a filter change removes a stale preview, a new bundle resets it, and clicking a hovered point still opens the detail panel (which dismisses the preview). The SAME map is now keyboard-reachable: the canvas is focusable (tabindex=0, role=application, French aria-label) and Arrow keys walk to the nearest point in that direction, showing the same #hoverTip; Enter opens the focused point's detail panel and Escape closes it. A solid focus ring at a distinct radius marks the cursor and is suppressed while a point is selected. KEY_ID is a cursor, never a selection until Enter, and it resets on a new bundle or when its point is filtered out.",
+    "why_it_is_not_cosmetic": "MVP sections 7 and 9 require point=decision, a decision detail panel, and counter-authorities that are visually discoverable. Before this cycle the only way to read a point's identity, cluster, counter state or counter evidence was to CLICK it and lose the overview to the modal detail panel. The hover preview lets a jurist can audit a contrary or unevidenced line in place, and the unevidenced vs evidenced wording matches the accepted render contract so a non-etayee counter is never misread as a qualification. The map was mouse-only: without a pointing device a jurist could not reach a point, read its counter/evidence preview or open its detail panel at all. Keyboard traversal uses SPATIAL navigation (right moves right on the map) because the map's meaning is position, and it reuses the already-verified preview rather than duplicating evidence rendering.",
+    "probe": "product/hover_preview_probe.js + product/map_keyboard_probe.js -> results/product/hover_preview/CYCLE_48753712030.json + results/product/map_keyboard/CYCLE_48753712030.json",
     "probe_measurement": {
       "bundle": "results/product/CYCLE_fixture_bundle.json",
       "decisions": 105,
@@ -2172,18 +2175,77 @@
         "counter_preview_states_evidence": true,
         "click_after_hover_opens_detail_and_dismisses_preview": true,
         "geometry_identical": true
+      },
+      "keyboard": {
+        "bundle": "results/product/CYCLE_fixture_bundle.json",
+        "n_decisions": 105,
+        "focus_cursor": "bge_BGE_123_III_124",
+        "focus_is_best_rank": true,
+        "anchor_moves": [
+          {
+            "key": "ArrowRight",
+            "from": "bge_BGE_121_III_260",
+            "to": "bl_gerichte_2023-04-18_zr_1_rm-7-7",
+            "axis_delta": 3.434,
+            "moved": true,
+            "right_half_plane": true
+          },
+          {
+            "key": "ArrowLeft",
+            "from": "bge_BGE_118_II_50",
+            "to": "bger_4C.122_2004",
+            "axis_delta": -5.7772,
+            "moved": true,
+            "right_half_plane": true
+          },
+          {
+            "key": "ArrowDown",
+            "from": "ti_gerichte_12.2001.119",
+            "to": "ti_gerichte_12.2009.198",
+            "axis_delta": 253.9492,
+            "moved": true,
+            "right_half_plane": true
+          },
+          {
+            "key": "ArrowUp",
+            "from": "bger_4A_452_2023",
+            "to": "ti_gerichte_12.2001.119",
+            "axis_delta": -253.9492,
+            "moved": true,
+            "right_half_plane": true
+          }
+        ],
+        "activate_target": "bge_BGE_123_III_124",
+        "activated_selected": "bge_BGE_123_III_124",
+        "activated_detail_display": "block",
+        "cancelled_selected": null,
+        "geometry_identical": true,
+        "invariants": {
+          "map_has_points": true,
+          "cursor_and_preview_hidden_at_start": true,
+          "focus_previews_best_ranked_point": true,
+          "focus_starts_at_best_rank": true,
+          "arrow_keys_move_in_arrow_direction": true,
+          "arrow_preview_follows_cursor": true,
+          "enter_opens_focused_detail_and_dismisses_preview": true,
+          "escape_closes_detail": true,
+          "geometry_identical": true
+        }
       }
     },
     "tests": [
-      "product/tests/test_hover_preview_48753712030.py (11 passed; boots the real page and drives cv.onmousemove/cv.onclick, includes a discrimination control that removes the show-on-hover branch and is detected, and the shipped page-contract check)"
+      "product/tests/test_hover_preview_48753712030.py (11 passed; boots the real page and drives cv.onmousemove/cv.onclick, includes a discrimination control that removes the show-on-hover branch and is detected, and the shipped page-contract check)",
+      "product/tests/test_map_keyboard_48753712030.py (10 passed; boots the real page and drives cv.onfocus/cv.onkeydown, includes a discrimination control that removes the ArrowRight branch and is detected, and the shipped page-contract check)"
     ],
     "verification": [
       "product/hover_preview_probe.js reports all 8 invariants true on results/product/CYCLE_fixture_bundle.json",
+      "product/map_keyboard_probe.js reports all 9 invariants true on the same bundle (focus = best rank, all four arrows move in their arrow half-plane, Enter opens/dismisses, Escape closes, geometry identical)",
       "product/verify_query_page.js page contract PASS (77 assertions) on the same bundle",
-      "product/tests/test_relation_selection_47963798138.py + test_cluster_focus.py + test_cluster_label_legibility.py + test_canvas_ring_strokes.py + test_hover_preview_48753712030.py (38 passed)",
-      "product/tests/test_query_map_mvp.py + test_server_query_api.py (28 passed)"
+      "product/tests/test_relation_selection_47963798138.py + test_cluster_focus.py + test_cluster_label_legibility.py + test_canvas_ring_strokes.py + test_hover_preview_48753712030.py + test_map_keyboard_48753712030.py (48 passed)",
+      "product/tests/test_query_map_mvp.py + test_server_query_api.py + test_state_contract.py (57 passed)",
+      "product/relation_selection_probe.js still rc=0"
     ],
     "state_hygiene": "current_cycle_run_id advanced to this run and last_updated refreshed. accepted_run_id/accepted_commit are NOT advanced: no independent audit or accept commit exists for this run, so the accepted head stays CYCLE_40284658455 / 7be4480e. Posture flags stay FALSE.",
-    "claim_ceiling": "Deterministic, model-free display state only. No retrieval, legal-usefulness, frozen-bar, serve-verdict, packet-admission or human-gate claim is made. Geometry, cluster ids, ranks and the bundle are unchanged; the preview resets on every new bundle."
+    "claim_ceiling": "Deterministic, model-free display state only. No retrieval, legal-usefulness, frozen-bar, serve-verdict, packet-admission or human-gate claim is made. Geometry, cluster ids, ranks and the bundle are unchanged; hover and keyboard state reset on every new bundle."
   }
 }
