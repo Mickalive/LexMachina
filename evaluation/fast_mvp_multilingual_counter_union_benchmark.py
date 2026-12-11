@@ -69,7 +69,7 @@ HYPOTHESIS_RELPATH = (
 HYPOTHESIS_SHA256 = (
     "c24949e227c3ff8b30ecda81a88be227a27916101e11526b87f360082e0a4441")
 FREEZE_RELPATH = (
-    "evaluation/FAST_MVP_MULTILINGUAL_COUNTER_UNION_48740534692_FREEZE_V2.json")
+    "evaluation/FAST_MVP_MULTILINGUAL_COUNTER_UNION_48740534692_FREEZE_V3.json")
 CACHE_RELPATH = "results/evaluation/retrieval_benchmark/cache"
 CACHE_MANIFEST_NUL = (
     "8e17b95234c86f25420a473740c8242ff712415aa14908164d2d25a9709f0047")
@@ -616,7 +616,7 @@ def _report(record: dict) -> str:
     lines += ["", "### Aperture decomposition (reported, cited to 39587184968)", ""]
     for m in record["measurement"]["slugs"]:
         if m["n_aperture_absent"]:
-            lines.append(f"- **{m['slug']}**: {', '.join(m['aperture_absent'])}")
+            lines.append(f"- **{m['slug']}**: {', '.join(m['union_pool']['aperture_absent'])}")
     lines += ["", "### Leave-one-language-out marginal contribution", ""]
     for m in record["measurement"]["slugs"]:
         parts = [f"{lang}:{len(m['union_pool']['leave_one_language_out'][lang])}"

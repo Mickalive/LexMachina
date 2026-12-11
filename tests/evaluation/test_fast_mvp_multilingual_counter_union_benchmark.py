@@ -119,17 +119,29 @@ def test_reach_oracle_and_empty_liveness():
 
 
 def test_report_names_verdict_and_claim_ceiling():
+    m = {
+        "slug": "s", "n_known": 2, "n_present": 1, "n_aperture_absent": 1,
+        "n_buried_any_arm": 0, "cross_language_fragility": False,
+        "arms": {
+            "fr": {"n_reached": 1, "n_buried": 0},
+            "de": {"n_reached": 1, "n_buried": 0},
+            "it": {"n_reached": 1, "n_buried": 0},
+        },
+        "union_pool": {"aperture_absent": ["x"], "leave_one_language_out": {
+            "fr": ["x"], "de": [], "it": []}},
+    }
     rec = {
         "run_id": "x",
         "verdict": {"verdict": "V", "exit_code": 0, "reason": "r"},
         "product": {"mount_head": "h"},
         "primary_k": 20,
         "cache": {"manifest_sha256_nul": "c"},
-        "population": {"languages": ["fr"]},
-        "measurement": {"slugs": []},
+        "population": {"languages": ["fr", "de", "it"]},
+        "measurement": {"slugs": [m]},
         "controls": [],
         "claim_ceiling": "ceiling",
     }
     text = bench._report(rec)
     assert "`V`" in text
     assert "ceiling" in text
+    assert "**s**" in text
