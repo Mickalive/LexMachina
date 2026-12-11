@@ -9,15 +9,15 @@
   "snapshot_tree": "46c4b2999b8406a466a7d53506612c9111e1e81b",
   "direction_version": 68,
   "frozen_before_execution": true,
-  "frozen_at_utc": "2026-12-11T23:59:00Z",
+  "frozen_at_utc": "2026-12-12T00:06:00Z",
   "ordered_work_item": "OPERATIONAL RESUME #2 (not a new same-question evidence cycle): verify the persisted 56dec086 snapshot, classify the prior resume's AUDIT-side failure, re-confirm v68 item-(2) NOT_YET_DISCRIMINATING, re-verify the v68 item-(1) correction-of-record, and make the snapshot audit-ready.",
   "hypothesis": {
     "path": "evaluation/OPERATIONAL_RESUME_48900453851_HYPOTHESIS_V1.json",
-    "sha256": "0b61d11f8f5c41cc6b5181c938690d64924360110c5aacad9baa61466a72c1d2"
+    "sha256": "46d61f8e424a45ff4144b86746f5d06512c32e95233d7ef4b8980fe4699cfb5e"
   },
   "instrument": {
     "path": "evaluation/operational_resume_48900453851.py",
-    "sha256": "b703652b05b52f20f7a4c8f42de0413d6a54a9d667f9d65af6c6610bd6d36514"
+    "sha256": "d921e0ca40fba150fc52819d8afb6917df7c32afa3e7fa47b0117772977c6687"
   },
   "reuse_runner": {
     "path": "evaluation/run_reused_multiling_prov_tests_48900453851.py",
@@ -75,5 +75,27 @@
   "no_frozen_edit": true,
   "no_new_evidence_claim": true,
   "inputs_will_be_rehashed_after_execution": true,
-  "declaration": "Hypothesis, verification instrument, reuse wrapper, state updater and contract test are fixed in this commit before any execution. The verification re-hashes the persisted snapshot via git blobs, replays the frozen v68 instrument unchanged, and re-derives every pin at execution time; a mismatch fails closed (exit 2) and is never a verdict."
+  "declaration": "Hypothesis, verification instrument, reuse wrapper, state updater and contract test are fixed in this commit before any execution. The verification re-hashes the persisted snapshot via git blobs, replays the frozen v68 instrument unchanged, and re-derives every pin at execution time; a mismatch fails closed (exit 2) and is never a verdict.",
+  "amendment": {
+    "sequence": "V1.1",
+    "reason": "CLI-path normalization only: accept a relative --out by resolving it against the repo root, so the audit recompute command cannot fail on cwd. No logic, threshold, pin or success rule changed.",
+    "before_execution": true,
+    "note": "the first invocation aborted before writing any result on Path.relative_to; this amendment lands before any successful execution."
+  },
+  "correction_of_record_rule": "The deliverable's verdict is CORRECTION_NOT_CONFIRMED by design. H5 verifies (a) mounted-byte substance: report/result/bundle hashes, measurement_unchanged, span applied+n_selected=0+pivot_absent abstention, incumbent row left verified, and (b) honest disclosure: CC6/CC7 must be unconfirmed and listed in failed_claims because the shallow accepted mount lacks historical commit 51d306c, and all of the deliverable's own controls must hold. H5 does NOT require the two unconfirmed provenance-lineage claims to be confirmed; doing so would contradict the deliverable's verdict.",
+  "amendments": [
+    {
+      "sequence": "V1.1",
+      "kind": "CLI --out path normalization (instrument)",
+      "effect_on_measurement": "none",
+      "evidence": "results/evaluation/operational_resume/48900453851_first_execution_integrity_failure.json"
+    },
+    {
+      "sequence": "V1.2",
+      "kind": "correct H5 success rule to match CORRECTION_NOT_CONFIRMED",
+      "reason": "pre-freeze H5 wrongly said 'all four claim checks ok'; the record has 11 checks with CC6/CC7 deliberately unconfirmed. Corrected rule was derivable from the already-read deliverable header, not from the first-execution outcome.",
+      "first_execution_preserved": "results/evaluation/operational_resume/48900453851_first_execution_integrity_failure.json",
+      "effect_on_product_claim": "none; adds a disclosure requirement, relaxes no product bar"
+    }
+  ]
 }

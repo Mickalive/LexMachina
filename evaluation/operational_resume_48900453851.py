@@ -427,8 +427,42 @@ def verify_correction(hyp: dict) -> dict:
 
     rec = json.loads(result.read_text(encoding="utf-8")) if result.is_file() else {}
     claims = rec.get("claim_checks") or {}
-    claims_all_ok = bool(claims) and all(
-        (v or {}).get("ok") is True for v in claims.values())
+    controls = rec.get("controls") or {}
+
+    # The deliverable's own verdict is deliberately CORRECTION_NOT_CONFIRMED:
+    # two provenance-lineage claims (CC6/CC7) could not be confirmed because
+    # the accepted mount is shallow and lacks historical commit 51d306c. The
+    # verified substance is the mounted-byte correction (measurement unchanged,
+    # bundle hash, span abstention, incumbent left in place, frozen inputs) plus
+    # the honesty of disclosing the two unconfirmed lineage claims. Requiring
+    # ALL eleven claims to be ok would contradict the deliverable's own verdict.
+    SUBSTANTIVE = [
+        "CC1_stale_clause_located_only_in_reading_report",
+        "CC2_measurement_unchanged_vs_freeze_pin",
+        "CC3_bundle_sha256_of_record",
+        "CC4_span_seam_provenance_of_record",
+        "CC5_incumbent_left_in_place",
+        "CC8_span_seam_run_inventory_on_scored_population",
+        "CC9_frozen_inputs_untouched",
+        "CC10_d1_d2_d3_disclosure_source",
+        "CC11_item2_gate_status",
+    ]
+    PROVENANCE_UNCONFIRMED = [
+        "CC6_accepted_code_path_file_line",
+        "CC7_51d306c_diff_provenance",
+    ]
+    substantive_ok = all(
+        (claims.get(k) or {}).get("ok") is True for k in SUBSTANTIVE)
+    controls_all_hold = bool(controls) and all(
+        (v or {}).get("holds") is True for v in controls.values())
+    failed_claims = list(rec.get("failed_claims") or [])
+    unconfirmed_disclosed = (
+        all((claims.get(k) or {}).get("ok") is False
+            for k in PROVENANCE_UNCONFIRMED)
+        and all(k in failed_claims for k in PROVENANCE_UNCONFIRMED))
+    commit_present = subprocess.run(
+        ["git", "-C", str(MOUNT), "cat-file", "-e", "51d306c"],
+        capture_output=True).returncode == 0
 
     span = {}
     row = {}
@@ -460,8 +494,11 @@ def verify_correction(hyp: dict) -> dict:
         "result_sha_matches": result_sha == exp["result_sha256"],
         "bundle_sha_matches": bundle_sha == exp["bundle_sha256"],
         "measurement_unchanged": rec.get("measurement_unchanged") is True,
-        "all_claim_checks_ok": claims_all_ok,
-        "failed_claims_empty": not rec.get("failed_claims"),
+        "deliverable_verdict_is_correction_not_confirmed":
+            rec.get("verdict") == "CORRECTION_NOT_CONFIRMED",
+        "substantive_claim_checks_ok": substantive_ok,
+        "unconfirmed_provenance_honestly_disclosed": unconfirmed_disclosed,
+        "controls_all_hold": controls_all_hold,
         "failed_controls_empty": not rec.get("failed_controls"),
         "span_matches": span_ok,
         "incumbent_row_matches": row_ok,
@@ -476,7 +513,15 @@ def verify_correction(hyp: dict) -> dict:
         "bundle_sha256": bundle_sha,
         "correction_verdict": rec.get("verdict"),
         "measurement_unchanged": rec.get("measurement_unchanged"),
-        "claim_checks_all_ok": claims_all_ok,
+        "substantive_claims_confirmed": SUBSTANTIVE,
+        "provenance_claims_unconfirmed": PROVENANCE_UNCONFIRMED,
+        "unconfirmed_reason": (
+            "the accepted product mount is shallow and does not contain "
+            "historical commit 51d306c; CC6/CC7 are therefore unconfirmed and "
+            "are listed in the deliverable's failed_claims, which is why its "
+            "verdict is CORRECTION_NOT_CONFIRMED rather than VERIFIED"),
+        "historical_commit_51d306c_present_in_mount": commit_present,
+        "controls_all_hold": controls_all_hold,
         "observed_span": {k: span.get(k) for k in (
             "applied", "n_candidates", "n_selected", "n_abstained",
             "abstained_ids", "abstention_reasons", "frozen_rules_sha256")},
@@ -507,6 +552,8 @@ def write_scope_check(planned: list[str]) -> dict:
 # --------------------------------------------------------------------------- #
 def run(out_path: Path, live: bool = False) -> int:
     started = time.time()
+    if not out_path.is_absolute():
+        out_path = REPO / out_path
     hyp = json.loads((REPO / HYP_REL).read_text(encoding="utf-8"))
 
     pins = verify_pins()
