@@ -1,0 +1,101 @@
+{
+  "schema": "lex-evaluation-execution-plan/1",
+  "lane": "evaluation",
+  "direction_version": 68,
+  "run_id": "48946331053",
+  "recorded_at_utc": "2026-12-12T07:48:52Z",
+  "purpose": "Pre-execution plan of record for ordered work item (1) of the v68 evaluation lane question: a REPORT-ONLY correction of record reconciling the stale bypass clause published by run 40105794124 with the accepted 8b5b08dd bundle provenance and the accepted product code path (51d306c). Recorded BEFORE any execution of this run so no outcome could be inspected first.",
+  "claim_scope": {
+    "what_is_claimed_if_exit_0": "The already-frozen V1 correction-of-record specification (hypothesis 54056440...) reproduces on the inputs its own freeze pinned: the accepted head 8b5b08dd, the accepted product code path at 51d306c, the byte-identical offline-slice blob, the accepted run-40105794124 measurement copy, and the accepted D1/D2/D3 audit artefacts. The correction note may then be published with applied=true and the standing 4/5 measurement UNCHANGED.",
+    "what_is_claimed_if_exit_1": "The published correction of record is NOT confirmed on the frozen inputs. That negative is preserved as evidence and no correction note is upgraded.",
+    "what_is_never_claimed": [
+      "Nothing about product heads after 8b5b08dd; the correction's scope is the accepted head named in the lane question.",
+      "No serve/admission/human-gate verdict.",
+      "No bar, threshold, rubric or frozen artefact is changed, re-scored or upgraded.",
+      "No universal-174k rerun and no falsifier re-execution."
+    ]
+  },
+  "instrument": {
+    "path": "evaluation/bypass_clause_correction.py",
+    "sha256": "9fc434bc389bb7bc45b7382fb2fe9dfb8ab63f3637c4d932ecfd4d43a7cdb1a8",
+    "governed_by": {
+      "hypothesis": {
+        "path": "evaluation/BYPASS_CLAUSE_CORRECTION_40105794124_HYPOTHESIS_V1.json",
+        "sha256": "54056440bc11c38b9427115d11d06dde10a5743646704ffaec34417faab52b96"
+      },
+      "freeze": {
+        "path": "evaluation/BYPASS_CLAUSE_CORRECTION_40105794124_FREEZE_V1.json",
+        "sha256": "6b8f6c8844e576f478079c2099909a3637ab821bfa81389328e0cbaaee32668d"
+      }
+    },
+    "success_rule": "The V1 instrument's OWN exit code decides. 0 = measured (CORRECTION_CONFIRMED), 1 = NOT_CONFIRMED (preserved negative), 2 = INPUT_ERROR. This plan adds no criterion, no tolerance and no override."
+  },
+  "input_materialisation": {
+    "why": "The workflow-provided accepted mount has advanced past the head the V1 freeze pins (mount:/tmp/lex_accepted/product @ head = 8b5b08dddeda482961ecfd432a5b5b40675b92ab). Executing against an off-pin mount cannot confirm or refute a claim whose freeze names a different head.",
+    "method": "evaluation/pin_materialize.py verifies every freeze pin (hypothesis digest, expected_repo_pins_before_execution, mount path pins, mount git-blob pins, head pin, family inventory) and materialises the pinned head as a detached git worktree at /tmp/lex_pin_8b5b08dd.",
+    "helper_path": "evaluation/pin_materialize.py",
+    "helper_sha256": "0df34a5ed73c4c50f13268a32b8e74294868529ce6b54a00450850aa98355ccb",
+    "dest": "/tmp/lex_pin_8b5b08dd",
+    "expected_record": "results/evaluation/pin_materialize/48946331053.json",
+    "exit_codes": "0 all strict pins reproduce; 3 a strict pin failed; 2 input/usage error",
+    "disclosure": "newest_server_slice_family in the V1 freeze records the newest TIMESTAMP-NAMED server directory (20261023T224255Z) while the downstream instrument reports a plain lexicographic maximum (39202428670). pin_materialize.py reports this as a reported-only discrepancy instead of failing or editing the freeze, because bypass_clause_correction.cc11_item2_gate never asserts that field. Both readings agree on n_server_slice_family_dirs = 7."
+  },
+  "execution": {
+    "command": "python3 -m evaluation.bypass_clause_correction --run-id 48946331053 --mount /tmp/lex_pin_8b5b08dd --out-dir results/evaluation/bypass_clause_correction",
+    "expected_out": "results/evaluation/bypass_clause_correction/48946331053.json",
+    "control_contract": "The instrument carries controls C1-C5; C4 proves it neither imports nor invokes fast_mvp_current_head_ca_falsifier, counter_evidence_quality_benchmark or mapping_free_recall_falsifier, so this is a correction-of-record check, NOT a falsifier re-execution."
+  },
+  "prior_executions_preserved": [
+    {
+      "run_id": "40113448025",
+      "mount_head": "8b5b08dddeda482961ecfd432a5b5b40675b92ab",
+      "head_pin_reproduced": true,
+      "verdict": "CORRECTION_NOT_CONFIRMED",
+      "exit_code": 1,
+      "failed_claims": ["CC6_accepted_code_path_file_line", "CC7_51d306c_diff_provenance"],
+      "observed_evidence": {
+        "pipeline_blob_at_51d306c": "51d306c:product/query/pipeline.py",
+        "cc7_commit": null,
+        "cc7_diff_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "cc7_note": "e3b0c442... is the sha256 of the EMPTY string: git show returned no stdout",
+        "file_line_inventory_correct": true,
+        "absent_string_occurrences": 0,
+        "offline_slice_blob_head_equals_worktree": true
+      },
+      "why_not_a_refutation": "CC6's file:line inventory itself reproduced; only the two 51d306c-derived fields failed (rev-parse echoed an unresolvable specification; git show produced empty output). Consistent with the pinned commit 51d306c not resolving in that mount's object store at execution time. DISCLOSURE: the prior artefact does not record why the object was absent - 'object absent at execution time' is an INFERENCE from the echoed/empty git output, not a recorded fact."
+    },
+    {
+      "run_id": "40144816305",
+      "mount_head": "e53662be8d33cd3bde0e8bfb21ec5d30668e1e27",
+      "head_pin_reproduced": false,
+      "verdict": "CORRECTION_NOT_CONFIRMED",
+      "exit_code": 1,
+      "failed_claims": ["CC6_accepted_code_path_file_line", "CC7_51d306c_diff_provenance", "CC11_item2_gate_status"],
+      "observed_evidence": {
+        "pipeline_blob_at_51d306c": "51d306c:product/query/pipeline.py",
+        "cc7_commit": null,
+        "cc7_diff_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "file_line_inventory_correct": true,
+        "absent_string_occurrences": 0
+      },
+      "why_not_a_refutation": "Same two failure modes as 40113448025, plus CC11 because the mount head had drifted off the freeze pin. Off-pin for this run's purpose."
+    }
+  ],
+  "what_this_plan_does_not_do": [
+    "Does not re-run, re-freeze or upgrade the FAST-MVP falsifier record of run 40105794124 (SOUND_COUNTER_ROW_PRESENT 4/5) or the frozen bars LABEL_SOUND NOT_MET 5/65 and GEOMETRY_SOUND NOT_MET 0/3.",
+    "Does not execute ordered work item (2).",
+    "Does not re-derive any closed finding of runs 40089391202, 40105794124, 40113448025 or 40144816305.",
+    "Does not touch serve, admission or human-gate state."
+  ],
+  "ordered_work_item_2_status": {
+    "state": "NOT_YET_DISCRIMINATING",
+    "rejection_incumbent_leg_landed": true,
+    "full_family_regeneration": false,
+    "reason": "P2 fails: after the repair, bundles whose provenance.counter_evidence_span is server/served number 3 against the frozen expectation of 4 (deficit 1). P3 fails: packet-of-record 39319405429 is counter-vacuous (0 candidates).",
+    "authoritative_instruments": [
+      "evaluation/v68_item2_precondition_gate.py",
+      "results/evaluation/v68_item2_precondition_gate/48875118218.json (pending-audit)"
+    ],
+    "action": "Record only. No re-measure, no substitute gate, no weakened precondition."
+  }
+}
