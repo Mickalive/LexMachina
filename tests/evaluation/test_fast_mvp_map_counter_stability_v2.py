@@ -14,8 +14,10 @@ REPO = Path(__file__).resolve().parents[2]
 
 
 def test_same_set_helper():
+    # _same_set tests the KEY SET only (the retrieved decision set); cluster
+    # labels are irrelevant to eligibility and are compared separately.
     assert V2._same_set({"a": 0, "b": 0}, {"a": 1, "b": 1}) is True
-    assert V2._same_set({"a": 0, "b": 0}, {"a": 0, "b": 1}) is False
+    assert V2._same_set({"a": 0, "b": 0}, {"a": 0, "b": 1}) is True
     assert V2._same_set({"a": 0}, {"a": 0, "b": 1}) is False
 
 

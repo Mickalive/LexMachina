@@ -1,0 +1,40 @@
+{
+  "schema": "lex-evaluation-test-correction/1",
+  "lane": "evaluation",
+  "run_id": "48953045494",
+  "direction_version": 68,
+  "scope": "CONTRACT TESTS ONLY",
+  "instrument_unchanged": true,
+  "frozen_metric_unchanged": true,
+  "claim_unchanged": true,
+  "why": "Two self-authored contract-test assertions were wrong on first shim run. One expected 1 disagreeing core pair where the metric correctly reports 2; one asserted a cluster-label difference is a decision-set difference. Neither touches the instrument, the frozen sample, the metric or the verdict. The shim was re-run after correction: 16 passed, 0 failed.",
+  "items": [
+    {
+      "file": "tests/evaluation/test_fast_mvp_map_counter_stability.py",
+      "original_sha256": "1fe2e4a9957fc297ef828765c2940992164465f2903db76cb98d2dfaba639dc1",
+      "corrected_sha256": "2940efb49a2432e2acc2c99317f43b6d25548c87000539915344bb8abb851373",
+      "changes": [
+        "test_partition_identity_false_when_a_cluster_is_split: expected 1 disagreeing core pair -> corrected to 2 (the metric was right).",
+        "test_population_pins_on_mount_if_present: now records the v1 control-defect fact that rent-default has 2 per-slug references (2 offline FR + 1 server DE counted per slug) instead of asserting the broken v1 rule."
+      ]
+    },
+    {
+      "file": "tests/evaluation/test_fast_mvp_map_counter_stability_v2.py",
+      "original_sha256": "8255314b6d996386cab92526b17397748d4c7798819ed97d939737e4a060280c",
+      "corrected_sha256": "eeff1b20034d3ff9ef25349b4549a97c8eba612ebf2e76f2c964f7b02815abce",
+      "changes": [
+        "test_same_set_helper: clarified that _same_set compares the KEY SET (served decision set), not cluster labels; corrected the third assertion accordingly."
+      ]
+    }
+  ],
+  "shim_result": {
+    "runner": "evaluation.no_pytest_runner",
+    "pytest_available": false,
+    "artifact": "results/evaluation/orchestration/48953045494_fast_mvp_map_counter_stability_tests.json",
+    "n_passed": 16,
+    "n_failed": 0,
+    "n_skipped": 0,
+    "n_unsupported": 0,
+    "verdict": "SHIM_PASS"
+  }
+}

@@ -42,7 +42,7 @@ def test_partition_identity_false_when_a_cluster_is_split():
     m = G.partition_metrics(a, b, min_common=3)
     assert m["exact_partition_identity"] is False
     assert m["pairwise_agreement"] < 1.0
-    assert m["n_disagreeing_core_pairs"] == 1
+    assert m["n_disagreeing_core_pairs"] == 2  # (x1,x2) and (x2,x3) disagree
 
 
 def test_partition_metrics_ineligible_below_common_floor():
@@ -107,13 +107,22 @@ def test_instrument_is_pure_python_no_heavy_deps():
 
 
 def test_population_pins_on_mount_if_present():
+    # V1's per-SLUG reference rule is the defect that made v1 vacuous: the
+    # server DE and offline FR rent-default populations share a slug but have
+    # distinct 40247189361 reference bundles. This test records that fact.
     if not (G.MOUNT / "state/product.json").is_file():
         pytest.skip("accepted product mount not present")
     spec = G.load_json(REPO / G.SPEC_REL)
     pop, _excluded = G.load_population(G.MOUNT, spec)
     assert len(pop) > 0
-    ids = G.known_ids(spec)
-    for slug in ids:
-        refs = [b for b in pop if b["slug"] == slug and G.REFERENCE_MARK in b["rel"]]
-        assert len(refs) == 1, f"{slug}: {len(refs)} reference bundles"
+    counts = {
+        slug: len([b for b in pop if b["slug"] == slug and G.REFERENCE_MARK in b["rel"]])
+        for slug in G.known_ids(spec)
+    }
+    assert counts == {
+        "rent-default": 2,  # offline FR + server DE -> v1 per-slug rule broke here
+        "corporate-criminal-liability": 1,
+        "business-judgment-rule": 1,
+        "petty-theft-dismissal": 1,
+    }, counts
     assert all(b["slug"] is not None for b in pop)
