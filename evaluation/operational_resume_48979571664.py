@@ -84,6 +84,7 @@ API = OUT / "api"
 REPLAY = OUT / "replay"
 HYPOTHESIS = REPO / "evaluation/OPERATIONAL_RESUME_48979571664_HYPOTHESIS_V1.json"
 FREEZE = REPO / "evaluation/OPERATIONAL_RESUME_48979571664_FREEZE_V1.json"
+AMENDMENT_REL = "evaluation/OPERATIONAL_RESUME_48979571664_FREEZE_V1_1_AMENDMENT.json"
 INSTRUMENT = REPO / "evaluation/operational_resume_48979571664.py"
 CONTRACT_TEST = REPO / "tests/evaluation/test_v68_pivot_crosslingual_counter_benchmark.py"
 REPORT = REPO / "reports/evaluation/OPERATIONAL_RESUME_48979571664_AUDIT_READY.md"
@@ -246,6 +247,17 @@ def prepare() -> dict:
         local_head = _git("rev-parse", "HEAD")
     except Exception:  # noqa: BLE001
         local_head = None
+    # Our own freeze-first commit advances local HEAD by construction, so the
+    # durable-delta evidence is the FAILED RUN's remote tip plus the fact that
+    # this cycle built on the base instead of rewriting it (ancestry, not
+    # equality). See FREEZE_V1_1_AMENDMENT.
+    try:
+        subprocess.run(["git", "merge-base", "--is-ancestor",
+                        BASE_SNAPSHOT_COMMIT, "HEAD"],
+                       cwd=REPO, check=True, capture_output=True, text=True)
+        base_is_ancestor = True
+    except Exception:  # noqa: BLE001
+        base_is_ancestor = False
     persist_commits = _git("log", "--all", "--oneline", "--grep",
                            f"cycle {RESUMED_RUN_ID}").strip()
 
@@ -285,12 +297,15 @@ def prepare() -> dict:
                    and logs_probe.get("http_status") in (401, 403, 404)},
         {"id": "zero_durable_delta",
          "expected": (f"cycle/core/evaluation/{RESUMED_RUN_ID}/team tip == the resume base "
-                      "tip 48972627988/team == bd1d74c0, and no persist-commit exists for "
-                      "this run, i.e. the failed run wrote nothing"),
+                      "tip 48972627988/team == bd1d74c0, no persist-commit exists for this "
+                      "run, and bd1d74c0 is still an ancestor of local HEAD (this cycle "
+                      "built on the base; local HEAD equality is not required because the "
+                      "required freeze-first commit advances it by construction)"),
          "observed": {"team_tip": tip_new, "base_tip": tip_base, "local_head": local_head,
+                      "base_is_ancestor_of_local_head": base_is_ancestor,
                       "persist_commits_for_run": persist_commits},
          "passed": (tip_new == tip_base == BASE_SNAPSHOT_COMMIT
-                    and local_head == BASE_SNAPSHOT_COMMIT and persist_commits == "")},
+                    and base_is_ancestor and persist_commits == "")},
         {"id": "snapshot_state_still_valid",
          "expected": "state/evaluation.json direction_version==68 and cycle_status!=INITIALIZED "
                      "(the workflow's producer-state validator would have exited 69 otherwise)",
@@ -801,6 +816,7 @@ def verify() -> dict:
 NEW_REFS = [
     "evaluation/OPERATIONAL_RESUME_48979571664_HYPOTHESIS_V1.json",
     "evaluation/OPERATIONAL_RESUME_48979571664_FREEZE_V1.json",
+    AMENDMENT_REL,
     "evaluation/operational_resume_48979571664.py",
     "tests/evaluation/test_operational_resume_48979571664.py",
     "tests/evaluation/test_v68_pivot_crosslingual_counter_benchmark.py",
@@ -892,6 +908,14 @@ def update_state() -> dict:
         "replay_comparison_sha256": sha256_rel(f"results/evaluation/operational_resume_{RUN_ID}/benchmark_replay_comparison_{RUN_ID}.json"),
         "hypothesis_record": "evaluation/OPERATIONAL_RESUME_48979571664_HYPOTHESIS_V1.json",
         "freeze_record": "evaluation/OPERATIONAL_RESUME_48979571664_FREEZE_V1.json",
+        "freeze_amendments": [
+            {"path": AMENDMENT_REL,
+             "sha256": sha256_rel(AMENDMENT_REL),
+             "why": ("H2's local-HEAD equality clause was unachievable by construction "
+                     "after the required freeze-first commit; replaced by an ancestry "
+                     "check. Remote tips, persist-commit grep and result re-hash rules "
+                     "unchanged. No success rule weakened to fit an outcome.")}
+        ] if sha256_rel(AMENDMENT_REL) else [],
         "instrument_record": "evaluation/operational_resume_48979571664.py",
         "contract_test_record": "tests/evaluation/test_v68_pivot_crosslingual_counter_benchmark.py",
         "deliverable": {

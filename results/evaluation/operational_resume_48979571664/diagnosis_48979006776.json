@@ -1,0 +1,210 @@
+{
+  "schema": "lex-evaluation-operational-resume-diagnosis/1",
+  "lane": "evaluation",
+  "run_id": "48979571664",
+  "run_under_resume": "48979006776",
+  "generated_at_utc": "2026-12-12T14:06:52Z",
+  "source": "public unauthenticated GitHub REST API (run, jobs, team check-run, annotations, logs probe)",
+  "raw_api_dir": "results/evaluation/operational_resume_48979571664/api",
+  "run": {
+    "name": "Core evaluation dirV68 repair0",
+    "conclusion": "failure",
+    "head_sha": "f74cba6c44f317e9afc8ec4288a40593cdb9c503",
+    "created_at": "2026-12-12T13:19:27Z",
+    "updated_at": "2026-12-12T13:25:25Z",
+    "run_attempt": 1,
+    "event": "workflow_dispatch"
+  },
+  "jobs": {
+    "team": {
+      "conclusion": "failure",
+      "started_at": "2026-12-12T13:19:33Z",
+      "completed_at": "2026-12-12T13:25:14Z"
+    },
+    "resilience": {
+      "conclusion": "success",
+      "started_at": "2026-12-12T13:25:17Z",
+      "completed_at": "2026-12-12T13:25:24Z"
+    },
+    "audit": {
+      "conclusion": "skipped",
+      "started_at": "2026-12-12T13:25:15Z",
+      "completed_at": "2026-12-12T13:25:15Z"
+    },
+    "integrate": {
+      "conclusion": "skipped",
+      "started_at": "2026-12-12T13:25:15Z",
+      "completed_at": "2026-12-12T13:25:15Z"
+    }
+  },
+  "failed_step": "Run lane cycle",
+  "team_failure": {
+    "exit_code": 1,
+    "annotations": [
+      "Process completed with exit code 1."
+    ],
+    "job_log_probe": {
+      "http_status": 403,
+      "retrievable": false,
+      "body": "{\"message\":\"Must have admin rights to Repository.\",\"documentation_url\":\"https://docs.github.com/rest/actions/workflow-jobs#download-job-logs-for-a-workflow-run\",\"status\":\"403\"}",
+      "meaning": "job logs require repository admin; the OpenCode child stdout/stderr of this run is NOT retrievable, so the exact child error can only be classified by elimination from wrapper exit-code semantics"
+    },
+    "elapsed_seconds_team_job": 341.0
+  },
+  "failure_class": "TEAM_AGENT_EXIT_1_UNCLASSIFIED__PROVIDER_OR_ORCHESTRATION_CLASS",
+  "failure_subclass": "OPCODE_CHILD_EXIT_1_NO_TRANSIENT_OR_AUTH_SIGNATURE__JOB_LOG_UNREADABLE_403",
+  "failure_summary": "Run 48979006776 (an operational resume of 48972627988 dispatched by that run's resilience job) failed in the TEAM job at the 'Run lane cycle' step with process exit code 1 after a few minutes of agent time. By elimination over run-ox-with-retry.sh's exit-code contract, exit 1 is NOT the zero-delta guard (67), NOT the producer-state validator (69), NOT a transient/network retry exhaustion (75), NOT model-pool exhaustion (76), NOT the 2700s work quantum (78), NOT a write-scope violation (3) and NOT a superseded-direction dispatch (86): it is the wrapper's terminal 'failed without transient/auth signature (rc=1)' path, i.e. the OpenCode child died non-transiently. The exact child error is NOT retrievable - the job-logs endpoint returns 403 admin-only, recorded in api/logs_probe_team_48979006776.json - so the sub-cause is classified, not guessed. Audit and integrate were skipped, no gate file and no audit ref exist, and the persist step found nothing to commit: the team-branch tip is byte-identical to the resume base bd1d74c0, so the failed run produced ZERO durable delta and destroyed nothing. This is the provider/orchestration class of factory-wide requirement 20 - NOT a producer validation failure, NOT a gate REVISE/BLOCKED, NOT a product defect and NOT a verdict on the preserved deliverable.",
+  "chain_context": {
+    "48966506651": "producer cycle: team success, audit failed exit 78 LEX_WORK_QUANTUM_EXPIRED (2700s)",
+    "48972627988": "first operational resume: team success (verified deliverable), audit failed exit 78 LEX_WORK_QUANTUM_EXPIRED (2700s)",
+    "48979006776": "second operational resume: TEAM failed exit 1 at Run lane cycle; zero durable delta",
+    "48979571664": "this run: operational resume of 48979006776",
+    "observed_runs": {
+      "48966506651": {
+        "conclusion": "failure",
+        "jobs": {
+          "team": {
+            "conclusion": "success",
+            "started_at": "2026-12-12T11:03:52Z",
+            "completed_at": "2026-12-12T11:25:01Z"
+          },
+          "audit": {
+            "conclusion": "failure",
+            "started_at": "2026-12-12T11:25:04Z",
+            "completed_at": "2026-12-12T12:10:56Z"
+          },
+          "resilience": {
+            "conclusion": "success",
+            "started_at": "2026-12-12T12:10:59Z",
+            "completed_at": "2026-12-12T12:11:07Z"
+          },
+          "integrate": {
+            "conclusion": "skipped",
+            "started_at": "2026-12-12T12:10:57Z",
+            "completed_at": "2026-12-12T12:10:57Z"
+          }
+        }
+      },
+      "48972627988": {
+        "conclusion": "failure",
+        "jobs": {
+          "team": {
+            "conclusion": "success",
+            "started_at": "2026-12-12T12:11:10Z",
+            "completed_at": "2026-12-12T12:33:25Z"
+          },
+          "audit": {
+            "conclusion": "failure",
+            "started_at": "2026-12-12T12:33:27Z",
+            "completed_at": "2026-12-12T13:19:19Z"
+          },
+          "resilience": {
+            "conclusion": "success",
+            "started_at": "2026-12-12T13:19:22Z",
+            "completed_at": "2026-12-12T13:19:30Z"
+          },
+          "integrate": {
+            "conclusion": "skipped",
+            "started_at": "2026-12-12T13:19:19Z",
+            "completed_at": "2026-12-12T13:19:19Z"
+          }
+        }
+      }
+    }
+  },
+  "not_the_cause": [
+    "zero-delta repair guard (exit 67) - no such annotation; and the guard would only fire after a SUCCESSFUL child, which contradicts the exit-1 annotation",
+    "producer-state validation (exit 69) - that is a separate step after Run lane cycle and it never ran",
+    "write-scope violation (exit 3) - the Enforce lane write-scope step never ran",
+    "work-quantum starvation (exit 78) - the team job ended after minutes, not 2700s",
+    "model-pool/auth exhaustion (exit 76) - no LEX_MODEL_AUTH_* annotation; model health on main was healthy=true with resolved_model opencode/mimo-v2.6-flash-free at 2026-12-12T12:26:45Z",
+    "a producer validation failure or a gate verdict - no producer artifact, state edit or audit gate was produced by this run at all"
+  ],
+  "verdict": "DIAGNOSIS_CONFIRMED",
+  "checks": [
+    {
+      "id": "run_conclusion_failure",
+      "expected": "run 48979006776 conclusion=failure",
+      "observed": "failure",
+      "passed": true
+    },
+    {
+      "id": "team_job_failed_at_run_lane_cycle",
+      "expected": "team conclusion=failure with step 'Run lane cycle' failure",
+      "observed": {
+        "conclusion": "failure",
+        "run_lane_cycle": "failure"
+      },
+      "passed": true
+    },
+    {
+      "id": "audit_and_integrate_skipped",
+      "expected": "audit skipped and integrate skipped (no verdict was possible)",
+      "observed": {
+        "audit": "skipped",
+        "integrate": "skipped"
+      },
+      "passed": true
+    },
+    {
+      "id": "failure_is_exit_1_not_a_classified_wrapper_code",
+      "expected": "single failure annotation 'Process completed with exit code 1' AND no 67/69/75/76/78/3/86 annotation, i.e. the wrapper's terminal non-transient path (child rc=1 with no AUTH_RE/NETWORK_RE match), NOT zero-delta(67), NOT state-validation(69), NOT transient(75), NOT model-pool(76), NOT quantum(78), NOT write-scope(3)",
+      "observed": {
+        "exit1": "Process completed with exit code 1.",
+        "classified_annotations": {
+          "67": "",
+          "69": "",
+          "75": "",
+          "76": "",
+          "78": "",
+          "3": "",
+          "86": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "id": "job_log_unreadable_is_evidenced",
+      "expected": "the OpenCode child log probe returns 403 (admin-only), so the exact child error is disclosed as un-retrievable rather than guessed",
+      "observed": {
+        "http_status": 403,
+        "retrievable": false
+      },
+      "passed": true
+    },
+    {
+      "id": "zero_durable_delta",
+      "expected": "cycle/core/evaluation/48979006776/team tip == the resume base tip 48972627988/team == bd1d74c0, no persist-commit exists for this run, and bd1d74c0 is still an ancestor of local HEAD (this cycle built on the base; local HEAD equality is not required because the required freeze-first commit advances it by construction)",
+      "observed": {
+        "team_tip": "bd1d74c05aed60eda59b2d5db8788d4736357950",
+        "base_tip": "bd1d74c05aed60eda59b2d5db8788d4736357950",
+        "local_head": "733be29dcaa5e92ffe273d97be40dfeb0f91bc0d",
+        "base_is_ancestor_of_local_head": true,
+        "persist_commits_for_run": ""
+      },
+      "passed": true
+    },
+    {
+      "id": "snapshot_state_still_valid",
+      "expected": "state/evaluation.json direction_version==68 and cycle_status!=INITIALIZED (the workflow's producer-state validator would have exited 69 otherwise)",
+      "observed": {
+        "direction_version": 68,
+        "cycle_status": "COMPLETE"
+      },
+      "passed": true
+    },
+    {
+      "id": "producer_deliverable_snapshot_not_touched_by_failed_run",
+      "expected": "the claim-bearing result of run 48966506651 still re-hashes to the state-recorded sha256 (the failed run destroyed nothing)",
+      "observed": {
+        "path": "results/evaluation/v68_pivot_crosslingual_counter/48966506651.json",
+        "expected": "7cf19d9f65dd3e7b78668995c24ea100596e5e13ae7133a5537535f43018a9e1",
+        "observed": "7cf19d9f65dd3e7b78668995c24ea100596e5e13ae7133a5537535f43018a9e1"
+      },
+      "passed": true
+    }
+  ],
+  "n_checks": 8,
+  "n_passed": 8,
+  "claim_ceiling": "Orchestration diagnosis only: it establishes why run 48979006776 issued no verdict and that it left the snapshot untouched. It is not a verdict on the benchmark, and the child-error sub-cause is classified-by-elimination because the job log is admin-only."
+}

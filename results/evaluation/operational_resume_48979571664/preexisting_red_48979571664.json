@@ -1,0 +1,42 @@
+{
+  "schema": "lex-evaluation-operational-resume-preexisting-red/1",
+  "run_id": "48979571664",
+  "generated_at_utc": "2026-12-12T14:07:13Z",
+  "nodeids": [
+    "tests/evaluation/test_snapshot_audit.py::test_readiness_record_passes_on_current_snapshot",
+    "tests/evaluation/test_snapshot_audit.py::test_main_exit_code_is_one_when_a_check_fails",
+    "tests/evaluation/test_snapshot_audit.py::test_accepted_base_coverage_is_disclosed_on_the_live_branch"
+  ],
+  "head": {
+    "commit": "733be29dcaa5e92ffe273d97be40dfeb0f91bc0d",
+    "failed_nodeids": [
+      "tests/evaluation/test_snapshot_audit.py::test_readiness_record_passes_on_current_snapshot",
+      "tests/evaluation/test_snapshot_audit.py::test_main_exit_code_is_one_when_a_check_fails",
+      "tests/evaluation/test_snapshot_audit.py::test_accepted_base_coverage_is_disclosed_on_the_live_branch"
+    ],
+    "returncode": 1
+  },
+  "base": {
+    "commit": "84ad0cee2119a6f8f287efd4e1f76849000eead6",
+    "returncode": 1,
+    "failed_nodeids": [
+      "tests/evaluation/test_snapshot_audit.py::test_readiness_record_passes_on_current_snapshot",
+      "tests/evaluation/test_snapshot_audit.py::test_main_exit_code_is_one_when_a_check_fails",
+      "tests/evaluation/test_snapshot_audit.py::test_accepted_base_coverage_is_disclosed_on_the_live_branch"
+    ],
+    "tail": [
+      "=========================== short test summary info ============================",
+      "FAILED tests/evaluation/test_snapshot_audit.py::test_readiness_record_passes_on_current_snapshot - AssertionError: state/evaluation.json publishes no snapshot_audit_<run> block",
+      "assert []",
+      "FAILED tests/evaluation/test_snapshot_audit.py::test_main_exit_code_is_one_when_a_check_fails - AssertionError: state/evaluation.json publishes no snapshot_audit_<run> block",
+      "assert []",
+      "FAILED tests/evaluation/test_snapshot_audit.py::test_accepted_base_coverage_is_disclosed_on_the_live_branch - AssertionError: {'accepted_branch_head': '84ad0cee2119a6f8f287efd4e1f76849000eead6', 'declared_ungated_runs': [], 'derived_ungated_run...7507\\', \\'47787786042\\', \\'47970439386\\', \\'48223360405\\', \\'48445475600\\', \\'48875118218\\'] (new ungated run)\"]', ...}",
+      "assert 'FAIL' == 'PASS'",
+      "  - PASS",
+      "  + FAIL",
+      "3 failed in 0.18s"
+    ]
+  },
+  "why": "These three tests consume state/evaluation.json's deleted snapshot_audit_<run> block; they are red before this cycle's work. They are disclosed as pre-existing, not counted as this run's delta.",
+  "verdict": "PREEXISTING_RED_CONFIRMED"
+}

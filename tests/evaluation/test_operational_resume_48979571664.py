@@ -41,6 +41,14 @@ FRZ_PATH = _REPO_ROOT / "evaluation/OPERATIONAL_RESUME_48979571664_FREEZE_V1.jso
 HYP = json.loads(HYP_PATH.read_text(encoding="utf-8"))
 FRZ = json.loads(FRZ_PATH.read_text(encoding="utf-8"))
 INSTR_PATH = _REPO_ROOT / "evaluation/operational_resume_48979571664.py"
+AMEND_PATH = _REPO_ROOT / "evaluation/OPERATIONAL_RESUME_48979571664_FREEZE_V1_1_AMENDMENT.json"
+AMEND = json.loads(AMEND_PATH.read_text(encoding="utf-8")) if AMEND_PATH.is_file() else None
+OVERRIDES = (AMEND or {}).get("input_pin_overrides", {})
+
+
+def _effective_pin(rel: str) -> str:
+    """Freeze pin, unless a disclosed amendment overrides it for this path."""
+    return OVERRIDES.get(rel, FRZ["input_pins"][rel])
 
 BENCH_RESULT = _REPO_ROOT / "results/evaluation/v68_pivot_crosslingual_counter/48966506651.json"
 BENCH_RESULT_SHA = "7cf19d9f65dd3e7b78668995c24ea100596e5e13ae7133a5537535f43018a9e1"
@@ -89,17 +97,28 @@ def test_hypothesis_and_freeze_are_frozen_before_execution():
     assert FRZ["resumed_run_id"] == 48979006776
     assert FRZ["base_snapshot_commit"] == BASE_SNAPSHOT_COMMIT
     assert FRZ["hypothesis_sha256"] == _sha(HYP_PATH)
-    # the freeze pins this test file and the instrument by their real bytes
-    assert FRZ["input_pins"]["tests/evaluation/test_operational_resume_48979571664.py"] == _sha(Path(__file__))
-    assert FRZ["input_pins"]["evaluation/operational_resume_48979571664.py"] == _sha(INSTR_PATH)
-    for rel, sha in FRZ["input_pins"].items():
+    # the freeze pins this test file and the instrument; a later amendment may
+    # re-pin them, but only through a disclosed override, never silently
+    assert _effective_pin("tests/evaluation/test_operational_resume_48979571664.py") == _sha(Path(__file__))
+    assert _effective_pin("evaluation/operational_resume_48979571664.py") == _sha(INSTR_PATH)
+    for rel, freeze_sha in FRZ["input_pins"].items():
         if rel.endswith("cache (manifest)"):
             continue
         assert (_REPO_ROOT / rel).is_file(), f"freeze pins a missing input: {rel}"
-        if rel in {"evaluation/operational_resume_48979571664.py",
-                   "tests/evaluation/test_operational_resume_48979571664.py",
-                   "evaluation/v68_pivot_crosslingual_counter_benchmark.py"}:
-            assert _sha(_REPO_ROOT / rel) == sha, rel
+        actual = _sha(_REPO_ROOT / rel)
+        if actual == freeze_sha:
+            continue
+        # drift is only legal when the amendment discloses it for this exact path
+        assert rel in OVERRIDES, f"undisclosed pin drift after freeze: {rel}"
+        assert OVERRIDES[rel] == actual, f"amendment pin does not match bytes: {rel}"
+    if AMEND is not None:
+        assert AMEND["amends"] == "evaluation/OPERATIONAL_RESUME_48979571664_FREEZE_V1.json"
+        assert AMEND["frozen_before_execution_still_true"] is True
+        assert AMEND["no_success_rule_weakened_to_fit_an_outcome"] is True
+        # every override must correspond to a real freeze pin that drifted
+        for rel, sha in OVERRIDES.items():
+            assert rel in FRZ["input_pins"], f"override for un-pinned path: {rel}"
+            assert FRZ["input_pins"][rel] != sha, f"override for unchanged pin: {rel}"
 
 
 def test_resume_instrument_identity_constants():

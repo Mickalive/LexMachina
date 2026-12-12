@@ -1,0 +1,37 @@
+{
+  "schema": "lex-evaluation-operational-resume-freeze-amendment/1",
+  "lane": "evaluation",
+  "run_id": 48979571664,
+  "resumed_run_id": 48979006776,
+  "amends": "evaluation/OPERATIONAL_RESUME_48979571664_FREEZE_V1.json",
+  "amended_at_utc": "2026-12-12T14:12:00Z",
+  "frozen_before_execution_still_true": true,
+  "when": "written after the freeze-first commit 733be29d and after the FIRST post-freeze execution of `prepare`, before any verify/replay/pytest claim-bearing step; the freeze-first commit and prepare are inputs, not claim outcomes",
+  "what_was_wrong": "FREEZE_V1's hypothesis H2 success rule required `local HEAD identical to bd1d74c0`. That clause can never hold in a freeze-first workflow: the protocol requires committing the hypothesis/freeze/instrument BEFORE any execution, so local HEAD necessarily advances past the snapshot commit before `prepare` runs. The first `prepare` therefore reported 7/8 with zero_durable_delta failing on the local-HEAD clause only, while the remote-tip, persist-commit and result-re-hash clauses all passed.",
+  "what_changes": "The local-HEAD EQUALITY clause of H2 is replaced by an ANCESTRY clause: `git merge-base --is-ancestor bd1d74c0 HEAD` must hold (this cycle built on the base instead of rewriting it), together with the unchanged remote conditions - both ls-remote tips equal bd1d74c0 - and the unchanged `git log --all --grep 'cycle 48979006776'` emptiness check and the unchanged result re-hash. The durable-delta evidence for the FAILED run is its remote tip, which is untouched by this change.",
+  "what_does_not_change": [
+    "H1, H3, H4, H5, H6, H7 and every other success rule in FREEZE_V1",
+    "the remote-tip conditions of H2 (team tip == base tip == bd1d74c0)",
+    "the persist-commit grep emptiness of H2",
+    "the claim-bearing result re-hash of H2 and of H3",
+    "the replay comparison protocol and its allowed-difference set",
+    "all 24 freeze input pins except the two re-pinned below",
+    "the claim ceiling, accepted_run_id, and every fail-closed posture flag",
+    "no audit gate may be written by this lane"
+  ],
+  "no_success_rule_weakened_to_fit_an_outcome": true,
+  "why_not_outcome_driven": "The amended clause is structurally impossible under the mandated freeze-first ordering rather than inconvenient after a measurement; the measurement-bearing rules (replay equality, deliverable pins, suite green, gate exit codes) are untouched, and no claim-bearing step had been executed when this amendment was written. The first execution observed was `prepare`, whose outcome is orchestration metadata that the hypothesis already discloses as pre-freeze input.",
+  "input_pin_overrides": {
+    "evaluation/operational_resume_48979571664.py": "6cf0e088b76fec972c701d21af84d25543f7bdc3629969cbbeb8344d6e0e7c44",
+    "tests/evaluation/test_operational_resume_48979571664.py": "bff202785bcaa36ebf038e41ec35867afdeb85690b772565227dacd0d22cfb7f"
+  },
+  "overridden_because": {
+    "evaluation/operational_resume_48979571664.py": "zero_durable_delta check switched from local-HEAD equality to ancestry; NEW_REFS and the state block now record this amendment",
+    "tests/evaluation/test_operational_resume_48979571664.py": "contract test now resolves freeze pins through disclosed amendment overrides and asserts every override corresponds to a drifted freeze pin"
+  },
+  "prior_pins_for_these_paths": {
+    "evaluation/operational_resume_48979571664.py": "a9fc2f518d8bb6d9bd54ec4b1df9f761a67964c5a239e8bf8dff0e5bb7b00259",
+    "tests/evaluation/test_operational_resume_48979571664.py": "4e147041a7eee17fee9cc6e0a58590a2443016b18afe7747c525d7d2df56948e"
+  },
+  "pre_observation_disclosure": "No replay, pytest suite or benchmark re-execution had run when this amendment was written; only `prepare` (public GitHub metadata + git ref probes) had run."
+}
