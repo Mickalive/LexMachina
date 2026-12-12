@@ -189,10 +189,26 @@ def _enrich_task(run_id: str) -> None:
     record = _get(run_id)
     if record is None:
         return
+    # QUERY_MAP_MVP §9A: the answer/counter leg can be slow (a live provider
+    # probe plus an independent retrieval pass), so expose which stage it is in
+    # while the map is already on screen.  The stage trail is observability
+    # only; it never changes the bundle.
+    stages_seen: list[str] = []
+
+    def _progress(stage: str, info: dict) -> None:
+        stages_seen.append(stage)
+        detail = {"stage": stage, "stages_seen": list(stages_seen)}
+        if isinstance(info, dict):
+            for key in ("model", "method", "cited", "n_candidates", "retrieval_mode"):
+                if info.get(key) is not None:
+                    detail[key] = info[key]
+        _set_job(run_id, "enrich", detail=detail)
+
     final = enrich_query_bundle(
         record["bundle"],
         retrieval_mode=record["mode"],
         fixture_generation=record["mode"] == "fixture",
+        progress=_progress,
     )
     errors = validate_bundle(final)
     if errors:
@@ -200,6 +216,8 @@ def _enrich_task(run_id: str) -> None:
     _set_bundle(run_id, final)
     answer = final.get("answer", {})
     _set_job(run_id, "enrich", detail={
+        "stage": "done",
+        "stages_seen": list(stages_seen) or ["done"],
         "answer_status": answer.get("status"),
         "method": answer.get("method"),
         "model": answer.get("model"),

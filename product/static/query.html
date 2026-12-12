@@ -842,6 +842,12 @@ async function fetchBundle(){
   renderBundle(data.bundle);return data;
 }
 function jobText(j){return j?j.status+(j.elapsed_s!=null?" · "+j.elapsed_s+" s":""):"—"}
+/* MVP §9A: the answer/counter leg can be slow, so name the stage instead of
+   showing a bare running timer.  Server-provided job.detail.stage drives this;
+   an unknown stage falls back to the raw token, never to a fabricated label. */
+const ENRICH_STAGE_FR={hydrating_evidence:"préparation des preuves",probing_models:"test des modèles disponibles",generating_answer:"génération de la réponse",answer_ready:"réponse prête",answer_degraded:"génération dégradée → réponse extractive",adversarial_retrieval:"recherche contradictoire indépendante",classifying_counter_evidence:"qualification des contre-autorités",counter_surface:"analyse de la surface contraire",finalizing:"finalisation de la carte",done:"terminé"};
+function enrichStage(j){const st=j&&j.detail&&j.detail.stage;return st?(ENRICH_STAGE_FR[st]||st):""}
+function enrichJobText(j){const s=enrichStage(j);return (s||(j?j.status:"—"))+(j&&j.elapsed_s!=null?" · "+j.elapsed_s+" s":"")}
 async function waitJob(name,onTick){
   for(;;){
     const s=await getJSON("/api/query/status?run_id="+encodeURIComponent(RUN_ID));
@@ -880,8 +886,8 @@ async function advance(firstTiming){
     await getJSON("/api/query/enrich?run_id="+encodeURIComponent(RUN_ID));
   }
   const fin=await waitJob("enrich",(s,j)=>{
-    document.getElementById("prose").textContent="Analyse en cours… "+jobText(j);
-    status(s.counts.decisions+" décisions · génération "+jobText(j),"3/3");
+    document.getElementById("prose").textContent="Analyse en cours… "+enrichJobText(j);
+    status(s.counts.decisions+" décisions · génération "+enrichJobText(j),"3/3");
   });
   if(fin.job.status==="error")throw new Error("réponse: "+fin.job.error);
   const data=await fetchBundle(),final=data.bundle,ga=final.provenance?.generative_audit||{};

@@ -12,7 +12,7 @@ import re
 import sys
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from .answer import build_answer, counter_authority_pass
 from .answer_contract import ensure_coverage
@@ -1250,13 +1250,32 @@ def enrich_query_bundle(
     max_cites: int = 8,
     fixture_generation: bool = False,
     adversarial_retrieval: bool = True,
+    progress: Callable[[str, dict], None] | None = None,
 ) -> dict:
     """Slow phase: lazily hydrate evidence, generate sourced answer, adversarially challenge it.
 
     Geometry is preserved byte-for-byte from the initial map.  Only answer,
     evidence and counter-authority fields are patched.
+
+    ``progress`` is an optional observability hook (QUERY_MAP_MVP §9A: a slow
+    answer/counter pass must expose progress and must not freeze the already
+    rendered map).  It is called with ``(stage, info)`` at each stage boundary.
+    It is observability only: a hook that raises is swallowed and never changes
+    the bundle, the frozen gates or the answer.
     """
     t0 = time.time()
+
+    def _emit(stage: str, **info: Any) -> None:
+        if progress is None:
+            return
+        try:
+            progress(stage, dict(info))
+        except Exception:
+            # Progress reporting is not product logic.  Never let a UI/status
+            # callback turn a completed query into a failed one.
+            pass
+
+    _emit("hydrating_evidence", evidence_count=evidence_count)
     timing_local_enrich = 0.0
     base_errors = validate_bundle(initial_bundle)
     if base_errors:
@@ -1290,6 +1309,7 @@ def enrich_query_bundle(
         provider = None
         if not fixture_generation:
             candidates = _answer_model_candidates()
+            _emit("probing_models", n_candidates=len(candidates))
             probe_records = probe_models(candidates, timeout_s=probe_timeout_from_env())
             selected = select_model(probe_records)
             provider_diagnostics = {
@@ -1305,12 +1325,15 @@ def enrich_query_bundle(
                     "no candidate free model answered the liveness probe: "
                     + json.dumps(probe_records, ensure_ascii=False)[:600]
                 )
+            _emit("generating_answer", model=selected)
             provider = Provider(
                 model=selected,
                 fixture_mode=False,
                 runner=build_runner(budget_from_env()),
                 timeout=answer_timeout_from_env(),
             )
+        else:
+            _emit("generating_answer", model="fixture")
         audited = run_generative_audit(
             work,
             provider=provider,
@@ -1344,6 +1367,14 @@ def enrich_query_bundle(
             diagnostics=provider_diagnostics,
         )
 
+    _answer = audited.get("answer") or {}
+    _emit(
+        "answer_ready" if _answer.get("status") == "ready" else "answer_degraded",
+        method=_answer.get("method"),
+        model=_answer.get("model"),
+        cited=len(_answer.get("cited_decision_ids") or []),
+    )
+
     # Answer-completeness contract: the model intermittently dropped the
     # Art. 257d(2) effective-dating condition (see results/product/reality_check/
     # 20261014T14{04,22,24}*).  Fill omitted conditions with verbatim sentences
@@ -1369,6 +1400,7 @@ def enrich_query_bundle(
     # Independent adversarial RETRIEVAL, run only now that a provisional answer
     # exists to attack.  It appends unseen rows and never moves a rendered point.
     if adversarial_retrieval:
+        _emit("adversarial_retrieval", retrieval_mode=retrieval_mode)
         audited = adversarial_retrieval_pass(
             audited,
             retrieval_mode=retrieval_mode,
@@ -1401,6 +1433,7 @@ def enrich_query_bundle(
         # Direction v65 / v67: select a VERBATIM span from the row's own text and let
         # the already-accepted frozen gate confirm-or-abstain on it.  Run even in
         # fixture mode so the shipped offline/slice path exercises the filter.
+        _emit("classifying_counter_evidence")
         audited = apply_verified_span_selection(
             audited,
             qid=(initial_bundle.get("provenance") or {}).get("qid"),
@@ -1434,6 +1467,7 @@ def enrich_query_bundle(
     counter_mode = (retrieval_mode
                     if retrieval_mode in {"live", "fixture", "offline", "refresh"}
                     else "live")
+    _emit("counter_surface", retrieval_mode=counter_mode)
     audited = apply_counter_surface(
         audited,
         retrieval_mode=counter_mode,
@@ -1456,6 +1490,7 @@ def enrich_query_bundle(
     )
 
     # The adversarial/generative stage must never move the already visible map.
+    _emit("finalizing")
     original_geo = {
         d["decision_id"]: (d.get("x"), d.get("y"), d.get("cluster_id"), d.get("is_outlier", False))
         for d in initial_bundle["decisions"]
@@ -1497,6 +1532,7 @@ def enrich_query_bundle(
     errors = validate_bundle(audited)
     if errors:
         raise RuntimeError(f"enriched query bundle invalid: {errors}")
+    _emit("done")
     return audited
 
 

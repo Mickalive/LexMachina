@@ -174,7 +174,10 @@
     "product/static/query.html (canvas tabindex, keydown handler, kbFocusAt/kbStep/kbClearFocus, KB_RING focus stroke in draw, paintTooltip/HOVER_ANCHOR tooltip refactor)",
     "product/verify_query_page.js (section 6c keyboard assertions; page contract 81 assertions)",
     "results/product/offline_slice/20261212T010321Z/rent-default.bundle.json + summary.json (offline slice --verify PASS, page contract 81)",
-    "reports/product/CYCLE_48906470695.md"
+    "reports/product/CYCLE_48906470695.md",
+    "product/tests/test_enrich_progress.py (4 tests)",
+    "product/enrich_progress_probe.py -> results/product/enrich_progress/CYCLE_48927945967.json",
+    "reports/product/CYCLE_48927945967.md"
   ],
   "evidence_tier": "REPRODUCED",
   "human_gate_ready": false,
@@ -195,7 +198,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 48906470695 (this cycle). WHAT THIS CYCLE DID: made the clickable query map keyboard-accessible end to end. product/static/query.html gives the canvas tabindex=0 + aria-label + legend key hint; a single keydown handler walks drawn points with Arrow keys (wrap, Up/Down row-neighbour), Home/End jump, Enter/Space open the same detail panel as a click (showDetail), Escape unwinds one layer (clearSelection first, then kbClearFocus restoring PRE_KB_STATUS). Focus renders as a solid r=11.5/lw=2.6 KB_RING stroke inside the real draw() (dashed_other==0 frozen-shape respected) plus the SAME preview card as hover: tooltip refactored to paintTooltip()/HOVER_ANCHOR so HOVER_ID||KB_ID share one card; draw() clears raw hover first (accepted 48791442480 byte-contract), prunes KB_ID when the point vanished after PTS rebuild, re-anchors at end; renderBundle resets KB/HOVER state. DISPLAY ONLY: geometry, ranks, cluster ids, selection and the bundle are never mutated by a key. Proof: product/keyboard_nav_probe.js boots the unmodified page via dom_shim + recording context and dispatches real keydown events; all 12 invariants true on results/product/CYCLE_fixture_bundle.json (focus+legend, traverse/wrap/home/end, ring painted, Enter opens panel, Escape layered, hover contract intact, new-bundle reset, geometry identical). Artifact results/product/keyboard_nav/CYCLE_48906470695.json; tests product/tests/test_keyboard_nav_48906470695.py (12, incl. 2 discrimination controls); page contract 81 assertions PASS; offline slice --verify PASS; 145-test map/render, 100-test server/state, 75-test gate batch pass (pre-existing failures A/B-verified at HEAD, disclosed). NEXT CANDIDATE DELTAS (not claims): consume Evaluation conditional full-family re-measure when it lands; live latency/precision leg if budget opens; Frontier mount adoption when /tmp/lex_accepted/frontier carries an artifact. The landed P0 rejection/incumbent leg is not re-diagnosed. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; accepted_run_id stays CYCLE_40284658455/7be4480e (no audit for this run).",
+  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 48927945967 (this cycle). WHAT THIS CYCLE DID: closed the observed enrich-stage opacity gap (QUERY_MAP_MVP section 9A). A live smoke this cycle rendered the first map in 5.3 s but ran enrich for 348.6 s with the job detail still {} until completion. enrich_query_bundle now takes an optional progress(stage, info) hook and emits a deterministic stage trail (hydrating_evidence, [probing_models live-only], generating_answer, answer_ready|answer_degraded, adversarial_retrieval, classifying_counter_evidence, counter_surface, finalizing, done); the hook is observability only and a raising hook cannot change the bundle. product/query_app.py forwards the trail into /api/query/status jobs.enrich.detail (stage, stages_seen) and product/static/query.html renders it via ENRICH_STAGE_FR/enrichJobText, falling back to the raw token for unknown stages. Proof: product/tests/test_enrich_progress.py (4, incl. hook-failure isolation and a cross-layer UI-label contract); 152-test regression batch PASS; page contract PASS 81 assertions; live fixture server over HTTP reports stage=done with the full trail; artifact results/product/enrich_progress/CYCLE_48927945967.json via product/enrich_progress_probe.py. On-question observation only: the landed v68 rejection/incumbent leg holds on the live bundle (2 verified clean, 5 abstained_unevidenced, 0 verified+defective under frozen D2/D3/D4); not re-diagnosed. NEXT CANDIDATE DELTAS (not claims): consume Evaluation conditional full-family re-measure when it lands; live latency/precision stays DEFERRED with budget unchanged; adopt an ACCEPTED Frontier mount if /tmp/lex_accepted/frontier carries one (empty this cycle). POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; accepted_run_id stays CYCLE_40284658455/7be4480e (no audit for this run).",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -465,7 +468,8 @@
     "cycle_test_contract": true,
     "out_of_tree_replay": true,
     "fixture_anchor_exposure_instrument": true,
-    "fixture_mode_anchor_labels_gate": "closed=false (measured exposure != 0)"
+    "fixture_mode_anchor_labels_gate": "closed=false (measured exposure != 0)",
+    "enrich_stage_progress": true
   },
   "cycle_40154120551_operational_resume": {
     "kind": "OPERATIONAL RESUME of run 40152073380 (persisted producer snapshot a1de800)",
@@ -1081,9 +1085,9 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": "48906470695",
+  "current_cycle_run_id": 48927945967,
   "last_repair_round": 0,
-  "last_updated": "2026-12-12T00:00:00Z",
+  "last_updated": "2026-12-12T05:10:00Z",
   "cycle_47617844948_cluster_label_legibility": {
     "run_id": 47617844948,
     "direction_version": 68,
@@ -2275,5 +2279,47 @@
     },
     "claim_ceiling": "Display-state only. No retrieval, legal-usefulness, frozen-bar, serve-verdict or human-gate claim. Pre-existing attribution/test failures disclosed with HEAD A/B evidence, not repaired. The v68 P0 rejection/incumbent leg is not re-diagnosed and the full-family regeneration is not re-run.",
     "date": "2026-12-12T00:00:00Z"
+  },
+  "cycle_48927945967_enrich_progress": {
+    "run_id": 48927945967,
+    "direction_version": 68,
+    "capability": "enrich-stage progress reporting (QUERY_MAP_MVP section 9A)",
+    "status": "LANDED",
+    "motivating_observation": {
+      "mode": "live",
+      "query": "Kündigung Mietvertrag Mietrecht",
+      "first_map_s": 5.253,
+      "enrich_total_s": 348.6,
+      "job_detail_during_run": {},
+      "answer_status": "degraded",
+      "answer_method": "concept_coverage_extractive_v1",
+      "counter_authorities": 7,
+      "n_decisions": 147,
+      "n_clusters": 8
+    },
+    "deliverable": {
+      "pipeline_hook": "product/query/pipeline.py::enrich_query_bundle(progress=...)",
+      "server_surface": "product/query_app.py::_enrich_task -> /api/query/status jobs.enrich.detail (stage, stages_seen)",
+      "ui": "product/static/query.html ENRICH_STAGE_FR + enrichJobText",
+      "stage_order": [
+        "hydrating_evidence",
+        "probing_models*",
+        "generating_answer",
+        "answer_ready|answer_degraded",
+        "adversarial_retrieval",
+        "classifying_counter_evidence",
+        "counter_surface",
+        "finalizing",
+        "done"
+      ],
+      "note": "probing_models is live-only; fixture emits the same trail without it"
+    },
+    "tests": "product/tests/test_enrich_progress.py (4 passed); regression batch 152 passed; page contract PASS 81 assertions",
+    "artifact": "results/product/enrich_progress/CYCLE_48927945967.json",
+    "on_question_live_recheck": {
+      "v68_rejection_leg": "holds on the live bundle: 2 verified clean counter rows, 5 abstained_unevidenced, 0 verified+defective under frozen D2/D3/D4",
+      "note": "observation only; no frozen bar, threshold, rubric or verdict changed"
+    },
+    "claim_ceiling": "Observability only. No retrieval, answer-quality, legal-usefulness, frozen-bar, packet or serve claim. The hook can never change the bundle."
   }
 }
