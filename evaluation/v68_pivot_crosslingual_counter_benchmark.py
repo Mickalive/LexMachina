@@ -547,7 +547,7 @@ def run(run_id: str, out: Path, mount_arg: str | None, repo: Path) -> tuple[int,
                  for q in record["questions"] for lang in LANGUAGES)
     added = any(q["crosslingual_added"] for q in record["questions"])
     blocking_ok = all(c.get("passed") for c in record["controls"]
-                      if not c.get("reported_only"))
+                      if not (c.get("measured") or {}).get("reported_only"))
 
     if not non_vacuous or not blocking_ok:
         verdict, exit_code = "NOT_MEASURED_VACUOUS", EXIT_NOT_MEASURED

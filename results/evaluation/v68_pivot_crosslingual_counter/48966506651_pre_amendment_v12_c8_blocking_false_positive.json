@@ -1,0 +1,4263 @@
+{
+  "schema": "lex-evaluation-v68-pivot-crosslingual-counter-benchmark/1",
+  "run_id": "48966506651",
+  "lane": "evaluation",
+  "direction_version": 68,
+  "generated_at_utc": "2026-12-12T11:18:49Z",
+  "entry_point": "python3 -m evaluation.v68_pivot_crosslingual_counter_benchmark",
+  "frozen_hypothesis": "evaluation/V68_PIVOT_CROSSLINGUAL_COUNTER_48966506651_HYPOTHESIS_V1.json",
+  "frozen_hypothesis_sha256": "375b93c09416e2dbafa03346dffe6676c27df7e77dae409ab0297e017138c70f",
+  "freeze_record": "evaluation/V68_PIVOT_CROSSLINGUAL_COUNTER_48966506651_FREEZE_V1.json",
+  "frozen_spec": "evaluation/retrieval_gate/frozen_retrieval_benchmark.json",
+  "frozen_spec_sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72",
+  "accepted_test_file": "tests/evaluation/test_retrieval_benchmark.py",
+  "accepted_protocol_digest": "e1a0b18d23d18bd1aafe54a66329fd0b04cd6f95f794d3d0336e0d867af41b7e",
+  "primary_k": 20,
+  "secondary_k_reported_only": 10,
+  "product_arm": "product.query.relevance.rerank_product_bundle",
+  "product_arm_is_shipped_hot_path": true,
+  "no_new_thresholds": true,
+  "no_universal_174k_benchmarks": true,
+  "network_calls": 0,
+  "deterministic_offline_only": true,
+  "human_gate_ready": false,
+  "claim_ceiling": "One narrow, relative, non-calibrated claim on the frozen 24-cell cache: on these rows, with these 28 frozen known-counter ids at k=20, the SHIPPED reranker applied to a cross-language FR+DE+IT pool does or does not surface known counter authority that the per-language path misses, and does or does not bury authority the per-language path kept. It does not claim absolute retrieval quality, that any frozen bar is met, serving readiness, packet admission, human_gate_ready (stays false), jurist utility, answer correctness, label soundness, or any property of live network retrieval (network_calls=0). The claim is scoped to the per-cell OCL rows (title+regeste+snippet), not the product's production full_text pipeline, and the MULTI pool is an offline proxy for the product's multi-channel union.",
+  "numeric_environment": {
+    "python": "3.14.4",
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+    "executable": "/tmp/opencode/venv_eval/bin/python",
+    "sklearn": "1.9.1",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1"
+  },
+  "controls": [
+    {
+      "gate": "C2_cache_raw_sha_rehash",
+      "passed": true,
+      "detail": "",
+      "measured": {
+        "n_cells": 24,
+        "offenders": []
+      }
+    },
+    {
+      "gate": "C1_frozen_spec_digest",
+      "passed": true,
+      "detail": "frozen.load_frozen() accepted the spec and the on-disk sha matches the pre-execution pin",
+      "measured": {
+        "spec_sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72"
+      }
+    },
+    {
+      "gate": "C3_non_vacuity",
+      "passed": true,
+      "detail": "",
+      "measured": {
+        "n_gt_ids": 28
+      }
+    },
+    {
+      "gate": "C4_deterministic_replay_and_rerank",
+      "passed": true,
+      "detail": "",
+      "measured": {
+        "replay_identical": true,
+        "rerank_identical": true
+      }
+    },
+    {
+      "gate": "C5_source_validity_blocking",
+      "passed": true,
+      "detail": "",
+      "measured": {
+        "gates": [
+          "source::rows_valid::rent-default",
+          "source::rows_valid::corporate-criminal-liability",
+          "source::rows_valid::business-judgment-rule",
+          "source::rows_valid::petty-theft-dismissal"
+        ],
+        "offenders": []
+      }
+    },
+    {
+      "gate": "C8_duplicates_reported_only",
+      "passed": false,
+      "detail": "REPORTED_ONLY: duplicate alnum cores are a known property of the frozen cache and affect every arm identically",
+      "measured": {
+        "duplicate_gates": [
+          "duplicate::unique_ids::rent-default",
+          "duplicate::unique_ids::corporate-criminal-liability",
+          "duplicate::unique_ids::business-judgment-rule",
+          "duplicate::unique_ids::petty-theft-dismissal"
+        ],
+        "offenders": [
+          {
+            "gate": "duplicate::unique_ids::rent-default",
+            "passed": false,
+            "detail": "duplicate alnum-core ids within query responses: [{'query_key': 'baseline:rent-default:fr', 'core': 'gegerichteacjc15112022', 'ids': ['ge_gerichte_C_6552_2022', 'ge_gerichte_ACJC_1511_2022']}, {'query_key': 'baseline:rent-default:fr', 'core': 'vdgerichtejl13022381', 'ids': ['vd_findinfo_HC___2013___801', 'vd_gerichte_JL13.022381']}, {'query_key': 'baseline:rent-default:fr', 'core': 'vdgerichtejl20001744', 'ids': ['vd_findinfo_HC___2020___449', 'vd_gerichte_JL20.001744']}, {'query_key': 'baseline:rent-default:fr', 'core': 'gegerichteacjc1302020', 'ids': ['ge_gerichte_ACJC_130_2020', 'ge_gerichte_C_11712_2019']}]",
+            "measured": {
+              "n_queries_checked": 3,
+              "examples": [
+                {
+                  "query_key": "baseline:rent-default:fr",
+                  "core": "gegerichteacjc15112022",
+                  "ids": [
+                    "ge_gerichte_C_6552_2022",
+                    "ge_gerichte_ACJC_1511_2022"
+                  ]
+                },
+                {
+                  "query_key": "baseline:rent-default:fr",
+                  "core": "vdgerichtejl13022381",
+                  "ids": [
+                    "vd_findinfo_HC___2013___801",
+                    "vd_gerichte_JL13.022381"
+                  ]
+                },
+                {
+                  "query_key": "baseline:rent-default:fr",
+                  "core": "vdgerichtejl20001744",
+                  "ids": [
+                    "vd_findinfo_HC___2020___449",
+                    "vd_gerichte_JL20.001744"
+                  ]
+                },
+                {
+                  "query_key": "baseline:rent-default:fr",
+                  "core": "gegerichteacjc1302020",
+                  "ids": [
+                    "ge_gerichte_ACJC_130_2020",
+                    "ge_gerichte_C_11712_2019"
+                  ]
+                },
+                {
+                  "query_key": "baseline:rent-default:fr",
+                  "core": "vdgerichtejl16046466",
+                  "ids": [
+                    "vd_gerichte_JL16.046466",
+                    "vd_findinfo_HC___2017___404"
+                  ]
+                },
+                {
+                  "query_key": "baseline:rent-default:fr",
+                  "core": "gegerichteacjc9362018",
+                  "ids": [
+                    "ge_gerichte_C_1932_2018",
+                    "ge_gerichte_ACJC_936_2018"
+                  ]
+                },
+                {
+                  "query_key": "baseline:rent-default:fr",
+                  "core": "vdgerichtejl21037906",
+                  "ids": [
+                    "vd_gerichte_JL21.037906",
+                    "vd_findinfo_HC___2022___116"
+                  ]
+                },
+                {
+                  "query_key": "baseline:rent-default:fr",
+                  "core": "vdgerichtejl13007326",
+                  "ids": [
+                    "vd_findinfo_HC___2013___619",
+                    "vd_gerichte_JL13.007326"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "gate": "duplicate::unique_ids::corporate-criminal-liability",
+            "passed": false,
+            "detail": "duplicate alnum-core ids within query responses: [{'query_key': 'baseline:corporate-criminal-liability:fr', 'core': 'gegerichteacpr742021', 'ids': ['ge_gerichte_P_17078_2019', 'ge_gerichte_ACPR_74_2021']}, {'query_key': 'baseline:corporate-criminal-liability:fr', 'core': 'gegerichteacpr8592021', 'ids': ['ge_gerichte_P_13745_2021', 'ge_gerichte_ACPR_859_2021']}, {'query_key': 'baseline:corporate-criminal-liability:fr', 'core': 'gegerichteatas11762011', 'ids': ['ge_gerichte_A_2619_2010', 'ge_gerichte_ATAS_1176_2011']}, {'query_key': 'baseline:corporate-criminal-liability:fr', 'core': 'gegerichteaarp912024', 'ids': ['ge_gerichte_P_3239_2020', 'ge_gerichte_AARP_91_2024']}]",
+            "measured": {
+              "n_queries_checked": 3,
+              "examples": [
+                {
+                  "query_key": "baseline:corporate-criminal-liability:fr",
+                  "core": "gegerichteacpr742021",
+                  "ids": [
+                    "ge_gerichte_P_17078_2019",
+                    "ge_gerichte_ACPR_74_2021"
+                  ]
+                },
+                {
+                  "query_key": "baseline:corporate-criminal-liability:fr",
+                  "core": "gegerichteacpr8592021",
+                  "ids": [
+                    "ge_gerichte_P_13745_2021",
+                    "ge_gerichte_ACPR_859_2021"
+                  ]
+                },
+                {
+                  "query_key": "baseline:corporate-criminal-liability:fr",
+                  "core": "gegerichteatas11762011",
+                  "ids": [
+                    "ge_gerichte_A_2619_2010",
+                    "ge_gerichte_ATAS_1176_2011"
+                  ]
+                },
+                {
+                  "query_key": "baseline:corporate-criminal-liability:fr",
+                  "core": "gegerichteaarp912024",
+                  "ids": [
+                    "ge_gerichte_P_3239_2020",
+                    "ge_gerichte_AARP_91_2024"
+                  ]
+                },
+                {
+                  "query_key": "baseline:corporate-criminal-liability:fr",
+                  "core": "corteedutinnercsuissen5930108e843909del26aprile2011",
+                  "ids": [
+                    "hudoc_ch_59301_08_8439_09",
+                    "ecthr_chamber_59301_08_8439_09_20110426"
+                  ]
+                },
+                {
+                  "query_key": "baseline:corporate-criminal-liability:fr",
+                  "core": "couredhtinnercsuissen5930108et843909du26avril2011",
+                  "ids": [
+                    "hudoc_ch_59301_08_8439_09",
+                    "ecthr_chamber_59301_08_8439_09_20110426"
+                  ]
+                },
+                {
+                  "query_key": "baseline:corporate-criminal-liability:fr",
+                  "core": "egmrtinnercsuissenr5930108und843909vom26april2011",
+                  "ids": [
+                    "hudoc_ch_59301_08_8439_09",
+                    "ecthr_chamber_59301_08_8439_09_20110426"
+                  ]
+                },
+                {
+                  "query_key": "baseline:corporate-criminal-liability:fr",
+                  "core": "gegerichteatas1342005",
+                  "ids": [
+                    "ge_gerichte_A_1288_1998",
+                    "ge_gerichte_ATAS_134_2005"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "gate": "duplicate::unique_ids::business-judgment-rule",
+            "passed": false,
+            "detail": "duplicate alnum-core ids within query responses: [{'query_key': 'baseline:business-judgment-rule:fr', 'core': 'gegerichteata1842022', 'ids': ['ge_gerichte_ATA_184_2022', 'ge_gerichte_A_2005_2021']}, {'query_key': 'baseline:business-judgment-rule:fr', 'core': 'gegerichteata10912020', 'ids': ['ge_gerichte_A_1507_2020', 'ge_gerichte_ATA_1091_2020']}, {'query_key': 'baseline:business-judgment-rule:fr', 'core': 'vdgerichtept15003873', 'ids': ['vd_gerichte_PT15.003873', 'vd_findinfo_HC___2017___1158']}, {'query_key': 'baseline:business-judgment-rule:fr', 'core': 'gegerichtejtapi7612024', 'ids': ['ge_gerichte_JTAPI_761_2024', 'ge_gerichte_A_545_2024']}]",
+            "measured": {
+              "n_queries_checked": 3,
+              "examples": [
+                {
+                  "query_key": "baseline:business-judgment-rule:fr",
+                  "core": "gegerichteata1842022",
+                  "ids": [
+                    "ge_gerichte_ATA_184_2022",
+                    "ge_gerichte_A_2005_2021"
+                  ]
+                },
+                {
+                  "query_key": "baseline:business-judgment-rule:fr",
+                  "core": "gegerichteata10912020",
+                  "ids": [
+                    "ge_gerichte_A_1507_2020",
+                    "ge_gerichte_ATA_1091_2020"
+                  ]
+                },
+                {
+                  "query_key": "baseline:business-judgment-rule:fr",
+                  "core": "vdgerichtept15003873",
+                  "ids": [
+                    "vd_gerichte_PT15.003873",
+                    "vd_findinfo_HC___2017___1158"
+                  ]
+                },
+                {
+                  "query_key": "baseline:business-judgment-rule:fr",
+                  "core": "gegerichtejtapi7612024",
+                  "ids": [
+                    "ge_gerichte_JTAPI_761_2024",
+                    "ge_gerichte_A_545_2024"
+                  ]
+                },
+                {
+                  "query_key": "baseline:business-judgment-rule:fr",
+                  "core": "gegerichteacjc8202018",
+                  "ids": [
+                    "ge_gerichte_ACJC_820_2018",
+                    "ge_gerichte_C_20478_2013"
+                  ]
+                },
+                {
+                  "query_key": "baseline:business-judgment-rule:fr",
+                  "core": "vdgerichtecm15022256",
+                  "ids": [
+                    "vd_gerichte_CM15.022256",
+                    "vd_findinfo_MP___2015___4"
+                  ]
+                },
+                {
+                  "query_key": "baseline:business-judgment-rule:fr",
+                  "core": "gegerichteata6752013",
+                  "ids": [
+                    "ge_gerichte_A_2283_2012",
+                    "ge_gerichte_ATA_675_2013"
+                  ]
+                },
+                {
+                  "query_key": "baseline:business-judgment-rule:fr",
+                  "core": "gegerichteacjc10252024",
+                  "ids": [
+                    "ge_gerichte_C_18881_2021",
+                    "ge_gerichte_ACJC_1025_2024"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "gate": "duplicate::unique_ids::petty-theft-dismissal",
+            "passed": false,
+            "detail": "duplicate alnum-core ids within query responses: [{'query_key': 'baseline:petty-theft-dismissal:fr', 'core': 'gegerichtecaph2082006', 'ids': ['ge_gerichte_CAPH_208_2006', 'ge_gerichte_C_21871_2003']}, {'query_key': 'baseline:petty-theft-dismissal:fr', 'core': 'gegerichtecaph442024', 'ids': ['ge_gerichte_C_20072_2020', 'ge_gerichte_CAPH_44_2024']}, {'query_key': 'baseline:petty-theft-dismissal:fr', 'core': 'gegerichtecaph272018', 'ids': ['ge_gerichte_C_14970_2016', 'ge_gerichte_CAPH_27_2018']}, {'query_key': 'baseline:petty-theft-dismissal:fr', 'core': 'gegerichtecaph1292023', 'ids': ['ge_gerichte_C_14220_2021', 'ge_gerichte_CAPH_129_2023']}]",
+            "measured": {
+              "n_queries_checked": 3,
+              "examples": [
+                {
+                  "query_key": "baseline:petty-theft-dismissal:fr",
+                  "core": "gegerichtecaph2082006",
+                  "ids": [
+                    "ge_gerichte_CAPH_208_2006",
+                    "ge_gerichte_C_21871_2003"
+                  ]
+                },
+                {
+                  "query_key": "baseline:petty-theft-dismissal:fr",
+                  "core": "gegerichtecaph442024",
+                  "ids": [
+                    "ge_gerichte_C_20072_2020",
+                    "ge_gerichte_CAPH_44_2024"
+                  ]
+                },
+                {
+                  "query_key": "baseline:petty-theft-dismissal:fr",
+                  "core": "gegerichtecaph272018",
+                  "ids": [
+                    "ge_gerichte_C_14970_2016",
+                    "ge_gerichte_CAPH_27_2018"
+                  ]
+                },
+                {
+                  "query_key": "baseline:petty-theft-dismissal:fr",
+                  "core": "gegerichtecaph1292023",
+                  "ids": [
+                    "ge_gerichte_C_14220_2021",
+                    "ge_gerichte_CAPH_129_2023"
+                  ]
+                },
+                {
+                  "query_key": "baseline:petty-theft-dismissal:fr",
+                  "core": "gegerichteatas382016",
+                  "ids": [
+                    "ge_gerichte_ATAS_38_2016",
+                    "ge_gerichte_A_3119_2015"
+                  ]
+                },
+                {
+                  "query_key": "baseline:petty-theft-dismissal:fr",
+                  "core": "gegerichtecaph782010",
+                  "ids": [
+                    "ge_gerichte_C_15509_2008",
+                    "ge_gerichte_CAPH_78_2010"
+                  ]
+                },
+                {
+                  "query_key": "baseline:petty-theft-dismissal:fr",
+                  "core": "gegerichtecaph1082008",
+                  "ids": [
+                    "ge_gerichte_C_2212_2007",
+                    "ge_gerichte_CAPH_108_2008"
+                  ]
+                },
+                {
+                  "query_key": "baseline:petty-theft-dismissal:fr",
+                  "core": "gegerichtecaph412015",
+                  "ids": [
+                    "ge_gerichte_C_2431_2013",
+                    "ge_gerichte_CAPH_41_2015"
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "reported_only": true
+      }
+    },
+    {
+      "gate": "C6_offline_no_network",
+      "passed": true,
+      "detail": "",
+      "measured": {
+        "network_calls": 0
+      }
+    },
+    {
+      "gate": "C9_metric_liveness",
+      "passed": true,
+      "detail": "",
+      "measured": {
+        "offenders": []
+      }
+    },
+    {
+      "gate": "C10_merged_pool_nonvacuous",
+      "passed": true,
+      "detail": "",
+      "measured": {
+        "offenders": []
+      }
+    },
+    {
+      "gate": "C11_no_forbidden_work",
+      "passed": true,
+      "detail": "",
+      "measured": {
+        "forbidden_imports": [],
+        "forbidden_calls": [],
+        "note": "AST import/call scan; disclosure prose naming forbidden work is not itself an execution of that work"
+      }
+    },
+    {
+      "gate": "C7_pins_before_after",
+      "passed": true,
+      "detail": "",
+      "measured": {
+        "hypothesis_sha256": "375b93c09416e2dbafa03346dffe6676c27df7e77dae409ab0297e017138c70f",
+        "spec_sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72",
+        "cache_manifest_sha256": "8e17b95234c86f25420a473740c8242ff712415aa14908164d2d25a9709f0047",
+        "mount_head_after": "fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3",
+        "hypothesis_unchanged": true,
+        "spec_unchanged": true,
+        "cache_manifest_unchanged": true
+      }
+    }
+  ],
+  "questions": [
+    {
+      "slug": "rent-default",
+      "gt_ids": [
+        "bge_BGE_117_II_415",
+        "bger_4A_332_2025",
+        "bs_appellationsgericht_AG.2014.783",
+        "gr_gerichte_PKG_2010_20",
+        "gr_gerichte_PZ_2006_125",
+        "lu_gerichte_11_05_126",
+        "so_gerichte_ZKREK.2004.338",
+        "zh_mietgericht_MB170006-L",
+        "zh_obergericht_NL100149"
+      ],
+      "arms": {
+        "fr": {
+          "own_rows": 50,
+          "multi_rows": 150,
+          "multi_lang_counts": {
+            "fr": 50,
+            "de": 50,
+            "it": 50
+          },
+          "own_reach": [],
+          "multi_reach": [],
+          "own_reach_k10": [],
+          "multi_reach_k10": [],
+          "own_present": 0,
+          "multi_present": 1,
+          "own_reach_count": 0,
+          "multi_reach_count": 0,
+          "crosslingual_buried": [],
+          "crosslingual_added_vs_own_lang": [],
+          "own_order_first20": [
+            8,
+            10,
+            2,
+            19,
+            28,
+            14,
+            7,
+            6,
+            16,
+            4,
+            44,
+            29,
+            1,
+            41,
+            0,
+            37,
+            3,
+            5,
+            11,
+            27
+          ],
+          "multi_order_first20": [
+            100,
+            119,
+            129,
+            146,
+            8,
+            28,
+            10,
+            19,
+            14,
+            44,
+            16,
+            41,
+            29,
+            7,
+            37,
+            2,
+            6,
+            48,
+            101,
+            102
+          ],
+          "liveness_empty_hits": 0,
+          "liveness_oracle_own_hits": 0,
+          "liveness_oracle_own_present": 0,
+          "liveness_oracle_multi_hits": 1,
+          "liveness_oracle_multi_present": 1,
+          "own_rerank_provenance": {
+            "method": "local_legal_tfidf_v3_remote_head_recall",
+            "query_variants_used": 0,
+            "query_variant_kinds": [],
+            "statute_anchors": [],
+            "remote_safeguard": {
+              "sim_threshold": 0.05,
+              "weight": 0.22,
+              "min_text": 120,
+              "min_remote": 0.5,
+              "requires_federal_court": true,
+              "n_lifted": 0,
+              "lifted_ids": []
+            },
+            "remote_head_recall": {
+              "remote_top": 15,
+              "local_head": 10,
+              "max_moved": 3,
+              "insert_at": 8,
+              "selection_order": "relevance_tier_then_remote_rank",
+              "relevance_channels": [
+                "search",
+                "search.language_filter"
+              ],
+              "moved": []
+            },
+            "top": [
+              {
+                "decision_id": "bger_4A_417_2015",
+                "score": 0.087594,
+                "query_similarity": 0.066902,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "vd_gerichte_JL20.001744",
+                "score": 0.066784,
+                "query_similarity": 0.066824,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "ge_gerichte_ACJC_1511_2022",
+                "score": 0.064847,
+                "query_similarity": 0.03299,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "vd_gerichte_JL21.037906",
+                "score": 0.061928,
+                "query_similarity": 0.066416,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "vd_gerichte_JL11.017326",
+                "score": 0.061065,
+                "query_similarity": 0.067658,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "vd_gerichte_JL16.046466",
+                "score": 0.054564,
+                "query_similarity": 0.054856,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "vd_gerichte_JL09.019144",
+                "score": 0.054193,
+                "query_similarity": 0.04469,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "ne_gerichte_CACIV.2025.22",
+                "score": 0.053966,
+                "query_similarity": 0.036059,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "ne_gerichte_CACIV.2022.69",
+                "score": 0.050515,
+                "query_similarity": 0.050313,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "vd_gerichte_JL13.022381",
+                "score": 0.050402,
+                "query_similarity": 0.028737,
+                "legal_anchor_score": 0.0
+              }
+            ]
+          },
+          "multi_rerank_provenance": {
+            "method": "local_legal_tfidf_v3_remote_head_recall",
+            "query_variants_used": 0,
+            "query_variant_kinds": [],
+            "statute_anchors": [],
+            "remote_safeguard": {
+              "sim_threshold": 0.05,
+              "weight": 0.22,
+              "min_text": 120,
+              "min_remote": 0.5,
+              "requires_federal_court": true,
+              "n_lifted": 4,
+              "lifted_ids": [
+                "bger_4C.145_2004",
+                "bger_4C.118_2004",
+                "bger_4A_70_2014",
+                "bger_4A_472_2008"
+              ]
+            },
+            "remote_head_recall": {
+              "remote_top": 15,
+              "local_head": 10,
+              "max_moved": 3,
+              "insert_at": 8,
+              "selection_order": "relevance_tier_then_remote_rank",
+              "relevance_channels": [
+                "search",
+                "search.language_filter"
+              ],
+              "moved": []
+            },
+            "top": [
+              {
+                "decision_id": "bger_4C.145_2004",
+                "score": 0.22,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4C.118_2004",
+                "score": 0.175712,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4A_70_2014",
+                "score": 0.165696,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4A_472_2008",
+                "score": 0.156369,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4A_417_2015",
+                "score": 0.093912,
+                "query_similarity": 0.084418,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "vd_gerichte_JL11.017326",
+                "score": 0.07259,
+                "query_similarity": 0.0842,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "vd_gerichte_JL20.001744",
+                "score": 0.071268,
+                "query_similarity": 0.08134,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "vd_gerichte_JL21.037906",
+                "score": 0.070247,
+                "query_similarity": 0.080976,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "vd_gerichte_JL16.046466",
+                "score": 0.059949,
+                "query_similarity": 0.068005,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "ge_gerichte_ACJC_75_2017",
+                "score": 0.059613,
+                "query_similarity": 0.069224,
+                "legal_anchor_score": 0.0
+              }
+            ]
+          }
+        },
+        "de": {
+          "own_rows": 50,
+          "multi_rows": 150,
+          "multi_lang_counts": {
+            "fr": 50,
+            "de": 50,
+            "it": 50
+          },
+          "own_reach": [],
+          "multi_reach": [],
+          "own_reach_k10": [],
+          "multi_reach_k10": [],
+          "own_present": 1,
+          "multi_present": 1,
+          "own_reach_count": 0,
+          "multi_reach_count": 0,
+          "crosslingual_buried": [],
+          "crosslingual_added_vs_own_lang": [],
+          "own_order_first20": [
+            1,
+            4,
+            21,
+            43,
+            12,
+            3,
+            11,
+            19,
+            37,
+            2,
+            14,
+            45,
+            40,
+            0,
+            5,
+            15,
+            18,
+            48,
+            44,
+            20
+          ],
+          "multi_order_first20": [
+            100,
+            119,
+            129,
+            146,
+            93,
+            71,
+            87,
+            51,
+            95,
+            62,
+            69,
+            90,
+            61,
+            101,
+            102,
+            64,
+            103,
+            104,
+            105,
+            106
+          ],
+          "liveness_empty_hits": 0,
+          "liveness_oracle_own_hits": 1,
+          "liveness_oracle_own_present": 1,
+          "liveness_oracle_multi_hits": 1,
+          "liveness_oracle_multi_present": 1,
+          "own_rerank_provenance": {
+            "method": "local_legal_tfidf_v3_remote_head_recall",
+            "query_variants_used": 0,
+            "query_variant_kinds": [],
+            "statute_anchors": [],
+            "remote_safeguard": {
+              "sim_threshold": 0.05,
+              "weight": 0.22,
+              "min_text": 120,
+              "min_remote": 0.5,
+              "requires_federal_court": true,
+              "n_lifted": 2,
+              "lifted_ids": [
+                "bge_119 II 147",
+                "bger_4C.395_2006"
+              ]
+            },
+            "remote_head_recall": {
+              "remote_top": 15,
+              "local_head": 10,
+              "max_moved": 3,
+              "insert_at": 8,
+              "selection_order": "relevance_tier_then_remote_rank",
+              "relevance_channels": [
+                "search",
+                "search.language_filter"
+              ],
+              "moved": []
+            },
+            "top": [
+              {
+                "decision_id": "bge_119 II 147",
+                "score": 0.212069,
+                "query_similarity": 0.015041,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4C.395_2006",
+                "score": 0.165716,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bge_137 III 123",
+                "score": 0.069771,
+                "query_similarity": 0.045051,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "zh_mietgericht_MJ200059-L",
+                "score": 0.061607,
+                "query_similarity": 0.072591,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bge_60_II_205",
+                "score": 0.054074,
+                "query_similarity": 0.020385,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "zh_mietgericht_MH250008-L",
+                "score": 0.051976,
+                "query_similarity": 0.019925,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4A_299_2021",
+                "score": 0.051427,
+                "query_similarity": 0.016957,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4A_673_2014",
+                "score": 0.049543,
+                "query_similarity": 0.018674,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bge_112 II 69",
+                "score": 0.04811,
+                "query_similarity": 0.028551,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "zh_mietgericht_MB150020-L",
+                "score": 0.046678,
+                "query_similarity": 0.011519,
+                "legal_anchor_score": 0.0
+              }
+            ]
+          },
+          "multi_rerank_provenance": {
+            "method": "local_legal_tfidf_v3_remote_head_recall",
+            "query_variants_used": 0,
+            "query_variant_kinds": [],
+            "statute_anchors": [],
+            "remote_safeguard": {
+              "sim_threshold": 0.05,
+              "weight": 0.22,
+              "min_text": 120,
+              "min_remote": 0.5,
+              "requires_federal_court": true,
+              "n_lifted": 4,
+              "lifted_ids": [
+                "bger_4C.145_2004",
+                "bger_4C.118_2004",
+                "bger_4A_70_2014",
+                "bger_4A_472_2008"
+              ]
+            },
+            "remote_head_recall": {
+              "remote_top": 15,
+              "local_head": 10,
+              "max_moved": 3,
+              "insert_at": 8,
+              "selection_order": "relevance_tier_then_remote_rank",
+              "relevance_channels": [
+                "search",
+                "search.language_filter"
+              ],
+              "moved": []
+            },
+            "top": [
+              {
+                "decision_id": "bger_4C.145_2004",
+                "score": 0.22,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4C.118_2004",
+                "score": 0.175712,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4A_70_2014",
+                "score": 0.165696,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4A_472_2008",
+                "score": 0.156369,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "zh_mietgericht_MJ200059-L",
+                "score": 0.069155,
+                "query_similarity": 0.083635,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bge_137 III 123",
+                "score": 0.066387,
+                "query_similarity": 0.052255,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bge_112 II 69",
+                "score": 0.050896,
+                "query_similarity": 0.036098,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bge_119 II 147",
+                "score": 0.047203,
+                "query_similarity": 0.020208,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "gr_gerichte_ZF_2008_17",
+                "score": 0.045352,
+                "query_similarity": 0.054728,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bge_60_II_205",
+                "score": 0.044984,
+                "query_similarity": 0.024631,
+                "legal_anchor_score": 0.0
+              }
+            ]
+          }
+        },
+        "it": {
+          "own_rows": 50,
+          "multi_rows": 150,
+          "multi_lang_counts": {
+            "fr": 50,
+            "de": 50,
+            "it": 50
+          },
+          "own_reach": [],
+          "multi_reach": [],
+          "own_reach_k10": [],
+          "multi_reach_k10": [],
+          "own_present": 0,
+          "multi_present": 1,
+          "own_reach_count": 0,
+          "multi_reach_count": 0,
+          "crosslingual_buried": [],
+          "crosslingual_added_vs_own_lang": [],
+          "own_order_first20": [
+            0,
+            5,
+            3,
+            46,
+            19,
+            10,
+            21,
+            1,
+            29,
+            6,
+            8,
+            4,
+            2,
+            11,
+            9,
+            13,
+            18,
+            48,
+            12,
+            7
+          ],
+          "multi_order_first20": [
+            100,
+            119,
+            129,
+            146,
+            121,
+            103,
+            105,
+            148,
+            110,
+            125,
+            128,
+            118,
+            108,
+            123,
+            137,
+            113,
+            132,
+            111,
+            133,
+            101
+          ],
+          "liveness_empty_hits": 0,
+          "liveness_oracle_own_hits": 0,
+          "liveness_oracle_own_present": 0,
+          "liveness_oracle_multi_hits": 1,
+          "liveness_oracle_multi_present": 1,
+          "own_rerank_provenance": {
+            "method": "local_legal_tfidf_v3_remote_head_recall",
+            "query_variants_used": 0,
+            "query_variant_kinds": [],
+            "statute_anchors": [],
+            "remote_safeguard": {
+              "sim_threshold": 0.05,
+              "weight": 0.22,
+              "min_text": 120,
+              "min_remote": 0.5,
+              "requires_federal_court": true,
+              "n_lifted": 1,
+              "lifted_ids": [
+                "bger_4C.145_2004"
+              ]
+            },
+            "remote_head_recall": {
+              "remote_top": 15,
+              "local_head": 10,
+              "max_moved": 3,
+              "insert_at": 8,
+              "selection_order": "relevance_tier_then_remote_rank",
+              "relevance_channels": [
+                "search",
+                "search.language_filter"
+              ],
+              "moved": []
+            },
+            "top": [
+              {
+                "decision_id": "bger_4C.145_2004",
+                "score": 0.22,
+                "query_similarity": 0.011764,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "ti_gerichte_16.2021.1",
+                "score": 0.054905,
+                "query_similarity": 0.032208,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "ti_gerichte_15.2012.71",
+                "score": 0.054328,
+                "query_similarity": 0.029913,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4A_472_2008",
+                "score": 0.043914,
+                "query_similarity": 0.028747,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4C.118_2004",
+                "score": 0.0425,
+                "query_similarity": 0.012321,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "ti_gerichte_12.2011.135",
+                "score": 0.042415,
+                "query_similarity": 0.026118,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "ti_gerichte_12.2020.166",
+                "score": 0.041921,
+                "query_similarity": 0.03767,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "ti_gerichte_12.2022.10",
+                "score": 0.041834,
+                "query_similarity": 0.010037,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4A_70_2014",
+                "score": 0.039693,
+                "query_similarity": 0.01651,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "ti_gerichte_12.2023.93",
+                "score": 0.03778,
+                "query_similarity": 0.013818,
+                "legal_anchor_score": 0.0
+              }
+            ]
+          },
+          "multi_rerank_provenance": {
+            "method": "local_legal_tfidf_v3_remote_head_recall",
+            "query_variants_used": 0,
+            "query_variant_kinds": [],
+            "statute_anchors": [],
+            "remote_safeguard": {
+              "sim_threshold": 0.05,
+              "weight": 0.22,
+              "min_text": 120,
+              "min_remote": 0.5,
+              "requires_federal_court": true,
+              "n_lifted": 4,
+              "lifted_ids": [
+                "bger_4C.145_2004",
+                "bger_4C.118_2004",
+                "bger_4A_70_2014",
+                "bger_4A_472_2008"
+              ]
+            },
+            "remote_head_recall": {
+              "remote_top": 15,
+              "local_head": 10,
+              "max_moved": 3,
+              "insert_at": 8,
+              "selection_order": "relevance_tier_then_remote_rank",
+              "relevance_channels": [
+                "search",
+                "search.language_filter"
+              ],
+              "moved": []
+            },
+            "top": [
+              {
+                "decision_id": "bger_4C.145_2004",
+                "score": 0.22,
+                "query_similarity": 0.018373,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4C.118_2004",
+                "score": 0.175712,
+                "query_similarity": 0.019208,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4A_70_2014",
+                "score": 0.165696,
+                "query_similarity": 0.02598,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4A_472_2008",
+                "score": 0.156369,
+                "query_similarity": 0.040315,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "ti_gerichte_12.2020.166",
+                "score": 0.074032,
+                "query_similarity": 0.051808,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "ti_gerichte_15.2012.71",
+                "score": 0.071789,
+                "query_similarity": 0.042396,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "ti_gerichte_16.2021.1",
+                "score": 0.07134,
+                "query_similarity": 0.042313,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "ti_gerichte_14.2013.40",
+                "score": 0.061269,
+                "query_similarity": 0.040165,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "ti_gerichte_12.2011.135",
+                "score": 0.061217,
+                "query_similarity": 0.032635,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "ti_gerichte_14.2015.232",
+                "score": 0.059758,
+                "query_similarity": 0.035839,
+                "legal_anchor_score": 0.0
+              }
+            ]
+          }
+        }
+      },
+      "own_union": [],
+      "multi_union": [],
+      "crosslingual_added": [],
+      "crosslingual_buried_by_lang": {
+        "fr": [],
+        "de": [],
+        "it": []
+      },
+      "language_specific_input": [
+        "gr_gerichte_PKG_2010_20"
+      ],
+      "input_present_by_lang": {
+        "fr": [],
+        "de": [
+          "gr_gerichte_PKG_2010_20"
+        ],
+        "it": []
+      }
+    },
+    {
+      "slug": "corporate-criminal-liability",
+      "gt_ids": [
+        "bge_BGE_146_IV_68",
+        "bger_6B_7_2014",
+        "bstger_BG.2016.5",
+        "so_gerichte_BKBES.2026.74",
+        "so_gerichte_STBER.2011.32",
+        "zh_obergericht_UE220221"
+      ],
+      "arms": {
+        "fr": {
+          "own_rows": 50,
+          "multi_rows": 150,
+          "multi_lang_counts": {
+            "fr": 50,
+            "de": 50,
+            "it": 50
+          },
+          "own_reach": [
+            "bger_6B_7_2014"
+          ],
+          "multi_reach": [
+            "bge_BGE_146_IV_68",
+            "so_gerichte_STBER.2011.32"
+          ],
+          "own_reach_k10": [
+            "bger_6B_7_2014"
+          ],
+          "multi_reach_k10": [],
+          "own_present": 1,
+          "multi_present": 3,
+          "own_reach_count": 1,
+          "multi_reach_count": 2,
+          "crosslingual_buried": [
+            "bger_6B_7_2014"
+          ],
+          "crosslingual_added_vs_own_lang": [
+            "bge_BGE_146_IV_68",
+            "so_gerichte_STBER.2011.32"
+          ],
+          "own_order_first20": [
+            19,
+            10,
+            2,
+            0,
+            9,
+            7,
+            11,
+            12,
+            13,
+            14,
+            5,
+            35,
+            3,
+            6,
+            4,
+            8,
+            20,
+            1,
+            27,
+            48
+          ],
+          "multi_order_first20": [
+            19,
+            100,
+            101,
+            50,
+            10,
+            103,
+            104,
+            54,
+            55,
+            56,
+            51,
+            2,
+            52,
+            119,
+            69,
+            64,
+            67,
+            53,
+            66,
+            62
+          ],
+          "liveness_empty_hits": 0,
+          "liveness_oracle_own_hits": 1,
+          "liveness_oracle_own_present": 1,
+          "liveness_oracle_multi_hits": 3,
+          "liveness_oracle_multi_present": 3,
+          "own_rerank_provenance": {
+            "method": "local_legal_tfidf_v3_remote_head_recall",
+            "query_variants_used": 0,
+            "query_variant_kinds": [],
+            "statute_anchors": [
+              {
+                "article": "102",
+                "code": "CP"
+              }
+            ],
+            "remote_safeguard": {
+              "sim_threshold": 0.05,
+              "weight": 0.22,
+              "min_text": 120,
+              "min_remote": 0.5,
+              "requires_federal_court": true,
+              "n_lifted": 2,
+              "lifted_ids": [
+                "bger_6B_7_2014",
+                "bger_6B_1098_2017"
+              ]
+            },
+            "remote_head_recall": {
+              "remote_top": 15,
+              "local_head": 10,
+              "max_moved": 3,
+              "insert_at": 8,
+              "selection_order": "relevance_tier_then_remote_rank",
+              "relevance_channels": [
+                "search",
+                "search.language_filter"
+              ],
+              "moved": [
+                {
+                  "decision_id": "bger_6P.36_2005",
+                  "from_rank": 14,
+                  "to_rank": 8,
+                  "remote_rank": 12,
+                  "relevance_tier_rank": 12
+                },
+                {
+                  "decision_id": "bger_6P.41_2006",
+                  "from_rank": 15,
+                  "to_rank": 9,
+                  "remote_rank": 14,
+                  "relevance_tier_rank": 14
+                },
+                {
+                  "decision_id": "bger_6B_655_2007",
+                  "from_rank": 21,
+                  "to_rank": 10,
+                  "remote_rank": 15,
+                  "relevance_tier_rank": 15
+                }
+              ]
+            },
+            "top": [
+              {
+                "decision_id": "bstger_SK.2020.62",
+                "score": 0.261321,
+                "query_similarity": 0.138758,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bstger_SK.2023.49",
+                "score": 0.229974,
+                "query_similarity": 0.089872,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bger_6B_750_2020",
+                "score": 0.228345,
+                "query_similarity": 0.068121,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bger_6B_7_2014",
+                "score": 0.22,
+                "query_similarity": 0.040052,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_6B_1098_2017",
+                "score": 0.111719,
+                "query_similarity": 0.003704,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "ge_gerichte_ACPR_859_2021",
+                "score": 0.068057,
+                "query_similarity": 0.053654,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "ch_vb_2004-0640_6549_",
+                "score": 0.058291,
+                "query_similarity": 0.056435,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_6P.36_2005",
+                "score": 0.044927,
+                "query_similarity": 0.013946,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_6P.41_2006",
+                "score": 0.043915,
+                "query_similarity": 0.015737,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_6B_655_2007",
+                "score": 0.032057,
+                "query_similarity": 0.003543,
+                "legal_anchor_score": 0.0
+              }
+            ]
+          },
+          "multi_rerank_provenance": {
+            "method": "local_legal_tfidf_v3_remote_head_recall",
+            "query_variants_used": 0,
+            "query_variant_kinds": [],
+            "statute_anchors": [
+              {
+                "article": "102",
+                "code": "CP"
+              }
+            ],
+            "remote_safeguard": {
+              "sim_threshold": 0.05,
+              "weight": 0.22,
+              "min_text": 120,
+              "min_remote": 0.5,
+              "requires_federal_court": true,
+              "n_lifted": 28,
+              "lifted_ids": [
+                "bstger_SK.2024.8",
+                "bger_7B_8_2023",
+                "bstger_BG.2021.41",
+                "bstger_SK.2019.5",
+                "bger_6B_256_2007",
+                "bstger_BB.2024.144",
+                "bstger_BB.2017.35",
+                "bger_4A_585_2009",
+                "bge_147 I 354",
+                "bger_6B_181_2010",
+                "bger_2C_825_2018",
+                "bstger_SK.2019.4",
+                "bge_130 IV 121",
+                "bstger_BB.2023.104B",
+                "bger_6B_130_2013",
+                "bger_6B_394_2022",
+                "bstger_SK.2025.57B",
+                "bger_1A.328_2000",
+                "bger_6B_614_2021",
+                "bge_96 II 27",
+                "bstger_BB.2020.225",
+                "bger_6B_1231_2019",
+                "bger_1S.15_2004",
+                "bger_6B_1064_2018",
+                "bger_1P.306_2003",
+                "bger_4C.355_1997",
+                "bstger_BB.2019.61",
+                "bstger_BB.2023.104A"
+              ]
+            },
+            "remote_head_recall": {
+              "remote_top": 15,
+              "local_head": 10,
+              "max_moved": 3,
+              "insert_at": 8,
+              "selection_order": "relevance_tier_then_remote_rank",
+              "relevance_channels": [
+                "search",
+                "search.language_filter"
+              ],
+              "moved": [
+                {
+                  "decision_id": "bstger_BB.2017.51",
+                  "from_rank": 14,
+                  "to_rank": 8,
+                  "remote_rank": 11,
+                  "relevance_tier_rank": 11
+                },
+                {
+                  "decision_id": "bstger_BB.2024.144",
+                  "from_rank": 23,
+                  "to_rank": 9,
+                  "remote_rank": 12,
+                  "relevance_tier_rank": 12
+                },
+                {
+                  "decision_id": "bstger_BG.2016.5",
+                  "from_rank": 15,
+                  "to_rank": 10,
+                  "remote_rank": 13,
+                  "relevance_tier_rank": 13
+                }
+              ]
+            },
+            "top": [
+              {
+                "decision_id": "bstger_SK.2020.62",
+                "score": 0.245504,
+                "query_similarity": 0.124967,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bstger_SK.2024.8",
+                "score": 0.22,
+                "query_similarity": 0.03668,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bger_7B_8_2023",
+                "score": 0.216665,
+                "query_similarity": 0.00406,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bstger_BG.2021.41",
+                "score": 0.213006,
+                "query_similarity": 0.012585,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bstger_SK.2023.49",
+                "score": 0.209662,
+                "query_similarity": 0.076975,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bstger_SK.2019.5",
+                "score": 0.204139,
+                "query_similarity": 0.002071,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_6B_256_2007",
+                "score": 0.198289,
+                "query_similarity": 0.007381,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bstger_BB.2017.51",
+                "score": 0.184079,
+                "query_similarity": 0.014743,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bstger_BB.2024.144",
+                "score": 0.170451,
+                "query_similarity": 0.001685,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bstger_BG.2016.5",
+                "score": 0.182325,
+                "query_similarity": 0.013929,
+                "legal_anchor_score": 1.0
+              }
+            ]
+          }
+        },
+        "de": {
+          "own_rows": 50,
+          "multi_rows": 150,
+          "multi_lang_counts": {
+            "fr": 50,
+            "de": 50,
+            "it": 50
+          },
+          "own_reach": [
+            "bge_BGE_146_IV_68",
+            "so_gerichte_STBER.2011.32"
+          ],
+          "multi_reach": [
+            "bge_BGE_146_IV_68",
+            "so_gerichte_STBER.2011.32"
+          ],
+          "own_reach_k10": [
+            "bge_BGE_146_IV_68",
+            "so_gerichte_STBER.2011.32"
+          ],
+          "multi_reach_k10": [
+            "bge_BGE_146_IV_68",
+            "so_gerichte_STBER.2011.32"
+          ],
+          "own_present": 2,
+          "multi_present": 3,
+          "own_reach_count": 2,
+          "multi_reach_count": 2,
+          "crosslingual_buried": [],
+          "crosslingual_added_vs_own_lang": [],
+          "own_order_first20": [
+            19,
+            17,
+            0,
+            3,
+            2,
+            1,
+            14,
+            5,
+            6,
+            8,
+            15,
+            4,
+            16,
+            12,
+            24,
+            28,
+            21,
+            49,
+            13,
+            29
+          ],
+          "multi_order_first20": [
+            69,
+            67,
+            53,
+            52,
+            100,
+            64,
+            50,
+            103,
+            104,
+            51,
+            101,
+            65,
+            66,
+            62,
+            54,
+            78,
+            74,
+            56,
+            71,
+            99
+          ],
+          "liveness_empty_hits": 0,
+          "liveness_oracle_own_hits": 2,
+          "liveness_oracle_own_present": 2,
+          "liveness_oracle_multi_hits": 3,
+          "liveness_oracle_multi_present": 3,
+          "own_rerank_provenance": {
+            "method": "local_legal_tfidf_v3_remote_head_recall",
+            "query_variants_used": 0,
+            "query_variant_kinds": [],
+            "statute_anchors": [
+              {
+                "article": "102",
+                "code": "STGB"
+              }
+            ],
+            "remote_safeguard": {
+              "sim_threshold": 0.05,
+              "weight": 0.22,
+              "min_text": 120,
+              "min_remote": 0.5,
+              "requires_federal_court": true,
+              "n_lifted": 2,
+              "lifted_ids": [
+                "bstger_BG.2021.41",
+                "bstger_BB.2024.144"
+              ]
+            },
+            "remote_head_recall": {
+              "remote_top": 15,
+              "local_head": 10,
+              "max_moved": 3,
+              "insert_at": 8,
+              "selection_order": "relevance_tier_then_remote_rank",
+              "relevance_channels": [
+                "search",
+                "search.language_filter"
+              ],
+              "moved": [
+                {
+                  "decision_id": "bstger_BB.2024.144",
+                  "from_rank": 19,
+                  "to_rank": 8,
+                  "remote_rank": 6,
+                  "relevance_tier_rank": 6
+                },
+                {
+                  "decision_id": "bstger_BG.2016.5",
+                  "from_rank": 12,
+                  "to_rank": 9,
+                  "remote_rank": 7,
+                  "relevance_tier_rank": 7
+                },
+                {
+                  "decision_id": "bstger_BB.2023.104B",
+                  "from_rank": 24,
+                  "to_rank": 10,
+                  "remote_rank": 9,
+                  "relevance_tier_rank": 9
+                }
+              ]
+            },
+            "top": [
+              {
+                "decision_id": "bger_6B_124_2016",
+                "score": 0.275186,
+                "query_similarity": 0.154462,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bge_142 IV 333",
+                "score": 0.240227,
+                "query_similarity": 0.108179,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bstger_BG.2021.41",
+                "score": 0.22,
+                "query_similarity": 0.039352,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "so_gerichte_STBER.2011.32",
+                "score": 0.209741,
+                "query_similarity": 0.073423,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bstger_BG.2019.2",
+                "score": 0.208486,
+                "query_similarity": 0.044095,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bstger_BB.2017.35",
+                "score": 0.19557,
+                "query_similarity": 0.026339,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bge_146 IV 68",
+                "score": 0.194491,
+                "query_similarity": 0.049292,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bstger_BB.2024.144",
+                "score": 0.140556,
+                "query_similarity": 0.004987,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bstger_BG.2016.5",
+                "score": 0.179106,
+                "query_similarity": 0.016725,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bstger_BB.2023.104B",
+                "score": 0.041759,
+                "query_similarity": 0.00315,
+                "legal_anchor_score": 0.0
+              }
+            ]
+          },
+          "multi_rerank_provenance": {
+            "method": "local_legal_tfidf_v3_remote_head_recall",
+            "query_variants_used": 0,
+            "query_variant_kinds": [],
+            "statute_anchors": [
+              {
+                "article": "102",
+                "code": "STGB"
+              }
+            ],
+            "remote_safeguard": {
+              "sim_threshold": 0.05,
+              "weight": 0.22,
+              "min_text": 120,
+              "min_remote": 0.5,
+              "requires_federal_court": true,
+              "n_lifted": 26,
+              "lifted_ids": [
+                "bstger_SK.2024.8",
+                "bstger_SK.2019.5",
+                "bger_6B_256_2007",
+                "bger_7B_8_2023",
+                "bstger_BB.2024.144",
+                "bger_4A_585_2009",
+                "bge_147 I 354",
+                "bger_6B_181_2010",
+                "bger_2C_825_2018",
+                "bstger_SK.2019.4",
+                "bge_130 IV 121",
+                "bstger_BB.2023.104B",
+                "bger_6B_130_2013",
+                "bger_6B_394_2022",
+                "bstger_SK.2025.57B",
+                "bger_1A.328_2000",
+                "bger_6B_614_2021",
+                "bge_96 II 27",
+                "bstger_BB.2020.225",
+                "bger_6B_1231_2019",
+                "bger_1S.15_2004",
+                "bger_6B_1064_2018",
+                "bger_1P.306_2003",
+                "bger_4C.355_1997",
+                "bstger_BB.2019.61",
+                "bstger_BB.2023.104A"
+              ]
+            },
+            "remote_head_recall": {
+              "remote_top": 15,
+              "local_head": 10,
+              "max_moved": 3,
+              "insert_at": 8,
+              "selection_order": "relevance_tier_then_remote_rank",
+              "relevance_channels": [
+                "search",
+                "search.language_filter"
+              ],
+              "moved": [
+                {
+                  "decision_id": "bstger_SK.2019.5",
+                  "from_rank": 11,
+                  "to_rank": 8,
+                  "remote_rank": 5,
+                  "relevance_tier_rank": 5
+                },
+                {
+                  "decision_id": "bger_6B_256_2007",
+                  "from_rank": 15,
+                  "to_rank": 9,
+                  "remote_rank": 6,
+                  "relevance_tier_rank": 6
+                },
+                {
+                  "decision_id": "bstger_BB.2017.35",
+                  "from_rank": 12,
+                  "to_rank": 10,
+                  "remote_rank": 7,
+                  "relevance_tier_rank": 7
+                }
+              ]
+            },
+            "top": [
+              {
+                "decision_id": "bger_6B_124_2016",
+                "score": 0.310207,
+                "query_similarity": 0.1809,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bge_142 IV 333",
+                "score": 0.270603,
+                "query_similarity": 0.130647,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "so_gerichte_STBER.2011.32",
+                "score": 0.227761,
+                "query_similarity": 0.091023,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bstger_BG.2019.2",
+                "score": 0.221412,
+                "query_similarity": 0.057065,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bstger_SK.2024.8",
+                "score": 0.22,
+                "query_similarity": 0.01947,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bge_146 IV 68",
+                "score": 0.218021,
+                "query_similarity": 0.064855,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bstger_BG.2021.41",
+                "score": 0.217326,
+                "query_similarity": 0.04707,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bstger_SK.2019.5",
+                "score": 0.204139,
+                "query_similarity": 0.002452,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_6B_256_2007",
+                "score": 0.198289,
+                "query_similarity": 0.002783,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bstger_BB.2017.35",
+                "score": 0.203137,
+                "query_similarity": 0.033705,
+                "legal_anchor_score": 1.0
+              }
+            ]
+          }
+        },
+        "it": {
+          "own_rows": 50,
+          "multi_rows": 150,
+          "multi_lang_counts": {
+            "fr": 50,
+            "de": 50,
+            "it": 50
+          },
+          "own_reach": [],
+          "multi_reach": [
+            "bge_BGE_146_IV_68"
+          ],
+          "own_reach_k10": [],
+          "multi_reach_k10": [],
+          "own_present": 0,
+          "multi_present": 3,
+          "own_reach_count": 0,
+          "multi_reach_count": 1,
+          "crosslingual_buried": [],
+          "crosslingual_added_vs_own_lang": [
+            "bge_BGE_146_IV_68"
+          ],
+          "own_order_first20": [
+            0,
+            19,
+            3,
+            4,
+            1,
+            18,
+            17,
+            11,
+            12,
+            8,
+            48,
+            28,
+            6,
+            32,
+            2,
+            13,
+            36,
+            43,
+            31,
+            46
+          ],
+          "multi_order_first20": [
+            100,
+            50,
+            119,
+            2,
+            104,
+            51,
+            52,
+            101,
+            103,
+            54,
+            69,
+            64,
+            19,
+            67,
+            56,
+            10,
+            66,
+            62,
+            65,
+            71
+          ],
+          "liveness_empty_hits": 0,
+          "liveness_oracle_own_hits": 0,
+          "liveness_oracle_own_present": 0,
+          "liveness_oracle_multi_hits": 3,
+          "liveness_oracle_multi_present": 3,
+          "own_rerank_provenance": {
+            "method": "local_legal_tfidf_v3_remote_head_recall",
+            "query_variants_used": 0,
+            "query_variant_kinds": [],
+            "statute_anchors": [
+              {
+                "article": "102",
+                "code": "CP"
+              }
+            ],
+            "remote_safeguard": {
+              "sim_threshold": 0.05,
+              "weight": 0.22,
+              "min_text": 120,
+              "min_remote": 0.5,
+              "requires_federal_court": true,
+              "n_lifted": 2,
+              "lifted_ids": [
+                "bstger_SK.2019.5",
+                "bger_6B_256_2007"
+              ]
+            },
+            "remote_head_recall": {
+              "remote_top": 15,
+              "local_head": 10,
+              "max_moved": 3,
+              "insert_at": 8,
+              "selection_order": "relevance_tier_then_remote_rank",
+              "relevance_channels": [
+                "search",
+                "search.language_filter"
+              ],
+              "moved": [
+                {
+                  "decision_id": "bge_147 I 354",
+                  "from_rank": 11,
+                  "to_rank": 8,
+                  "remote_rank": 12,
+                  "relevance_tier_rank": 12
+                },
+                {
+                  "decision_id": "bger_6B_181_2010",
+                  "from_rank": 15,
+                  "to_rank": 9,
+                  "remote_rank": 13,
+                  "relevance_tier_rank": 13
+                }
+              ]
+            },
+            "top": [
+              {
+                "decision_id": "bstger_SK.2024.8",
+                "score": 0.26811,
+                "query_similarity": 0.107451,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bstger_BB.2016.359",
+                "score": 0.205918,
+                "query_similarity": 0.074863,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bstger_SK.2019.5",
+                "score": 0.174603,
+                "query_similarity": 0.047797,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_6B_256_2007",
+                "score": 0.157859,
+                "query_similarity": 0.012529,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_7B_8_2023",
+                "score": 0.105307,
+                "query_similarity": 0.05737,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bge_130 IV 121",
+                "score": 0.074999,
+                "query_similarity": 0.061517,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bstger_SK.2019.4",
+                "score": 0.064783,
+                "query_similarity": 0.047798,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bge_147 I 354",
+                "score": 0.047494,
+                "query_similarity": 0.023922,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_6B_181_2010",
+                "score": 0.036049,
+                "query_similarity": 0.0107,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4A_585_2009",
+                "score": 0.060947,
+                "query_similarity": 0.036504,
+                "legal_anchor_score": 0.0
+              }
+            ]
+          },
+          "multi_rerank_provenance": {
+            "method": "local_legal_tfidf_v3_remote_head_recall",
+            "query_variants_used": 0,
+            "query_variant_kinds": [],
+            "statute_anchors": [
+              {
+                "article": "102",
+                "code": "CP"
+              }
+            ],
+            "remote_safeguard": {
+              "sim_threshold": 0.05,
+              "weight": 0.22,
+              "min_text": 120,
+              "min_remote": 0.5,
+              "requires_federal_court": true,
+              "n_lifted": 22,
+              "lifted_ids": [
+                "bstger_BG.2021.41",
+                "bger_6B_256_2007",
+                "bstger_BB.2017.35",
+                "bstger_BB.2024.144",
+                "bge_147 I 354",
+                "bger_6B_181_2010",
+                "bger_2C_825_2018",
+                "bstger_BB.2023.104B",
+                "bger_6B_130_2013",
+                "bger_6B_394_2022",
+                "bstger_SK.2025.57B",
+                "bger_1A.328_2000",
+                "bger_6B_614_2021",
+                "bge_96 II 27",
+                "bstger_BB.2020.225",
+                "bger_6B_1231_2019",
+                "bger_1S.15_2004",
+                "bger_6B_1064_2018",
+                "bger_1P.306_2003",
+                "bger_4C.355_1997",
+                "bstger_BB.2019.61",
+                "bstger_BB.2023.104A"
+              ]
+            },
+            "remote_head_recall": {
+              "remote_top": 15,
+              "local_head": 10,
+              "max_moved": 3,
+              "insert_at": 8,
+              "selection_order": "relevance_tier_then_remote_rank",
+              "relevance_channels": [
+                "search",
+                "search.language_filter"
+              ],
+              "moved": [
+                {
+                  "decision_id": "bger_7B_8_2023",
+                  "from_rank": 44,
+                  "to_rank": 8,
+                  "remote_rank": 2,
+                  "relevance_tier_rank": 2
+                },
+                {
+                  "decision_id": "bstger_SK.2019.5",
+                  "from_rank": 45,
+                  "to_rank": 9,
+                  "remote_rank": 5,
+                  "relevance_tier_rank": 5
+                },
+                {
+                  "decision_id": "bstger_BB.2017.51",
+                  "from_rank": 11,
+                  "to_rank": 10,
+                  "remote_rank": 11,
+                  "relevance_tier_rank": 11
+                }
+              ]
+            },
+            "top": [
+              {
+                "decision_id": "bstger_SK.2024.8",
+                "score": 0.243069,
+                "query_similarity": 0.076913,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bstger_BG.2021.41",
+                "score": 0.213006,
+                "query_similarity": 0.015844,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bstger_BB.2016.359",
+                "score": 0.209817,
+                "query_similarity": 0.051475,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bger_6B_750_2020",
+                "score": 0.201141,
+                "query_similarity": 0.058638,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bger_6B_256_2007",
+                "score": 0.198289,
+                "query_similarity": 0.009292,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bstger_BB.2017.35",
+                "score": 0.195247,
+                "query_similarity": 0.019306,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bstger_BG.2019.2",
+                "score": 0.195026,
+                "query_similarity": 0.024888,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bger_7B_8_2023",
+                "score": 0.117376,
+                "query_similarity": 0.07071,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bstger_SK.2019.5",
+                "score": 0.103644,
+                "query_similarity": 0.056741,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bstger_BB.2017.51",
+                "score": 0.187211,
+                "query_similarity": 0.018562,
+                "legal_anchor_score": 1.0
+              }
+            ]
+          }
+        }
+      },
+      "own_union": [
+        "bge_BGE_146_IV_68",
+        "bger_6B_7_2014",
+        "so_gerichte_STBER.2011.32"
+      ],
+      "multi_union": [
+        "bge_BGE_146_IV_68",
+        "so_gerichte_STBER.2011.32"
+      ],
+      "crosslingual_added": [],
+      "crosslingual_buried_by_lang": {
+        "fr": [
+          "bger_6B_7_2014"
+        ],
+        "de": [],
+        "it": []
+      },
+      "language_specific_input": [
+        "bge_BGE_146_IV_68",
+        "bger_6B_7_2014",
+        "so_gerichte_STBER.2011.32"
+      ],
+      "input_present_by_lang": {
+        "fr": [
+          "bger_6B_7_2014"
+        ],
+        "de": [
+          "bge_BGE_146_IV_68",
+          "so_gerichte_STBER.2011.32"
+        ],
+        "it": []
+      }
+    },
+    {
+      "slug": "business-judgment-rule",
+      "gt_ids": [
+        "bge_BGE_139_III_24",
+        "bger_4A_130_2023",
+        "bger_4A_642_2016",
+        "zh_handelsgericht_HG120149"
+      ],
+      "arms": {
+        "fr": {
+          "own_rows": 50,
+          "multi_rows": 150,
+          "multi_lang_counts": {
+            "fr": 50,
+            "de": 50,
+            "it": 50
+          },
+          "own_reach": [],
+          "multi_reach": [],
+          "own_reach_k10": [],
+          "multi_reach_k10": [],
+          "own_present": 0,
+          "multi_present": 1,
+          "own_reach_count": 0,
+          "multi_reach_count": 0,
+          "crosslingual_buried": [],
+          "crosslingual_added_vs_own_lang": [],
+          "own_order_first20": [
+            0,
+            1,
+            2,
+            3,
+            19,
+            8,
+            21,
+            10,
+            4,
+            15,
+            22,
+            16,
+            26,
+            44,
+            43,
+            5,
+            36,
+            31,
+            47,
+            17
+          ],
+          "multi_order_first20": [
+            104,
+            108,
+            115,
+            116,
+            117,
+            120,
+            125,
+            101,
+            139,
+            143,
+            145,
+            148,
+            52,
+            53,
+            54,
+            55,
+            3,
+            0,
+            19,
+            21
+          ],
+          "liveness_empty_hits": 0,
+          "liveness_oracle_own_hits": 0,
+          "liveness_oracle_own_present": 0,
+          "liveness_oracle_multi_hits": 1,
+          "liveness_oracle_multi_present": 1,
+          "own_rerank_provenance": {
+            "method": "local_legal_tfidf_v3_remote_head_recall",
+            "query_variants_used": 0,
+            "query_variant_kinds": [],
+            "statute_anchors": [],
+            "remote_safeguard": {
+              "sim_threshold": 0.05,
+              "weight": 0.22,
+              "min_text": 120,
+              "min_remote": 0.5,
+              "requires_federal_court": true,
+              "n_lifted": 4,
+              "lifted_ids": [
+                "bger_4F_4_2015",
+                "bger_2F_11_2020",
+                "bge_117 V 287",
+                "bger_2A.400_2000"
+              ]
+            },
+            "remote_head_recall": {
+              "remote_top": 15,
+              "local_head": 10,
+              "max_moved": 3,
+              "insert_at": 8,
+              "selection_order": "relevance_tier_then_remote_rank",
+              "relevance_channels": [
+                "search",
+                "search.language_filter"
+              ],
+              "moved": [
+                {
+                  "decision_id": "bger_2P.289_2000",
+                  "from_rank": 21,
+                  "to_rank": 8,
+                  "remote_rank": 11,
+                  "relevance_tier_rank": 11
+                }
+              ]
+            },
+            "top": [
+              {
+                "decision_id": "bger_4F_4_2015",
+                "score": 0.22,
+                "query_similarity": 0.023377,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_2F_11_2020",
+                "score": 0.205621,
+                "query_similarity": 0.005921,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bge_117 V 287",
+                "score": 0.183097,
+                "query_similarity": 0.013644,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_2A.400_2000",
+                "score": 0.171594,
+                "query_similarity": 0.028547,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bge_134 II 207",
+                "score": 0.048611,
+                "query_similarity": 0.024771,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_2C_850_2014",
+                "score": 0.047392,
+                "query_similarity": 0.016085,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_2C_1073_2013",
+                "score": 0.046632,
+                "query_similarity": 0.023541,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_2P.289_2000",
+                "score": 0.031734,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "ge_gerichte_ATA_184_2022",
+                "score": 0.043203,
+                "query_similarity": 0.01564,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bge_132 I 175",
+                "score": 0.041771,
+                "query_similarity": 0.014534,
+                "legal_anchor_score": 0.0
+              }
+            ]
+          },
+          "multi_rerank_provenance": {
+            "method": "local_legal_tfidf_v3_remote_head_recall",
+            "query_variants_used": 0,
+            "query_variant_kinds": [],
+            "statute_anchors": [],
+            "remote_safeguard": {
+              "sim_threshold": 0.05,
+              "weight": 0.22,
+              "min_text": 120,
+              "min_remote": 0.5,
+              "requires_federal_court": true,
+              "n_lifted": 15,
+              "lifted_ids": [
+                "bge_109 V 234",
+                "bger_6S.452_2001",
+                "bger_9C_1061_2010",
+                "bger_9C_662_2014",
+                "bger_I_588_2000",
+                "bger_I_588_00",
+                "bge_91 I 449",
+                "bge_112 IB 576",
+                "bger_4A_122_2011",
+                "bger_8C_656_2009",
+                "bger_1C_211_2016",
+                "bger_2A.557_2002",
+                "bger_4A_63_2023",
+                "bger_4A_506_2024",
+                "bger_4A_268_2018"
+              ]
+            },
+            "remote_head_recall": {
+              "remote_top": 15,
+              "local_head": 10,
+              "max_moved": 3,
+              "insert_at": 8,
+              "selection_order": "relevance_tier_then_remote_rank",
+              "relevance_channels": [
+                "search",
+                "search.language_filter"
+              ],
+              "moved": []
+            },
+            "top": [
+              {
+                "decision_id": "bge_109 V 234",
+                "score": 0.206627,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_6S.452_2001",
+                "score": 0.182504,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_9C_1061_2010",
+                "score": 0.166305,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_9C_662_2014",
+                "score": 0.165511,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_I_588_2000",
+                "score": 0.165244,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_I_588_00",
+                "score": 0.164099,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bge_91 I 449",
+                "score": 0.161375,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bge_112 IB 576",
+                "score": 0.157264,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4A_122_2011",
+                "score": 0.157044,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_8C_656_2009",
+                "score": 0.156104,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              }
+            ]
+          }
+        },
+        "de": {
+          "own_rows": 50,
+          "multi_rows": 150,
+          "multi_lang_counts": {
+            "fr": 50,
+            "de": 50,
+            "it": 50
+          },
+          "own_reach": [
+            "zh_handelsgericht_HG120149"
+          ],
+          "multi_reach": [],
+          "own_reach_k10": [],
+          "multi_reach_k10": [],
+          "own_present": 1,
+          "multi_present": 1,
+          "own_reach_count": 1,
+          "multi_reach_count": 0,
+          "crosslingual_buried": [
+            "zh_handelsgericht_HG120149"
+          ],
+          "crosslingual_added_vs_own_lang": [],
+          "own_order_first20": [
+            2,
+            3,
+            4,
+            5,
+            46,
+            0,
+            6,
+            8,
+            37,
+            10,
+            23,
+            1,
+            39,
+            7,
+            33,
+            26,
+            27,
+            30,
+            32,
+            19
+          ],
+          "multi_order_first20": [
+            104,
+            108,
+            115,
+            116,
+            117,
+            120,
+            125,
+            101,
+            139,
+            143,
+            145,
+            148,
+            52,
+            53,
+            54,
+            55,
+            96,
+            87,
+            102,
+            56
+          ],
+          "liveness_empty_hits": 0,
+          "liveness_oracle_own_hits": 1,
+          "liveness_oracle_own_present": 1,
+          "liveness_oracle_multi_hits": 1,
+          "liveness_oracle_multi_present": 1,
+          "own_rerank_provenance": {
+            "method": "local_legal_tfidf_v3_remote_head_recall",
+            "query_variants_used": 0,
+            "query_variant_kinds": [],
+            "statute_anchors": [],
+            "remote_safeguard": {
+              "sim_threshold": 0.05,
+              "weight": 0.22,
+              "min_text": 120,
+              "min_remote": 0.5,
+              "requires_federal_court": true,
+              "n_lifted": 3,
+              "lifted_ids": [
+                "bger_4A_63_2023",
+                "bger_4A_506_2024",
+                "bger_4A_268_2018"
+              ]
+            },
+            "remote_head_recall": {
+              "remote_top": 15,
+              "local_head": 10,
+              "max_moved": 3,
+              "insert_at": 8,
+              "selection_order": "relevance_tier_then_remote_rank",
+              "relevance_channels": [
+                "search",
+                "search.language_filter"
+              ],
+              "moved": []
+            },
+            "top": [
+              {
+                "decision_id": "bger_4A_63_2023",
+                "score": 0.126271,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4A_506_2024",
+                "score": 0.114303,
+                "query_similarity": 0.006888,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4A_268_2018",
+                "score": 0.113022,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "zh_obergericht_PS240140",
+                "score": 0.094734,
+                "query_similarity": 0.093435,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_I_275_2002",
+                "score": 0.071381,
+                "query_similarity": 0.062225,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "gr_gerichte_ZR2 2024 20",
+                "score": 0.04,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4A_623_2018",
+                "score": 0.037902,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4A_603_2014",
+                "score": 0.033694,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "zh_handelsgericht_HG200175",
+                "score": 0.032035,
+                "query_similarity": 0.037317,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4A_219_2015",
+                "score": 0.031621,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              }
+            ]
+          },
+          "multi_rerank_provenance": {
+            "method": "local_legal_tfidf_v3_remote_head_recall",
+            "query_variants_used": 0,
+            "query_variant_kinds": [],
+            "statute_anchors": [],
+            "remote_safeguard": {
+              "sim_threshold": 0.05,
+              "weight": 0.22,
+              "min_text": 120,
+              "min_remote": 0.5,
+              "requires_federal_court": true,
+              "n_lifted": 15,
+              "lifted_ids": [
+                "bge_109 V 234",
+                "bger_6S.452_2001",
+                "bger_9C_1061_2010",
+                "bger_9C_662_2014",
+                "bger_I_588_2000",
+                "bger_I_588_00",
+                "bge_91 I 449",
+                "bge_112 IB 576",
+                "bger_4A_122_2011",
+                "bger_8C_656_2009",
+                "bger_1C_211_2016",
+                "bger_2A.557_2002",
+                "bger_4A_63_2023",
+                "bger_4A_506_2024",
+                "bger_4A_268_2018"
+              ]
+            },
+            "remote_head_recall": {
+              "remote_top": 15,
+              "local_head": 10,
+              "max_moved": 3,
+              "insert_at": 8,
+              "selection_order": "relevance_tier_then_remote_rank",
+              "relevance_channels": [
+                "search",
+                "search.language_filter"
+              ],
+              "moved": []
+            },
+            "top": [
+              {
+                "decision_id": "bge_109 V 234",
+                "score": 0.206627,
+                "query_similarity": 0.010926,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_6S.452_2001",
+                "score": 0.182504,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_9C_1061_2010",
+                "score": 0.166305,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_9C_662_2014",
+                "score": 0.165511,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_I_588_2000",
+                "score": 0.165244,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_I_588_00",
+                "score": 0.164099,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bge_91 I 449",
+                "score": 0.161375,
+                "query_similarity": 0.019523,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bge_112 IB 576",
+                "score": 0.157264,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4A_122_2011",
+                "score": 0.157044,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_8C_656_2009",
+                "score": 0.156104,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              }
+            ]
+          }
+        },
+        "it": {
+          "own_rows": 50,
+          "multi_rows": 150,
+          "multi_lang_counts": {
+            "fr": 50,
+            "de": 50,
+            "it": 50
+          },
+          "own_reach": [],
+          "multi_reach": [],
+          "own_reach_k10": [],
+          "multi_reach_k10": [],
+          "own_present": 0,
+          "multi_present": 1,
+          "own_reach_count": 0,
+          "multi_reach_count": 0,
+          "crosslingual_buried": [],
+          "crosslingual_added_vs_own_lang": [],
+          "own_order_first20": [
+            4,
+            10,
+            2,
+            11,
+            45,
+            6,
+            8,
+            15,
+            16,
+            3,
+            17,
+            7,
+            31,
+            32,
+            39,
+            23,
+            12,
+            5,
+            25,
+            29
+          ],
+          "multi_order_first20": [
+            104,
+            108,
+            115,
+            116,
+            117,
+            120,
+            125,
+            101,
+            139,
+            143,
+            145,
+            148,
+            52,
+            53,
+            54,
+            110,
+            111,
+            55,
+            131,
+            132
+          ],
+          "liveness_empty_hits": 0,
+          "liveness_oracle_own_hits": 0,
+          "liveness_oracle_own_present": 0,
+          "liveness_oracle_multi_hits": 1,
+          "liveness_oracle_multi_present": 1,
+          "own_rerank_provenance": {
+            "method": "local_legal_tfidf_v3_remote_head_recall",
+            "query_variants_used": 0,
+            "query_variant_kinds": [],
+            "statute_anchors": [],
+            "remote_safeguard": {
+              "sim_threshold": 0.05,
+              "weight": 0.22,
+              "min_text": 120,
+              "min_remote": 0.5,
+              "requires_federal_court": true,
+              "n_lifted": 1,
+              "lifted_ids": [
+                "bge_109 V 234"
+              ]
+            },
+            "remote_head_recall": {
+              "remote_top": 15,
+              "local_head": 10,
+              "max_moved": 3,
+              "insert_at": 8,
+              "selection_order": "relevance_tier_then_remote_rank",
+              "relevance_channels": [
+                "search",
+                "search.language_filter"
+              ],
+              "moved": [
+                {
+                  "decision_id": "bger_9C_1061_2010",
+                  "from_rank": 22,
+                  "to_rank": 8,
+                  "remote_rank": 14,
+                  "relevance_tier_rank": 14
+                },
+                {
+                  "decision_id": "bger_9C_662_2014",
+                  "from_rank": 15,
+                  "to_rank": 9,
+                  "remote_rank": 15,
+                  "relevance_tier_rank": 15
+                }
+              ]
+            },
+            "top": [
+              {
+                "decision_id": "bge_109 V 234",
+                "score": 0.174637,
+                "query_similarity": 0.037193,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "ti_gerichte_36.2007.78_d20070131",
+                "score": 0.054929,
+                "query_similarity": 0.055626,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "ti_gerichte_36.2003.88",
+                "score": 0.052272,
+                "query_similarity": 0.014966,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "ti_gerichte_36.2007.31",
+                "score": 0.051552,
+                "query_similarity": 0.052854,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_1C_211_2016",
+                "score": 0.043182,
+                "query_similarity": 0.028065,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "ti_gerichte_30.2014.17",
+                "score": 0.041189,
+                "query_similarity": 0.022921,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_6S.452_2001",
+                "score": 0.041073,
+                "query_similarity": 0.005119,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_9C_1061_2010",
+                "score": 0.030338,
+                "query_similarity": 0.004212,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_9C_662_2014",
+                "score": 0.035907,
+                "query_similarity": 0.0116,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "ti_gerichte_36.2003.14",
+                "score": 0.039508,
+                "query_similarity": 0.008108,
+                "legal_anchor_score": 0.0
+              }
+            ]
+          },
+          "multi_rerank_provenance": {
+            "method": "local_legal_tfidf_v3_remote_head_recall",
+            "query_variants_used": 0,
+            "query_variant_kinds": [],
+            "statute_anchors": [],
+            "remote_safeguard": {
+              "sim_threshold": 0.05,
+              "weight": 0.22,
+              "min_text": 120,
+              "min_remote": 0.5,
+              "requires_federal_court": true,
+              "n_lifted": 15,
+              "lifted_ids": [
+                "bge_109 V 234",
+                "bger_6S.452_2001",
+                "bger_9C_1061_2010",
+                "bger_9C_662_2014",
+                "bger_I_588_2000",
+                "bger_I_588_00",
+                "bge_91 I 449",
+                "bge_112 IB 576",
+                "bger_4A_122_2011",
+                "bger_8C_656_2009",
+                "bger_1C_211_2016",
+                "bger_2A.557_2002",
+                "bger_4A_63_2023",
+                "bger_4A_506_2024",
+                "bger_4A_268_2018"
+              ]
+            },
+            "remote_head_recall": {
+              "remote_top": 15,
+              "local_head": 10,
+              "max_moved": 3,
+              "insert_at": 8,
+              "selection_order": "relevance_tier_then_remote_rank",
+              "relevance_channels": [
+                "search",
+                "search.language_filter"
+              ],
+              "moved": []
+            },
+            "top": [
+              {
+                "decision_id": "bge_109 V 234",
+                "score": 0.206627,
+                "query_similarity": 0.042834,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_6S.452_2001",
+                "score": 0.182504,
+                "query_similarity": 0.007311,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_9C_1061_2010",
+                "score": 0.166305,
+                "query_similarity": 0.005082,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_9C_662_2014",
+                "score": 0.165511,
+                "query_similarity": 0.010446,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_I_588_2000",
+                "score": 0.165244,
+                "query_similarity": 0.016978,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_I_588_00",
+                "score": 0.164099,
+                "query_similarity": 0.003041,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bge_91 I 449",
+                "score": 0.161375,
+                "query_similarity": 0.015822,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bge_112 IB 576",
+                "score": 0.157264,
+                "query_similarity": 0.009678,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4A_122_2011",
+                "score": 0.157044,
+                "query_similarity": 0.023835,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_8C_656_2009",
+                "score": 0.156104,
+                "query_similarity": 0.00604,
+                "legal_anchor_score": 0.0
+              }
+            ]
+          }
+        }
+      },
+      "own_union": [
+        "zh_handelsgericht_HG120149"
+      ],
+      "multi_union": [],
+      "crosslingual_added": [],
+      "crosslingual_buried_by_lang": {
+        "fr": [],
+        "de": [
+          "zh_handelsgericht_HG120149"
+        ],
+        "it": []
+      },
+      "language_specific_input": [
+        "zh_handelsgericht_HG120149"
+      ],
+      "input_present_by_lang": {
+        "fr": [],
+        "de": [
+          "zh_handelsgericht_HG120149"
+        ],
+        "it": []
+      }
+    },
+    {
+      "slug": "petty-theft-dismissal",
+      "gt_ids": [
+        "ar_gerichte_KG_ARGVP_2005_3462",
+        "bge_BGE_121_III_467",
+        "bge_BGE_124_III_25",
+        "bge_BGE_130_III_28",
+        "bge_BGE_138_I_113",
+        "ch_vb_JAAC_68.7__",
+        "ge_gerichte_ATAS_1103_2006",
+        "ge_gerichte_CAPH_107_2004",
+        "so_gerichte_ZZ.1990.7"
+      ],
+      "arms": {
+        "fr": {
+          "own_rows": 50,
+          "multi_rows": 142,
+          "multi_lang_counts": {
+            "fr": 50,
+            "de": 50,
+            "it": 42
+          },
+          "own_reach": [],
+          "multi_reach": [
+            "bge_BGE_121_III_467",
+            "bge_BGE_138_I_113",
+            "so_gerichte_ZZ.1990.7"
+          ],
+          "own_reach_k10": [],
+          "multi_reach_k10": [
+            "bge_BGE_138_I_113"
+          ],
+          "own_present": 0,
+          "multi_present": 5,
+          "own_reach_count": 0,
+          "multi_reach_count": 3,
+          "crosslingual_buried": [],
+          "crosslingual_added_vs_own_lang": [
+            "bge_BGE_121_III_467",
+            "bge_BGE_138_I_113",
+            "so_gerichte_ZZ.1990.7"
+          ],
+          "own_order_first20": [
+            1,
+            15,
+            36,
+            5,
+            8,
+            25,
+            13,
+            22,
+            31,
+            45,
+            29,
+            2,
+            27,
+            0,
+            26,
+            3,
+            21,
+            20,
+            10,
+            12
+          ],
+          "multi_order_first20": [
+            51,
+            36,
+            15,
+            25,
+            22,
+            64,
+            52,
+            55,
+            60,
+            92,
+            99,
+            8,
+            13,
+            72,
+            50,
+            29,
+            31,
+            108,
+            100,
+            53
+          ],
+          "liveness_empty_hits": 0,
+          "liveness_oracle_own_hits": 0,
+          "liveness_oracle_own_present": 0,
+          "liveness_oracle_multi_hits": 5,
+          "liveness_oracle_multi_present": 5,
+          "own_rerank_provenance": {
+            "method": "local_legal_tfidf_v3_remote_head_recall",
+            "query_variants_used": 0,
+            "query_variant_kinds": [],
+            "statute_anchors": [
+              {
+                "article": "337",
+                "code": "CO"
+              }
+            ],
+            "remote_safeguard": {
+              "sim_threshold": 0.05,
+              "weight": 0.22,
+              "min_text": 120,
+              "min_remote": 0.5,
+              "requires_federal_court": true,
+              "n_lifted": 2,
+              "lifted_ids": [
+                "bger_4A_246_2020",
+                "bger_4A_341_2019"
+              ]
+            },
+            "remote_head_recall": {
+              "remote_top": 15,
+              "local_head": 10,
+              "max_moved": 3,
+              "insert_at": 8,
+              "selection_order": "relevance_tier_then_remote_rank",
+              "relevance_channels": [
+                "search",
+                "search.language_filter"
+              ],
+              "moved": []
+            },
+            "top": [
+              {
+                "decision_id": "bger_4A_246_2020",
+                "score": 0.22,
+                "query_similarity": 0.02864,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "ge_gerichte_ATAS_38_2016",
+                "score": 0.188248,
+                "query_similarity": 0.065375,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "ge_gerichte_CAPH_125_2022",
+                "score": 0.186912,
+                "query_similarity": 0.078573,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bger_4A_341_2019",
+                "score": 0.179747,
+                "query_similarity": 0.005495,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "vd_findinfo_HC___2019___730",
+                "score": 0.179303,
+                "query_similarity": 0.050476,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "ge_gerichte_CAPH_41_2015",
+                "score": 0.178861,
+                "query_similarity": 0.062575,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "vd_findinfo_HC___2013___431",
+                "score": 0.1767,
+                "query_similarity": 0.051021,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "ge_gerichte_ACJC_1664_2026",
+                "score": 0.174217,
+                "query_similarity": 0.053034,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "vd_findinfo_HC___2020___931",
+                "score": 0.158469,
+                "query_similarity": 0.040959,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "vd_findinfo_HC___2025___96",
+                "score": 0.152035,
+                "query_similarity": 0.037746,
+                "legal_anchor_score": 1.0
+              }
+            ]
+          },
+          "multi_rerank_provenance": {
+            "method": "local_legal_tfidf_v3_remote_head_recall",
+            "query_variants_used": 0,
+            "query_variant_kinds": [],
+            "statute_anchors": [
+              {
+                "article": "337",
+                "code": "CO"
+              }
+            ],
+            "remote_safeguard": {
+              "sim_threshold": 0.05,
+              "weight": 0.22,
+              "min_text": 120,
+              "min_remote": 0.5,
+              "requires_federal_court": true,
+              "n_lifted": 14,
+              "lifted_ids": [
+                "bger_4A_177_2017",
+                "bge_138 I 113",
+                "bger_4A_559_2012",
+                "bger_4C.112_2002",
+                "bger_8C_146_2014",
+                "bger_8C_417_2011",
+                "bger_4C.158_2002",
+                "bger_8C_294_2011",
+                "bger_4A_702_2015",
+                "bge_116 II 145",
+                "bger_4C.244_2000",
+                "bger_4C.407_2004",
+                "bger_4C.317_2005",
+                "bger_4A_246_2020"
+              ]
+            },
+            "remote_head_recall": {
+              "remote_top": 15,
+              "local_head": 10,
+              "max_moved": 3,
+              "insert_at": 8,
+              "selection_order": "relevance_tier_then_remote_rank",
+              "relevance_channels": [
+                "search",
+                "search.language_filter"
+              ],
+              "moved": [
+                {
+                  "decision_id": "bger_4A_559_2012",
+                  "from_rank": 13,
+                  "to_rank": 8,
+                  "remote_rank": 6,
+                  "relevance_tier_rank": 6
+                },
+                {
+                  "decision_id": "bger_4C.112_2002",
+                  "from_rank": 32,
+                  "to_rank": 9,
+                  "remote_rank": 11,
+                  "relevance_tier_rank": 11
+                }
+              ]
+            },
+            "top": [
+              {
+                "decision_id": "bger_4A_177_2017",
+                "score": 0.211776,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "ge_gerichte_CAPH_125_2022",
+                "score": 0.199215,
+                "query_similarity": 0.079175,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "ge_gerichte_ATAS_38_2016",
+                "score": 0.191834,
+                "query_similarity": 0.067484,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "ge_gerichte_CAPH_41_2015",
+                "score": 0.183338,
+                "query_similarity": 0.058692,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "ge_gerichte_ACJC_1664_2026",
+                "score": 0.178873,
+                "query_similarity": 0.052544,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bger_4C.67_2003",
+                "score": 0.178471,
+                "query_similarity": 0.014774,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bge_138 I 113",
+                "score": 0.175955,
+                "query_similarity": 0.004158,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4A_559_2012",
+                "score": 0.168509,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4C.112_2002",
+                "score": 0.150337,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bge_129 III 380",
+                "score": 0.174981,
+                "query_similarity": 0.013236,
+                "legal_anchor_score": 1.0
+              }
+            ]
+          }
+        },
+        "de": {
+          "own_rows": 50,
+          "multi_rows": 142,
+          "multi_lang_counts": {
+            "fr": 50,
+            "de": 50,
+            "it": 42
+          },
+          "own_reach": [
+            "ar_gerichte_KG_ARGVP_2005_3462",
+            "bge_BGE_138_I_113",
+            "so_gerichte_ZZ.1990.7"
+          ],
+          "multi_reach": [
+            "ar_gerichte_KG_ARGVP_2005_3462",
+            "bge_BGE_121_III_467",
+            "bge_BGE_130_III_28",
+            "bge_BGE_138_I_113",
+            "so_gerichte_ZZ.1990.7"
+          ],
+          "own_reach_k10": [
+            "bge_BGE_138_I_113",
+            "so_gerichte_ZZ.1990.7"
+          ],
+          "multi_reach_k10": [
+            "bge_BGE_121_III_467",
+            "bge_BGE_138_I_113",
+            "so_gerichte_ZZ.1990.7"
+          ],
+          "own_present": 3,
+          "multi_present": 5,
+          "own_reach_count": 3,
+          "multi_reach_count": 5,
+          "crosslingual_buried": [],
+          "crosslingual_added_vs_own_lang": [
+            "bge_BGE_121_III_467",
+            "bge_BGE_130_III_28"
+          ],
+          "own_order_first20": [
+            0,
+            3,
+            1,
+            49,
+            41,
+            22,
+            14,
+            2,
+            5,
+            10,
+            26,
+            25,
+            42,
+            37,
+            46,
+            27,
+            18,
+            21,
+            39,
+            43
+          ],
+          "multi_order_first20": [
+            108,
+            99,
+            50,
+            51,
+            53,
+            72,
+            91,
+            52,
+            55,
+            60,
+            100,
+            123,
+            64,
+            76,
+            75,
+            92,
+            104,
+            119,
+            87,
+            131
+          ],
+          "liveness_empty_hits": 0,
+          "liveness_oracle_own_hits": 3,
+          "liveness_oracle_own_present": 3,
+          "liveness_oracle_multi_hits": 5,
+          "liveness_oracle_multi_present": 5,
+          "own_rerank_provenance": {
+            "method": "local_legal_tfidf_v3_remote_head_recall",
+            "query_variants_used": 0,
+            "query_variant_kinds": [],
+            "statute_anchors": [
+              {
+                "article": "337",
+                "code": "OR"
+              }
+            ],
+            "remote_safeguard": {
+              "sim_threshold": 0.05,
+              "weight": 0.22,
+              "min_text": 120,
+              "min_remote": 0.5,
+              "requires_federal_court": true,
+              "n_lifted": 2,
+              "lifted_ids": [
+                "bger_4A_177_2017",
+                "bge_138 I 113"
+              ]
+            },
+            "remote_head_recall": {
+              "remote_top": 15,
+              "local_head": 10,
+              "max_moved": 3,
+              "insert_at": 8,
+              "selection_order": "relevance_tier_then_remote_rank",
+              "relevance_channels": [
+                "search",
+                "search.language_filter"
+              ],
+              "moved": [
+                {
+                  "decision_id": "bge_138 I 113",
+                  "from_rank": 16,
+                  "to_rank": 8,
+                  "remote_rank": 3,
+                  "relevance_tier_rank": 3
+                },
+                {
+                  "decision_id": "bger_4A_559_2012",
+                  "from_rank": 18,
+                  "to_rank": 9,
+                  "remote_rank": 6,
+                  "relevance_tier_rank": 6
+                },
+                {
+                  "decision_id": "bger_4C.112_2002",
+                  "from_rank": 22,
+                  "to_rank": 10,
+                  "remote_rank": 11,
+                  "relevance_tier_rank": 11
+                }
+              ]
+            },
+            "top": [
+              {
+                "decision_id": "so_gerichte_ZZ.1990.7",
+                "score": 0.212418,
+                "query_similarity": 0.063925,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "so_gerichte_ZKBER.2016.71",
+                "score": 0.201468,
+                "query_similarity": 0.074637,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bger_4A_177_2017",
+                "score": 0.199886,
+                "query_similarity": 0.036526,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bge_111 II 245",
+                "score": 0.196292,
+                "query_similarity": 0.068649,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "ar_gerichte_KG_ARGVP_2005_3463",
+                "score": 0.192417,
+                "query_similarity": 0.086829,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bge_104 II 28",
+                "score": 0.189368,
+                "query_similarity": 0.054281,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bger_4C.67_2003",
+                "score": 0.188833,
+                "query_similarity": 0.051464,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bge_138 I 113",
+                "score": 0.112279,
+                "query_similarity": 0.049273,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4A_559_2012",
+                "score": 0.05779,
+                "query_similarity": 0.025228,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4C.112_2002",
+                "score": 0.037448,
+                "query_similarity": 0.010275,
+                "legal_anchor_score": 0.0
+              }
+            ]
+          },
+          "multi_rerank_provenance": {
+            "method": "local_legal_tfidf_v3_remote_head_recall",
+            "query_variants_used": 0,
+            "query_variant_kinds": [],
+            "statute_anchors": [
+              {
+                "article": "337",
+                "code": "OR"
+              }
+            ],
+            "remote_safeguard": {
+              "sim_threshold": 0.05,
+              "weight": 0.22,
+              "min_text": 120,
+              "min_remote": 0.5,
+              "requires_federal_court": true,
+              "n_lifted": 14,
+              "lifted_ids": [
+                "bger_4A_177_2017",
+                "bge_138 I 113",
+                "bger_4A_559_2012",
+                "bger_4C.112_2002",
+                "bger_8C_146_2014",
+                "bger_8C_417_2011",
+                "bger_4C.158_2002",
+                "bger_8C_294_2011",
+                "bger_4A_702_2015",
+                "bge_116 II 145",
+                "bger_4C.244_2000",
+                "bger_4C.407_2004",
+                "bger_4C.317_2005",
+                "bger_4A_246_2020"
+              ]
+            },
+            "remote_head_recall": {
+              "remote_top": 15,
+              "local_head": 10,
+              "max_moved": 3,
+              "insert_at": 8,
+              "selection_order": "relevance_tier_then_remote_rank",
+              "relevance_channels": [
+                "search",
+                "search.language_filter"
+              ],
+              "moved": [
+                {
+                  "decision_id": "bge_138 I 113",
+                  "from_rank": 18,
+                  "to_rank": 8,
+                  "remote_rank": 3,
+                  "relevance_tier_rank": 3
+                },
+                {
+                  "decision_id": "bger_4A_559_2012",
+                  "from_rank": 21,
+                  "to_rank": 9,
+                  "remote_rank": 6,
+                  "relevance_tier_rank": 6
+                },
+                {
+                  "decision_id": "bger_4C.112_2002",
+                  "from_rank": 27,
+                  "to_rank": 10,
+                  "remote_rank": 11,
+                  "relevance_tier_rank": 11
+                }
+              ]
+            },
+            "top": [
+              {
+                "decision_id": "bge_121 III 467",
+                "score": 0.249048,
+                "query_similarity": 0.122693,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bge_111 II 245",
+                "score": 0.218279,
+                "query_similarity": 0.066628,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "so_gerichte_ZZ.1990.7",
+                "score": 0.212524,
+                "query_similarity": 0.064054,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bger_4A_177_2017",
+                "score": 0.211776,
+                "query_similarity": 0.038199,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "so_gerichte_ZKBER.2016.71",
+                "score": 0.209579,
+                "query_similarity": 0.070302,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bge_104 II 28",
+                "score": 0.208142,
+                "query_similarity": 0.051843,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "ar_gerichte_KG_ARGVP_2005_3463",
+                "score": 0.206552,
+                "query_similarity": 0.07611,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bge_138 I 113",
+                "score": 0.175955,
+                "query_similarity": 0.044078,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4A_559_2012",
+                "score": 0.168509,
+                "query_similarity": 0.0224,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4C.112_2002",
+                "score": 0.150337,
+                "query_similarity": 0.009261,
+                "legal_anchor_score": 0.0
+              }
+            ]
+          }
+        },
+        "it": {
+          "own_rows": 50,
+          "multi_rows": 142,
+          "multi_lang_counts": {
+            "fr": 50,
+            "de": 50,
+            "it": 42
+          },
+          "own_reach": [
+            "bge_BGE_121_III_467",
+            "bge_BGE_130_III_28",
+            "bge_BGE_138_I_113"
+          ],
+          "multi_reach": [
+            "ar_gerichte_KG_ARGVP_2005_3462",
+            "bge_BGE_121_III_467",
+            "bge_BGE_138_I_113",
+            "so_gerichte_ZZ.1990.7"
+          ],
+          "own_reach_k10": [
+            "bge_BGE_121_III_467",
+            "bge_BGE_130_III_28"
+          ],
+          "multi_reach_k10": [
+            "bge_BGE_138_I_113",
+            "so_gerichte_ZZ.1990.7"
+          ],
+          "own_present": 3,
+          "multi_present": 5,
+          "own_reach_count": 3,
+          "multi_reach_count": 4,
+          "crosslingual_buried": [
+            "bge_BGE_130_III_28"
+          ],
+          "crosslingual_added_vs_own_lang": [
+            "ar_gerichte_KG_ARGVP_2005_3462",
+            "so_gerichte_ZZ.1990.7"
+          ],
+          "own_order_first20": [
+            5,
+            11,
+            23,
+            17,
+            29,
+            2,
+            21,
+            35,
+            38,
+            6,
+            0,
+            27,
+            12,
+            34,
+            39,
+            22,
+            30,
+            28,
+            1,
+            10
+          ],
+          "multi_order_first20": [
+            51,
+            64,
+            52,
+            92,
+            99,
+            72,
+            13,
+            60,
+            55,
+            50,
+            8,
+            31,
+            36,
+            15,
+            108,
+            100,
+            53,
+            45,
+            76,
+            75
+          ],
+          "liveness_empty_hits": 0,
+          "liveness_oracle_own_hits": 3,
+          "liveness_oracle_own_present": 3,
+          "liveness_oracle_multi_hits": 5,
+          "liveness_oracle_multi_present": 5,
+          "own_rerank_provenance": {
+            "method": "local_legal_tfidf_v3_remote_head_recall",
+            "query_variants_used": 0,
+            "query_variant_kinds": [],
+            "statute_anchors": [
+              {
+                "article": "337",
+                "code": "CO"
+              }
+            ],
+            "remote_safeguard": {
+              "sim_threshold": 0.05,
+              "weight": 0.22,
+              "min_text": 120,
+              "min_remote": 0.5,
+              "requires_federal_court": true,
+              "n_lifted": 3,
+              "lifted_ids": [
+                "bge_127 III 310",
+                "bge_121 III 467",
+                "bge_123 III 86"
+              ]
+            },
+            "remote_head_recall": {
+              "remote_top": 15,
+              "local_head": 10,
+              "max_moved": 3,
+              "insert_at": 8,
+              "selection_order": "relevance_tier_then_remote_rank",
+              "relevance_channels": [
+                "search",
+                "search.language_filter"
+              ],
+              "moved": [
+                {
+                  "decision_id": "bge_133 III 360",
+                  "from_rank": 12,
+                  "to_rank": 8,
+                  "remote_rank": 7,
+                  "relevance_tier_rank": 7
+                }
+              ]
+            },
+            "top": [
+              {
+                "decision_id": "bge_127 III 310",
+                "score": 0.22,
+                "query_similarity": 0.011879,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bge_121 III 467",
+                "score": 0.205642,
+                "query_similarity": 0.022663,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bge_130 III 28",
+                "score": 0.18433,
+                "query_similarity": 0.016816,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bge_123 III 86",
+                "score": 0.183862,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bge_137 III 303",
+                "score": 0.179426,
+                "query_similarity": 0.021852,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bger_4C.36_2004",
+                "score": 0.172207,
+                "query_similarity": 0.032809,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bger_8C_146_2014",
+                "score": 0.157003,
+                "query_similarity": 0.017683,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bge_133 III 360",
+                "score": 0.045209,
+                "query_similarity": 0.016384,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4A_296_2020",
+                "score": 0.154784,
+                "query_similarity": 0.016471,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "so_gerichte_ZZ.1975.6",
+                "score": 0.151407,
+                "query_similarity": 0.032447,
+                "legal_anchor_score": 1.0
+              }
+            ]
+          },
+          "multi_rerank_provenance": {
+            "method": "local_legal_tfidf_v3_remote_head_recall",
+            "query_variants_used": 0,
+            "query_variant_kinds": [],
+            "statute_anchors": [
+              {
+                "article": "337",
+                "code": "CO"
+              }
+            ],
+            "remote_safeguard": {
+              "sim_threshold": 0.05,
+              "weight": 0.22,
+              "min_text": 120,
+              "min_remote": 0.5,
+              "requires_federal_court": true,
+              "n_lifted": 14,
+              "lifted_ids": [
+                "bger_4A_177_2017",
+                "bge_138 I 113",
+                "bger_4C.112_2002",
+                "bger_4A_559_2012",
+                "bger_8C_146_2014",
+                "bger_8C_417_2011",
+                "bger_4C.158_2002",
+                "bger_8C_294_2011",
+                "bger_4A_702_2015",
+                "bge_116 II 145",
+                "bger_4C.244_2000",
+                "bger_4C.407_2004",
+                "bger_4C.317_2005",
+                "bger_4A_246_2020"
+              ]
+            },
+            "remote_head_recall": {
+              "remote_top": 15,
+              "local_head": 10,
+              "max_moved": 3,
+              "insert_at": 8,
+              "selection_order": "relevance_tier_then_remote_rank",
+              "relevance_channels": [
+                "search",
+                "search.language_filter"
+              ],
+              "moved": [
+                {
+                  "decision_id": "bger_4C.112_2002",
+                  "from_rank": 31,
+                  "to_rank": 8,
+                  "remote_rank": 11,
+                  "relevance_tier_rank": 11
+                }
+              ]
+            },
+            "top": [
+              {
+                "decision_id": "bger_4A_177_2017",
+                "score": 0.211776,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4C.67_2003",
+                "score": 0.178174,
+                "query_similarity": 0.014412,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bge_138 I 113",
+                "score": 0.175955,
+                "query_similarity": 0.004056,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bge_129 III 380",
+                "score": 0.174715,
+                "query_similarity": 0.012911,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bge_111 II 245",
+                "score": 0.174606,
+                "query_similarity": 0.013367,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bge_104 II 28",
+                "score": 0.173631,
+                "query_similarity": 0.009756,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "vd_findinfo_HC___2013___431",
+                "score": 0.173249,
+                "query_similarity": 0.044771,
+                "legal_anchor_score": 1.0
+              },
+              {
+                "decision_id": "bger_4C.112_2002",
+                "score": 0.150337,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "bger_4A_559_2012",
+                "score": 0.168509,
+                "query_similarity": 0.0,
+                "legal_anchor_score": 0.0
+              },
+              {
+                "decision_id": "so_gerichte_ZZ.1990.7",
+                "score": 0.168182,
+                "query_similarity": 0.009978,
+                "legal_anchor_score": 1.0
+              }
+            ]
+          }
+        }
+      },
+      "own_union": [
+        "ar_gerichte_KG_ARGVP_2005_3462",
+        "bge_BGE_121_III_467",
+        "bge_BGE_130_III_28",
+        "bge_BGE_138_I_113",
+        "so_gerichte_ZZ.1990.7"
+      ],
+      "multi_union": [
+        "ar_gerichte_KG_ARGVP_2005_3462",
+        "bge_BGE_121_III_467",
+        "bge_BGE_130_III_28",
+        "bge_BGE_138_I_113",
+        "so_gerichte_ZZ.1990.7"
+      ],
+      "crosslingual_added": [],
+      "crosslingual_buried_by_lang": {
+        "fr": [],
+        "de": [],
+        "it": [
+          "bge_BGE_130_III_28"
+        ]
+      },
+      "language_specific_input": [
+        "ar_gerichte_KG_ARGVP_2005_3462",
+        "bge_BGE_121_III_467",
+        "bge_BGE_130_III_28",
+        "so_gerichte_ZZ.1990.7"
+      ],
+      "input_present_by_lang": {
+        "fr": [],
+        "de": [
+          "ar_gerichte_KG_ARGVP_2005_3462",
+          "bge_BGE_138_I_113",
+          "so_gerichte_ZZ.1990.7"
+        ],
+        "it": [
+          "bge_BGE_121_III_467",
+          "bge_BGE_130_III_28",
+          "bge_BGE_138_I_113"
+        ]
+      }
+    }
+  ],
+  "claim": {
+    "rule": "H2 no burial on every question/language; H1 no cross-lingual added reach on every question -> NO_CROSSLINGUAL_DELTA",
+    "n_questions": 4,
+    "n_gt_ids": 28,
+    "any_known_counter_present": true,
+    "crosslingual_added_by_question": {
+      "rent-default": [],
+      "corporate-criminal-liability": [],
+      "business-judgment-rule": [],
+      "petty-theft-dismissal": []
+    },
+    "crosslingual_buried_by_question_lang": {
+      "rent-default": {
+        "fr": [],
+        "de": [],
+        "it": []
+      },
+      "corporate-criminal-liability": {
+        "fr": [
+          "bger_6B_7_2014"
+        ],
+        "de": [],
+        "it": []
+      },
+      "business-judgment-rule": {
+        "fr": [],
+        "de": [
+          "zh_handelsgericht_HG120149"
+        ],
+        "it": []
+      },
+      "petty-theft-dismissal": {
+        "fr": [],
+        "de": [],
+        "it": [
+          "bge_BGE_130_III_28"
+        ]
+      }
+    },
+    "verdict": "NOT_MEASURED_VACUOUS"
+  },
+  "rehash_before_execution": {
+    "hypothesis_sha256": "375b93c09416e2dbafa03346dffe6676c27df7e77dae409ab0297e017138c70f",
+    "spec_sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72",
+    "cache_manifest_sha256": "8e17b95234c86f25420a473740c8242ff712415aa14908164d2d25a9709f0047",
+    "n_cache_files": 24,
+    "hypothesis_matches_freeze_pin": true,
+    "spec_matches_pin": true,
+    "cache_manifest_matches_pin": true,
+    "freeze_record_present": true
+  },
+  "rehash_after_execution": {
+    "hypothesis_sha256": "375b93c09416e2dbafa03346dffe6676c27df7e77dae409ab0297e017138c70f",
+    "spec_sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72",
+    "cache_manifest_sha256": "8e17b95234c86f25420a473740c8242ff712415aa14908164d2d25a9709f0047",
+    "mount_head_after": "fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3",
+    "hypothesis_unchanged": true,
+    "spec_unchanged": true,
+    "cache_manifest_unchanged": true
+  },
+  "language_ledger": {
+    "languages": [
+      "fr",
+      "de",
+      "it"
+    ],
+    "claim_channel": "baseline",
+    "language_specific_input_by_question": {
+      "rent-default": [
+        "gr_gerichte_PKG_2010_20"
+      ],
+      "corporate-criminal-liability": [
+        "bge_BGE_146_IV_68",
+        "bger_6B_7_2014",
+        "so_gerichte_STBER.2011.32"
+      ],
+      "business-judgment-rule": [
+        "zh_handelsgericht_HG120149"
+      ],
+      "petty-theft-dismissal": [
+        "ar_gerichte_KG_ARGVP_2005_3462",
+        "bge_BGE_121_III_467",
+        "bge_BGE_130_III_28",
+        "so_gerichte_ZZ.1990.7"
+      ]
+    },
+    "query_languages_present": [
+      "fr",
+      "de",
+      "it"
+    ]
+  },
+  "product_mount": "/tmp/lex_accepted/product",
+  "product_mount_head": "fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3",
+  "product_import_error": null,
+  "replay": {
+    "n_cells": 24,
+    "statuses": [
+      200
+    ]
+  },
+  "rerank_latency_reported_only": {
+    "arms": 24,
+    "total_seconds": 1.646447,
+    "max_single_arm_seconds": 0.146269,
+    "threshold_applied": false,
+    "note": "no latency bar exists in the frozen spec; published for the lane's latency requirement only"
+  },
+  "verdict": "NOT_MEASURED_VACUOUS",
+  "exit_code": 2
+}

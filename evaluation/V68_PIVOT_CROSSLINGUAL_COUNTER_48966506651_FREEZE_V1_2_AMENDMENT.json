@@ -1,0 +1,45 @@
+{
+  "schema": "lex-evaluation-v68-pivot-crosslingual-counter-freeze-amendment/1",
+  "lane": "evaluation",
+  "run_id": "48966506651",
+  "direction_version": 68,
+  "amendment_version": "V1_2",
+  "frozen_at_utc": "2026-12-12T11:15:51Z",
+  "amends": {
+    "path": "evaluation/V68_PIVOT_CROSSLINGUAL_COUNTER_48966506651_FREEZE_V1_1_AMENDMENT.json",
+    "note": "supersedes only the instrument sha and the C11 implementation pinned by V1_1; the hypothesis remains byte-identical"
+  },
+  "frozen_before_execution": true,
+  "why_an_amendment_is_needed": "The V1_1 re-execution was still NOT_MEASURED_VACUOUS because the blocking-control aggregation read `c.get('reported_only')` at the top level, but the C8 duplicate gate carries `reported_only=True` inside `_gate`'s `measured` payload. C8 is a REPORTED_ONLY control by design (the frozen cache has known duplicate alnum cores that affect every arm identically), so treating it as blocking was a control-evaluation defect, not a claim failure. The C11 AST fix from V1_1 works and is retained.",
+  "code_fix_after_freeze": {
+    "what": "blocking_ok now excludes a control whose `measured.reported_only` is true. No control's own pass/fail predicate changed; C8 still passes its gate, it simply no longer blocks the verdict.",
+    "what_did_not_change": "No hypothesis, population, arm definition, ground-truth set, k, metric, reach rule, burial rule, added-reach rule, verdict vocabulary, exit-code mapping, success/falsification rule or claim ceiling changed.",
+    "preserved_append_only": [
+      {
+        "path": "results/evaluation/v68_pivot_crosslingual_counter/48966506651_pre_amendment_c11_false_positive.json",
+        "sha256": "88677a7e180d58c0c2955c0a8f22aebe423c9cc8ebe941a797e83243baf5d087",
+        "claim_bearing": false
+      },
+      {
+        "path": "results/evaluation/v68_pivot_crosslingual_counter/48966506651_pre_amendment_v12_c8_blocking_false_positive.json",
+        "sha256": "c46c4ecc207c51e0c78936e9549945a00a303f06ce578a636fc03008b788022f",
+        "claim_bearing": false
+      }
+    ]
+  },
+  "hypothesis": {
+    "path": "evaluation/V68_PIVOT_CROSSLINGUAL_COUNTER_48966506651_HYPOTHESIS_V1.json",
+    "sha256": "375b93c09416e2dbafa03346dffe6676c27df7e77dae409ab0297e017138c70f",
+    "unchanged": true
+  },
+  "instrument_superseded": {
+    "path": "evaluation/v68_pivot_crosslingual_counter_benchmark.py",
+    "sha256_before": "d348743745b96ba2151339d3d065fe13963a28ba66d7fdc93aaf00e1dee8b1c6",
+    "sha256_after": "5479bacf04cc9bd6794f795e679a6390c5c5edeb111be93665f8acce1aa76db8"
+  },
+  "frozen_spec_sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72",
+  "cache_manifest_sha256": "8e17b95234c86f25420a473740c8242ff712415aa14908164d2d25a9709f0047",
+  "accepted_test_file_sha256": "558e1f1b7143e09e704891d5e0d7401a9b688e8d9c3d4b389dc4229972dc47be",
+  "network_calls_at_amendment": 0,
+  "human_gate_ready": false
+}
