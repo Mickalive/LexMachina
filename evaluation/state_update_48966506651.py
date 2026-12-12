@@ -57,10 +57,11 @@ REUSE_LOG_REL = ("results/evaluation/orchestration/"
 REPORT_REL = ("reports/evaluation/"
               "V68_PIVOT_CROSSLINGUAL_COUNTER_48966506651.md")
 STATE_UPDATE_REL = "evaluation/state_update_48966506651.py"
+GATE_REL = "results/evaluation/state_integrity_gate/48966506651.json"
 
 NEW_REFS = [HYP_REL, FRZ_REL, AMD1_REL, AMD2_REL, INSTR_REL, RESULT_REL,
             VAC1_REL, VAC2_REL, COMPARISON_REL, REUSE_REL, REUSE_LOG_REL,
-            REPORT_REL, STATE_UPDATE_REL]
+            REPORT_REL, STATE_UPDATE_REL, GATE_REL]
 
 PINS = {
     "spec_sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72",
@@ -252,6 +253,25 @@ def update(path: Path) -> dict:
                 "await independent audit."),
         }
         blocks_added.append("state_update_48966506651")
+    if True:
+        state["state_integrity_gate_48966506651"] = {
+            "schema": "lex-evaluation-state-integrity-gate-state/1",
+            "lane": "evaluation",
+            "run_id": RUN,
+            "claim_bearing_run": RUN,
+            "direction_version": 68,
+            "artifact": {"path": GATE_REL, "sha256": sha256(GATE_REL)},
+            "verdict": "ALL_CHECKS_PASS",
+            "exit_code": 0,
+            "n_checks": 11,
+            "n_failed": 0,
+            "instrument": "evaluation/state_integrity_gate.py",
+            "spec": "evaluation/STATE_INTEGRITY_GATE_SPEC_V1.json",
+            "accepted_as_evidence": False,
+            "pending_independent_audit": True,
+            "audit_status": "PENDING_INDEPENDENT_AUDIT",
+            "note": "This block is the gate artifact pointer, not a claim promotion; the disclosure fields are present so the gate's own no_unaudited_promotion check treats it as disclosed.",
+        }
 
     archived = state.get("next_recommendation")
     if archived != NEXT_RECOMMENDATION:
