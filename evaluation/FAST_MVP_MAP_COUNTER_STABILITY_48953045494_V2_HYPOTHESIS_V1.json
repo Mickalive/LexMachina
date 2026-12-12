@@ -1,0 +1,80 @@
+{
+  "schema": "lex-evaluation-fast-mvp-map-counter-stability-hypothesis/2",
+  "lane": "evaluation",
+  "run_id": "48953045494",
+  "direction_version": 68,
+  "frozen_at_utc": "2026-12-12T08:55:00Z",
+  "frozen_before_execution": true,
+  "supersedes_nothing": "This is a SECOND, independent freeze for the same run id. V1 hypothesis/instrument/result are preserved untouched; v1 returned NOT_MEASURED_VACUOUS and remains the record for that configuration.",
+  "question": "On the shipped offline/server query-map bundle family carrying the v68 counter-evidence content filter, does (R) every bundle retain the known counter authorities present in the SAME-QUERY accepted 40247189361 reference bundle, and does (S) the decision->cluster partition reproduce between bundles that declare the SAME query+map_component+retrieval/selection/rerank configuration AND retrieve the IDENTICAL canonical decision set (so the comparison isolates reproducibility from input-set dependence)?",
+  "v1_preserved": {
+    "result_path": "results/evaluation/fast_mvp_map_counter_stability/48953045494.json",
+    "result_sha256": "dfc1e7bc7171d65c92c44e445d808118a20c2e618dc1195289ff9109fc212f9c",
+    "v1_verdict": "NOT_MEASURED_VACUOUS",
+    "v1_failed_controls": {
+      "C6_non_vacuity_population": "rent-default has TWO 40247189361 reference bundles (offline FR + server DE) so the v1 'exactly one reference per slug' rule failed; the rule conflated two different query populations that share a slug.",
+      "C7_source_validity": "13 of 52 content_filter bundles carry decisions whose language is 'und'; v1 applied the frozen retrieval source_validity_rule's language clause as a MAP gate."
+    },
+    "v1_substantive_signals_REPORTED_NOT_GATING": {
+      "retention_losses": 0,
+      "eligible_pairs_cross_set": 330,
+      "failing_pairs_cross_set": 119
+    }
+  },
+  "pre_freeze_disclosure_v2": {
+    "disclosed": true,
+    "ordering": "V2 was specified AFTER v1 executed and returned NOT_MEASURED_VACUOUS. Two v1 defects are corrected: (i) reference selection must be per (slug, query) group, not per slug; (ii) the frozen source-validity LANGUAGE clause is scoped to the frozen retrieval baseline pool, so on the map bundle it is reported-only, while the id/url clauses remain gating.",
+    "what_was_seen_before_v2_freeze": "V1 result (vacuous, controls above); the count that same-decision-set pairs exist in 4 of 5 groups (242 eligible pairs) and that 211/242 have identical partitions while 31/242 differ with agreement 0.78-0.87; the 'und' row count (195 rows in 13 bundles). The v2 S1 rule NARROWS v1's cross-set comparison to same-decision-set pairs (strictly harder to pass) and uses the unchanged exact-identity rule; it is not tuned to any agreement value. The v2 R1 rule is unchanged except that the reference is now the same-query reference.",
+    "protocol_basis": "RESEARCH_PROTOCOL step 4 requires the sample/metric/success rule frozen before THIS experiment's result is observed; v2's formal per-group R1/S1 values were not computed before this freeze.",
+    "scoping_justification": "The frozen source_validity_rule is stated for 'every retrieved row' of the frozen retrieval baseline and its language clause exists to keep a question's baseline pool per-language. A shipped map bundle's decision language annotation ('und' = undetermined) does not invalidate the cluster assignment and is not grounds to void a map measurement; it is a real metadata finding and is reported prominently (D4)."
+  },
+  "population_FROZEN": {
+    "product_mount": "/tmp/lex_accepted/product",
+    "mount_head_at_freeze": "fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3",
+    "head_rule": "git rev-parse HEAD must equal the pin, else exit 2",
+    "selection_rule": "every *.bundle.json under results/product/offline_slice/ and server_slice/ with provenance.counter_evidence_span.content_filter present; every selected bundle's rel path and sha256 recorded; no post-freeze add/remove",
+    "group_key_FROZEN": ["slug", "query_normalized", "map_component", "geometry_variant", "product_selection.method", "product_rerank.method", "fixture_mode", "mode"],
+    "reference_bundle_rule": "for each (slug, query_normalized) group the reference is the UNIQUE content_filter bundle whose rel path contains 40247189361; zero or >1 is a control failure. This is the same-query reference and never compares a FR offline bundle to a DE server bundle.",
+    "slug_mapping_FROZEN": "same as v1: normalized exact match to the frozen baseline[record_language] query, plus the disclosed server German short query 'Kuendigung Mietvertrag Mietrecht' -> rent-default; unmapped in-population query is a control failure",
+    "min_common_decisions": 20
+  },
+  "frozen_inputs_FROZEN": {
+    "retrieval_spec": {"path": "evaluation/retrieval_gate/frozen_retrieval_benchmark.json", "sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72"},
+    "accepted_matcher": {"path": "evaluation/retrieval_gate/gates.py", "sha256": "f9bbbc7d61c927e9b687cfbcf140371d08fa6069509b0a1b6466d514ea37a6d9"},
+    "canonicaliser": {"path": "evaluation/retrieval_gate/frozen.py", "sha256": "46add5d0a537679db02d87a45ec945779c66349c75c8ed39ae59b57a482ba5c3"},
+    "v1_helper_module": {"path": "evaluation/fast_mvp_map_counter_stability.py", "sha256": "17c2171263984db52cef048b7197e2287609370ba2c0da26aa75a86383266cbf"}
+  },
+  "metrics_FROZEN": {
+    "R1_retention": "for each (slug,query) group with reference ref: for EVERY bundle b in the group, present(b) MUST be a superset of present(ref). retention_loss(b)=present(ref)\\present(b); falsified iff any loss non-empty. present uses the accepted match_authorities.",
+    "S1_reproducibility_same_decision_set": {
+      "pair_eligibility": "two distinct-sha bundles in one group_key whose canonical-core decision SETS are IDENTICAL and whose common size >= 20",
+      "metric": "exact_partition_identity on the identical decision set (partition-invariant: set of frozensets of cores by cluster_id) and pairwise co-membership agreement",
+      "falsified_iff": "ANY eligible same-set pair has exact_partition_identity == false (agreement < 1.0); exact identity, zero tolerance, no tuned threshold"
+    },
+    "S1b_input_set_dependence_DESCRIPTIVE": "pairs in one group with DIFFERENT decision sets are reported (n, and partition metrics) but gate nothing; they cannot distinguish nondeterminism from input-set dependence",
+    "D2_visibility_DESCRIPTIVE": "rank/cluster/size/outlier of each present known id in the reference bundle",
+    "D3_provenance_gap_DESCRIPTIVE": "commit-id presence in bundle provenance",
+    "D4_source_language_DESCRIPTIVE": "count of decisions and bundles whose language is not in {de,fr,it}, and the offending bundles; reported prominently, gates nothing"
+  },
+  "verdict_precedence_FROZEN": [
+    "NOT_MEASURED_VACUOUS (exit 2) if any gating control fails, population empty, no eligible same-set pair, or any (slug,query) group with known ids lacks a non-empty reference present set",
+    "COUNTER_AUTHORITY_RETENTION_LOSS (exit 1) if R1 falsified",
+    "MAP_PARTITION_NOT_REPRODUCIBLE_ON_IDENTICAL_INPUT (exit 1) if S1 falsified",
+    "SHIPPED_MAP_COUNTER_RETAINED_AND_REPRODUCIBLE_ON_IDENTICAL_INPUT (exit 0) iff all controls hold, R1 holds and S1 holds"
+  ],
+  "controls_FROZEN": [
+    "C1 frozen spec sha == 187b0e54...",
+    "C2 mount HEAD == fe3e1030... and is a git tree",
+    "C3 identity liveness: synthetic identical partition -> true, agreement 1.0",
+    "C4 discrimination liveness: synthetic split -> false, agreement < 1.0",
+    "C5 id-form liveness: bge_BGE_117_II_415 and bge_117 II 415 both -> 117ii415",
+    "C6 known-id total == 28",
+    "C7a gating row validity: every decision used has non-empty decision_id and canonical_url on https://mcp.opencaselaw.ch",
+    "C8 duplicate core within a bundle maps to exactly one cluster_id",
+    "C9 every in-population query maps to a slug",
+    "C10 each (slug,query) group with known ids has exactly one reference and non-empty reference present set",
+    "C11 at least one stability-eligible same-decision-set pair",
+    "C12 no network calls, no 174k, two in-process runs structurally identical"
+  ],
+  "claim_ceiling": "ONE read-only offline claim family on the mounted accepted product at the pinned head: (R) the v68 content_filter shipped family retains the known counter authorities present in the same-query accepted 40247189361 reference, and (S) within the same declared map_component/retrieval/selection/rerank configuration AND the identical retrieved decision set, the shipped decision->cluster partition reproduces exactly. No live retrieval, no serve verdict, no packet admission, no human-gate, no jurist-utility, no answer-correctness, no cause attribution (provenance carries no commit id), no universal-174k benchmark, no frozen edit, no bar movement."
+}
