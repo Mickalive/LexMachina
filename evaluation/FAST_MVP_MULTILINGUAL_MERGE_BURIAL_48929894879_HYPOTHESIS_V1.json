@@ -1,0 +1,71 @@
+{
+  "schema": "lex-evaluation-fast-mvp-multilingual-merge-burial-hypothesis/1",
+  "instrument": "evaluation/fast_mvp_multilingual_merge_burial_benchmark.py",
+  "direction_version": 68,
+  "created_at_utc": "2026-12-12T04:27:46Z",
+  "run_context": "core-lane evaluation run 48929894879 dispatched under factory direction v68 with the FAST-MVP instruction 'build the smallest executable retrieval/counter-authority benchmark that can falsify the product; reuse existing multilingual/provenance tests; do not rerun obsolete universal-174k benchmarks'. This cycle executes the PIVOT_WITHIN_MISSION that accepted cycle 48875118218 requested: move the FR/DE/IT counter-authority coverage claim to the frozen 24-cell retrieval cache, which does carry Italian queries and frozen counter ids, and measure the shipped product composition there instead of waiting on the frozen 15-member bundle family.",
+  "pre_freeze_disclosure": [
+    "Prior committed records were read before this freeze: the accepted frozen spec (sha256 187b0e54...78ba72), the committed 24-cell cache manifest (sha256 8e17b952...f0047), and the committed FAST-MVP records of runs 39587184968, 47238138383, 47292473016. Those reads are reuse/provenance reconnaissance, not this instrument's outcome.",
+    "Run 39587184968 measured the counter channel per language on the accepted offline-replay record in INPUT order (no shipped reranker, no merged pool) and found REACH_LOST for 3 of 4 questions. Run 47238138383 measured counter-plan reach as a UNION over fr/de/it in input order. Run 47292473016 measured merged-pool burial only as a UNION over fr/de/it and publishes per-language cells but has no per-language verdict.",
+    "THIS instrument asks a question none of them decided: does the shipped merged composition NEWLY bury per-language counter authority that the dedicated counter pass (counter rows, counter query, shipped reranker) reached in the SAME language? It is a per-language composition-regression cut on a NEW product mount head, not a re-derivation of the union verdict, the input-order language cut, or the frozen bar.",
+    "Machine pre-check (disclosed): pytest is absent in this producer image, so the committed evaluation.no_pytest_runner shim is used for the reused suites. numpy and scikit-learn were absent initially; numpy 2.5.5 and scikit-learn 1.10.0 were installed so the SHIPPED product reranker (product.query.relevance.rerank_product_bundle) can be imported. A single non-frozen smoke call confirmed the reranker returns an ordering on one counter cell; no frozen known-counter reach was computed before this freeze."
+  ],
+  "question": "On the frozen 4-question x 2-channel x 3-language = 24-cell cached OpenCaseLaw population, at k=20, with the SHIPPED product reranker (product.query.relevance.rerank_product_bundle, the product hot path), does merging counter-intent rows into the baseline pool and reranking that merged pool against the USER's natural-language question NEWLY lose, in a specific language, known contrary/limiting authority that the dedicated counter pass reached in that same language?",
+  "population": {
+    "frozen_spec": "evaluation/retrieval_gate/frozen_retrieval_benchmark.json",
+    "frozen_spec_sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72",
+    "cache_dir": "results/evaluation/retrieval_benchmark/cache",
+    "cache_manifest_sha256": "8e17b95234c86f25420a473740c8242ff712415aa14908164d2d25a9709f0047",
+    "n_cache_files": 24,
+    "questions": ["rent-default", "corporate-criminal-liability", "business-judgment-rule", "petty-theft-dismissal"],
+    "languages": ["fr", "de", "it"],
+    "channels": ["baseline", "counter"],
+    "ground_truth": "the frozen per-question known_counter_ids extracted verbatim through evaluation.fast_mvp_retrieval_recall_benchmark.gt_for(question, 'counter'); id matching through the accepted gates.alnum_core / row_cores helpers",
+    "top_k_primary": 20,
+    "top_k_secondary_reported_only": 10
+  },
+  "product_arm": {
+    "function": "product.query.relevance.rerank_product_bundle",
+    "is_shipped_hot_path": true,
+    "evidence": "product/query/pipeline.py calls rerank_product_bundle on the merged bundle and again in the adversarial pass; this is the same arm pinned by accepted-adjacent FAST-MVP runs 47065210832 / 47238138383 / 47292473016",
+    "merged_pool_is_offline_proxy": true,
+    "merged_pool_note": "baseline rows for the language in OCL return order, then every counter row whose exact decision_id is not already present; this is an offline proxy for the live multi-channel union, never the live union itself"
+  },
+  "baseline": "The dedicated counter pass in the same language: the frozen counter-channel rows reranked with that language's frozen counter query, with the SAME shipped reranker and the SAME frozen known-counter ids at k=20. The comparison is per (question, language), so it isolates the merge+user-query composition effect from the search layer's reach and from the other two languages.",
+  "metric": {
+    "dedicated_reach": "set of frozen known_counter_ids whose rank is < 20 under the shipped reranker on the COUNTER cell with the COUNTER query",
+    "merged_reach": "set of frozen known_counter_ids whose rank is < 20 under the shipped reranker on the MERGED pool with the BASELINE (user) query",
+    "merge_buried": "dedicated_reach - merged_reach (per question,language)",
+    "measurable_pair": "counter cell status 200 and rows>0 AND baseline cell status 200 and rows>0 AND at least one frozen known_counter id is present at any rank in the merged pool or the dedicated counter pool",
+    "reported_only_absolute": "per-language absolute reach of each arm and the union over the three languages; republished read-only beside the verdict and never scored"
+  },
+  "frozen_rule": "Per measurable (question, language) pair: merge burial occurs iff |dedicated_reach| > 0 AND |merged_reach| == 0. FALSIFIED iff at least one measurable pair has merge burial (this is the composition-regression claim: the shipped merged composition drops counter authority the dedicated counter pass surfaced in the same language). HELD iff no measurable pair has merge burial. NOT_MEASURED is never a pass and never a fail. A pair whose dedicated pass already reached zero is NOT a merge-burial falsification (that is the search layer's limitation, already measured elsewhere); it is reported read-only. VACUOUS iff no pair is measurable or a blocking control fails.",
+  "verdict_vocabulary": {
+    "MERGED_BUNDLE_BURIES_PER_LANGUAGE_COUNTER_AUTHORITY": {"exit_code": 1, "meaning": "at least one measurable (question,language) pair loses ALL known counter authority under the shipped merged composition even though the dedicated counter pass reached at least one"},
+    "MERGED_BUNDLE_PRESERVES_PER_LANGUAGE_COUNTER_AUTHORITY": {"exit_code": 0, "meaning": "no measurable pair shows merge burial; this is a no-loss result on the discriminating pairs, NEVER a claim that multilingual retrieval works or that the absolute bars are met"},
+    "NOT_MEASURED_VACUOUS": {"exit_code": 2, "meaning": "pin drift, control failure, or no measurable pair; never a pass"}
+  },
+  "controls": [
+    "C1 frozen spec digest: frozen.load_frozen() accepts the spec and the on-disk sha256 equals the pre-execution pin",
+    "C2 cache integrity: all 24 cells status 200, from_cache true, cache body re-hash equals the recorded body_sha256 field, rows_aligned true, cache manifest sha256 equals the pin",
+    "C3 pins before/after: frozen spec, hypothesis, instrument and product mount head are byte-identical before and after execution",
+    "C4 determinism: the full measurement is executed twice; all per-pair reach sets and the verdict are identical (timing/environment blocks excluded)",
+    "C5 non-vacuity: at least one measurable pair exists and at least one frozen known_counter id is present somewhere in the population",
+    "C6 metric liveness: an empty ordering yields zero reach, and an oracle ordering that puts every present ground-truth-carrying row first reaches every present ground-truth id",
+    "C7 source validity: the accepted gates.source_rows_valid passes for every question's pooled rows (decision_id present, canonical_url https://mcp.opencaselaw.ch, language in fr/de/it)",
+    "C8 construction validity: merged pool size equals baseline rows plus counter-only rows, and has no duplicate exact decision_id",
+    "C9 offline: zero network calls; every cell cache-served"
+  ],
+  "reuse": [
+    "evaluation.retrieval_gate.frozen (spec load + digest)",
+    "evaluation.retrieval_gate.gates (row extraction, alnum_core matching, source validity)",
+    "evaluation.fast_mvp_retrieval_recall_benchmark (replay_cells, presence_index, hits_at, gt_for, resolve_product_root, mount_head, numeric_environment, sha256_file, oracle_ordering)",
+    "evaluation.fast_mvp_shipping_reranker_recall_benchmark (build_product_decisions, rerank_order)",
+    "evaluation.fast_mvp_merged_bundle_composition_benchmark.merge_rows (frozen merged-pool construction, reused by hash-verified import)",
+    "the committed multilingual/provenance/boilerplate test suites via evaluation.no_pytest_runner"
+  ],
+  "claim_ceiling": "One narrow, relative, per-language composition claim on a frozen 24-cell offline cache: whether the shipped merged+user-query composition drops counter authority that the dedicated counter pass reached in the same language. It does NOT measure absolute retrieval quality, the live product pipeline, the product's counter-cell reranking, label soundness, the absolute LABEL_SOUND/GEOMETRY_SOUND bars, jurist utility, serving readiness, packet admission or any live network property (network_calls=0). It edits no frozen bar, rubric, threshold, predicate, tokeniser, stoplist or verdict contract, issues no serve verdict, lifts no DO-NOT-SERVE order and runs no universal-174k benchmark.",
+  "no_universal_174k_benchmarks": true,
+  "no_frozen_edits": true,
+  "no_network_calls": true
+}
