@@ -1476,12 +1476,97 @@ def _run_id_of(name: Any) -> int | None:
     return int(m.group(1)) if m else None
 
 
+def check_family_coverage() -> list[dict]:
+    """Direction v68 ordered work (2): flagship-family per-role coverage.
+
+    Recomputes the headline number this lane publishes for the FULL-FAMILY
+    REGENERATION leg — the per-role post-repair count against the frozen
+    15-member family — from committed bundle bytes via the product's own
+    ``product/family_coverage.py``, never from a report or from state prose.
+    The relation is a multiset superset PER ROLE, so a role deficit can never be
+    hidden behind equal overall totals.
+    """
+    try:
+        from product import family_coverage as fc
+    except Exception as exc:  # a check that cannot run is a FAIL, never a pass
+        return [_fail("the family-coverage instrument can be imported",
+                      f"{type(exc).__name__}: {exc}")]
+    try:
+        rec = fc.run()
+    except Exception as exc:
+        return [_fail("the family-coverage instrument runs",
+                      f"{type(exc).__name__}: {exc}")]
+    out: list[dict] = []
+
+    frozen = rec["frozen_family"]
+    out.append(_pass_or_fail(
+        frozen["all_present_and_pinned"] is True,
+        "the frozen 15-member flagship family re-hashes against its pins",
+        {"n_present": frozen["n_present"], "n_members": frozen["n_members"],
+         "missing": frozen["missing"],
+         "sha256_mismatches": frozen["sha256_mismatches"],
+         "role_counts": frozen["role_counts"]},
+        "product/family_coverage.py::frozen_family (paths pinned from the "
+        "accepted evaluation instrument, sha256 re-hashed at run time)"))
+
+    sup = rec["multiset_superset_per_role"]
+    served = next((e for e in sup["per_role"]
+                   if e["role"] == "server_slice/served"), None)
+    out.append(_pass_or_fail(
+        sup["satisfied"] is True,
+        "the post-repair population is a multiset superset of the frozen "
+        "family PER ROLE (no role deficit)",
+        {"relation": sup["relation"],
+         "per_role": sup["per_role"],
+         "deficits": sup["deficits"]},
+        "product/family_coverage.py::multiset_superset_per_role"))
+
+    out.append(_pass_or_fail(
+        bool(served) and served["post_repair_present"] >= 4
+        and served["frozen_required"] == 4,
+        "server_slice/served post-repair coverage is at least the frozen 4",
+        served,
+        "ordered-work (2) unblock: the measured 3-of-4 deficit is closed"))
+
+    hist = rec["defect_histogram_post_repair"]["histogram"]
+    out.append(_pass_or_fail(
+        hist["D2_letterhead_zone"] == 0
+        and hist["D3_markup_residue"] == 0
+        and hist["D4_language_marker_mismatch"] == 0,
+        "the frozen D2/D3/D4 defect histogram over the post-repair population "
+        "reads 0",
+        {"histogram": hist,
+         "n_verified_defective_rows":
+             len(rec["defect_histogram_post_repair"]["verified_defective_rows"]),
+         "n_post_repair_bundles": rec["post_repair_population"]["n_bundles"]},
+        "product/family_coverage.py::defect_histogram "
+        "(frozen predicates imported verbatim from "
+        "product.query.counter_evidence_span)"))
+
+    sound = rec["confirmed_sound_row"]
+    out.append(_pass_or_fail(
+        sound.get("present") is True and sound.get("still_verified") is True
+        and sound.get("defects") == [],
+        "the confirmed content-sound row is still verified with no defect "
+        "(no false reject)",
+        sound,
+        "ordered-work (2) false-reject rule"))
+
+    out.append(_pass_or_fail(
+        rec["ordered_work_2_family_rule"]["met"] is True,
+        "ordered-work (2) family rule is met at this head",
+        rec["ordered_work_2_family_rule"],
+        "product/family_coverage.py::run"))
+    return out
+
+
 CHECKS: dict[str, Callable[[], list[dict]]] = {
     "slice": check_slice_and_page_contract,
     "served_slice": check_served_slice,
     "counter": check_counter_authority_counts,
     "relation": check_relation_channel,
     "relation_direction": check_relation_direction,
+    "family": check_family_coverage,
     "posture": check_fail_closed_posture,
     "owner_question": check_no_owner_question,
     "environment": check_query_runtime_declared,
