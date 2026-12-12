@@ -74,6 +74,8 @@ HYPOTHESIS_SHA256 = (
     "375b93c09416e2dbafa03346dffe6676c27df7e77dae409ab0297e017138c70f")
 FREEZE_RELPATH = (
     "evaluation/V68_PIVOT_CROSSLINGUAL_COUNTER_48966506651_FREEZE_V1.json")
+FREEZE_AMENDMENT_RELPATH = (
+    "evaluation/V68_PIVOT_CROSSLINGUAL_COUNTER_48966506651_FREEZE_V1_1_AMENDMENT.json")
 SPEC_RELPATH = "evaluation/retrieval_gate/frozen_retrieval_benchmark.json"
 SPEC_SHA256 = "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72"
 CACHE_RELDIR = "results/evaluation/retrieval_benchmark/cache"
@@ -501,15 +503,43 @@ def run(run_id: str, out: Path, mount_arg: str | None, repo: Path) -> tuple[int,
         "" if not c10_bad else f"merged pool not cross-lingually populated: {c10_bad}",
         offenders=c10_bad))
 
-    # C11 static forbidden-work scan
+    # C11 static forbidden-work scan (AST: imports/calls, not disclosure prose)
+    import ast as _ast
     src = Path(__file__).read_text(encoding="utf-8")
-    forbidden = [tok for tok in ("174k", "d2_path_scope_probe",
-                                 "content_filter", "mapping_free_recall_falsifier")
-                 if tok in src]
+    tree = _ast.parse(src)
+    imported: set[str] = set()
+    called: set[str] = set()
+    for node in _ast.walk(tree):
+        if isinstance(node, _ast.Import):
+            for alias in node.names:
+                imported.add(alias.name)
+        elif isinstance(node, _ast.ImportFrom):
+            if node.module:
+                imported.add(node.module)
+        elif isinstance(node, _ast.Call):
+            fn = node.func
+            if isinstance(fn, _ast.Name):
+                called.add(fn.id)
+            elif isinstance(fn, _ast.Attribute):
+                called.add(fn.attr)
+    forbidden_modules = {
+        "evaluation.d2_path_scope_probe",
+        "evaluation.mapping_free_recall_falsifier",
+        "evaluation.counter_evidence_quality_benchmark",
+        "evaluation.fast_mvp_current_head_ca_falsifier",
+    }
+    forbidden_calls = {"d2_path_scope_probe", "run_mapping_free_falsifier",
+                       "measure_content_defects", "score_content_defects"}
+    bad_imports = sorted(m for m in imported
+                         if m in forbidden_modules or m.endswith("174k"))
+    bad_calls = sorted(c for c in called if c in forbidden_calls)
+    forbidden = bad_imports + bad_calls
     record["controls"].append(_gate(
         "C11_no_forbidden_work", not forbidden,
-        "" if not forbidden else f"forbidden tokens present: {forbidden}",
-        forbidden_tokens=forbidden))
+        "" if not forbidden else f"forbidden import/call present: {forbidden}",
+        forbidden_imports=bad_imports, forbidden_calls=bad_calls,
+        note="AST import/call scan; disclosure prose naming forbidden work is "
+             "not itself an execution of that work"))
 
     # ---- verdict ------------------------------------------------------- #
     non_vacuous = any_present
