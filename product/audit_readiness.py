@@ -412,6 +412,49 @@ PROFILES: dict[str, dict[str, Any]] = {
         },
     },
     "48957622780": {"alias_of": "48951438676"},
+    "48963524682": {
+        # Operational resume of the persisted 48957622780 snapshot.  That run
+        # was itself a resume of 48951438676 and landed the bounded
+        # audit-readiness dossier for it (product/audit_readiness.py + the
+        # CYCLE_48951438676 dossier).  Its TEAM job then died on the workflow
+        # work quantum (check-run annotation
+        # 'LEX_WORK_QUANTUM_EXPIRED seconds=2700', exit 78) after a model
+        # auth failure, a rotation and a network stall; the state-validation
+        # and write-scope steps were skipped, the audit and integrate jobs
+        # were skipped, and the always-run persist step published the tree.
+        # This profile keeps the next auditor from re-deriving the resumed
+        # run's stop and the slice it produced inside one quantum.
+        "resumed_run_id": "48957622780",
+        "predecessor_run_id": "48951438676",
+        "raw": ORCH / "CYCLE_48957622780_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_48957622780_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_48957622780.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_48963524682.md",
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        "failed_job": "team",
+        "quantum_seconds": 2700,
+        "exit_code": 78,
+        # Durable delta of the resumed run over ITS OWN resume base
+        # (origin/cycle/core/product/48951438676/team = 7f8dada4): the seven
+        # audit-readiness/report files the 48957622780 snapshot committed.
+        "changed_files": 7,
+        "changed_paths_include": (
+            "product/audit_readiness.py",
+        ),
+        "cycle_test": "product/tests/test_cycle_48963524682_resume.py",
+        "state_block": "cycle_48963524682_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_48947297884.json",
+        "content_family_expected": {
+            "n_bundles": 53,
+            "n_decisions": 5300,
+            "n_verified": 64,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
