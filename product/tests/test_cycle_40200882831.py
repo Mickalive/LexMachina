@@ -283,8 +283,15 @@ def test_lightweight_checks_reproduce_now() -> None:
         new = next(c for c in fresh["checks"] if c["id"] == check_id)
         assert old["status"] == new["status"] == "PASS", check_id
     assert fresh["overall_status"] == "PARTIAL"
+    # Growth-aware amendment (product cycle 48947297884, disclosed in
+    # state/product.json): audit_readiness.run() started emitting a third
+    # skip, "cycle_test", under include_tests=False (commit 42bddd8b), while
+    # this test still pinned the original two-element set.  Exact set equality
+    # is kept - it still proves the only skips are the two --skip flags plus
+    # the cycle_test gate - and no check is removed from the expectation.
     assert set(fresh["skipped_checks"]) == {"progressive_smoke",
-                                            "mvp_core_tests"}
+                                            "mvp_core_tests",
+                                            "cycle_test"}
 
 
 def test_bounded_test_set_exists_and_excludes_ref_dependent_cycles() -> None:

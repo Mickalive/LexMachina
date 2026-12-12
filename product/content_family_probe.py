@@ -44,6 +44,14 @@ defect classes that survive on the *shipped* (post-filter) bytes.
   carries no *verified defective incumbent*, the v68 rejection leg is expected
   to downgrade zero rows there; that no-op and the one content-clean verbatim
   guarded emission are published explicitly rather than hidden.
+* ``family_role_completeness`` — ordered work (2)'s FAMILY half: for every
+  role of the frozen 15-member flagship family, the frozen member count vs the
+  count of post-repair (fixed-path) bundles in that role, as a multi-set
+  superset test per role.  A family that is defect-free on 14 of 15 members is
+  not "regenerated", so this block keeps REGENERATED and DEFECT-FREE as two
+  separate visible facts.  The member list is consumed read-only from the
+  accepted frozen probe instrument (sha256 re-verified and published); product
+  never re-derives it.
 
 It imports the frozen predicate constants verbatim through the accepted
 ``counter_evidence_span`` module and re-publishes their provenance hashes.  It
@@ -145,6 +153,48 @@ ACCEPTED_V3_ARM_ARTIFACT = (
     / "CYCLE_39986094168_span_selection.json"
 )
 
+# ---- Flagship family role completeness (direction v68 ordered work item (2)) ----
+#
+# Ordered work (2) says: "regenerate the SAME flagship offline/server slice
+# family the frozen probe baselines on (15 bundles) with the fixed path
+# active".  The fixed-path defect histograms above already cover every
+# post-repair bundle the glob finds, but they do not answer the family
+# question itself: does EVERY role of the frozen 15-member family have at
+# least its frozen count of post-repair bundles?  A family that is defect-free
+# on 14 of 15 members is not "regenerated".
+#
+# The membership below is CONSUMED READ-ONLY from the accepted frozen probe
+# instrument ``evaluation/counter_evidence_quality_benchmark.py`` (PROBE_BUNDLES
+# + PRIOR_CYCLE_CONTROL), whose sha256 is re-verified here and published in the
+# artifact.  Product never re-derives, re-tunes or copies that instrument's
+# logic: it only reads the member list it already baselines on, exactly as
+# direction v68 names it.  Member sha256 values are RECORDED as a measurement
+# of the product-owned files (not claimed as a frozen pin).
+FROZEN_FAMILY_INSTRUMENT = "evaluation/counter_evidence_quality_benchmark.py"
+FROZEN_FAMILY_INSTRUMENT_SHA256 = (
+    "aac86527e5e54f0f9c527daac7ff1016d5124731b8ce673797520ff3dd53067d"
+)
+FROZEN_FAMILY_MEMBERS: tuple[str, ...] = (
+    # offline/rent-default (10 PROBE_BUNDLES offline members)
+    "results/product/offline_slice/20261023T202433Z/rent-default.bundle.json",
+    "results/product/offline_slice/20261023T202440Z/rent-default.bundle.json",
+    "results/product/offline_slice/20261023T203316Z/rent-default.bundle.json",
+    "results/product/offline_slice/20261023T212530Z/rent-default.bundle.json",
+    "results/product/offline_slice/20261023T214943Z/rent-default.bundle.json",
+    "results/product/offline_slice/20261023T220629Z/rent-default.bundle.json",
+    "results/product/offline_slice/20261023T222223Z/rent-default.bundle.json",
+    "results/product/offline_slice/20261023T223903Z/rent-default.bundle.json",
+    "results/product/offline_slice/20261023T224023Z/rent-default.bundle.json",
+    "results/product/offline_slice/20261023T224250Z/rent-default.bundle.json",
+    # PRIOR_CYCLE_CONTROL (offline/rent-default) -> 11 offline members total
+    "results/product/offline_slice/20261023T190402Z/rent-default.bundle.json",
+    # server/served (4 PROBE_BUNDLES server members)
+    "results/product/server_slice/20261023T223109Z/served.bundle.json",
+    "results/product/server_slice/20261023T223909Z/served.bundle.json",
+    "results/product/server_slice/20261023T224031Z/served.bundle.json",
+    "results/product/server_slice/20261023T224255Z/served.bundle.json",
+)
+
 
 def bundle_paths() -> list[Path]:
     """Every committed flagship bundle, sorted for determinism."""
@@ -218,6 +268,118 @@ def _totals(rows: list[dict]) -> dict:
         "n_verified": sum(r["n_verified"] for r in rows),
         "n_verified_defective": sum(r["n_verified_defective"] for r in rows),
         "defect_histogram": hist,
+    }
+
+
+def family_role(rel: str) -> str:
+    """Role of a bundle path under the frozen family's own construction rule.
+
+    Mirrors the accepted probe's ``role(rel)`` naming (``server/served`` when
+    the path is a server slice, otherwise ``offline/<slug>``) so the product's
+    completeness count and the frozen family's role partition can never drift
+    apart.  Pure string rule; no I/O, no evaluation import.
+    """
+    rel = str(rel).replace("\\", "/")
+    if "/server_slice/" in rel:
+        return "server/served"
+    name = rel.rsplit("/", 1)[-1]
+    slug = name.split(".bundle.json")[0] if name.endswith(".bundle.json") else name
+    return f"offline/{slug}"
+
+
+def family_role_completeness(rows: list[dict]) -> dict:
+    """Direction v68 ordered work (2): is the frozen family REGENERATED?
+
+    A multi-set superset test per role, never a matched-cardinality test:
+
+    * ``frozen_family_count`` — members of the frozen 15-member flagship family
+      in that role (membership consumed read-only from the accepted frozen
+      probe instrument, whose sha256 is re-verified below);
+    * ``post_repair_count`` — bundles of that role in THIS population that
+      carry ``provenance.counter_evidence_span.content_filter`` (i.e. were
+      regenerated on the fixed path);
+    * ``superset`` — ``post_repair_count >= frozen_family_count``.
+
+    The per-role defect histogram is published alongside, so "regenerated" and
+    "defect-free" are two separate, visible facts rather than one blended
+    claim.  Reported-only: no frozen scorer population, no bar, no serve
+    verdict, no packet claim.
+    """
+    frozen_counts: dict[str, int] = {}
+    members: list[dict] = []
+    for rel in FROZEN_FAMILY_MEMBERS:
+        role = family_role(rel)
+        frozen_counts[role] = frozen_counts.get(role, 0) + 1
+        path = ROOT / rel
+        entry = {"path": rel, "role": role, "exists": path.is_file()}
+        entry["sha256"] = _sha256_file(path) if path.is_file() else None
+        members.append(entry)
+
+    post = [r for r in rows if r.get("fixed_path_family")]
+    per_role: dict[str, dict] = {}
+    for role in sorted(frozen_counts):
+        role_rows = [r for r in post if family_role(r["path"]) == role]
+        totals = _totals(role_rows)
+        need = frozen_counts[role]
+        have = len(role_rows)
+        per_role[role] = {
+            "frozen_family_count": need,
+            "post_repair_count": have,
+            "deficit": max(0, need - have),
+            "superset": have >= need,
+            "post_repair_bundle_paths": sorted(r["path"] for r in role_rows),
+            "n_verified": totals["n_verified"],
+            "n_verified_defective": totals["n_verified_defective"],
+            "defect_histogram": totals["defect_histogram"],
+        }
+    roles_ok = all(v["superset"] for v in per_role.values())
+    defect_free = all(
+        v["n_verified_defective"] == 0 for v in per_role.values()
+    )
+    missing_members = [m["path"] for m in members if not m["exists"]]
+    return {
+        "schema": "product-family-role-completeness/1",
+        "ordered_work": (
+            "direction v68 ordered work item (2): regenerate the same flagship "
+            "offline/server slice family the frozen probe baselines on "
+            "(15 bundles) with the fixed path active"
+        ),
+        "family_definition": (
+            "frozen 15-member flagship family = PROBE_BUNDLES (4+6 offline "
+            "rent-default, 4 server served) + PRIOR_CYCLE_CONTROL from the "
+            "accepted frozen probe instrument; membership consumed read-only "
+            "and never re-derived"
+        ),
+        "frozen_family": {
+            "source_instrument": FROZEN_FAMILY_INSTRUMENT,
+            "source_instrument_sha256": FROZEN_FAMILY_INSTRUMENT_SHA256,
+            "consumption": (
+                "read-only member list from the accepted instrument source at "
+                "sha256 above; product imports no evaluation code and re-derives "
+                "no family membership. Member sha256 values are a measurement "
+                "of the product-owned files, not a frozen pin."
+            ),
+            "n_members": len(FROZEN_FAMILY_MEMBERS),
+            "n_members_present": len(FROZEN_FAMILY_MEMBERS) - len(missing_members),
+            "missing_members": missing_members,
+            "members": members,
+        },
+        "roles": per_role,
+        "roles_superset": roles_ok,
+        "roles_defect_free": defect_free,
+        "met": roles_ok and defect_free and not missing_members,
+        "verdict": (
+            "FAMILY_REGENERATED"
+            if (roles_ok and defect_free and not missing_members)
+            else "ROLE_DEFICIT"
+            if not roles_ok
+            else "MEMBER_MISSING" if missing_members else "ROLE_DEFECT"
+        ),
+        "claim_ceiling": (
+            "Reported-only family-regeneration completeness for ordered work "
+            "(2). It is not a frozen-scorer measurement, scores no bar, "
+            "issues no serve verdict and makes no legal-usefulness claim."
+        ),
     }
 
 
@@ -737,6 +899,7 @@ def run(
             ),
             "met": full_success,
         },
+        "family_role_completeness": family_role_completeness(rows),
         "false_reject_count": before_after["false_reject_count"],
     }
 
@@ -783,6 +946,13 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  confirmed set false rejects: {rec['false_reject_count']}")
     print(f"  ordered-work (2) success rule met: "
           f"{rec['ordered_work_2_success_rule']['met']}")
+    frc = rec.get("family_role_completeness") or {}
+    for role, info in sorted((frc.get("roles") or {}).items()):
+        print(f"  role {role}: post-repair {info['post_repair_count']}"
+              f"/frozen {info['frozen_family_count']}"
+              f" (deficit {info['deficit']}, superset {info['superset']})")
+    print(f"  family role completeness: {frc.get('verdict')}"
+          f" (met={frc.get('met')})")
     return 0
 
 

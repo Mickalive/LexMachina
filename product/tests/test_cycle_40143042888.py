@@ -396,4 +396,13 @@ def test_evidence_ref_test_counts_reproduce_for_the_corrected_refs() -> None:
             f"re-measured={m.group(1)}")
     # the twelve refs that reproduced are untouched and still self-consistent
     counted = [r for r in st["evidence_refs"] if r.endswith("tests)") and "tests/" in r]
-    assert len(counted) == 20
+    # Growth-aware amendment (product cycle 48947297884, disclosed in
+    # state/product.json cycle_48947297884_family_role_completeness): this
+    # equality was pinned to the 20 refs counted at cycle 40143042888, but
+    # later cycles legitimately append their own test refs (47963798138 added
+    # #21, 48947297884 added #22), so a fixed cardinality fails on growth that
+    # is not a defect.  The invariant kept is the FLOOR - the original
+    # population of 20 is still present - and the per-ref re-measurement loop
+    # above, which is unchanged.  No ref is removed from state to satisfy this
+    # test; the same amendment pattern the probe tests use for family growth.
+    assert len(counted) >= 20, len(counted)
