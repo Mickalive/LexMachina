@@ -163,8 +163,11 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
     <button id="fit">Ajuster</button>
   </div>
   <div id="mapWrap">
-    <canvas id="cv"></canvas><div id="tooltip"></div><div id="detail"></div>
-    <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic · survolez un point pour l’aperçu de la preuve</div>
+    <!-- tabindex makes the map itself a keyboard stop: the same detail/tooltip
+         affordances a mouse user reaches by hover/click must be reachable with
+         arrows + Enter (FAST-MVP accessibility path). -->
+    <canvas id="cv" tabindex="0" aria-label="Carte des décisions : flèches pour parcourir les points, Entrée pour ouvrir le détail, Échap pour effacer"></canvas><div id="tooltip"></div><div id="detail"></div>
+    <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic · survolez un point pour l’aperçu de la preuve · clavier : ← → ↑ ↓ parcourir, Entrée ouvrir le détail, Échap effacer</div>
     <!-- Relation-channel disclosure. MVP §7 asks for "citation/relation edges
          available on selection". When the channel is genuinely empty the jurist
          must be told WHY at the point of use, with the measured counts — an
@@ -208,6 +211,16 @@ const FOCUS_DIM_ALPHA=0.12;
 let SELECTED_ID=null;
 const REL_EDGE="#3b5bdb";   /* selected relation edge (non-contract colour) */
 const SELECT_RING="#111318";/* selected point ring */
+/* Keyboard focus (FAST-MVP accessibility path).  The canvas is a keyboard stop
+   (tabindex); arrows move a focus through the drawn points in map order, the
+   focused point gets the SAME preview card hover gives and Enter opens the SAME
+   detail panel a click opens.  DISPLAY state only: geometry, ranks, cluster ids
+   and the bundle are never mutated, and it resets on every new bundle.  The
+   focus ring is solid at its own radius (11.5) so it never underpaints a
+   contract contour (canvas_probe's guard keys on same-radius thinner strokes)
+   and never changes the red/amber/gold/discovery tallies. */
+let KB_ID=null,PRE_KB_STATUS=null;
+const KB_RING="#17191f";
 
 /* Retrieval rank on every counter/discovery card.  The whole product thesis is
    that contrary and minority authority sits BELOW the ranked list's fold; if the
@@ -343,7 +356,7 @@ function selectedRelationEdges(){
    It hides on mouseleave, on any redraw (filter/fit/selection/new bundle), so a
    stale card can never describe a point that is no longer on the map. */
 const HOVER_RADIUS=20;
-let HOVER_ID=null;
+let HOVER_ID=null,HOVER_ANCHOR=null;
 function pointAt(mx,my){
   let best=null,bestD=HOVER_RADIUS*HOVER_RADIUS;
   for(const p of PTS){
@@ -370,21 +383,36 @@ function tooltipHtml(d){
     +'<div class="muted">'+esc([d.court,d.language,d.decision_date].filter(Boolean).join(" · "))+'</div>'
     +'<div>'+marks.join("")+'</div>'+ev;
 }
-function hideTooltip(){
-  HOVER_ID=null;
+function hideTooltipElement(){
   const el=document.getElementById("tooltip");
   if(el){el.style.display="none";el.innerHTML=""}
 }
-function showTooltipAt(p,mx,my){
+/* Single card renderer for BOTH entry points: a transient mouse hover
+   (HOVER_ID + cursor anchor) and a persistent keyboard focus (KB_ID, anchored
+   at the point itself).  With neither active it hides exactly like the
+   pre-keyboard hideTooltip did, so the accepted hover contract is unchanged. */
+function paintTooltip(){
   const el=document.getElementById("tooltip");if(!el)return;
-  HOVER_ID=p.decision_id;
+  const id=HOVER_ID||KB_ID;
+  if(!id){hideTooltipElement();return}
+  const p=PTS.find(x=>x.decision_id===id);
+  if(!p){HOVER_ID=null;KB_ID=null;hideTooltipElement();return}
   el.innerHTML=tooltipHtml(p);
+  const a=(HOVER_ID&&HOVER_ANCHOR)?HOVER_ANCHOR:{x:p._px,y:p._py};
   const rect=cv.getBoundingClientRect();
   const w=340,h=150;
-  let left=mx+14,top=my+14;
-  if(left+w>rect.width)left=Math.max(6,mx-w-14);
-  if(top+h>rect.height)top=Math.max(6,my-h-14);
+  let left=a.x+14,top=a.y+14;
+  if(left+w>rect.width)left=Math.max(6,a.x-w-14);
+  if(top+h>rect.height)top=Math.max(6,a.y-h-14);
   el.style.left=Math.round(left)+"px";el.style.top=Math.round(top)+"px";el.style.display="block";
+}
+function hideTooltip(){
+  HOVER_ID=null;HOVER_ANCHOR=null;
+  paintTooltip();
+}
+function showTooltipAt(p,mx,my){
+  HOVER_ID=p.decision_id;HOVER_ANCHOR={x:mx,y:my};
+  paintTooltip();
 }
 cv.addEventListener("mousemove",e=>{
   const r=cv.getBoundingClientRect();
@@ -396,10 +424,14 @@ cv.addEventListener("mouseleave",hideTooltip);
 
 function draw(){
   /* Any redraw can change which points (and therefore which evidence) are on the
-     map; drop a hover card that was painted for the previous frame. */
-  hideTooltip();
+     map; drop a hover card that was painted for the previous frame.  A keyboard
+     focus survives a redraw only while its point is still on the map — it is
+     re-anchored at the END of this pass against the fresh PTS, never against
+     the previous frame's coordinates. */
+  HOVER_ID=null;HOVER_ANCHOR=null;hideTooltipElement();
   ctx.clearRect(0,0,cv.width,cv.height);
   PTS=filtered().map(d=>{const s=screenPos(d);return{...d,_px:s.x,_py:s.y}});
+  if(KB_ID&&!PTS.some(p=>p.decision_id===KB_ID))KB_ID=null;
   /* Relation edges paint UNDER the points so a point is never hidden by its
      own edge.  Only while a decision is selected; a plain map is unchanged. */
   if(SELECTED_ID){
@@ -456,6 +488,16 @@ function draw(){
       ctx.strokeStyle=SELECT_RING;ctx.lineWidth=2.4;ctx.globalAlpha=1;ctx.stroke()}
     ctx.globalAlpha=1;
   }
+  /* Keyboard focus ring + card, re-anchored against the FRESH PTS so a filter,
+     fit or selection redraw can never leave the card describing a point that is
+     no longer on the map (draw() pruned KB_ID above when that happened). */
+  if(KB_ID){
+    const kp=PTS.find(p=>p.decision_id===KB_ID);
+    if(kp){ctx.beginPath();ctx.arc(kp._px,kp._py,11.5,0,Math.PI*2);
+      ctx.strokeStyle=KB_RING;ctx.lineWidth=2.6;ctx.globalAlpha=1;ctx.stroke()}
+    ctx.globalAlpha=1;
+  }
+  paintTooltip();
 }
 cv.onclick=e=>{
   const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
@@ -464,8 +506,65 @@ cv.onclick=e=>{
   else clearSelection();
 };
 
+/* ---------------------------------------------------------------------------
+   Keyboard path to the same detail/tooltip affordances (FAST-MVP map
+   accessibility).  The canvas is a keyboard stop (tabindex in the markup);
+   this handler gives a jurist driving the map without a mouse exactly what
+   hover and click give: a preview card for the focused point, then the full
+   decision panel on Enter.  Arrow keys walk the drawn points in map order
+   (retrieval order under the current filter) with wrap-around; Home/End jump
+   to the ends; Escape unwinds one layer at a time — an open detail panel
+   first, then the focus card.  DISPLAY state only: PTS, geometry, ranks,
+   cluster ids and the bundle are never mutated by any key.
+   --------------------------------------------------------------------------- */
+function kbIndex(){return KB_ID==null?-1:PTS.findIndex(p=>p.decision_id===KB_ID)}
+function kbFocusAt(i){
+  if(!PTS.length){KB_ID=null;draw();return null}
+  const n=((i%PTS.length)+PTS.length)%PTS.length;
+  if(PRE_KB_STATUS===null)PRE_KB_STATUS={...LAST_STATUS};
+  KB_ID=PTS[n].decision_id;
+  draw();
+  status("Focus clavier : "+KB_ID+" ("+(n+1)+"/"+PTS.length+")","carte clavier");
+  return KB_ID;
+}
+function kbStep(delta){
+  const i=kbIndex();
+  if(i<0)return kbFocusAt(delta>0?0:PTS.length-1);
+  return kbFocusAt(i+delta);
+}
+function kbClearFocus(){
+  if(KB_ID===null)return false;
+  KB_ID=null;draw();
+  if(PRE_KB_STATUS){LAST_STATUS=PRE_KB_STATUS;PRE_KB_STATUS=null;restoreStatus()}
+  else restoreStatus();
+  return true;
+}
+cv.addEventListener("keydown",e=>{
+  const k=e.key;
+  if(k==="ArrowRight"||k==="ArrowDown"){e.preventDefault();kbStep(1);return}
+  if(k==="ArrowLeft"||k==="ArrowUp"){e.preventDefault();kbStep(-1);return}
+  if(k==="Home"){e.preventDefault();kbFocusAt(0);return}
+  if(k==="End"){e.preventDefault();kbFocusAt(PTS.length-1);return}
+  if(k==="Enter"||k===" "){
+    e.preventDefault();
+    if(KB_ID){showDetail(KB_ID);status("Détail ouvert : "+KB_ID,"carte clavier")}
+    return;
+  }
+  if(k==="Escape"){
+    e.preventDefault();
+    const panel=document.getElementById("detail");
+    /* Unwind one layer at a time: an open decision panel closes first and the
+       keyboard focus stays where it was, so the jurist can keep walking the
+       map; a second Escape drops the focus card itself. */
+    if(panel&&panel.style.display==="block"){clearSelection();return}
+    HOVER_ID=null;HOVER_ANCHOR=null;
+    if(!kbClearFocus())hideTooltip();
+  }
+});
+
 function renderBundle(b){
   BUNDLE=b;FOCUS_CLUSTER=null;PRE_FOCUS_STATUS=null;SELECTED_ID=null;
+  KB_ID=null;PRE_KB_STATUS=null;HOVER_ID=null;HOVER_ANCHOR=null;
   renderAnswer();renderCounters();renderAdversarial();renderClusters();renderContentCoverage();renderRelationChannel();draw();
   /* accepted harness contract: the conventional list must follow every bundle
      replacement, otherwise it would show the previous query's results */

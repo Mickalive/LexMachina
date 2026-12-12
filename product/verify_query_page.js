@@ -195,6 +195,41 @@ setTimeout(async () => {
   check(!!clicked && detailHtml.indexOf("Ouvrir la source") !== -1,
         "the clicked point's panel carries the source link");
 
+  /* 6c. The keyboard path gives a jurist without a mouse the SAME affordances
+   *    hover and click give (FAST-MVP map accessibility): the canvas is a
+   *    keyboard stop, ArrowRight focuses the first drawn point and previews it
+   *    with the same card, Enter opens the same decision panel a click opens,
+   *    and Escape unwinds one layer at a time.  Driven through the shim's
+   *    dispatchEvent against the page's OWN keydown wiring — behaviour, not
+   *    markup presence. */
+  /* `html` inside this callback is the LIST view's innerHTML (shadowed above);
+   * the shipped page markup is page.html. */
+  check(/<canvas id="cv" tabindex="0"/.test(page.html),
+        "the map canvas is a keyboard stop (tabindex)");
+  const kbCard = documentShim.getElementById("tooltip");
+  documentShim.getElementById("cv").dispatchEvent("keydown", { key: "ArrowRight" });
+  const kbFirst = {
+    kb: page.evaluate("KB_ID"),
+    first: page.evaluate("PTS[0] && PTS[0].decision_id"),
+    visible: (kbCard.style.display || "none") === "block",
+    html: kbCard.innerHTML || "",
+  };
+  check(kbFirst.kb != null && kbFirst.kb === kbFirst.first && kbFirst.visible === true
+        && kbFirst.html.indexOf(String(kbFirst.first)) !== -1,
+        "ArrowRight focuses the first drawn point and previews it (" + kbFirst.kb + ")");
+  documentShim.getElementById("cv").dispatchEvent("keydown", { key: "Enter" });
+  const kbDetail = documentShim.getElementById("detail").innerHTML;
+  check(page.evaluate("SELECTED_ID") === kbFirst.kb
+        && kbDetail.indexOf(esc(kbFirst.kb)) !== -1
+        && kbDetail.indexOf("Ouvrir la source") !== -1,
+        "Enter opens the same decision panel a click opens (" + kbFirst.kb + ")");
+  documentShim.getElementById("cv").dispatchEvent("keydown", { key: "Escape" });
+  documentShim.getElementById("cv").dispatchEvent("keydown", { key: "Escape" });
+  check(page.evaluate("KB_ID") === null
+        && (documentShim.getElementById("detail").style.display || "none") === "none"
+        && (kbCard.style.display || "none") === "none",
+        "Escape unwinds the keyboard layers (open panel first, then the focus card)");
+
   /* 6b. A reference-only point (citation / leading-case shell) must say so.
    *     The committed business-judgment-rule bundle of run 40227581597 put 13
    *     such rows on the map with no excerpt; a silent empty panel made them
