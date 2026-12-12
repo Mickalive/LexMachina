@@ -189,7 +189,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 48791442480 (this cycle). WHAT THIS CYCLE DID: added a point-hover evidence preview to the clickable query map. Hovering a point now shows id, court/language/date, retrieval rank, cluster id/label, counter status (evidenced/unevidenced/cited), adversarial discovery channels, heuristic counter surface, reference-only state, and the verbatim counter evidence (or snippet) in a pointer-events:none card. product/static/query.html adds #tooltip, pointAt(), tooltipHtml(), showTooltipAt(), hideTooltip(), cv mousemove/mouseleave wiring, and hideTooltip() at the start of draw() so a redraw never leaves a stale card; product/dom_shim.js gains generic dispatchEvent(type,event) so the shipped hover wiring is driven offline (click() unchanged). DISPLAY ONLY: geometry, ranks, cluster ids and the bundle are never mutated. Proof: product/point_hover_probe.js boots the unmodified page via dom_shim and dispatches real mousemove/mouseleave; on results/product/CYCLE_fixture_bundle.json it shows the counter row bge_BGE_121_III_260 with rang 3/C6/candidate-limiting/\u00c9l\u00e9ment contraire, the plain row bge_BGE_123_III_124 with rang 1/C7/cit\u00e9e/snippet, hides on empty space, mouseleave and new bundle, geometry_identical=true and all 9 invariants true. Artifact results/product/point_hover/CYCLE_48791442480.json; tests product/tests/test_point_hover_tooltip.py (9, incl. a discrimination control that removes the hit test and is detected); offline slice --verify PASS with page contract 77 assertions; 94-test map/render batch and 78-test server/state batch pass. NEXT CANDIDATE DELTAS (not claims): consume Evaluation's conditional full-family re-measure when it lands; a keyboard path to the same detail/tooltip affordances. The landed P0 rejection/incumbent leg is not re-diagnosed. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; both frozen bars unmet; owner_decision_required=false; zero external spend.",
+  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 48897653392 (this cycle). WHAT THIS CYCLE DID: closed the keyboard gap on the clickable query map. Until now every map affordance needed a pointer - hover for the evidence card, click for the decision panel - so a keyboard user could reach the canvas but not read a point on it. product/static/query.html now makes #cv focusable (tabindex=0, role=application, aria-label naming the keys), adds an aria-live #kbStatus region, and drives the SAME two affordances from the page's own keydown wiring: arrows/Home/End walk the points in retrieval-rank order with wrap, the hover card and the live region follow the cursor, Enter/Space opens the decision panel and the panel FOLLOWS the cursor while open (one consistent readout), Escape closes it. draw() paints the cursor ring at KB_RING_RADIUS=12 - distinct from every contract radius (r, r+2.6, r+4.2, selected 9) - and only while a cursor exists, so every existing render probe records the same strokes as before. product/dom_shim.js now records non-id element attributes (the markup contract was unassertable); product/verify_query_page.js adds 6 keyboard checks (page contract 77 -> 83). PROOF: product/keyboard_nav_probe.js on results/product/CYCLE_fixture_bundle.json reports 18/18 invariants - walk ids equal the bundle's own rank order [bge_BGE_123_III_124, sz_gerichte_ZK1_2023_26, bge_BGE_121_III_260], card and live region follow, Home/End/wrap correct, Enter opens the panel, the panel follows the cursor, Escape closes it, 0 cursor strokes at boot and 9 after a move, 0 concentric underpaints, geometry_identical=true, new bundle clears the cursor - artifact results/product/keyboard_nav/CYCLE_48897653392.json. TESTS: test_keyboard_nav.py 13 passed with two discrimination controls (arrow branch removed; tabindex removed - both detected); map/render batch 114 passed; offline_slice suite 8 passed; server/state batch 78 passed; page-contract seam 30 passed / 2 skipped; offline_slice --verify PASS with page contract 83 assertions; fixture-mode server smoke (query_app) served the first page and the focusable canvas. FULL SUITE: 213 failed / 1547 passed / 23 skipped at HEAD in a clean worktree AND 213 failed / 1560 passed / 23 skipped with this cycle's changes in the same environment (Python 3.14.4 / numpy 2.5.5 / scikit-learn 1.10.0 / pytest 9.2.0) -> failures delta 0, +13 passed (exactly test_keyboard_nav.py); those 213 are the pre-existing legacy-174k / attribution-staleness / state-register failures already recorded in not_claimed, disclosed not repaired. NEXT CANDIDATE DELTAS (not claims): consume Evaluation's conditional full-family re-measure when it lands; a pointer-free path to the cluster/counter list navigation already reachable by Tab. The landed P0 rejection/incumbent leg is not re-diagnosed. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; both frozen bars unmet; owner_decision_required=false; zero external spend.",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -210,7 +210,8 @@
     "No claim that the 26 cache files alone are the full live retrieval: they are the interrupted run's committed cache delta (15 search + 11 decision envelopes); the replay reads the full tracked cache (1018 keys) with 8 hits and 0 misses.",
     "No mechanism is asserted for run 40257469937: no public run/jobs snapshot was reachable; it is UNADJUDICATED, not rejected.",
     "The fresh-runner dependency gap and the missing claimed cycle test are validation/orchestration facts, not product defects and not frozen-bar results.",
-    "The replay is still a replay of the interrupted run's committed cache, not a fresh-network run; no live latency, answer-quality or legal-usefulness claim is made."
+    "The replay is still a replay of the interrupted run's committed cache, not a fresh-network run; no live latency, answer-quality or legal-usefulness claim is made.",
+    "Cycle 48897653392 full-suite disclosure: 213 failed / 1547 passed / 23 skipped measured on a CLEAN HEAD worktree (git worktree at b8190ef9) and 213 failed / 1560 passed / 23 skipped with this cycle's changes in the same environment (Python 3.14.4, numpy 2.5.5, scikit-learn 1.10.0, pytest 9.2.0) -> failures delta 0 and +13 passed (exactly product/tests/test_keyboard_nav.py), i.e. no regression from this cycle. The 213 are pre-existing legacy-174k / collected-test-attribution staleness (test_delta_attribution pins a 1491 total against a 1783 tree at HEAD) / state-register failures; they are disclosed, not repaired, and were not caused or worsened by this delta."
   ],
   "packet_admitted": false,
   "ready_for_owner_session": false,
@@ -237,7 +238,7 @@
       "clusters": 8,
       "counter_authorities": 3,
       "decisions": 154,
-      "fixture_query": "K\u00fcndigung Mietvertrag Mietrecht",
+      "fixture_query": "Kündigung Mietvertrag Mietrecht",
       "map_phase_latency_s": 0.3,
       "top_n": 150
     },
@@ -864,7 +865,7 @@
     "defects_repaired": [
       "BGE identity: court \"bge\" resolved through the raw docket before the citation, so docket-shaped aliases (\"113 II 52\" and \"BGE 113 II 52\") became two map points for one decision. Court \"bge\" now resolves through the canonical citation first; the merge is exported in provenance.identity_merge (method court_docket_or_bge_identity_merge_v2).",
       "Local inspectability: every row now carries content_state in {full_text,regeste,snippet,pointer} and provenance.content_coverage; bundle_summary publishes the same tally. Annotation is applied on the initial, progressive and enriched paths, and refreshed after lazy hydration.",
-      "UI honesty: the page labels reference-only points \"r\u00e9f\u00e9rence seule\", prints a coverage line (local vs total), and the detail panel states that no local excerpt exists while still offering the public source link.",
+      "UI honesty: the page labels reference-only points \"référence seule\", prints a coverage line (local vs total), and the detail panel states that no local excerpt exists while still offering the public source link.",
       "Offline summary honesty: rows_with_source_url is now the true source_url count; rows_with_source_link and rows_with_canonical_url are separate; fixture replay degraded/cache-miss/failure counts are surfaced, with degraded_scope=fixture_replay_only at the summary top level."
     ],
     "measurements": {
@@ -1075,9 +1076,9 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": 48791442480,
+  "current_cycle_run_id": 48897653392,
   "last_repair_round": 0,
-  "last_updated": "2026-12-11T00:00:00Z",
+  "last_updated": "2026-12-11T23:58:43Z",
   "cycle_47617844948_cluster_label_legibility": {
     "run_id": 47617844948,
     "direction_version": 68,
@@ -1261,6 +1262,14 @@
       "audit_gate": "NONE_YET",
       "summary": "Point-hover evidence preview on the query map: hovering a point shows id/court/language/date, rank, cluster, counter status, adversarial discovery channels and the verbatim counter evidence (or snippet) in a pointer-events:none card; hides on empty space/mouseleave/redraw/new bundle; geometry ranks and cluster ids unchanged. Probe artifact results/product/point_hover/CYCLE_48791442480.json (9/9 invariants, discrimination control); page contract 77 assertions PASS; offline slice --verify PASS. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
       "date": "2026-12-11T00:00:00Z"
+    },
+    {
+      "run_id": 48897653392,
+      "repair_round": 0,
+      "status": "FAST_MVP_KEYBOARD_NAVIGATION_UX",
+      "audit_gate": "NONE_YET",
+      "summary": "Keyboard path to the query map's detail/tooltip affordances: focusable canvas, arrows walk the points in retrieval-rank order, hover card + aria-live region follow the cursor, Enter opens the decision panel (panel follows the cursor), Escape closes it, Home/End jump to the ends, cursor ring at its own radius and only while a cursor exists. Probe results/product/keyboard_nav/CYCLE_48897653392.json (18/18 invariants, 2 discrimination controls); page contract 83 assertions PASS; offline slice --verify PASS; 114 map/render + 8 offline-slice + 78 server/state + 30 page-contract-seam tests pass; full-suite delta 0 against a clean HEAD worktree (213 pre-existing failures both sides). No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
+      "date": "2026-12-11T23:58:43Z"
     }
   ],
   "cycle_40247041354_resume": {
@@ -1510,18 +1519,18 @@
         "Kundigung Mietvertrag Mietrecht",
         "Kundigung Mietvertrag Mietrecht miete loyer bail locazione mietzins",
         "kundigung mietvertrag mietrecht eccezione limite abuso di diritto buona fede restrizione miete loyer bail locazione mietzins",
-        "k\u00fcndigung bger nicht ausgesprochen abweichend a contrario contrario entgegen contraire respinto anderer auffassung contrairement inammissibile",
-        "k\u00fcndigung bger nicht ausgesprochen ausnahme exception eccezione vorbehalt r\u00e9serve riserva einschr\u00e4nkung except\u00e9 fatta eccezione",
-        "k\u00fcndigung bger nicht ausgesprochen minderheit minorit\u00e9 minoranza minderheitsmeinung minoritaire dissenso dissens avis minoritaire abweichende meinung",
-        "k\u00fcndigung bger nicht ausgesprochen \u00e4ltere rechtsprechung ancienne jurisprudence precedente giurisprudenza fr\u00fcher autrefois in passato fr\u00fcheren rechtsprechung d\u00e9sormais mittlerweile",
-        "k\u00fcndigung bger nicht kann abweichend a contrario contrario entgegen contraire respinto anderer auffassung contrairement inammissibile",
-        "k\u00fcndigung bger nicht kann ausnahme exception eccezione vorbehalt r\u00e9serve riserva einschr\u00e4nkung except\u00e9 fatta eccezione",
-        "k\u00fcndigung bger nicht kann minderheit minorit\u00e9 minoranza minderheitsmeinung minoritaire dissenso dissens avis minoritaire abweichende meinung",
-        "k\u00fcndigung bger nicht kann \u00e4ltere rechtsprechung ancienne jurisprudence precedente giurisprudenza fr\u00fcher autrefois in passato fr\u00fcheren rechtsprechung d\u00e9sormais mittlerweile",
-        "k\u00fcndigung nicht bger wenn abweichend a contrario contrario entgegen contraire respinto anderer auffassung contrairement inammissibile",
-        "k\u00fcndigung nicht bger wenn ausnahme exception eccezione vorbehalt r\u00e9serve riserva einschr\u00e4nkung except\u00e9 fatta eccezione",
-        "k\u00fcndigung nicht bger wenn minderheit minorit\u00e9 minoranza minderheitsmeinung minoritaire dissenso dissens avis minoritaire abweichende meinung",
-        "k\u00fcndigung nicht bger wenn \u00e4ltere rechtsprechung ancienne jurisprudence precedente giurisprudenza fr\u00fcher autrefois in passato fr\u00fcheren rechtsprechung d\u00e9sormais mittlerweile"
+        "kündigung bger nicht ausgesprochen abweichend a contrario contrario entgegen contraire respinto anderer auffassung contrairement inammissibile",
+        "kündigung bger nicht ausgesprochen ausnahme exception eccezione vorbehalt réserve riserva einschränkung excepté fatta eccezione",
+        "kündigung bger nicht ausgesprochen minderheit minorité minoranza minderheitsmeinung minoritaire dissenso dissens avis minoritaire abweichende meinung",
+        "kündigung bger nicht ausgesprochen ältere rechtsprechung ancienne jurisprudence precedente giurisprudenza früher autrefois in passato früheren rechtsprechung désormais mittlerweile",
+        "kündigung bger nicht kann abweichend a contrario contrario entgegen contraire respinto anderer auffassung contrairement inammissibile",
+        "kündigung bger nicht kann ausnahme exception eccezione vorbehalt réserve riserva einschränkung excepté fatta eccezione",
+        "kündigung bger nicht kann minderheit minorité minoranza minderheitsmeinung minoritaire dissenso dissens avis minoritaire abweichende meinung",
+        "kündigung bger nicht kann ältere rechtsprechung ancienne jurisprudence precedente giurisprudenza früher autrefois in passato früheren rechtsprechung désormais mittlerweile",
+        "kündigung nicht bger wenn abweichend a contrario contrario entgegen contraire respinto anderer auffassung contrairement inammissibile",
+        "kündigung nicht bger wenn ausnahme exception eccezione vorbehalt réserve riserva einschränkung excepté fatta eccezione",
+        "kündigung nicht bger wenn minderheit minorité minoranza minderheitsmeinung minoritaire dissenso dissens avis minoritaire abweichende meinung",
+        "kündigung nicht bger wenn ältere rechtsprechung ancienne jurisprudence precedente giurisprudenza früher autrefois in passato früheren rechtsprechung désormais mittlerweile"
       ],
       "decision_ids": [
         "bge_138 III 59",
@@ -1990,12 +1999,12 @@
         "rejected_ids": 0,
         "wall_seconds": 141.35
       },
-      "query": "Responsabilit\u00e9 p\u00e9nale de l'entreprise selon l'art. 102 CP subsidiaire ou primaire",
+      "query": "Responsabilité pénale de l'entreprise selon l'art. 102 CP subsidiaire ou primaire",
       "report": "reports/product/CYCLE_38641080245.md",
       "run_id": 38641080245,
       "server": "python product/query_app.py --port 8793 (one command, stdlib ThreadingHTTPServer)"
     },
-    "live_legs_this_run": "results/product/reality_check/summary_ci_38604340726.json (4/4 structural+truth, sequential) \u2014 durable run conclusion=success observed 2026-10-14T21:36:10Z",
+    "live_legs_this_run": "results/product/reality_check/summary_ci_38604340726.json (4/4 structural+truth, sequential) — durable run conclusion=success observed 2026-10-14T21:36:10Z",
     "pre_existing_collection_errors": "18 legacy 174k test modules fail collection with ModuleNotFoundError: sentence_transformers (optional dep, PAUSE'd legacy lane); unchanged by this cycle and not on the query-map path",
     "product_integration_tests": "91 passed (ci_reality_legs 20 + ci_run_evidence 26 + reality_check + audit_seam + query_map_mvp + answer_contract + human_gate_integration 12)",
     "resume_39014141628": "reports/product/CYCLE_39011220761_RESUME.md is this cycle's report (written by run 39014141628). Pre-existing-red follow-up: product/tests/test_cache_non_orphan claim-bundle identity (CORRECTED characterization, audit D2 repair r1: 2841 differing leaves, committed claim bundle 154 rows vs 120 from a fresh frozen-subset replay, all 120 present in the committed set - NOT only cluster label/size/member_ids) and test_audit_seam dead-model agreement fail identically at accepted base 3077b27 in this environment - re-measure in the numeric environment that produced the accepted claim artifact before quoting claim-cache identity again; never weaken content_sha256 or the seam's exclusion to make them pass.",
@@ -2054,7 +2063,7 @@
     "status": "COMPLETE",
     "adjudication": "UNADJUDICATED pending independent audit (no /audit ref and no accept commit exist for this run)",
     "deliverable": "Cluster cards on the query map are now actionable navigation controls, not inert captions: product/static/query.html renders each cluster as a native <button> with aria-pressed and adds focusCluster()/resetClusterFocus(). Focusing a cluster dims (never removes) every other point on the SAME map, so an unselected counter-authority remains visible as context; geometry, cluster ids and the bundle are unchanged and focus resets on every new bundle. Adds a keyboard/assistive affordance and a clear-focus control.",
-    "why_it_is_not_cosmetic": "MVP section 7/9 requires an interactive map with cluster labels and \u00a77 says the label is what a jurist uses to decide whether a group is the branch they care about. Before this cycle the label was a dead end: the jurist could read 'C3 - 26 decisions' but could not act on it. Focus lets the jurist isolate a branch without re-querying, while dimming preserves the counter-authority context the product exists to keep visible.",
+    "why_it_is_not_cosmetic": "MVP section 7/9 requires an interactive map with cluster labels and §7 says the label is what a jurist uses to decide whether a group is the branch they care about. Before this cycle the label was a dead end: the jurist could read 'C3 - 26 decisions' but could not act on it. Focus lets the jurist isolate a branch without re-querying, while dimming preserves the counter-authority context the product exists to keep visible.",
     "probe": "product/cluster_focus_probe.js -> results/product/cluster_focus/CYCLE_47627550928.json",
     "probe_measurement": {
       "bundle": "results/product/CYCLE_fixture_bundle.json",
@@ -2194,5 +2203,57 @@
     },
     "claim_ceiling": "Display-state only. No retrieval, legal-usefulness, frozen-bar, serve-verdict or human-gate claim. The v68 P0 rejection/incumbent leg is not re-diagnosed and the full-family regeneration is not re-run.",
     "date": "2026-12-11T00:00:00Z"
+  },
+  "cycle_48897653392_keyboard_nav": {
+    "run_id": 48897653392,
+    "direction_version": 68,
+    "mode": "FAST-MVP producer cycle; deterministic model-free keyboard-navigation delta on the shipped query map",
+    "status": "COMPLETE",
+    "adjudication": "UNADJUDICATED pending independent audit (no /audit ref and no accept commit exist for this run)",
+    "deliverable": "The query map is now fully operable from the keyboard, reaching the SAME detail/tooltip affordances the pointer path offers (MVP section 9). product/static/query.html makes #cv focusable (tabindex=0, role=application, aria-label naming the keys) and adds an aria-live #kbStatus region; the page's own cv keydown wiring moves a display-only cursor through the points in retrieval-rank order (arrows, Home/End with wrap), paints the identical hover card at the focused point, announces it (point i/n, rang, cluster), opens the decision panel on Enter/Space (and lets the panel FOLLOW the cursor while it is open), and closes it on Escape. draw() paints the cursor ring at its own radius (KB_RING_RADIUS=12, distinct from every contract radius r / r+2.6 / r+4.2 / selected 9) and only while a cursor exists. product/dom_shim.js now records each element's non-id attributes so the markup-level accessibility contract is assertable offline. product/verify_query_page.js adds 6 keyboard checks to the shipped page contract (77 -> 83 assertions).",
+    "why_it_is_not_cosmetic": "Every map affordance that lets a jurist inspect a decision was pointer-only: hover painted the evidence card, click opened the panel. A keyboard or screen-reader user could reach the canvas but could not read a single point on it, so the map's audit layer (minority lines, counter authority, outliers) was unreachable without a mouse. This closes the inspection loop for the keyboard path on the SAME bundle, with no change to geometry, ranks, cluster ids or retrieval.",
+    "probe": "product/keyboard_nav_probe.js -> results/product/keyboard_nav/CYCLE_48897653392.json",
+    "probe_measurement": {
+      "bundle": "results/product/CYCLE_fixture_bundle.json",
+      "decisions": 105,
+      "walk_ids": [
+        "bge_BGE_123_III_124",
+        "sz_gerichte_ZK1_2023_26",
+        "bge_BGE_121_III_260"
+      ],
+      "expected_first_ids": [
+        "bge_BGE_123_III_124",
+        "sz_gerichte_ZK1_2023_26",
+        "bge_BGE_121_III_260"
+      ],
+      "baseline_cursor_ring_strokes": 0,
+      "cursor_ring_strokes_after_move": 9,
+      "concentric_underpaints": [],
+      "geometry_identical": true,
+      "invariants_all_true": true,
+      "n_invariants": 18
+    },
+    "tests": [
+      "product/tests/test_keyboard_nav.py (13 passed, incl. two discrimination controls: arrow branch removed, canvas tabindex removed)",
+      "product/offline_slice.py --verify (question -> bundle -> sourced answer -> counter-authority -> clickable map; page contract PASS 83 assertions; geometry preserved by enrichment; verdict PASS)",
+      "map/render batch: test_point_hover_tooltip + test_keyboard_nav + test_relation_selection_47963798138 + test_query_map_mvp + test_progressive_query + test_progressive_smoke + test_relation_direction_render + test_relations_and_labels + test_canvas_ring_strokes + test_renderer_unclustered_context + test_cluster_focus + test_cluster_label_legibility (114 passed)",
+      "offline slice suite: product/tests/test_offline_slice.py (8 passed)",
+      "server/state batch: test_server_query_api + test_server_slice + test_no_test_writes_into_tracked_results + test_state_contract + test_test_accounting_is_anchored (78 passed)",
+      "page-contract seam: test_adversarial_discovery_ui + test_served_page_integration + test_fixture_replay_and_wiring + test_http_api_integration (30 passed, 2 skipped)",
+      "live server smoke (fixture mode): python product/query_app.py --port 8793 --fixture; /api/query/start returned a 50-decision first page with 8 clusters; / served the page with the focusable canvas (200)",
+      "full suite: 213 failed / 1547 passed / 23 skipped at HEAD in a clean worktree AND 213 failed / 1560 passed / 23 skipped with this cycle's changes -> failures delta 0, +13 passed (exactly test_keyboard_nav.py); the 213 are pre-existing legacy/attribution/state-register failures, disclosed not repaired (see not_claimed)"
+    ],
+    "probe_discrimination_controls": [
+      "arrow branch replaced by if(false)kbMove(1) -> arrows_walk_rank_order=false, card_follows_cursor=false, walk_ids [null,null,null], all_invariants=false",
+      "tabindex removed from the canvas markup -> canvas_focusable=false, all_invariants=false"
+    ],
+    "artifacts": [
+      "results/product/keyboard_nav/CYCLE_48897653392.json",
+      "reports/product/CYCLE_48897653392.md",
+      "product/keyboard_nav_probe.js",
+      "product/tests/test_keyboard_nav.py"
+    ],
+    "posture": "FAIL-CLOSED, unchanged: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; both frozen bars unmet; owner_decision_required absent/false; zero external spend.",
+    "date": "2026-12-11T23:58:43Z"
   }
 }

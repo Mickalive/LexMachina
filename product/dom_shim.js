@@ -145,6 +145,16 @@ function createPage(opts) {
     const idMatch = /\bid="([A-Za-z_][\w-]*)"/.exec(attrs);
     if (!idMatch || registry.has(idMatch[1])) continue;
     const el = makeEl(tag, idMatch[1]);
+    /* Record the element's OTHER attributes too.  The shim only ever parsed
+       `id` (and a <select>'s first <option>), so `getAttribute` was blind to
+       everything else — a page whose accessibility contract lives in markup
+       (tabindex/role/aria-label on the focusable map canvas) could not be
+       asserted from here.  Cycle 48897653392 needs exactly that assertion. */
+    const attrRe = /\b([\w:-]+)\s*=\s*"([^"]*)"/g;
+    let attr;
+    while ((attr = attrRe.exec(attrs)) !== null) {
+      el.attributes[attr[1]] = attr[2];
+    }
     if (tag === "select") {
       const rest = html.slice(match.index + match[0].length);
       const close = rest.indexOf("</select>");

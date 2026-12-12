@@ -609,6 +609,40 @@ setTimeout(async () => {
   cfDisc.value = "all";
   page.evaluate("renderBundle(__TEST_BUNDLE__);");
 
+  /* --- keyboard path to the detail/tooltip affordances (MVP §9) -----------
+   * Until cycle 48897653392 every map affordance needed a pointer: hover for
+   * the evidence card, click for the decision panel.  A jurist who navigates
+   * by keyboard could reach the canvas but not read a point on it.  These
+   * checks drive the shipped page's OWN keydown wiring — the canvas must be
+   * focusable, the first arrow must land on the top-ranked decision, Enter
+   * must open the panel for it, and Escape must close the panel. */
+  const cvEl = documentShim.getElementById("cv");
+  check(String(cvEl.getAttribute("tabindex")) === "0",
+        "the map canvas is reachable with the keyboard");
+  check(/fl[èe]ches/i.test(String(cvEl.getAttribute("aria-label") || "")),
+        "the canvas tells a keyboard user which keys drive the map");
+  const kbTop = page.evaluate(`(function(){
+    const ds=(BUNDLE.decisions||[]).filter(d=>d.rank!=null&&d.rank!=="");
+    ds.sort((a,b)=>Number(a.rank)-Number(b.rank));
+    return ds.length?ds[0].decision_id:null;
+  })()`);
+  cvEl.dispatchEvent("keydown", { key: "ArrowRight" });
+  const kbCursor = page.evaluate("KB_ID");
+  check(!!kbTop && kbCursor === kbTop,
+        "the first arrow lands on the top-ranked decision (" + kbCursor + ")");
+  const kbLive = documentShim.getElementById("kbStatus");
+  check(!!kbLive && String(kbLive.textContent || "").indexOf("point 1/") === 0,
+        "the focused point is announced in the live region");
+  cvEl.dispatchEvent("keydown", { key: "Enter" });
+  const kbDetail = documentShim.getElementById("detail");
+  check((kbDetail.style.display || "none") === "block"
+        && String(kbDetail.innerHTML || "").indexOf(kbCursor) !== -1,
+        "Enter opens the decision panel for the focused point");
+  cvEl.dispatchEvent("keydown", { key: "Escape" });
+  check((kbDetail.style.display || "none") !== "block",
+        "Escape closes the decision panel");
+  page.evaluate("KB_ID=null;kbAnnounce(\"\");");
+
   let failed = 0;
   for (const a of assertions) {
     if (!a.ok) failed += 1;
