@@ -82,4 +82,4 @@ Cause: `state/evaluation.json` no longer publishes a `snapshot_audit_<run>` bloc
 
 Re-dispatch an **independent audit** of this snapshot. `continue_recommended=false` under the current v68 question: the producer pivot is awaiting a verdict, and a further producer cycle that repeats it would be zero delta. The Factory Director decides the successor question.
 
-Total measured verification/execution time: **21.50s** (quantum 2700s), so the audit starvation cannot be blamed on pack size.
+Total measured verification/execution time: **21.6s** (three verify passes: 21.75s / 21.50s / 21.65s; quantum 2700s), so the audit starvation cannot be blamed on pack size.
