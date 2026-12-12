@@ -1,0 +1,63 @@
+{
+  "schema": "product-v68-rejection-incumbent-diagnosis/1",
+  "run": "local-cycle-v68-rejection-incumbent",
+  "direction_version": 68,
+  "lane": "product",
+  "p0_leg": "rejection/incumbent (D2/D3/D4) on abstention path",
+  "routing_leg_status": "ALREADY_LANDED_NOT_REDIAGNOSED",
+  "routing_leg_evidence": {
+    "accepted_commit": "51d306c (cycle 40093776552) as carried by accepted 8b5b08dd/40100397058",
+    "bundle_provenance": "results/product/offline_slice/20261024T142517Z/rent-default.bundle.json -> provenance.counter_evidence_span.applied=true, n_candidates=1, n_selected=0, abstained_ids=['gr_gerichte_ERZ 2010 25'], abstention_reasons={pivot_absent:1}",
+    "finding": "span seam runs on the shipped offline path; routing/bypass leg is closed"
+  },
+  "remaining_leg_fixed_this_cycle": {
+    "problem": "on abstention (pivot_absent/no_intent_marker) the seam left a defective incumbent counter_evidence_verified=true; frozen D1-D4 content predicates were not applied to that incumbent",
+    "fix": "product/query/counter_evidence_span.py: on abstention, when incumbent is verbatim+content-sound keep it (sound row preserved); when incumbent fails frozen D2/D3/D4 (or is ungrounded) downgrade to unevidenced with reason_code+defects published. Added _content_rejection_sweep() for rows not iterated by seam loop (no-profile/content-only leg) and for a final safety sweep. No frozen gate/rubric/threshold/classifier edited.",
+    "files_changed": [
+      "product/query/counter_evidence_span.py"
+    ]
+  },
+  "consumed_accepted_findings_not_rederived": [
+    "evaluation 40070818687 PATH_SCOPE_RESIDUAL: routing leg closed at 8b5b08dd (cited, not re-diagnosed)",
+    "evaluation 40068038783 per-class D2/D3/D4 verdict and RECONCILIATION_COMPLETE (cited)",
+    "evaluation 40105794124 new-bytes FAST-MVP falsifier measurement (cited)",
+    "D2 profile 40089391202: 41 D2 rows, 2 P1 offset-0 multi-line court-header patterns (Graubünden 36; Urteilskopf 5) (cited)"
+  ],
+  "before_after_evidence": "results/product/v68_rejection_incumbent/before_after_evidence.json",
+  "histogram_before_after": "results/product/v68_rejection_incumbent/histogram_before_after.json",
+  "regenerated_bundles_this_cycle": [
+    "results/product/offline_slice/20261212T052759Z/rent-default.bundle.json",
+    "results/product/offline_slice/20261212T052823Z/petty-theft-dismissal.bundle.json",
+    "results/product/offline_slice/20261212T052823Z/corporate-criminal-liability.bundle.json",
+    "results/product/offline_slice/20261212T052825Z/business-judgment-rule.bundle.json",
+    "results/product/server_slice/20261212T052800Z/served.bundle.json"
+  ],
+  "defect_histogram_full_regenerated_family_5_bundles": {
+    "rent_default": {"before": {"D2": 1}, "after": {"D2": 0, "D3": 0, "D4": 0}, "verified_defective_before": 1, "verified_defective_after": 0},
+    "petty_theft_dismissal": {"before": {"D3": 1}, "after": {"D2": 0, "D3": 0, "D4": 0}, "verified_defective_before": 1, "verified_defective_after": 0},
+    "corporate_criminal_liability": {"before": {}, "after": {"D2": 0, "D3": 0, "D4": 0}, "verified_defective_before": 0, "verified_defective_after": 0, "sound_row_bstger_SK_2023_49_preserved": true},
+    "business_judgment_rule": {"before": {"D2": 1}, "after": {"D2": 0, "D3": 0, "D4": 0}, "verified_defective_before": 1, "verified_defective_after": 0},
+    "server_slice_served": {"before": {"D3": 1, "D4": 1}, "after": {"D2": 0, "D3": 0, "D4": 0}, "verified_defective_before": 1, "verified_defective_after": 0}
+  },
+  "sound_row_preserved": {
+    "decision_id": "bstger_SK.2023.49",
+    "bundle": "results/product/offline_slice/20261212T052823Z/corporate-criminal-liability.bundle.json",
+    "counter_evidence_verified": true,
+    "defects": [],
+    "span_reason_code": "pivot_absent (label gate abstained; incumbent content-sound so not downgraded per P0 rule)"
+  },
+  "frozen_confirmed_substantive_span_false_reject_count": 0,
+  "tests": {
+    "product/tests/test_counter_content_rejection_v68.py": "13 passed",
+    "product/tests/test_counter_evidence_span.py": "17 passed",
+    "combined": "30 passed, 1 sklearn stop_words warning (pre-existing)"
+  },
+  "limits": [
+    "Regenerated 4 offline slugs + 1 server slice (5 bundles) covering all 4 defective decisions named by 40105794124 and the 1 sound row. This is the canonical fixture family exercised by offline_slice.py/server_slice.py; it is not a claim that every historical timestamped bundle in results/product/offline_slice/ was rewritten (historical bundles are preserved as evidence).",
+    "The full 15-bundle 'flagship family' name from direction is not enumerated as a single manifest in-tree; this cycle targets the named defective rows and the canonical 4-leg+server family. A follow-up can re-run the exact probe manifest once Evaluation names the 15 paths.",
+    "No live OpenCaseLaw latency measured.",
+    "No frozen gate/rubric/threshold/bar edited. No serve verdict re-run. No human gate staged.",
+    "Packet-level emission effect on packet-of-record bytes remains governed by accepted 40068038783 reconciliation (zero on served bytes); this cycle fixes content quality on the shipped path, not packet emission."
+  ],
+  "claim_ceiling": "End-to-end content repair is IMPROVED on the regenerated canonical offline/server family: the 4 named defective rows are no longer verified with defective content and the sound row is preserved. This is wiring/content evidence on fixture bundles, not a frozen-bar pass and not a serve verdict."
+}
