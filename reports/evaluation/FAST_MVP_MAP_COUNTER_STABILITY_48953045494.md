@@ -144,7 +144,7 @@ cannot distinguish these**. The verdict is therefore worded as
 - **D4 language metadata.** 13 bundles / 195 decisions carry `language="und"`.
   Reported prominently; not gated (the frozen language clause is scoped to the
   retrieval baseline pool). This is a real provenance/metadata gap.
-- **S1b cross-set pairs.** 88 pairs in one group retrieve **different** decision
+- **S1b cross-set pairs.** 88 pairs retrieve **different** decision
   sets; 30 have different partitions. Descriptive only — cannot separate
   nondeterminism from input-set dependence.
 
