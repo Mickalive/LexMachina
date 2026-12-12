@@ -369,6 +369,49 @@ PROFILES: dict[str, dict[str, Any]] = {
                              / "self_minted_gate_40278460732_producer_"
                                "40283048553.QUARANTINED.json",
     },
+    "48951438676": {
+        # Operational resume of the persisted 48951438676 snapshot.  Its TEAM
+        # job succeeded (the family-regeneration deliverable is committed), but
+        # the independent-audit agent consumed the entire 2700 s work quantum
+        # before writing a gate (check-run annotation observed via the public
+        # API), so the gate/persist steps were skipped, integrate was skipped
+        # and there is no audit ref.  This dossier lets the next auditor
+        # re-derive the claims without spending its own quantum rediscovering
+        # the slice.
+        "resumed_run_id": "48951438676",
+        # The resume chain: 48947297884 produced the family-regeneration slice,
+        # 48951438676 resumed it, and the current run resumes 48951438676.
+        "predecessor_run_id": "48947297884",
+        "raw": ORCH / "CYCLE_48951438676_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_48951438676_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_48947297884.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_48957622780.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "failed_job": "audit",
+        "quantum_seconds": 2700,
+        "exit_code": 78,
+        "changed_files": 18,
+        "changed_paths_include": (
+            "product/content_family_probe.py",
+            "results/product/counter_content_family/CYCLE_48947297884.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_48951438676_audit_ready.py",
+        "state_block": "cycle_48951438676_audit_ready",
+        # The family-regeneration measurement the snapshot actually carries.
+        # REPORTED-ONLY; the frozen predicates are never re-derived here.
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_48947297884.json",
+        "content_family_expected": {
+            "n_bundles": 53,
+            "n_decisions": 5300,
+            "n_verified": 64,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
+    "48957622780": {"alias_of": "48951438676"},
 }
 
 # Active profile; empty means "the module constants above" (the original
