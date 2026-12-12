@@ -1,0 +1,71 @@
+{
+  "schema": "lex-evaluation-operational-resume-hypothesis/1",
+  "lane": "evaluation",
+  "run_id": "48960375336",
+  "resumed_run_id": "48959602334",
+  "diagnosed_run_id": "48959602334",
+  "predecessor_claim_bearing_run": "48953045494",
+  "direction_version": 68,
+  "frozen_at_utc": "2026-12-12T10:05:00Z",
+  "frozen_before_execution": true,
+  "what_this_is": "Operational-resume verification protocol, NOT a new measurement. It diagnoses why run 48959602334 failed the producer step and independently re-hashes and replays the ALREADY-FROZEN run-48953045494 v2 benchmark under that benchmark's own existing freeze (evaluation/FAST_MVP_MAP_COUNTER_STABILITY_48953045494_V2_FREEZE_V1.json).",
+  "question": "Does the persisted team snapshot of run 48959602334 contain the intact, byte-identical run-48953045494 claim-bearing v2 artifacts; do those artifacts re-hash against their recorded pins; does the frozen v2 instrument replay to the same body on the mounted accepted product at the pinned head; and what operationally failed in run 48959602334 and in the predecessor's independent audit?",
+  "pre_registered_checks": [
+    {
+      "id": "D1_run_metadata",
+      "expect": "run 48959602334 conclusion=failure, event=workflow_dispatch, name='Core evaluation dirV68 repair0'"
+    },
+    {
+      "id": "D2_failing_step",
+      "expect": "team job failed at step 'Run lane cycle'; 'Validate active MVP producer state' and 'Enforce lane write scope' are skipped; snapshot step succeeds"
+    },
+    {
+      "id": "D3_no_durable_delta",
+      "expect": "refs/heads/cycle/core/evaluation/48959602334/team resolves to the same commit as refs/heads/cycle/core/evaluation/48953045494/team (4a84cef1fb0d2c98e47f19e8bf599f76431a27af)"
+    },
+    {
+      "id": "D4_predecessor_audit_no_gate",
+      "expect": "run 48953045494 team=success, audit=failure at step 'Independent audit' after ~2700s, 'Enforce audit scope and read gate' skipped, integrate skipped, no audit branch, no gate file"
+    },
+    {
+      "id": "V1_claim_artifacts_hash",
+      "expect": "v1 result sha256=dfc1e7bc7171d65c92c44e445d808118a20c2e618dc1195289ff9109fc212f9c; v2 result sha256=1d279f9b449d96546393fc06961870ff80e588ac2fd71851c5638020c1fb340f"
+    },
+    {
+      "id": "V2_frozen_inputs_hash",
+      "expect": "spec 187b0e54..., matcher f9bbbc7d..., canonicaliser 46add5d0... unchanged; v2 hypothesis 08ec2edc..., v2 instrument da62feb..., v1 helper 17c21712..."
+    },
+    {
+      "id": "V3_test_correction_disclosed",
+      "expect": "the two corrected test files hash to their corrected_sha256 and the correction record discloses the original sha; the instrument and metric are unchanged"
+    },
+    {
+      "id": "V4_v1_preserved",
+      "expect": "v1 verdict remains NOT_MEASURED_VACUOUS with failed_controls C6_non_vacuity_population and C7_source_validity"
+    },
+    {
+      "id": "V5_v2_claim_shape",
+      "expect": "v2 verdict MAP_PARTITION_NOT_REPRODUCIBLE_ON_IDENTICAL_INPUT; retention_losses=[]; failed_controls=[]; n_eligible_same_set_pairs=242; n_failing_same_set_pairs=31"
+    },
+    {
+      "id": "V6_item1_present_not_rerun",
+      "expect": "the v68 item-(1) correction-of-record report and result both exist and are hashed unchanged; the correction is not re-executed"
+    },
+    {
+      "id": "R1_replay_reproduces",
+      "expect": "re-running evaluation.fast_mvp_map_counter_stability_v2.evaluate() twice under the existing v2 freeze reproduces the committed result on every field except generated_at_utc and the run-local reproducibility self-check; body_sha256 matches the committed body_sha256_run1"
+    },
+    {
+      "id": "R2_no_overwrite",
+      "expect": "the committed claim-bearing files 48953045494.json and 48953045494_v2.json are byte-identical before and after this run"
+    }
+  ],
+  "non_negotiables": [
+    "No frozen bar, rubric, threshold, verdict contract or serve verdict is edited.",
+    "No committed claim-bearing result is written or overwritten.",
+    "No new measurement is presented as evidence; the replay is verification of an existing frozen claim.",
+    "The diagnosis distinguishes log-confirmed facts from the rc-67 inference (job logs are HTTP 403 unauthenticated).",
+    "item (2) is cited as NOT_YET_DISCRIMINATING, never re-derived here."
+  ],
+  "claim_ceiling": "Operational-resume verification and orchestration diagnosis only. The run-48953045494 v2 claim (MAP_PARTITION_NOT_REPRODUCIBLE_ON_IDENTICAL_INPUT) and its claim ceiling are unchanged; no new product, serve, admission, label-soundness, human-gate or jurist-utility claim is made."
+}

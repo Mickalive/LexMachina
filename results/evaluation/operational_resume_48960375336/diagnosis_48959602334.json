@@ -1,0 +1,126 @@
+{
+  "schema": "lex-evaluation-operational-resume-diagnosis/1",
+  "run_id": "48960375336",
+  "diagnosed_run_id": "48959602334",
+  "direction_version": 68,
+  "generated_at_utc": "2026-12-12T10:06:50Z",
+  "failure_class": "PRODUCER_NO_DURABLE_DELTA_ON_OPERATIONAL_RESUME",
+  "verdict": "DIAGNOSIS_CONFIRMED",
+  "n_checks": 11,
+  "n_failed": 0,
+  "checks": [
+    {
+      "check": "resumed_run_failed",
+      "passed": true,
+      "detail": {
+        "run_id": "48959602334",
+        "name": "Core evaluation dirV68 repair0",
+        "conclusion": "failure",
+        "head_sha": "e6bb27534f045fd148a5d89a8944776d7f0a0564",
+        "created_at": "2026-12-12T09:47:29Z"
+      }
+    },
+    {
+      "check": "team_job_failed_at_lane_cycle",
+      "passed": true,
+      "detail": {
+        "team_conclusion": "failure",
+        "step": "Run lane cycle",
+        "step_conclusion": "failure",
+        "duration_seconds": 451.0
+      }
+    },
+    {
+      "check": "producer_state_validation_skipped",
+      "passed": true,
+      "detail": {
+        "step": "Validate active MVP producer state",
+        "conclusion": "skipped"
+      }
+    },
+    {
+      "check": "write_scope_skipped",
+      "passed": true,
+      "detail": {
+        "step": "Enforce lane write scope",
+        "conclusion": "skipped"
+      }
+    },
+    {
+      "check": "snapshot_persisted_despite_failure",
+      "passed": true,
+      "detail": {
+        "step": "Persist team snapshot",
+        "conclusion": "success",
+        "note": "Persist team snapshot runs with if: always()"
+      }
+    },
+    {
+      "check": "audit_and_integrate_skipped_on_resumed_run",
+      "passed": true,
+      "detail": {
+        "audit": "skipped",
+        "integrate": "skipped"
+      }
+    },
+    {
+      "check": "resilience_recovered_chain",
+      "passed": true,
+      "detail": {
+        "conclusion": "success"
+      }
+    },
+    {
+      "check": "predecessor_team_succeeded",
+      "passed": true,
+      "detail": {
+        "run_id": 48953045494,
+        "team_conclusion": "success"
+      }
+    },
+    {
+      "check": "predecessor_audit_died_without_gate",
+      "passed": true,
+      "detail": {
+        "audit_conclusion": "failure",
+        "audit_step": "Independent audit",
+        "audit_step_conclusion": "failure",
+        "audit_step_duration_seconds": 2704.0,
+        "scope_read_step_conclusion": "skipped",
+        "interpretation": "step 'Independent audit' consumed ~2700s (the wrapper's LEX_WORK_QUANTUM_EXPIRED boundary) then failed; no gate file was written and no audit branch exists"
+      }
+    },
+    {
+      "check": "predecessor_integrate_skipped",
+      "passed": true,
+      "detail": {
+        "integrate_conclusion": "skipped"
+      }
+    },
+    {
+      "check": "resumed_snapshot_is_an_operational_resume",
+      "passed": true,
+      "detail": {
+        "resumed_run_head_sha": "e6bb27534f045fd148a5d89a8944776d7f0a0564",
+        "team_branch_equals_predecessor": true,
+        "evidence": "refs/heads/cycle/core/evaluation/48959602334/team and refs/heads/cycle/core/evaluation/48953045494/team both point at commit 4a84cef1fb0d2c98e47f19e8bf599f76431a27af (recorded in snapshot_pins below)",
+        "note": "checked in build_snapshot_pins, not from the API record itself"
+      }
+    }
+  ],
+  "zero_delta_failure_path": {
+    "inference": "run-ox-with-retry.sh exits 67 (LEX_ZERO_DELTA_REPAIR) when the agent exits 0 with HEAD unchanged and an empty git status while LEX_REQUIRE_DELTA=1; core-lane.yml sets LEX_REQUIRE_DELTA=1 for evaluation unconditionally, including repair_round=0",
+    "corroboration": [
+      "step 'Run lane cycle' is the failing step",
+      "state validation and write-scope steps are skipped",
+      "the persisted team branch carries no commit newer than the predecessor snapshot"
+    ],
+    "caveat": "unauthenticated job logs return HTTP 403, so rc=67 is the most consistent in-lane failure path, not a log-confirmed exit code; a non-transient agent rc!=0 would produce the same no-delta snapshot and the same step failure",
+    "not_a_missing_artifact": "all predecessor claim-bearing artifacts resolve"
+  },
+  "predecessor_run_id": 48953045494,
+  "predecessor_audit_failure_class": "AUDIT_WORK_QUANTUM_EXPIRED_NO_GATE",
+  "conclusion": "Run 48959602334 was an operational resume of 48953045494. Its producer made no durable commit, so the evaluation lane's mandatory delta guard failed the 'Run lane cycle' step before state validation, write-scope enforcement, audit and integrate. The predecessor's pending benchmark was therefore never adjudicated because its independent audit had already died at the 45-minute work quantum without writing a gate. Neither event is a verdict, a product defect, or a human-gate problem; the persisted work is intact and is verified by this resume.",
+  "no_network_calls_this_execution": true,
+  "claim_ceiling": "Operational-resume verification only: diagnosis of the failed orchestration and independent re-hash/replay of the ALREADY-FROZEN run-48953045494 v2 benchmark. No new measurement, no new threshold, no bar movement, no frozen edit, no serve verdict, no packet admission, no human-gate claim. The committed v1 and v2 result files are read, never written."
+}

@@ -389,11 +389,35 @@
     "evaluation/FAST_MVP_MAP_COUNTER_STABILITY_48953045494_TEST_CORRECTION_V1.json",
     "reports/evaluation/FAST_MVP_MAP_COUNTER_STABILITY_48953045494.md",
     "results/evaluation/orchestration/48953045494_fast_mvp_map_counter_stability_tests.json",
-    "results/evaluation/state_integrity_gate/48953045494.json"
+    "results/evaluation/state_integrity_gate/48953045494.json",
+    "evaluation/OPERATIONAL_RESUME_48959602334_HYPOTHESIS_V1.json",
+    "evaluation/OPERATIONAL_RESUME_48959602334_FREEZE_V1.json",
+    "evaluation/operational_resume_48959602334.py",
+    "evaluation/run_reused_tests_48960375336.py",
+    "results/evaluation/orchestration/48960375336_reused_tests.json",
+    "results/evaluation/orchestration/48960375336_multiling_prov_shim.json",
+    "results/evaluation/orchestration/48960375336_fast_mvp_shim.json",
+    "results/evaluation/operational_resume_48960375336/api/run_48959602334_api.json",
+    "results/evaluation/operational_resume_48960375336/api/jobs_48959602334_api.json",
+    "results/evaluation/operational_resume_48960375336/api/run_48953045494_api.json",
+    "results/evaluation/operational_resume_48960375336/api/jobs_48953045494_api.json",
+    "results/evaluation/operational_resume_48960375336/snapshot_pins.json",
+    "results/evaluation/operational_resume_48960375336/diagnosis_48959602334.json",
+    "results/evaluation/operational_resume_48960375336/deliverable_verification_48960375336.json",
+    "results/evaluation/operational_resume_48960375336/benchmark_replay_comparison_48960375336.json",
+    "results/evaluation/operational_resume_48960375336/replay/48960375336_v2_replay.json",
+    "results/evaluation/operational_resume_48960375336/summary_48960375336.json",
+    "reports/evaluation/OPERATIONAL_RESUME_48959602334_AUDIT_READY.md",
+    "results/evaluation/operational_resume_48960375336/state_integrity_gate_48960375336.json",
+    "results/evaluation/operational_resume_48960375336/nested_evidence_refs/48960375336_nested_evidence_refs.json",
+    "results/evaluation/operational_resume_48960375336/AUDIT_INDEX_48960375336.json",
+    "evaluation/build_audit_index_48960375336.py",
+    "results/evaluation/operational_resume_48960375336/state_integrity_gate_48960375336_final.json",
+    "results/evaluation/operational_resume_48960375336/nested_refs_final/48960375336_nested_evidence_refs.json"
   ],
-  "evidence_refs_n": 345,
+  "evidence_refs_n": 369,
   "evidence_tier": "EXPLORATORY",
-  "github_run": 48953045494,
+  "github_run": 48960375336,
   "human_gate_ready": false,
   "lane": "evaluation",
   "machine_gate_ready": false,
@@ -434,8 +458,8 @@
     "verdict": "PRODUCT_FALSIFIED",
     "wrapper_schema": "lex-evaluation-minimal-retrieval-ca-benchmark/1"
   },
-  "next_recommendation": "FAST-MVP evaluation cycle 48953045494 built and executed a new read-only counter-authority + map-stability benchmark on the 52 shipped v68 content_filter bundles at accepted mount head fe3e1030. V2 verdict MAP_PARTITION_NOT_REPRODUCIBLE_ON_IDENTICAL_INPUT (exit 1): R1 retention HOLDS (0 known-counter losses; every bundle retains the same-query accepted 40247189361 reference presence); S1 is FALSIFIED (31/242 same-decision-set pairs have a different cluster partition; all failures concentrate in the 2026-10-25T20:46-20:50 batch; concrete pair 20261024T185212 vs 20261025T204600 serves the identical 100 decisions yet 53 get a different cluster_id; cluster sizes [4,7,35,14,12,10,7,11] vs [4,12,27,8,10,17,15,7]). The cause is NOT attributable: 0/52 bundles carry a commit id and provenance does not record the clustering input set (pre-selection pool differs 165 vs 160), so code change, nondeterminism and pre-selection-pool dependence cannot be separated. V1 was preserved as NOT_MEASURED_VACUOUS (per-slug reference rule conflated two same-query rent-default references; frozen language clause over-applied as a map gate with 13/52 'und'-language bundles). Descriptive: server DE rent map surfaces 1/9 frozen counter authorities vs 7/9 offline FR; 13 bundles/195 decisions carry language='und'. Controls all hold; two in-process runs identical; 16/16 contract tests via the no-pytest shim (two test-only assertion bugs corrected, instrument/metric unchanged). RECOMMENDATION PIVOT_WITHIN_MISSION: Product must record commit_id + the clustering input set / n_first_map + any seed in bundle provenance and make the partition deterministic for a fixed served set; Evaluation re-runs S1 on the provenance-carrying regeneration. Until then a same-question evaluation re-run is zero-delta; continue_recommended=false. v68 item (2) remains NOT_YET_DISCRIMINATING (server/served 3<4; packet 39319405429 vacuous). accepted_run_id remains 40258497460; this run is PENDING_INDEPENDENT_AUDIT and accepted_as_evidence=false; no serve verdict, no packet admission, no human gate, no 174k, no network calls, no frozen edit.",
-  "proposed_run_id": 48953045494,
+  "next_recommendation": "Operational resume of 48959602334 -> 48953045494 verified intact and replayed (REPLAY_REPRODUCES); MAP_PARTITION_NOT_REPRODUCIBLE_ON_IDENTICAL_INPUT stands as pending evidence. PIVOT: Product records commit + clustering input/seed and makes the partition deterministic; Evaluation re-runs S1 only after that regeneration. No same-question evaluation cycle is discriminating before then.",
+  "proposed_run_id": 48960375336,
   "query_map_cached_bundle_benchmark": {
     "cache_envelopes": 24,
     "claim_ceiling": "This benchmark proves only that REAL cached OpenCaseLaw rows carry the fields the query_result_bundle contract needs (decision_id, canonical_url on mcp.opencaselaw.ch, language, citation strings, statutes, a frozen-marker-rule text surface) and that the ACCEPTED harness rejects a regressed bundle. It does NOT prove that Product builds such a bundle, that the map is useful to a jurist, that counter labels are calibrated, that the coordinates are a good layout, or anything about the absolute LABEL_SOUND / GEOMETRY_SOUND bars. Recall figures are measured, not thresholded.",
@@ -3940,5 +3964,146 @@
     "continue_recommended": false,
     "next_recommendation_summary": "MAP_PARTITION_NOT_REPRODUCIBLE_ON_IDENTICAL_INPUT (R1 holds; 31/242 same-set pairs differ). PIVOT: Product to record commit + clustering input/seed and make the partition deterministic; Evaluation re-runs S1 after regeneration."
   },
-  "prior_next_recommendation_before_48953045494": "Cycle 48875118218 executes the ONLY step v68 ordered item (2) permits while its precondition is unmet, on the CURRENT accepted mount head b8190ef9 (accepted pointer CYCLE_40284658455 / 7be4480e): the set-relation precondition gate. Verdict NOT_YET_DISCRIMINATING (exit 0; every control holds). P1 rejection/incumbent leg LANDED (marker file:line recorded, state v68_delivery.status=LANDED). P2 full-flagship-family regeneration NOT met: multiset superset per role fails with server/served 3 post-repair content-filter bundles vs 4 frozen members (deficit 1); offline/rent-default 20 vs 11. P3 packet-of-record 39319405429 VACUOUS: 0 scored counter candidates, 0 verified rows across de/fr/it. REPORTED-ONLY language ledger: the frozen family carries 2 distinct query strings, FR+DE only (no IT); the packet is the only 3-language population and carries no counter candidates. RECOMMENDATION PIVOT_WITHIN_MISSION: the director should now choose (a) explicitly accept Product's 4+1 family definition and drop the multilingual claim from the family, moving FR/DE/IT counter coverage to the frozen 24-cell retrieval cache (which does carry IT queries and frozen counter ids), or (b) commission one population that BOTH spans de/fr/it and carries scored counter-authority candidates. No further same-question evaluation cycle is discriminating until one of those decisions is made or Product regenerates the missing server-served bundle AND a 3-language counter population exists. STATE-HYGIENE DISCLOSURE: origin/lab/evaluation carries accept commit ea98384e ('accept evaluation cycle 40265377500') while state accepted_run_id is 40258497460; the pointer is NOT advanced here because that cycle's claim-bearing benchmark artifact does not resolve in the committed tree (requirement 38: a pointer may only advance to a run whose committed artifacts exist and resolve). accepted_run_id remains 40258497460; this run is PENDING_INDEPENDENT_AUDIT and accepted_as_evidence=false; continue_recommended=false; packet_admitted=false; human_gate_ready=false; machine_gate_ready=false; owner_decision_required=false. No universal-174k benchmark, no network calls, no frozen edit."
+  "prior_next_recommendation_before_48953045494": "Cycle 48875118218 executes the ONLY step v68 ordered item (2) permits while its precondition is unmet, on the CURRENT accepted mount head b8190ef9 (accepted pointer CYCLE_40284658455 / 7be4480e): the set-relation precondition gate. Verdict NOT_YET_DISCRIMINATING (exit 0; every control holds). P1 rejection/incumbent leg LANDED (marker file:line recorded, state v68_delivery.status=LANDED). P2 full-flagship-family regeneration NOT met: multiset superset per role fails with server/served 3 post-repair content-filter bundles vs 4 frozen members (deficit 1); offline/rent-default 20 vs 11. P3 packet-of-record 39319405429 VACUOUS: 0 scored counter candidates, 0 verified rows across de/fr/it. REPORTED-ONLY language ledger: the frozen family carries 2 distinct query strings, FR+DE only (no IT); the packet is the only 3-language population and carries no counter candidates. RECOMMENDATION PIVOT_WITHIN_MISSION: the director should now choose (a) explicitly accept Product's 4+1 family definition and drop the multilingual claim from the family, moving FR/DE/IT counter coverage to the frozen 24-cell retrieval cache (which does carry IT queries and frozen counter ids), or (b) commission one population that BOTH spans de/fr/it and carries scored counter-authority candidates. No further same-question evaluation cycle is discriminating until one of those decisions is made or Product regenerates the missing server-served bundle AND a 3-language counter population exists. STATE-HYGIENE DISCLOSURE: origin/lab/evaluation carries accept commit ea98384e ('accept evaluation cycle 40265377500') while state accepted_run_id is 40258497460; the pointer is NOT advanced here because that cycle's claim-bearing benchmark artifact does not resolve in the committed tree (requirement 38: a pointer may only advance to a run whose committed artifacts exist and resolve). accepted_run_id remains 40258497460; this run is PENDING_INDEPENDENT_AUDIT and accepted_as_evidence=false; continue_recommended=false; packet_admitted=false; human_gate_ready=false; machine_gate_ready=false; owner_decision_required=false. No universal-174k benchmark, no network calls, no frozen edit.",
+  "prior_next_recommendation_before_48960375336": "FAST-MVP evaluation cycle 48953045494 built and executed a new read-only counter-authority + map-stability benchmark on the 52 shipped v68 content_filter bundles at accepted mount head fe3e1030. V2 verdict MAP_PARTITION_NOT_REPRODUCIBLE_ON_IDENTICAL_INPUT (exit 1): R1 retention HOLDS (0 known-counter losses; every bundle retains the same-query accepted 40247189361 reference presence); S1 is FALSIFIED (31/242 same-decision-set pairs have a different cluster partition; all failures concentrate in the 2026-10-25T20:46-20:50 batch; concrete pair 20261024T185212 vs 20261025T204600 serves the identical 100 decisions yet 53 get a different cluster_id; cluster sizes [4,7,35,14,12,10,7,11] vs [4,12,27,8,10,17,15,7]). The cause is NOT attributable: 0/52 bundles carry a commit id and provenance does not record the clustering input set (pre-selection pool differs 165 vs 160), so code change, nondeterminism and pre-selection-pool dependence cannot be separated. V1 was preserved as NOT_MEASURED_VACUOUS (per-slug reference rule conflated two same-query rent-default references; frozen language clause over-applied as a map gate with 13/52 'und'-language bundles). Descriptive: server DE rent map surfaces 1/9 frozen counter authorities vs 7/9 offline FR; 13 bundles/195 decisions carry language='und'. Controls all hold; two in-process runs identical; 16/16 contract tests via the no-pytest shim (two test-only assertion bugs corrected, instrument/metric unchanged). RECOMMENDATION PIVOT_WITHIN_MISSION: Product must record commit_id + the clustering input set / n_first_map + any seed in bundle provenance and make the partition deterministic for a fixed served set; Evaluation re-runs S1 on the provenance-carrying regeneration. Until then a same-question evaluation re-run is zero-delta; continue_recommended=false. v68 item (2) remains NOT_YET_DISCRIMINATING (server/served 3<4; packet 39319405429 vacuous). accepted_run_id remains 40258497460; this run is PENDING_INDEPENDENT_AUDIT and accepted_as_evidence=false; no serve verdict, no packet admission, no human gate, no 174k, no network calls, no frozen edit.",
+  "operational_resume_48959602334": {
+    "schema": "lex-evaluation-operational-resume-block/1",
+    "lane": "evaluation",
+    "run_id": 48960375336,
+    "resumed_run_id": 48959602334,
+    "verified_claim_bearing_run": 48953045494,
+    "direction_version": 68,
+    "audit_status": "PENDING_INDEPENDENT_AUDIT",
+    "pending_independent_audit": true,
+    "accepted_as_evidence": false,
+    "accepted_run_id_unchanged": 40258497460,
+    "cycle_status": "COMPLETE",
+    "continue_recommended": false,
+    "resume_chain": [
+      48953045494,
+      48959602334,
+      48960375336
+    ],
+    "resume_chain_meaning": "48953045494 produced the pending benchmark and its audit died at the 45-minute work quantum without a gate; 48959602334 was an operational resume that produced zero durable delta and failed the producer step; 48960375336 (this run) is the operational resume of that snapshot, preserves all valid work, verifies it, and makes it audit-ready.",
+    "orchestration_failure_class": "PRODUCER_NO_DURABLE_DELTA_ON_OPERATIONAL_RESUME",
+    "orchestration_diagnosis": "results/evaluation/operational_resume_48960375336/diagnosis_48959602334.json",
+    "predecessor_audit_failure_class": "AUDIT_WORK_QUANTUM_EXPIRED_NO_GATE",
+    "deliverable": {
+      "verdict": "DELIVERABLE_VERIFIED",
+      "record": "results/evaluation/operational_resume_48960375336/deliverable_verification_48960375336.json",
+      "preserved": {
+        "v1_result_sha256": "dfc1e7bc7171d65c92c44e445d808118a20c2e618dc1195289ff9109fc212f9c",
+        "v2_result_sha256": "1d279f9b449d96546393fc06961870ff80e588ac2fd71851c5638020c1fb340f",
+        "v1_verdict": "NOT_MEASURED_VACUOUS",
+        "v2_verdict": "MAP_PARTITION_NOT_REPRODUCIBLE_ON_IDENTICAL_INPUT",
+        "retention_R1_holds": true,
+        "n_failing_same_set_pairs": 31,
+        "n_eligible_same_set_pairs": 242
+      },
+      "item_1_correction_of_record": {
+        "status": "PRESENT_AND_UNCHANGED_NOT_RERUN",
+        "artifacts": [
+          {
+            "path": "reports/evaluation/BYPASS_CLAUSE_CORRECTION_OF_RECORD_40105794124_v68.md",
+            "sha256": "b10eeb3a720cd6352fbc7eabbf8d3430989b52d90193d0f948e69908ef5dc48d",
+            "exists": true
+          },
+          {
+            "path": "results/evaluation/bypass_clause_correction/40144816305.json",
+            "sha256": "2e691dd02c7b53bac7b1bf048363e56006a1596dd3cade1fd4fb44514330228d",
+            "exists": true
+          }
+        ]
+      },
+      "item_2_status": {
+        "status": "NOT_YET_DISCRIMINATING_CITED_NOT_REDERIVED",
+        "cited_from": "results/evaluation/v68_item2_precondition_gate/48875118218.json",
+        "why": "P1 rejection/incumbent leg landed but the full flagship family regeneration precondition remained unmet on that cycle; this resume does not re-derive it."
+      }
+    },
+    "replay": {
+      "verdict": "REPLAY_REPRODUCES",
+      "record": "results/evaluation/operational_resume_48960375336/benchmark_replay_comparison_48960375336.json",
+      "replay_record": "results/evaluation/operational_resume_48960375336/replay/48960375336_v2_replay.json",
+      "body_sha256_matches": true,
+      "two_runs_structural_identical": true,
+      "committed_file_written_by_this_run": false
+    },
+    "tests": {
+      "record": "results/evaluation/orchestration/48960375336_reused_tests.json",
+      "shim_verdict": null,
+      "totals": {
+        "n_failed": 0,
+        "n_passed": 55,
+        "n_skipped": 0,
+        "n_unsupported": 12
+      },
+      "multilingual_provenance_totals": {
+        "n_failed": 0,
+        "n_passed": 35,
+        "n_skipped": 0,
+        "n_unsupported": 0
+      },
+      "fast_mvp_contract_totals": {
+        "n_failed": 0,
+        "n_passed": 20,
+        "n_skipped": 0,
+        "n_unsupported": 12
+      },
+      "runner": "evaluation.no_pytest_runner (pytest ABSENT in this image; shim counts are an UPPER BOUND and unsupported constructs are NOT-RUN, never passed)",
+      "known_red_not_rerun": {
+        "run_id": 48875118218,
+        "source": "results/evaluation/orchestration/48875118218_reused_tests_multiling_prov.json",
+        "suites": {
+          "tests/evaluation/test_minimal_retrieval_ca_benchmark.py": "2 failed (pre-existing)",
+          "tests/evaluation/test_mount_provenance_gate.py": "1 failed / 4 unsupported (pre-existing)",
+          "tests/evaluation/test_multilingual_counter_probe_validity.py": "1 failed / 1 unsupported (pre-existing)"
+        },
+        "why_not_rerun": "The resume verifies the pending map-partition benchmark and the state edits. Re-running known-red mount-pin suites cannot become green inside this scope and would confound the resume signal; the pre-existing failures are cited unchanged rather than hidden."
+      }
+    },
+    "network_calls_this_resume": 0,
+    "network_calls_note": "No network at execution: the two GitHub API records were captured before the verifier ran and are committed as provenance files.",
+    "artifacts": {
+      "hypothesis": "evaluation/OPERATIONAL_RESUME_48959602334_HYPOTHESIS_V1.json",
+      "freeze": "evaluation/OPERATIONAL_RESUME_48959602334_FREEZE_V1.json",
+      "instrument": "evaluation/operational_resume_48959602334.py",
+      "test_runner": "evaluation/run_reused_tests_48960375336.py",
+      "summary": "results/evaluation/operational_resume_48960375336/summary_48960375336.json",
+      "report": "reports/evaluation/OPERATIONAL_RESUME_48959602334_AUDIT_READY.md"
+    },
+    "extra_refs": [
+      "reports/evaluation/OPERATIONAL_RESUME_48959602334_AUDIT_READY.md",
+      "results/evaluation/operational_resume_48960375336/AUDIT_INDEX_48960375336.json",
+      "evaluation/build_audit_index_48960375336.py",
+      "results/evaluation/operational_resume_48960375336/state_integrity_gate_48960375336.json",
+      "results/evaluation/operational_resume_48960375336/state_integrity_gate_48960375336_final.json",
+      "results/evaluation/operational_resume_48960375336/nested_evidence_refs/48960375336_nested_evidence_refs.json",
+      "results/evaluation/operational_resume_48960375336/nested_refs_final/48960375336_nested_evidence_refs.json"
+    ],
+    "claim_ceiling": "Operational-resume verification and orchestration diagnosis only. The run-48953045494 v2 claim is preserved unchanged; no new measurement, no bar movement, no serve/admission/human-gate claim."
+  },
+  "state_update_48960375336": {
+    "schema": "lex-evaluation-state-update/1",
+    "lane": "evaluation",
+    "run_id": 48960375336,
+    "resumed_run_id": 48959602334,
+    "verified_claim_bearing_run": 48953045494,
+    "direction_version": 68,
+    "audit_status": "PENDING_INDEPENDENT_AUDIT",
+    "pending_independent_audit": true,
+    "accepted_as_evidence": false,
+    "accepted_run_id_unchanged": 40258497460,
+    "github_run": 48960375336,
+    "proposed_run_id": 48960375336,
+    "cycle_status": "COMPLETE",
+    "continue_recommended": false,
+    "next_recommendation_summary": "Operational resume of 48959602334 -> 48953045494 verified intact and replayed (REPLAY_REPRODUCES); MAP_PARTITION_NOT_REPRODUCIBLE_ON_IDENTICAL_INPUT stands as pending evidence. PIVOT: Product records commit + clustering input/seed and makes the partition deterministic; Evaluation re-runs S1 only after that regeneration. No same-question evaluation cycle is discriminating before then.",
+    "refs_added": [
+      "results/evaluation/operational_resume_48960375336/AUDIT_INDEX_48960375336.json",
+      "evaluation/build_audit_index_48960375336.py",
+      "results/evaluation/operational_resume_48960375336/state_integrity_gate_48960375336_final.json",
+      "results/evaluation/operational_resume_48960375336/nested_refs_final/48960375336_nested_evidence_refs.json"
+    ]
+  }
 }
