@@ -146,6 +146,34 @@ def test_canonical_state_in_this_worktree_is_current() -> None:
     assert ok, message
 
 
+def test_current_cycle_run_id_is_an_integer_executing_run() -> None:
+    """``current_cycle_run_id`` is an int by contract, not a JSON string.
+
+    Cycle 48906470695 wrote ``"48906470695"`` (string) where every earlier
+    cycle wrote an integer.  Four state-contract tests compare the pointer with
+    ``int(...)`` / ``>=``, so they raised ``TypeError`` instead of asserting -
+    the failure mode was a crash, not a message.  This is the central guard so
+    the defect cannot return behind a cycle-specific pin, and it also pins the
+    two properties those cycle tests actually needed: the pointer names the
+    EXECUTING run and it never regresses below the accepted chain.
+    """
+    state = json.loads(CANONICAL_STATE.read_text(encoding="utf-8"))
+    run = state["current_cycle_run_id"]
+    assert isinstance(run, int) and not isinstance(run, bool), (
+        "current_cycle_run_id must be a JSON integer naming the executing run; "
+        f"got {type(run).__name__} {run!r} - a string pointer makes every "
+        "int()/comparison state test raise TypeError instead of failing"
+    )
+    assert run > 0
+    accepted = str(state.get("accepted_run_id") or "")
+    digits = "".join(ch for ch in accepted if ch.isdigit())
+    if digits:
+        assert run >= int(digits), (
+            "current_cycle_run_id regressed below the accepted chain's run id",
+            run, accepted,
+        )
+
+
 def test_direction_version_default_prefers_the_mounted_control_plane() -> None:
     """The mounted control plane must win over the in-repo copy.
 

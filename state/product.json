@@ -443,7 +443,30 @@
         "measured": 15
       }
     ],
-    "caveat": "collection counts are environment-scoped, never a frozen benchmark and never a test-quality claim"
+    "caveat": "collection counts are environment-scoped, never a frozen benchmark and never a test-quality claim",
+    "population_files": [
+      "product/tests/test_query_map_mvp.py",
+      "product/tests/test_progressive_query.py",
+      "product/tests/test_adversarial_retrieval.py",
+      "product/tests/test_counter_surface.py",
+      "product/tests/test_counter_surface_known.py",
+      "product/tests/test_cached_detail_warm.py",
+      "product/tests/test_answer_reliability.py",
+      "product/tests/test_offline_slice.py",
+      "product/tests/test_live_slice_and_query_env.py",
+      "product/tests/test_canvas_ring_strokes.py",
+      "product/tests/test_language_normalization.py",
+      "product/tests/test_counter_evidence_span.py",
+      "product/tests/test_counter_emission_repair.py",
+      "product/tests/test_counter_precision.py",
+      "product/tests/test_probe_absent_id_spans.py",
+      "product/tests/test_v52_endgame_delivery.py",
+      "product/tests/test_counter_content_rejection_v68.py",
+      "product/tests/test_server_slice.py",
+      "product/tests/test_reality_check.py",
+      "product/tests/test_progressive_smoke.py"
+    ],
+    "population_note": "The 20 counted evidence_refs at RF2 (cycle 40143042888). Later cycles may append further counted refs - cycle 47963798138 added test_relation_selection_47963798138.py (9 tests) - and every counted ref, old or new, must re-measure to its published count. The 20 RF2 files must never be dropped."
   },
   "capabilities": {
     "offline_slice": true,
@@ -1081,9 +1104,46 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": "48906470695",
+  "current_cycle_run_id": 48969966019,
   "last_repair_round": 0,
-  "last_updated": "2026-12-12T00:00:00Z",
+  "last_updated": "2026-12-12T12:00:00Z",
+  "state_contract_repair_48969966019": {
+    "run_id": 48969966019,
+    "direction_version": 68,
+    "mode": "FAST-MVP producer cycle; reproduction/state-contract repair, no bundle byte, no frozen bar, no posture change",
+    "defect_class": "requirement-33 class (a committed claim or state contract that does not reproduce from the committed tree) plus a state type regression",
+    "root_causes": [
+      "cycle 48906470695 wrote state/product.json current_cycle_run_id as the STRING \"48906470695\"; every earlier cycle wrote an int, and four state-contract tests compare it with int()/>= and therefore raised TypeError or failed isinstance. Restored to the integer convention and advanced to this executing run.",
+      "cycle 47963798138 appended the evidence_ref 'product/tests/test_relation_selection_47963798138.py (9 tests)' without extending the RF2 population pin in test_cycle_40143042888.py, so the counted population became 21 against a pinned 20. All 21 published counts re-measure exactly (verified this cycle), so the pin was stale, not the numbers.",
+      "the flagship fixture family grew from 49 to 52 fixed-path bundles (147 -> 150 fixture bundles) across the five unadjudicated UI cycles, so results/product/fixture_anchor_exposure/CYCLE_40272586794.json no longer reproduces against a fresh run: committed 40 exposure rows / 40 bundles vs fresh 43 / 43. Verdict, verified-flag flips (9/84/5) and the DO_NOT_CLOSE decision are unchanged; the drift is population growth only."
+    ],
+    "repairs": [
+      "current_cycle_run_id restored to the integer convention and set to this executing run (48969966019)",
+      "evidence_ref_counts_40143042888.population_files pins the RF2-recorded 20-file population; the test now requires all 20 to remain present AND re-measures EVERY counted ref (21) instead of only the 8 supersession rows - strictly stronger than the original",
+      "a NEW artifact results/product/fixture_anchor_exposure/CYCLE_48969966019.json carries this run's re-measurement; the historical CYCLE_40272586794.json is preserved byte-exact (append-only, F-3B) and pinned by sha256 in the test"
+    ],
+    "a_b_measurement": {
+      "method": "full product/tests suite, -p no:randomly, same environment, at accepted head 7be4480e (worktree) vs this HEAD",
+      "accepted_head_failures": 213,
+      "head_failures_before_repair": 217,
+      "new_failures_introduced_by_the_five_unadjudicated_cycles": [
+        "test_cycle_40143042888.py::test_evidence_ref_test_counts_reproduce_for_the_corrected_refs",
+        "test_cycle_40263666190_resume.py::test_current_report_and_state_are_honest",
+        "test_cycle_40269774540_repair.py::test_state_current_pointer_is_the_executing_repair_run",
+        "test_cycle_40284658455.py::test_state_attributes_the_executing_run_not_the_resumed_snapshot",
+        "test_cycle_47617844948.py::test_posture_flags_are_fail_closed",
+        "test_fixture_anchor_exposure_v68.py::test_committed_artifact_matches_a_fresh_measurement"
+      ],
+      "accepted_only_failures_fixed_at_head": [
+        "test_cycle_40284658455.py::test_accepted_pointer_satisfies_both_halves_and_posture_stays_fail_closed",
+        "test_cycle_40284658455.py::test_no_gate_exists_for_the_executing_or_resumed_run"
+      ],
+      "claim_ceiling": "test-reproduction and state-contract evidence only. No frozen bar scored, no bundle byte changed, no serve verdict re-run, no posture flag moved."
+    },
+    "frozen_bar_scored": false,
+    "bundle_bytes_written": false,
+    "posture_unchanged": true
+  },
   "cycle_47617844948_cluster_label_legibility": {
     "run_id": 47617844948,
     "direction_version": 68,

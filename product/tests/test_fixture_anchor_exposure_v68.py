@@ -41,10 +41,35 @@ for _p in (str(ROOT), str(PRODUCT)):
 import product.fixture_anchor_exposure as fae  # noqa: E402
 from product.query.counter_anchor import FROZEN_LABEL_RULES_SHA256  # noqa: E402
 
-#: The committed artifact of this cycle (also readable from any later checkout).
-ARTIFACT = ROOT / "results" / "product" / "fixture_anchor_exposure" / (
+#: The artifact of the cycle that first published this measurement (append-only
+#: evidence: F-3B — a file named for run X holds run X's measurement, so a later
+#: re-measurement is a NEW artifact under a NEW run id, never an in-place edit).
+ARTIFACT_HISTORICAL = ROOT / "results" / "product" / "fixture_anchor_exposure" / (
     "CYCLE_40272586794.json"
 )
+#: sha256 of those bytes when they were published. Any in-place rewrite of the
+#: historical artifact is caught here rather than silently absorbed.
+ARTIFACT_HISTORICAL_SHA256 = (
+    "d91a60b6b73e40a34bc8f9d13f18eb6e08c2a1682b6deef2e74287f259fd2a26"
+)
+
+#: The LATEST committed re-measurement. The instrument sweeps the committed
+#: flagship fixture family, so its population grows whenever a later cycle
+#: commits a new flagship bundle; the reproduction contract therefore pins the
+#: newest artifact and forces the next bundle-committing cycle to re-publish.
+ARTIFACT_LATEST = ROOT / "results" / "product" / "fixture_anchor_exposure" / (
+    "CYCLE_48969966019.json"
+)
+
+#: The historical population numbers, published so growth is disclosed beside
+#: the record instead of overwriting it.
+HISTORICAL_FIXED_PATH = {
+    "n_bundles": 49,
+    "n_changed_rows": 40,
+    "n_counter_evidence_verified_flips": 9,
+    "n_scored_rows": 95,
+    "n_span_selected_rows": 46,
+}
 
 #: The five decisions whose counter claims change on the fixture fixed-path
 #: family: the four rows the accepted FAST-MVP falsifier (40105794124) measured
@@ -227,27 +252,75 @@ def test_committed_fixture_bundles_carry_no_anchor_provenance():
 
 
 # --------------------------------------------------------------------------- #
-# 6. the committed artifact of this cycle matches a fresh measurement
+# 6. the committed artifacts reproduce: history is pinned, the newest re-measures
 # --------------------------------------------------------------------------- #
 
-def test_committed_artifact_matches_a_fresh_measurement():
-    if not ARTIFACT.is_file():
-        pytest.skip("artifact of this cycle not present in this checkout")
-    committed = json.loads(ARTIFACT.read_text(encoding="utf-8"))
-    fresh = fae.run(run_id="RECHECK", direction_version=68)
-    for key in ("decision", "populations"):
-        if key == "populations":
-            for pop in ("fixture_fixed_path", "fixture_all", "already_anchored"):
-                c = committed["populations"][pop]
-                f = fresh["populations"][pop]
-                for field in ("n_bundles", "n_changed_rows",
-                              "n_counter_evidence_verified_flips",
-                              "n_scored_rows", "n_span_selected_rows"):
-                    assert c[field] == f[field], (
-                        f"{pop}.{field} drifted: committed {c[field]} vs fresh "
-                        f"{f[field]}")
-        else:
-            assert committed[key] == fresh[key]
+def _assert_reproduces(committed: dict, fresh: dict, label: str) -> None:
+    for pop in ("fixture_fixed_path", "fixture_all", "already_anchored"):
+        c = committed["populations"][pop]
+        f = fresh["populations"][pop]
+        for field in ("n_bundles", "n_changed_rows",
+                      "n_counter_evidence_verified_flips",
+                      "n_scored_rows", "n_span_selected_rows"):
+            assert c[field] == f[field], (
+                f"{label}: {pop}.{field} drifted: committed {c[field]} vs fresh "
+                f"{f[field]}")
+    assert committed["decision"] == fresh["decision"], label
+
+
+def test_historical_artifact_is_preserved_byte_exact():
+    """F-3B: run 40272586794's measurement is append-only evidence.
+
+    The fixture family has since grown (49 -> 52 fixed-path bundles), so this
+    artifact no longer re-derives from the CURRENT tree. That is population
+    growth, not a reason to rewrite it: the bytes, their population numbers and
+    their DO_NOT_CLOSE verdict stay exactly as published.
+    """
+    assert ARTIFACT_HISTORICAL.is_file()
+    assert _sha(ARTIFACT_HISTORICAL) == ARTIFACT_HISTORICAL_SHA256, (
+        "the historical exposure artifact was modified in place; a later "
+        "re-measurement belongs under its own run id, never here")
+    rec = json.loads(ARTIFACT_HISTORICAL.read_text(encoding="utf-8"))
+    assert rec["run_id"] == "40272586794"
+    assert rec["decision"]["verdict"] == "DO_NOT_CLOSE"
+    fixed = rec["populations"]["fixture_fixed_path"]
+    for field, value in HISTORICAL_FIXED_PATH.items():
+        assert fixed[field] == value, (field, fixed[field], value)
+
+
+def test_latest_committed_artifact_matches_a_fresh_measurement(exposure):
+    """The reproduction contract: the newest published numbers re-derive.
+
+    The instrument sweeps the committed flagship fixture family, so its
+    population grows whenever a later cycle commits a flagship bundle. Pinning
+    the NEWEST artifact is what forces the next bundle-committing cycle to
+    re-publish instead of letting a claim silently stop reproducing
+    (requirement-33 class, observed on CYCLE_40272586794 vs 43/43 fresh).
+    """
+    if not ARTIFACT_LATEST.is_file():
+        pytest.skip("latest artifact of this cycle not present in this checkout")
+    committed = json.loads(ARTIFACT_LATEST.read_text(encoding="utf-8"))
+    assert committed["run_id"] == "48969966019"
+    _assert_reproduces(committed, exposure, ARTIFACT_LATEST.name)
+
+
+def test_population_growth_is_disclosed_and_the_verdict_is_stable(exposure):
+    """Growth is published beside the record; the decision never silently moves."""
+    hist = json.loads(ARTIFACT_HISTORICAL.read_text(encoding="utf-8"))
+    fresh_fixed = exposure["populations"]["fixture_fixed_path"]
+    hist_fixed = hist["populations"]["fixture_fixed_path"]
+    # the family grew — this is the disclosure, not a hidden drift
+    assert fresh_fixed["n_bundles"] > hist_fixed["n_bundles"]
+    assert exposure["populations"]["fixture_all"]["n_bundles"] > \
+        hist["populations"]["fixture_all"]["n_bundles"]
+    # ... while every claim-bearing decision field is stable
+    assert exposure["decision"]["verdict"] == hist["decision"]["verdict"]
+    assert exposure["decision"]["close_allowed"] == hist["decision"]["close_allowed"]
+    assert exposure["decision"]["pipeline_gate_changed"] is False
+    for pop in ("fixture_fixed_path", "fixture_all", "already_anchored"):
+        assert (exposure["populations"][pop]["n_counter_evidence_verified_flips"]
+                == hist["populations"][pop]["n_counter_evidence_verified_flips"]), pop
+    assert set(fresh_fixed["changed_decision_ids"]) == EXPECTED_EXPOSED_IDS
 
 
 def test_cli_writes_the_record(tmp_path):

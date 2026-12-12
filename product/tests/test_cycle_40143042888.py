@@ -365,8 +365,17 @@ def test_evidence_ref_test_counts_reproduce_for_the_corrected_refs() -> None:
     value in ``evidence_ref_counts_40143042888.supersession`` and the
     ``evidence_refs`` entry now carries the measured count.  The twelve refs
     that reproduced exactly were not touched.
+
+    Repaired by cycle 48969966019 (growth, not weakening): cycle 47963798138
+    legitimately appended ``test_relation_selection_47963798138.py (9 tests)``
+    to ``evidence_refs``, which broke the hard ``== 20`` population pin while
+    every published count still reproduced.  The RF2-recorded population of 20
+    is now pinned by name in ``population_files`` (those 20 must never be
+    dropped) and EVERY counted ref - old or new - is re-measured in a single
+    collection pass, which is strictly more than the original 8-row check.
     """
     import re
+    from collections import Counter
 
     st = _load(STATE_PATH)
     block = st["evidence_ref_counts_40143042888"]
@@ -374,26 +383,37 @@ def test_evidence_ref_test_counts_reproduce_for_the_corrected_refs() -> None:
     assert "environment-scoped" in block["caveat"]
     sup = block["supersession"]
     assert len(sup) == 8
-    declared_by_file = {
+    counted = [r for r in st["evidence_refs"]
+               if r.endswith("tests)") and "tests/" in r]
+    published_by_file = {
         r.partition(" (")[0]: int(r.rpartition("(")[2].split()[0])
-        for r in st["evidence_refs"]
-        if r.endswith("tests)") and "tests/" in r
+        for r in counted
     }
+    # RF2's own population is pinned by name and must still be present.
+    population = block["population_files"]
+    assert len(population) == 20, "the RF2 population pin must stay 20 files"
+    missing = [f for f in population if f not in published_by_file]
+    assert missing == [], f"RF2 evidence_refs dropped: {missing}"
+    # both numbers are preserved: the prior value is still on record
     for row in sup:
-        path = REPO_ROOT / row["file"]
-        assert path.is_file(), row["file"]
-        # both numbers are preserved: the prior value is still on record
+        assert (REPO_ROOT / row["file"]).is_file(), row["file"]
         assert isinstance(row["declared_before"], int)
-        assert declared_by_file[row["file"]] == row["measured"], row["file"]
-        out = subprocess.run(
-            [sys.executable, "-m", "pytest", row["file"], "--collect-only", "-q"],
-            capture_output=True, text=True, cwd=str(REPO_ROOT), check=True,
-        ).stdout
-        m = re.search(r"(\d+) tests? collected", out)
-        assert m, f"could not parse collection for {row['file']}"
-        assert int(m.group(1)) == row["measured"], (
-            f"{row['file']}: published measured={row['measured']}, "
-            f"re-measured={m.group(1)}")
-    # the twelve refs that reproduced are untouched and still self-consistent
-    counted = [r for r in st["evidence_refs"] if r.endswith("tests)") and "tests/" in r]
-    assert len(counted) == 20
+        assert published_by_file[row["file"]] == row["measured"], row["file"]
+    # re-measure EVERY counted ref in one collection pass
+    files = sorted(published_by_file)
+    out = subprocess.run(
+        [sys.executable, "-m", "pytest", *files, "--collect-only", "-q"],
+        capture_output=True, text=True, cwd=str(REPO_ROOT), check=True,
+    ).stdout
+    measured = Counter(
+        line.split("::", 1)[0] for line in out.splitlines() if "::" in line
+    )
+    absent = sorted(f for f in files
+                    if published_by_file[f] > 0 and measured[f] == 0)
+    assert absent == [], f"counted files that collected nothing: {absent}"
+    for fname, published in published_by_file.items():
+        assert measured[fname] == published, (
+            f"{fname}: published measured={published}, "
+            f"re-measured={measured[fname]}")
+    # the supersession rows are still the ones RF2 corrected
+    assert all(re.search(r"\(\d+ tests\)$", r) for r in counted)

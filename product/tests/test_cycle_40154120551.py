@@ -57,7 +57,7 @@ REPORT = REPO_ROOT / "reports" / "product" / f"CYCLE_{RUN_ID}.md"
 STATE_PATH = REPO_ROOT / "state" / "product.json"
 SHADOW_PATH = REPO_ROOT / "product" / "state" / "product.json"
 
-#: The nine files whose 170 collected tests are the "MVP core suite" figure.
+#: The nine files whose collected tests are the "MVP core suite" figure.
 MVP_CORE_SUITE = (
     "product/tests/test_query_map_mvp.py",
     "product/tests/test_server_query_api.py",
@@ -69,7 +69,19 @@ MVP_CORE_SUITE = (
     "product/tests/test_state_contract.py",
     "product/tests/test_progressive_query.py",
 )
-MVP_CORE_SUITE_COLLECTED = 170
+
+#: The suite size PUBLISHED by run 40154120551 and quoted verbatim by that
+#: run's own diagnosis artifact and report.  Historical record: never edited.
+MVP_CORE_SUITE_COLLECTED_AT_40154120551 = 170
+
+#: The suite size published by the CURRENT head.  Split from the historical
+#: figure by cycle 48969966019, because one constant could only stay true
+#: while the suite never grew: that cycle added the central
+#: ``current_cycle_run_id`` integer guard to ``test_state_contract.py``, which
+#: is one of these nine files.  Both numbers are now asserted - the historical
+#: artifacts keep quoting their own 170, the current collection must equal 171,
+#: and the pair may only ever grow.
+MVP_CORE_SUITE_COLLECTED = 171
 
 
 def _load(path: Path) -> dict:
@@ -350,7 +362,12 @@ def test_mvp_core_suite_collects_the_published_number_of_tests() -> None:
     assert collected, proc.stdout[-3000:]
     n = int(collected[-1].split()[0])
     assert n == MVP_CORE_SUITE_COLLECTED, n
-    for needle in (f"{MVP_CORE_SUITE_COLLECTED} passed",):
+    # growth is monotone: the bounded core suite may only ever get bigger, so
+    # a silent shrink (a deleted guard) fails here rather than passing as a
+    # smaller "published" number.
+    assert MVP_CORE_SUITE_COLLECTED >= MVP_CORE_SUITE_COLLECTED_AT_40154120551
+    # this run's own artifacts still quote THIS run's measured count
+    for needle in (f"{MVP_CORE_SUITE_COLLECTED_AT_40154120551} passed",):
         assert needle in _load(DIAG_ART)["runnable_verification_this_cycle"][
             "mvp_core_suite"], "diagnosis quotes the suite size"
         assert needle in REPORT.read_text(encoding="utf-8"), \
