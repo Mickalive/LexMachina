@@ -1,0 +1,80 @@
+{
+  "schema": "lex-evaluation-v68-pivot-crosslingual-counter-freeze/1",
+  "lane": "evaluation",
+  "run_id": "48966506651",
+  "direction_version": 68,
+  "frozen_at_utc": "2026-12-12T11:15:51Z",
+  "frozen_before_execution": true,
+  "purpose": "Pin the hypothesis, instrument, frozen population, metric, controls and success/falsification rule of the v68 PIVOT cross-lingual counter-authority benchmark before any claim-bearing execution over the 24 cached cells.",
+  "hypothesis": {
+    "path": "evaluation/V68_PIVOT_CROSSLINGUAL_COUNTER_48966506651_HYPOTHESIS_V1.json",
+    "sha256": "375b93c09416e2dbafa03346dffe6676c27df7e77dae409ab0297e017138c70f"
+  },
+  "instrument": {
+    "path": "evaluation/v68_pivot_crosslingual_counter_benchmark.py",
+    "sha256": "0057b8ace16ef0b0dd4a93e8f676d7c61f041763a616e4ee3686be60c85615de",
+    "entry_point": "python3 -m evaluation.v68_pivot_crosslingual_counter_benchmark --run-id 48966506651 --out results/evaluation/v68_pivot_crosslingual_counter/48966506651.json --product-root /tmp/lex_accepted/product"
+  },
+  "frozen_spec": {
+    "path": "evaluation/retrieval_gate/frozen_retrieval_benchmark.json",
+    "sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72"
+  },
+  "cache": {
+    "path": "results/evaluation/retrieval_benchmark/cache",
+    "n_files": 24,
+    "manifest_sha256": "8e17b95234c86f25420a473740c8242ff712415aa14908164d2d25a9709f0047",
+    "manifest_rule": "sha256 over sorted(relative_path + 0x00 + file_bytes + 0x00) for each of the 24 cache files"
+  },
+  "accepted_test_file": {
+    "path": "tests/evaluation/test_retrieval_benchmark.py",
+    "file_sha256": "558e1f1b7143e09e704891d5e0d7401a9b688e8d9c3d4b389dc4229972dc47be",
+    "protocol_digest_published_by_the_suite": "e1a0b18d23d18bd1aafe54a66329fd0b04cd6f95f794d3d0336e0d867af41b7e",
+    "rule": "re-executed in full under the lane shim, never edited"
+  },
+  "product_mount": {
+    "path": "/tmp/lex_accepted/product",
+    "head_at_freeze": "fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3",
+    "shipped_product_arm": "product.query.relevance.rerank_product_bundle",
+    "shipped_arm_import": "from product.query.relevance import rerank_product_bundle",
+    "fail_closed": "exit 2 ENVIRONMENT_ERROR if no mount or the function cannot be imported"
+  },
+  "frozen_primitives": {
+    "population": "4 questions x 2 channels (baseline, counter) x 3 languages (fr, de, it) = 24 offline-replayed cached cells; the claim channel is baseline; the counter channel is reported descriptively only",
+    "own_arm": "the frozen (Q, baseline, L) cell in OpenCaseLaw return order, reranked by the shipped reranker with L's baseline user query",
+    "multi_arm": "the union of the three frozen (Q, baseline, fr|de|it) cells in FR-then-DE-then-IT order, deduped by decision_id alnum core (first kept), reranked once with L's own baseline user query",
+    "ground_truth": "the question's frozen known_counter_ids (28 total), applied identically to every arm; label soundness is not re-verified",
+    "id_matching": "evaluation.retrieval_gate.gates.row_cores(row, min_len=6) vs evaluation.retrieval_gate.frozen.alnum_core(gid)",
+    "primary_k": 20,
+    "secondary_k_reported_only": 10,
+    "reach_metric": "a frozen known-counter id is reached when present and its row rank under the arm order is < 20",
+    "H1": "for at least one question, multi_union contains an id absent from own_union (cross-lingual added reach)",
+    "H2": "for every question and language, multi_reach keeps every id own_reach kept (no cross-lingual burial)",
+    "success_rule": "exit 0 iff H2 holds everywhere AND H1 is false everywhere -> NO_CROSSLINGUAL_DELTA",
+    "falsification_rule": "exit 1 if non-vacuous AND (H2 false OR H1 true); precedence burial before added",
+    "vacuity_rule": "exit 2 if no known-counter id is present, any blocking control fails, or a frozen digest drifts"
+  },
+  "verdict_vocabulary": [
+    "NO_CROSSLINGUAL_DELTA",
+    "PRODUCT_MISSES_CROSSLINGUAL_COUNTER_AUTHORITY",
+    "CROSSLINGUAL_POOL_BURIES_COUNTER_AUTHORITY",
+    "NOT_MEASURED_VACUOUS",
+    "ENVIRONMENT_ERROR"
+  ],
+  "controls": [
+    "C1_frozen_spec_digest",
+    "C2_cache_raw_sha_rehash",
+    "C3_non_vacuity",
+    "C4_deterministic_replay_and_rerank",
+    "C5_source_validity_blocking",
+    "C6_offline_no_network",
+    "C7_pins_before_after",
+    "C8_duplicates_reported_only",
+    "C9_metric_liveness",
+    "C10_merged_pool_nonvacuous",
+    "C11_no_forbidden_work"
+  ],
+  "authoring_disclosure": "The hypothesis file was authored and hashed first. The instrument was then authored and py_compile-checked. Before this freeze the only real-data command was the instrument's --calibrate mode, which replayed the 24 cache envelopes and printed merged-pool row counts and language composition; it computed and printed NO own/multi reach value, rank, union or verdict. Those structural counts are non-claim-bearing. The freeze pins both files by sha256 before the first claim-bearing execution.",
+  "not_in_scope": "See hypothesis not_in_scope: no edit of the recalled/frozen instruments or results, no frozen-suite edit, no v68 item-(2)/(3) re-run, no D2 profile or bypass diagnosis re-derivation, no 174k benchmark, no live OpenCaseLaw calls, no factory-direction/state prompt edit, no human_gate_ready publication.",
+  "network_calls_at_freeze": 0,
+  "human_gate_ready": false
+}

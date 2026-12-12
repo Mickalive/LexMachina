@@ -1,0 +1,117 @@
+{
+  "schema": "lex-evaluation-v68-pivot-crosslingual-counter-hypothesis/1",
+  "lane": "evaluation",
+  "run_id": "48966506651",
+  "direction_version": 68,
+  "title": "PIVOT_WITHIN_MISSION (v68): does the shipped reranker, on a multilingual FR+DE+IT pool, surface known counter authority that the per-language path misses, without burying authority the per-language path kept?",
+  "fast_mvp_directive": "FAST MVP MODE: build the smallest executable retrieval/counter-authority benchmark that can falsify the product. Reuse existing multilingual/provenance tests. Do not rerun obsolete universal-174k benchmarks.",
+  "pivot_rationale": {
+    "prior_cycle": "Cycle 48875118218 (reports/evaluation/V68_ITEM2_PRECONDITION_GATE_48875118218.md) returned NOT_YET_DISCRIMINATING for v68 ordered item (2): the frozen 15-member post-repair family is 14/15 (server/served 3 < 4) and packet-of-record 39319405429 is counter-vacuous (0 scored counter candidates). It recommended PIVOT_WITHIN_MISSION option (a): move FR/DE/IT counter coverage to the frozen 24-cell retrieval cache, which does carry Italian queries and frozen counter ids.",
+    "validity_cycle": "Cycle 48445475600 recorded MULTILINGUAL_COUNTER_PROBE_INVALID: the 15-member family collapses to 2 distinct result sets (FR+DE, no IT). The 24-cell cache is the only frozen population in this lane that carries all three languages.",
+    "this_cycle": "Executes option (a) as a NEW pre-registered instrument. It does not re-run ordered item (2), the D2 profile, the bypass diagnosis, the standing falsification benchmark or any universal-174k benchmark. It does not re-derive the closed per-cell retention result; it measures a composition the program has never measured: the SAME frozen rows pooled ACROSS languages and reranked once with each language's own user query."
+  },
+  "instrument": "evaluation/v68_pivot_crosslingual_counter_benchmark.py",
+  "entry_point": "python3 -m evaluation.v68_pivot_crosslingual_counter_benchmark --run-id 48966506651 --out results/evaluation/v68_pivot_crosslingual_counter/48966506651.json --product-root /tmp/lex_accepted/product",
+  "frozen_at_utc": "2026-12-12T11:15:51Z",
+  "frozen_before_execution": true,
+  "reused_frozen_inputs_BY_REHASH_NOT_RE_DERIVATION": {
+    "frozen_spec": {
+      "path": "evaluation/retrieval_gate/frozen_retrieval_benchmark.json",
+      "sha256": "187b0e54b03b326c62d45d8ba48fc78dc88501086761cd91a84c304a7478ba72",
+      "role": "the frozen 4 questions x 2 channels x 3 languages, their authority_ids, their 28 known_counter_ids, k=20/10 and the id-match rule; unchanged, never edited"
+    },
+    "frozen_cache": {
+      "path": "results/evaluation/retrieval_benchmark/cache",
+      "n_files": 24,
+      "manifest_sha256": "8e17b95234c86f25420a473740c8242ff712415aa14908164d2d25a9709f0047",
+      "manifest_rule": "sha256 over sorted(relative_path + 0x00 + file_bytes + 0x00) for each of the 24 cache files",
+      "role": "the 24 offline OpenCaseLaw envelopes; replayed, never re-fetched"
+    },
+    "accepted_multilingual_test_suite": {
+      "path": "tests/evaluation/test_retrieval_benchmark.py",
+      "file_sha256": "558e1f1b7143e09e704891d5e0d7401a9b688e8d9c3d4b389dc4229972dc47be",
+      "protocol_digest_published_by_the_suite": "e1a0b18d23d18bd1aafe54a66329fd0b04cd6f95f794d3d0336e0d867af41b7e",
+      "role": "the accepted FR/DE/IT multilingual + provenance suite; re-executed under the lane shim, never edited"
+    }
+  },
+  "context_records_READ_ONLY": [
+    "results/evaluation/fast_mvp_shipping_reranker_recall_benchmark/47065210832.json",
+    "results/evaluation/fast_mvp_counter_reach_benchmark/47238138383.json",
+    "results/evaluation/fast_mvp_merged_bundle_composition_benchmark/47292473016.json"
+  ],
+  "population_FROZEN": {
+    "cells": "4 questions x 2 channels (baseline, counter) x 3 languages (fr, de, it) = 24 offline-replayed cached cells",
+    "claim_channel": "baseline only (the counter channel is reported descriptively; it is NOT part of the verdict, keeping this benchmark the smallest one that answers the cross-lingual question)",
+    "own_arm": "for question Q and language L: the frozen (Q, baseline, L) cell in OpenCaseLaw return order, reranked by the shipped reranker with L's baseline user query",
+    "multi_arm": "for question Q and language L: the union of the three frozen (Q, baseline, fr|de|it) cells in FR-then-DE-then-IT return order, deduped by the alnum core of decision_id (first occurrence kept), reranked ONCE by the shipped reranker with L's own baseline user query",
+    "ground_truth": "the question's frozen known_counter_ids (28 total), applied identically to every arm; label soundness is NOT re-verified",
+    "id_matching": "evaluation.retrieval_gate.gates.row_cores(row, min_len=6) vs evaluation.retrieval_gate.frozen.alnum_core(gid)",
+    "primary_k": 20,
+    "secondary_k_reported_only": 10
+  },
+  "product_arm_FROZEN": {
+    "import": "from product.query.relevance import rerank_product_bundle",
+    "why": "the shipped hot path (product/query/pipeline.py:941), not the dead product.query.retrieval.retrieve helper",
+    "product_view": "a 1:1 product-decision view of the frozen rows carrying _src_index; _src_index never enters full_text",
+    "fail_closed": "exit 2 NOT_MEASURED_VACUOUS / ENVIRONMENT_ERROR if the mount or the function cannot be imported"
+  },
+  "hypothesis": {
+    "H1_CROSSLINGUAL_ADDED_REACH": "For at least one question Q, the union over L of the shipped-reranker reach in the MULTI arm contains a frozen known counter authority that is absent from the union over L of the shipped-reranker reach in the OWN arm. If H1 holds, the product's per-language path misses known counter authority that the same frozen rows, pooled across languages, would surface.",
+    "H2_CROSSLINGUAL_BURIAL": "For every question Q and language L, the MULTI arm keeps every frozen known counter authority that the OWN arm kept in the top-k. If H2 is false, cross-language pooling would bury authority the per-language path preserved, and pooling must not be recommended.",
+    "H3_LANGUAGE_SPECIFIC_INPUT_reported_only": "Descriptive count of frozen known counter ids present in the input order of exactly one language's baseline cell (the language-specific branch population). Reported, never gated and never a verdict."
+  },
+  "metrics_FROZEN": {
+    "reach": "a frozen known-counter id is reached when it is present and its row rank under the arm's order is < 20",
+    "present": "a frozen known-counter id is present when gates.row_cores matches it at any rank",
+    "own_reach[Q][L]": "set of reached known-counter ids in the OWN arm",
+    "multi_reach[Q][L]": "set of reached known-counter ids in the MULTI arm",
+    "own_union[Q]": "union of own_reach[Q][L] over fr,de,it",
+    "multi_union[Q]": "union of multi_reach[Q][L] over fr,de,it",
+    "crosslingual_added[Q]": "multi_union[Q] - own_union[Q]",
+    "crosslingual_buried[Q][L]": "own_reach[Q][L] - multi_reach[Q][L]",
+    "language_specific_input[Q]": "ids present in exactly one of the three OWN input cells",
+    "k10_reported_only": "the same sets at k=10 are published for the lane's secondary view and never gate"
+  },
+  "success_rule_FROZEN": "exit 0 iff (a) H2 holds for every Q and L (no cross-lingual burial) AND (b) H1 is false for every Q (cross-lingual pooling adds no reach the per-language path misses). Verdict NO_CROSSLINGUAL_DELTA.",
+  "falsification_rule_FROZEN": "exit 1 if any non-vacuity control fails? no - control failure is exit 2. Exit 1 if the frozen population is non-vacuous AND (H2 is false OR H1 is true). Precedence: CROSSLINGUAL_POOL_BURIES_COUNTER_AUTHORITY (H2 false) before PRODUCT_MISSES_CROSSLINGUAL_COUNTER_AUTHORITY (H1 true).",
+  "vacuity_rule_FROZEN": "exit 2 NOT_MEASURED_VACUOUS if no frozen known-counter id is present in any OWN or MULTI baseline input pool, or any blocking control fails, or a frozen digest drifts. Vacuity is never a pass.",
+  "verdict_vocabulary": [
+    "NO_CROSSLINGUAL_DELTA",
+    "PRODUCT_MISSES_CROSSLINGUAL_COUNTER_AUTHORITY",
+    "CROSSLINGUAL_POOL_BURIES_COUNTER_AUTHORITY",
+    "NOT_MEASURED_VACUOUS",
+    "ENVIRONMENT_ERROR"
+  ],
+  "exit_codes": {
+    "0": "NO_CROSSLINGUAL_DELTA",
+    "1": "PRODUCT_MISSES_CROSSLINGUAL_COUNTER_AUTHORITY or CROSSLINGUAL_POOL_BURIES_COUNTER_AUTHORITY",
+    "2": "NOT_MEASURED_VACUOUS or ENVIRONMENT_ERROR"
+  },
+  "controls_FROZEN": [
+    "C1_frozen_spec_digest: frozen.load_frozen() accepts the spec and the on-disk sha equals 187b0e54...",
+    "C2_cache_raw_sha_rehash: 24/24 cells are cache-served, body re-hash equals recorded raw sha, rows aligned",
+    "C3_non_vacuity: at least one frozen known-counter id is present in an OWN or MULTI baseline input pool",
+    "C4_determinism: two offline replays and two shipped-reranker executions agree",
+    "C5_source_validity_blocking: the accepted gates.source_rows_valid predicate passes on all four question records",
+    "C6_offline_no_network: every cell is cache-served and the run performs zero network calls",
+    "C7_pins_before_after: spec, hypothesis, instrument, cache manifest and product mount head are identical before and after execution",
+    "C8_duplicates_reported_only: duplicate alnum cores in the frozen cache are reported and never gate (they affect all arms identically)",
+    "C9_metric_liveness: the empty order reaches zero; the present-first oracle reaches every present known-counter id per arm",
+    "C10_merged_pool_nonvacuous: every MULTI pool carries rows from all three languages and its row count is strictly greater than the largest OWN pool for that question",
+    "C11_no_forbidden_work: the instruments statically contains no 174k benchmark, no d2_path_scope_probe, no D1-D4 classifier and no frozen-bar edit"
+  ],
+  "claim_ceiling": "One narrow, relative, non-calibrated claim on the frozen 24-cell cache: on these rows, with these 28 frozen known-counter ids at k=20, the SHIPPED reranker applied to a cross-language FR+DE+IT pool does or does not surface known counter authority that the per-language path misses, and does or does not bury authority the per-language path kept. It does not claim absolute retrieval quality, that any frozen bar is met, serving readiness, packet admission, human_gate_ready (stays false), jurist utility, answer correctness, label soundness, or any property of live network retrieval (network_calls=0). The claim is scoped to the per-cell OCL rows (title+regeste+snippet), not the product's production full_text pipeline, and the MULTI pool is an offline proxy for the product's multi-channel union.",
+  "not_in_scope": [
+    "no edit of any frozen rubric, bar, threshold, verdict contract, frozen spec or accepted test",
+    "no re-run of v68 ordered item (2), the D2 profile, the bypass diagnosis, the standing falsification benchmark or the post-repair family",
+    "no re-verification of label soundness or of the frozen marker rule",
+    "no universal-174k, citation-heritage, dense-embedding or cross-lingual-alignment benchmark",
+    "no live OpenCaseLaw or paid-model call",
+    "no factory-direction, prompt, portfolio or agent-card edit",
+    "no human_gate_ready, machine_gate_ready, ready_for_owner_session or packet_admitted publication"
+  ],
+  "pre_freeze_disclosure": "The hypothesis and instrument were authored before the first claim-bearing execution. Before the freeze, the only real-data commands were (a) loading the frozen spec and replaying the 24 cache envelopes to confirm structural readiness and (b) constructing the MULTI pools and printing their row counts and language composition to confirm C10 is exercisable. No OWN or MULTI reach value, rank, union or verdict was computed before this freeze. Any calibration output is written outside the repository or labelled non-claim-bearing.",
+  "walkthrough_tests_reused": [
+    "tests/evaluation/test_retrieval_benchmark.py (accepted FR/DE/IT multilingual + provenance suite, protocol digest e1a0b18d...)"
+  ]
+}
