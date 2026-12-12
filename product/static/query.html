@@ -37,6 +37,12 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
 #clusterList .clear-focus{width:100%;text-align:left;font-family:inherit;font-size:12px;margin:6px 0;padding:7px 9px;background:#fff;border:1px dashed #b8bfca;border-radius:8px;cursor:pointer}
 #toolbar{height:54px;background:#fff;border-bottom:1px solid #e2e5ea;display:flex;gap:7px;align-items:center;padding:9px 12px}
 #toolbar input{border:1px solid #d7dbe2;border-radius:7px;padding:7px;width:220px}#toolbar select{border:1px solid #d7dbe2;border-radius:7px;padding:7px}
+/* Live result count (MVP §9 "result count" + "search within current result
+   set"): the number of decisions actually on the map, not the retrieved pool.
+   aria-live=polite announces a filter change without stealing focus. */
+#resultCount{margin-left:auto;font-size:12px;color:#4b5563;white-space:nowrap}
+#emptyState{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#68707d;font-size:13px;line-height:1.5;pointer-events:none}
+#emptyState[hidden]{display:none}
 #mapWrap{position:relative;flex:1;min-height:0}canvas{width:100%;height:100%;display:block;background:#fafbfc}
 /* host sizing for the accepted baseline list view (the harness styles it as a
    scrolling pane; inside this flex column it must claim the same row as #mapWrap) */
@@ -161,12 +167,23 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
     </select>
     <select id="langFilter"><option value="all">Toutes langues</option><option value="de">DE</option><option value="fr">FR</option><option value="it">IT</option><option value="und">Langue non déterminée</option></select>
     <button id="fit">Ajuster</button>
+    <!-- MVP §9 requires "reset / fit view".  Fit only re-measures the canvas;
+         reset also clears the text/language/counter filters, any cluster focus,
+         the selection and the keyboard focus, so a jurist can get back to the
+         full retrieved map in one action. -->
+    <button id="reset" title="Effacer le filtre, la langue, la contre-autorité et la vue">Réinitialiser</button>
+    <span id="resultCount" aria-live="polite"></span>
   </div>
   <div id="mapWrap">
     <!-- tabindex makes the map itself a keyboard stop: the same detail/tooltip
          affordances a mouse user reaches by hover/click must be reachable with
          arrows + Enter (FAST-MVP accessibility path). -->
     <canvas id="cv" tabindex="0" aria-label="Carte des décisions : flèches pour parcourir les points, Entrée pour ouvrir le détail, Échap pour effacer"></canvas><div id="tooltip"></div><div id="detail"></div>
+    <!-- Empty-state message: a filter that matches nothing must say so instead
+         of leaving a blank canvas the jurist cannot distinguish from a failed
+         retrieval.  Toggled by draw(); pointer-events:none keeps the canvas
+         clickable underneath. -->
+    <div id="emptyState" hidden></div>
     <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic · survolez un point pour l’aperçu de la preuve · clavier : ← → ↑ ↓ parcourir, Entrée ouvrir le détail, Échap effacer</div>
     <!-- Relation-channel disclosure. MVP §7 asks for "citation/relation edges
          available on selection". When the channel is genuinely empty the jurist
@@ -290,7 +307,19 @@ function advLabel(c){return ADV_LABEL[c]||c}
 const SURFACE_RING="#7a4fd6";
 function hasSurface(d){return !!(d.counter_surface_signal&&d.counter_surface_signal.heuristic_status)}
 function surfaceOnly(d){return hasSurface(d)&&!isCounter(d)}
-function bodyText(d){return [d.decision_id,d.court,d.docket_number,d.snippet,Array.isArray(d.citation)?d.citation.join(" "):d.citation].join(" ").toLowerCase()}
+/* Searchable text for the in-result-set filter (MVP §9).  This must include the
+   fields the DETAIL PANEL shows the jurist, not just the snippet: a doctrine
+   term that only appears in the regeste, the court name, the legal area or the
+   verbatim counter evidence was previously unfindable on the map even though
+   the jurist could read it after a click.  Broadening the search text is
+   display-only — geometry, ranks and cluster ids are never touched. */
+function bodyText(d){
+  const cit=Array.isArray(d.citation)?d.citation.join(" "):(d.citation||"");
+  const channels=advChannels(d).map(advLabel).join(" ");
+  return [d.decision_id,d.court,d.court_name,d.docket_number,d.title,d.regeste,
+    d.snippet,cit,d.legal_area,d.counter_status,d.counter_evidence,channels]
+    .filter(v=>v!=null&&v!=="").join(" ").toLowerCase();
+}
 
 function filtered(){
   if(!BUNDLE)return[];
@@ -313,6 +342,9 @@ function fit(){
   VIEW={scale:1,ox:0,oy:0};draw();
 }
 window.addEventListener("resize",fit);document.getElementById("fit").onclick=fit;
+/* The reset control is wired through addEventListener (not .onclick) so the DOM
+   probe can exercise the same handler with a real click() event. */
+document.getElementById("reset").addEventListener("click",resetView);
 ["filter","counterFilter","langFilter"].forEach(id=>document.getElementById(id).addEventListener(id==="filter"?"input":"change",draw));
 
 function screenPos(p){
@@ -432,6 +464,32 @@ function draw(){
   ctx.clearRect(0,0,cv.width,cv.height);
   PTS=filtered().map(d=>{const s=screenPos(d);return{...d,_px:s.x,_py:s.y}});
   if(KB_ID&&!PTS.some(p=>p.decision_id===KB_ID))KB_ID=null;
+  /* MVP §9 "result count": the count must describe what the map actually draws
+     after the text/language/counter filters, not the retrieved pool.  Clusters
+     and qualified counter-authorities are counted on the drawn set so the jurist
+     can see how many branches and contrary rows survived the filter. */
+  const rcEl=document.getElementById("resultCount");
+  if(rcEl){
+    const total=BUNDLE?(BUNDLE.decisions||[]).length:0;
+    const n=PTS.length;
+    const nCl=new Set(PTS.map(p=>p.cluster_id)).size;
+    const nCtr=PTS.filter(isCounter).length;
+    rcEl.textContent=(n<total?n+" / "+total:n)+" décision"+(n>1?"s":"")
+      +" · "+nCl+" cluster"+(nCl>1?"s":"")
+      +(nCtr?" · "+nCtr+" contre-autorité"+(nCtr>1?"s":""):"")
+      +(total&&n===0?" · aucun résultat":"");
+  }
+  const esEl=document.getElementById("emptyState");
+  if(esEl){
+    const retrieved=BUNDLE?(BUNDLE.decisions||[]).length:0;
+    const empty=!!BUNDLE&&PTS.length===0;
+    esEl.hidden=!empty;
+    if(empty){
+      esEl.innerHTML=retrieved
+        ?'Aucune décision ne correspond au filtre courant.<br><span class="muted">Effacez le texte ou utilisez « Réinitialiser » pour revenir aux '+retrieved+' décisions récupérées.</span>'
+        :'Aucune décision récupérée pour cette requête.<br><span class="muted">La carte est vide parce que la récupération n’a rien renvoyé, et non à cause d’un filtre.</span>';
+    }
+  }
   /* Relation edges paint UNDER the points so a point is never hidden by its
      own edge.  Only while a decision is selected; a plain map is unchanged. */
   if(SELECTED_ID){
@@ -725,6 +783,23 @@ function resetClusterFocus(){
   renderClusters();draw();
   if(PRE_FOCUS_STATUS){LAST_STATUS=PRE_FOCUS_STATUS;PRE_FOCUS_STATUS=null;restoreStatus()}
   else restoreStatus();
+  return false;
+}
+/* MVP §9 "reset / fit view".  Fit re-measures the canvas; reset restores the
+   full retrieved map: text/language/counter filters back to their defaults,
+   cluster focus, click selection and keyboard focus all cleared, detail panel
+   closed.  Display-only — same bundle, same coordinates, same cluster ids. */
+function resetView(){
+  const f=document.getElementById("filter");if(f)f.value="";
+  const cf=document.getElementById("counterFilter");if(cf)cf.value="all";
+  const lf=document.getElementById("langFilter");if(lf)lf.value="all";
+  FOCUS_CLUSTER=null;PRE_FOCUS_STATUS=null;
+  SELECTED_ID=null;
+  const panel=document.getElementById("detail");if(panel)panel.style.display="none";
+  KB_ID=null;PRE_KB_STATUS=null;HOVER_ID=null;HOVER_ANCHOR=null;
+  renderClusters();
+  draw();
+  status("Vue réinitialisée : filtres effacés, toutes les décisions récupérées sont affichées.","réinitialisé");
   return false;
 }
 /* Relation-channel state, published server-side by

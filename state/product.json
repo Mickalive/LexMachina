@@ -174,7 +174,12 @@
     "product/static/query.html (canvas tabindex, keydown handler, kbFocusAt/kbStep/kbClearFocus, KB_RING focus stroke in draw, paintTooltip/HOVER_ANCHOR tooltip refactor)",
     "product/verify_query_page.js (section 6c keyboard assertions; page contract 81 assertions)",
     "results/product/offline_slice/20261212T010321Z/rent-default.bundle.json + summary.json (offline slice --verify PASS, page contract 81)",
-    "reports/product/CYCLE_48906470695.md"
+    "reports/product/CYCLE_48906470695.md",
+    "product/filter_reset_probe.js -> results/product/filter_reset/CYCLE_48918707615.json",
+    "product/tests/test_filter_reset_48918707615.py (4 passed, 2 discrimination controls)",
+    "results/product/offline_slice/20261212T023342Z/rent-default.bundle.json",
+    "results/product/offline_slice/20261212T023342Z/summary.json",
+    "reports/product/CYCLE_48918707615.md"
   ],
   "evidence_tier": "REPRODUCED",
   "human_gate_ready": false,
@@ -195,7 +200,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 48906470695 (this cycle). WHAT THIS CYCLE DID: made the clickable query map keyboard-accessible end to end. product/static/query.html gives the canvas tabindex=0 + aria-label + legend key hint; a single keydown handler walks drawn points with Arrow keys (wrap, Up/Down row-neighbour), Home/End jump, Enter/Space open the same detail panel as a click (showDetail), Escape unwinds one layer (clearSelection first, then kbClearFocus restoring PRE_KB_STATUS). Focus renders as a solid r=11.5/lw=2.6 KB_RING stroke inside the real draw() (dashed_other==0 frozen-shape respected) plus the SAME preview card as hover: tooltip refactored to paintTooltip()/HOVER_ANCHOR so HOVER_ID||KB_ID share one card; draw() clears raw hover first (accepted 48791442480 byte-contract), prunes KB_ID when the point vanished after PTS rebuild, re-anchors at end; renderBundle resets KB/HOVER state. DISPLAY ONLY: geometry, ranks, cluster ids, selection and the bundle are never mutated by a key. Proof: product/keyboard_nav_probe.js boots the unmodified page via dom_shim + recording context and dispatches real keydown events; all 12 invariants true on results/product/CYCLE_fixture_bundle.json (focus+legend, traverse/wrap/home/end, ring painted, Enter opens panel, Escape layered, hover contract intact, new-bundle reset, geometry identical). Artifact results/product/keyboard_nav/CYCLE_48906470695.json; tests product/tests/test_keyboard_nav_48906470695.py (12, incl. 2 discrimination controls); page contract 81 assertions PASS; offline slice --verify PASS; 145-test map/render, 100-test server/state, 75-test gate batch pass (pre-existing failures A/B-verified at HEAD, disclosed). NEXT CANDIDATE DELTAS (not claims): consume Evaluation conditional full-family re-measure when it lands; live latency/precision leg if budget opens; Frontier mount adoption when /tmp/lex_accepted/frontier carries an artifact. The landed P0 rejection/incumbent leg is not re-diagnosed. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; accepted_run_id stays CYCLE_40284658455/7be4480e (no audit for this run).",
+  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 48918707615 (this cycle). WHAT THIS CYCLE DID: completed three MVP section 9 map controls on the shipped page. product/static/query.html bodyText() now searches the fields the detail panel shows (regeste, court_name, legal_area, verbatim counter_evidence, adversarial channels) in addition to id/court/docket/snippet/citation; draw() publishes a live #resultCount computed from the DRAWN PTS (N / M decisions . K clusters . C counter-authorities); a #emptyState overlay separates 'filter matched nothing' from 'retrieval returned nothing'; a #reset (Reinitialiser) control clears text/language/counter filters, cluster focus, selection, detail panel and keyboard focus and redraws the full retrieved map. Display-only: bundle, x/y, cluster_id and rank are never mutated. Proof: product/filter_reset_probe.js boots the unmodified page in dom_shim and drives its own input/click/keydown wiring; all 10 invariants true on results/product/CYCLE_fixture_bundle.json (105 decisions, 8 clusters); the regeste-only term 'mahnung' has 0 hits under the legacy snippet-only text and selects exactly bge_BGE_123_III_124 under the broadened text; reset returns to 105/105 with byte-identical geometry. Artifact results/product/filter_reset/CYCLE_48918707615.json; tests product/tests/test_filter_reset_48918707615.py (4 passed, 2 discrimination controls). Offline slice --verify PASS with page contract 81 assertions; 111-map/render + 81 query/server regression tests pass. NEXT CANDIDATE DELTAS (not claims): consume Evaluation's conditional full-family re-measure when it lands; live latency/precision leg only if the frozen budget opens; adopt any ACCEPTED Frontier artifact mounted under /tmp/lex_accepted/frontier (empty this cycle). The landed P0 rejection/incumbent leg is not re-diagnosed. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; accepted_run_id stays CYCLE_40284658455/7be4480e (no audit for this run).",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -1081,9 +1086,9 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": "48906470695",
+  "current_cycle_run_id": 48918707615,
   "last_repair_round": 0,
-  "last_updated": "2026-12-12T00:00:00Z",
+  "last_updated": "2026-12-12T02:40:00Z",
   "cycle_47617844948_cluster_label_legibility": {
     "run_id": 47617844948,
     "direction_version": 68,
@@ -1275,6 +1280,15 @@
       "audit_gate": "NONE_YET",
       "summary": "Keyboard path to the detail/tooltip affordances on the query map: canvas is a focusable keyboard stop; arrow keys walk drawn points with the same preview card hover gives, Home/End jump, Enter/Space open the same detail panel as a click, Escape unwinds one layer (panel then focus card); focus ring is a solid r=11.5/lw=2.6 stroke painted by the real draw(); tooltip refactored to one paintTooltip with HOVER_ANCHOR keeping the accepted hover byte-contract (draw clears raw hover, prunes KB, re-anchors; renderBundle resets KB/HOVER). Probe artifact results/product/keyboard_nav/CYCLE_48906470695.json (12/12 invariants, 2 discrimination controls); page contract 81 assertions PASS; offline slice --verify PASS. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
       "date": "2026-12-12T00:00:00Z"
+    },
+    {
+      "run_id": 48918707615,
+      "repair_round": 0,
+      "status": "FAST_MVP_MAP_FILTER_RESET",
+      "audit_gate": "NONE_YET",
+      "summary": "In-result-set search now covers regeste/court_name/legal_area/counter_evidence/adversarial channels; live #resultCount from the drawn set; explicit #emptyState separating filter miss from empty retrieval; #reset clears text/language/counter filters, cluster focus, selection, detail and keyboard focus and redraws all retrieved rows. Display-only (geometry byte-identical). Probe artifacts results/product/filter_reset/CYCLE_48918707615.json (10/10 invariants, 2 discrimination controls); offline slice --verify PASS with page contract 81 assertions. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
+      "report": "reports/product/CYCLE_48918707615.md",
+      "date": "2026-12-12T02:40:00Z"
     }
   ],
   "cycle_40247041354_resume": {
@@ -2275,5 +2289,49 @@
     },
     "claim_ceiling": "Display-state only. No retrieval, legal-usefulness, frozen-bar, serve-verdict or human-gate claim. Pre-existing attribution/test failures disclosed with HEAD A/B evidence, not repaired. The v68 P0 rejection/incumbent leg is not re-diagnosed and the full-family regeneration is not re-run.",
     "date": "2026-12-12T00:00:00Z"
+  },
+  "cycle_48918707615_filter_reset": {
+    "run_id": 48918707615,
+    "direction_version": 68,
+    "mode": "FAST-MVP producer cycle; deterministic model-free map-usability delta",
+    "status": "COMPLETE",
+    "adjudication": "UNADJUDICATED pending independent audit (no /audit ref and no accept commit exist for this run)",
+    "deliverable": "The clickable query map now satisfies three MVP section 9 controls that were incomplete. (1) SEARCH WITHIN THE RESULT SET: bodyText() searches decision_id, court, court_name, docket_number, title, regeste, snippet, citation, legal_area, counter_status, counter_evidence and the human-readable adversarial channel labels, so a doctrine term shown in the detail panel (regeste / court name / legal area / verbatim counter evidence) is findable on the map. (2) RESULT COUNT: draw() publishes #resultCount (aria-live polite) computed from the DRAWN PTS - 'N / M decisions . K clusters . C counter-authorities' with N / M only while filtered. (3) EMPTY STATE + RESET: a #emptyState overlay distinguishes a filter that matched nothing ('aucune decision ne correspond au filtre courant') from an empty retrieval ('aucune decision recuperee'); a #reset (Reinitialiser) control clears the text/language/counter filters, cluster focus, click selection, detail panel and keyboard focus and redraws the full retrieved map. Display-only: the bundle, x/y, cluster_id and rank are never mutated.",
+    "why_it_is_not_cosmetic": "MVP section 9 lists result count, search within current result set and reset/fit view as required. The filter previously searched only id/court/docket/snippet/citation, so a doctrine term that the detail panel shows in the regeste or in the verbatim counter evidence was unfindable on the map; and a filter miss left a blank canvas indistinguishable from a failed retrieval. Broadening the search text changes no geometry, rank or cluster; the count and empty state describe the drawn set; reset restores the full retrieved map in one action.",
+    "probe": "product/filter_reset_probe.js -> results/product/filter_reset/CYCLE_48918707615.json",
+    "probe_measurement": {
+      "bundle": "results/product/CYCLE_fixture_bundle.json",
+      "decisions": 105,
+      "clusters": 8,
+      "regeste_only_term": "mahnung",
+      "regeste_legacy_hits": [],
+      "regeste_selected_ids": [
+        "bge_BGE_123_III_124"
+      ],
+      "no_match_count_text": "0 / 105 décision · 0 cluster · aucun résultat",
+      "after_reset_drawn": 105,
+      "after_reset_count_text": "105 décisions · 8 clusters · 1 contre-autorité",
+      "geometry_identical": true,
+      "invariants": {
+        "regeste_search_selects_rows": true,
+        "legacy_filter_would_have_missed": true,
+        "result_count_describes_drawn": true,
+        "no_match_shows_empty_state": true,
+        "empty_retrieval_has_distinct_message": true,
+        "reset_clears_all_filters": true,
+        "reset_clears_focus_and_selection": true,
+        "reset_restores_full_map": true,
+        "pre_reset_was_actually_modified": true,
+        "geometry_identical": true
+      }
+    },
+    "tests": [
+      "product/tests/test_filter_reset_48918707615.py (4 passed; 2 discrimination controls: legacy snippet-only return fails the regeste leg, removed reset wiring fails the reset leg)",
+      "offline slice: python3 product/offline_slice.py --verify -> PASS (100 decisions, 100 source links, 100 x/y, answer ready, 4 citations, geometry preserved by enrich, page contract PASS 81 assertions); bundle evidence results/product/offline_slice/20261212T023342Z/",
+      "map/render regression batch (hover + keyboard + relation-selection + cluster-focus + cluster-label + canvas-rings + adversarial-UI + unclustered-renderer + counter-render + relation-direction + human-gate integration): 111 passed, 1 skipped",
+      "query/server/fixture batch (server_query_api + query_map_mvp + progressive_query + offline_slice + fixture_replay_and_wiring + fast_path_imports_without_dense_stack): 81 passed"
+    ],
+    "claim_ceiling": "Display-state only: asserts what the shipped page renders for real filter/reset/keydown events over an already-drawn bundle. No retrieval, legal-usefulness, frozen-bar, packet-admission, serve or human-gate claim. The v68 P0 rejection/incumbent leg and full-family regeneration are consumed as already landed/accepted, not re-diagnosed. Accepted pointer unchanged (CYCLE_40284658455 / 7be4480e).",
+    "pre_existing_failures_disclosed": "product/tests/test_report_artifact_arithmetic.py: 3 failures that pre-date this cycle and are unrelated to it. The test expects state['cycle_39891382087_vertical_slice_delivery'], a key absent from the committed state before this cycle's edits (verified against the pre-edit backup), and its results/product/live_slice artifact/report sweep measures 21 pairs against a stale published scope of 19. This cycle adds no live-slice artifact and its report cites none, so it moves neither number. Disclosed, not repaired. ALSO product/tests/test_state_cycle_39689729561.py: 6 failures that assert historical state keys (cycle_39689729561_vertical_slice_delivery, state_register_restoration_39689729561, requirement_13_supersession_conditions_met, repair_39048942749_d1_d2_a2, repair_39051003925_f1_f2_f3) absent from the committed state before this cycle's edits (verified against the pre-edit backup); stale historical pin, unrelated to the map controls, disclosed not repaired."
   }
 }
