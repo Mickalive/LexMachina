@@ -1,0 +1,109 @@
+{
+  "schema": "lex-evaluation-operational-resume-diagnosis/1",
+  "lane": "evaluation",
+  "run_id": "48972627988",
+  "run_under_resume": "48966506651",
+  "generated_at_utc": "2026-12-12T12:26:58Z",
+  "source": "public unauthenticated GitHub REST API (run, jobs, audit check-run, annotations)",
+  "raw_api_dir": "results/evaluation/operational_resume_48972627988/api",
+  "run": {
+    "name": "Core evaluation dirV68 repair0",
+    "conclusion": "failure",
+    "head_sha": "d3884bad8a44e843da219e267cfc9ec6241cba9e",
+    "created_at": "2026-12-12T11:03:46Z",
+    "updated_at": "2026-12-12T12:11:07Z"
+  },
+  "jobs": {
+    "team": {
+      "conclusion": "success",
+      "started_at": "2026-12-12T11:03:52Z",
+      "completed_at": "2026-12-12T11:25:01Z"
+    },
+    "audit": {
+      "conclusion": "failure",
+      "started_at": "2026-12-12T11:25:04Z",
+      "completed_at": "2026-12-12T12:10:56Z"
+    },
+    "resilience": {
+      "conclusion": "success",
+      "started_at": "2026-12-12T12:10:59Z",
+      "completed_at": "2026-12-12T12:11:07Z"
+    },
+    "integrate": {
+      "conclusion": "skipped",
+      "started_at": "2026-12-12T12:10:57Z",
+      "completed_at": "2026-12-12T12:10:57Z"
+    }
+  },
+  "audit_step": "Independent audit",
+  "audit_failure": {
+    "exit_code": 78,
+    "annotation": "LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2640",
+    "quantum_seconds": 2700,
+    "message": "Process completed with exit code 78."
+  },
+  "failure_class": "AUDIT_WORK_QUANTUM_EXPIRED__PROVIDER_OR_QUANTUM_CLASS",
+  "failure_summary": "Team job success: the producer completed its lane cycle and the snapshot was persisted. Audit job failure: its single agent step 'Independent audit' ran 46m and ended at check-run exit code 78 with 'LEX_WORK_QUANTUM_EXPIRED seconds=2700'. The scope-read and persist steps were therefore skipped, no audit gate file and no audit ref exist, integrate was skipped and nothing was promoted. This is the provider/work-quantum class of factory-wide requirement 20 - NOT a producer validation failure, NOT a gate REVISE/BLOCKED, NOT a product defect, and NOT a verdict on the producer deliverable.",
+  "not_the_cause": [
+    "producer write-scope violation (team job succeeded; no scope failure)",
+    "state/validation failure (the producer's own state-integrity gate is ALL_CHECKS_PASS)",
+    "gate REVISE/BLOCKED (no audit agent reached a gate)"
+  ],
+  "verdict": "DIAGNOSIS_CONFIRMED",
+  "checks": [
+    {
+      "id": "team_job_succeeded",
+      "expected": "team conclusion success (producer lane cycle completed and snapshot persisted)",
+      "observed": "success",
+      "passed": true
+    },
+    {
+      "id": "audit_job_failed_at_independent_audit",
+      "expected": "audit conclusion failure with step 'Independent audit' failure",
+      "observed": {
+        "conclusion": "failure",
+        "independent_audit_step": "failure"
+      },
+      "passed": true
+    },
+    {
+      "id": "failure_is_work_quantum_class",
+      "expected": "check-run exit 78 AND LEX_WORK_QUANTUM_EXPIRED annotation",
+      "observed": {
+        "exit78": "Process completed with exit code 78.",
+        "quantum": "LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2640"
+      },
+      "passed": true
+    },
+    {
+      "id": "audit_gate_absent",
+      "expected": "no in-tree results/audit/evaluation/CYCLE_48966506651_GATE.json (the auditor never wrote one)",
+      "observed": false,
+      "passed": true
+    },
+    {
+      "id": "no_audit_ref",
+      "expected": "no origin audit branch for run 48966506651",
+      "observed": "",
+      "passed": true
+    },
+    {
+      "id": "integrate_skipped",
+      "expected": "integrate skipped (nothing promoted)",
+      "observed": "skipped",
+      "passed": true
+    },
+    {
+      "id": "scope_guard_never_ran",
+      "expected": "audit steps 'Enforce audit scope and read gate' and 'Persist audit snapshot' both skipped",
+      "observed": {
+        "scope": "skipped",
+        "persist": "skipped"
+      },
+      "passed": true
+    }
+  ],
+  "n_checks": 7,
+  "n_passed": 7,
+  "claim_ceiling": "Orchestration diagnosis only: it establishes why run 48966506651 produced no audit verdict. It is not a verdict on the benchmark."
+}

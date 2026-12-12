@@ -1,0 +1,37 @@
+{
+  "schema": "lex-evaluation-operational-resume-freeze-amendment/1",
+  "lane": "evaluation",
+  "run_id": 48972627988,
+  "resumed_run_id": 48966506651,
+  "amends": "evaluation/OPERATIONAL_RESUME_48972627988_FREEZE_V1.json",
+  "amends_sha256": "9300e776300cbe47ea79199a051300e3b73538611f6c4057b47e5a84bfde44fe",
+  "amendment_version": "V1_1",
+  "amended_at_utc": "2026-12-12T12:27:59Z",
+  "why": "The verification instrument's 'schema' consistency check compared the state block's schema ('...-counter-state/1') with the result artifact's schema ('...-counter-benchmark/1') as if they must be equal. They are two different documents and legitimately carry different schema ids, so the check was wrong and produced 42/43. The fix splits it into 'state_block_schema' and 'result_schema', each compared to its own frozen expected value.",
+  "instrument_fix_log": [
+    {
+      "what": "result_state_consistency check 'schema' compared state-block schema to result schema",
+      "fix": "split into state_block_schema and result_schema, each against its own expected literal",
+      "scope": "verification comparison logic only",
+      "claim_or_success_rule_changed": false,
+      "external_inputs_changed": false,
+      "producer_artifacts_changed": false
+    },
+    {
+      "what": "build_audit_index embedded the AUDIT_INDEX's own path and hashed it before the file was written, so the index self-reported a 'missing' artifact",
+      "fix": "exclude the index's own path from its artifact list (it cannot embed its own post-write hash)",
+      "scope": "audit-index assembly only",
+      "claim_or_success_rule_changed": false,
+      "external_inputs_changed": false,
+      "producer_artifacts_changed": false
+    }
+  ],
+  "instrument_before": "evaluation/operational_resume_48972627988.py",
+  "instrument_sha256_before": "3ebab9346ec02d26cd1ec8ecb25bdbfb62e844da68528ea96c701e6d13549ada",
+  "instrument_sha256_after": "ddfe1591549f9bdedd8ff0c8f51a5c76ebd102214ee28c6e6b17bbc3359ccba9",
+  "hypothesis_sha256": "2b33b26ba6aade1a7d454b1a8764dbb6caf0e0afeb72c0058f382a7fa7a2fb04",
+  "no_new_thresholds": true,
+  "no_frozen_edit": true,
+  "no_producer_artifact_changed": true,
+  "note": "The frozen success rules, population, replay comparison protocol, allowed-difference set and pre-existing-red control are byte-identical to V1. Only the instrument's own comparison implementation is repaired."
+}

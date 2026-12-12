@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="3" time="0.157" timestamp="2026-12-12T12:30:03.553576+00:00" hostname="runnervm5g69j"><testcase classname="tests.evaluation.test_snapshot_audit" name="test_readiness_record_passes_on_current_snapshot" time="0.004"><failure message="AssertionError: state/evaluation.json publishes no snapshot_audit_&lt;run&gt; block&#10;assert []">tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-9/test_readiness_record_passes_o0')
+
+    @needs_mount
+    def test_readiness_record_passes_on_current_snapshot(tmp_path):
+        out = tmp_path / "readiness.json"
+        # The run-id is a labeling input for every check EXCEPT 19, which compares
+        # the state block of this run with the record; run as the run the committed
+        # state publishes, so the gate-path assertions below name the actual audit
+        # contract for this tree.
+&gt;       run_id = _current_state_run_id()
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/evaluation/test_snapshot_audit.py:250: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _current_state_run_id() -&gt; str:
+        """The run id the committed state publishes as the current cycle.
+    
+        Check 19 (added by cycle 39047050629) compares the state block of the run
+        the verifier is executing AS against the record it just computed, so the
+        integration test below must execute the verifier as that run. It used to
+        pin a hard-coded historical id, which no longer carries a state block; the
+        id is therefore derived from the committed state instead of being written
+        by hand, so the test keeps working as the run id advances.
+        """
+        state = json.loads(Path("state/evaluation.json").read_text())
+        candidates = []
+        for key, block in state.items():
+            if key.startswith("snapshot_audit_") and isinstance(block, dict) and block.get("record"):
+                rec = Path(block["record"])
+                if rec.exists():
+                    candidates.append((key[len("snapshot_audit_"):], block))
+&gt;       assert candidates, "state/evaluation.json publishes no snapshot_audit_&lt;run&gt; block"
+E       AssertionError: state/evaluation.json publishes no snapshot_audit_&lt;run&gt; block
+E       assert []
+
+tests/evaluation/test_snapshot_audit.py:234: AssertionError</failure></testcase><testcase classname="tests.evaluation.test_snapshot_audit" name="test_main_exit_code_is_one_when_a_check_fails" time="0.002"><failure message="AssertionError: state/evaluation.json publishes no snapshot_audit_&lt;run&gt; block&#10;assert []">tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-9/test_main_exit_code_is_one_whe0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7c4786252780&gt;
+
+    @needs_mount
+    def test_main_exit_code_is_one_when_a_check_fails(tmp_path, monkeypatch):
+        """Breaking fixture at the record level: force one check red and require
+        exit 1 with ready=false (a verifier that cannot fail is not evidence)."""
+        monkeypatch.setattr(rsa, "check_lane_suite",
+                            lambda repo_root: {"id": "lane_suite_pass", "status": "FAIL",
+                                              "detail": "forced red"})
+        out = tmp_path / "readiness.json"
+        # Execute as the run the committed state publishes, so the ONLY thing this
+        # fixture breaks is the lane suite. (An unknown run id would also fail
+        # check 19, and the "-1" arithmetic below would no longer isolate the
+        # forced red.)
+&gt;       run_id = _current_state_run_id()
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/evaluation/test_snapshot_audit.py:282: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _current_state_run_id() -&gt; str:
+        """The run id the committed state publishes as the current cycle.
+    
+        Check 19 (added by cycle 39047050629) compares the state block of the run
+        the verifier is executing AS against the record it just computed, so the
+        integration test below must execute the verifier as that run. It used to
+        pin a hard-coded historical id, which no longer carries a state block; the
+        id is therefore derived from the committed state instead of being written
+        by hand, so the test keeps working as the run id advances.
+        """
+        state = json.loads(Path("state/evaluation.json").read_text())
+        candidates = []
+        for key, block in state.items():
+            if key.startswith("snapshot_audit_") and isinstance(block, dict) and block.get("record"):
+                rec = Path(block["record"])
+                if rec.exists():
+                    candidates.append((key[len("snapshot_audit_"):], block))
+&gt;       assert candidates, "state/evaluation.json publishes no snapshot_audit_&lt;run&gt; block"
+E       AssertionError: state/evaluation.json publishes no snapshot_audit_&lt;run&gt; block
+E       assert []
+
+tests/evaluation/test_snapshot_audit.py:234: AssertionError</failure></testcase><testcase classname="tests.evaluation.test_snapshot_audit" name="test_accepted_base_coverage_is_disclosed_on_the_live_branch" time="0.035"><failure message="AssertionError: {'id': 'accepted_base_gate_coverage_recorded', 'status': 'FAIL', 'detail': 'accepted-base coverage problems: [\'disclo...5600\', \'48875118218\'] (new ungated run)&quot;]', 'accepted_branch_head': '84ad0cee2119a6f8f287efd4e1f76849000eead6', ...}&#10;assert 'FAIL' == 'PASS'&#10;  &#10;  - PASS&#10;  + FAIL">def test_accepted_base_coverage_is_disclosed_on_the_live_branch():
+        """The ungated runs at origin/lab/evaluation's head must be disclosed,
+        and the disclosure must match what git re-derives.
+    
+        REPAIRED by run 39111232991 (2026-10-18). This test used to hard-code
+        ``derived_ungated_runs == ["39027041693"]``, a measurement taken by cycle
+        39043684319 when the accepted branch head was 09970e83. Four further
+        evaluation cycles have since been ACCEPTED onto origin/lab/evaluation (most
+        recently cycle 39109815075 at head 3c2fcab6), so the newest
+        "accept evaluation cycle" commit is now the head itself and the derived
+        ungated set is empty. The hard-coded list therefore became a FALSE
+        assertion on the committed tree. The invariant that matters is the
+        coverage contract, not the frozen value: the declared set must equal the
+        set the check re-derives from git, and the record must carry a non-empty
+        claim ceiling and a non-empty ``finding.what_is_NOT_claimed``. The 39043684319
+        measurement is preserved verbatim under
+        ``results/evaluation/accepted_base_gate_coverage_39043684319.json`` -&gt;
+        ``superseded_snapshot_39043684319``; it is superseded as present tense,
+        not deleted.
+        """
+        res = rsa.check_accepted_base_gate_coverage(Path("."))
+        if res.get("environment_limited"):
+            pytest.skip("origin/lab/evaluation not fetchable here")
+&gt;       assert res["status"] == "PASS", res
+E       AssertionError: {'id': 'accepted_base_gate_coverage_recorded', 'status': 'FAIL', 'detail': 'accepted-base coverage problems: [\'disclo...5600\', \'48875118218\'] (new ungated run)"]', 'accepted_branch_head': '84ad0cee2119a6f8f287efd4e1f76849000eead6', ...}
+E       assert 'FAIL' == 'PASS'
+E         
+E         - PASS
+E         + FAIL
+
+tests/evaluation/test_snapshot_audit.py:705: AssertionError</failure></testcase></testsuite></testsuites>

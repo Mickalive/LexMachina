@@ -1,0 +1,42 @@
+{
+  "schema": "lex-evaluation-operational-resume-preexisting-red/1",
+  "run_id": "48972627988",
+  "generated_at_utc": "2026-12-12T12:30:03Z",
+  "nodeids": [
+    "tests/evaluation/test_snapshot_audit.py::test_readiness_record_passes_on_current_snapshot",
+    "tests/evaluation/test_snapshot_audit.py::test_main_exit_code_is_one_when_a_check_fails",
+    "tests/evaluation/test_snapshot_audit.py::test_accepted_base_coverage_is_disclosed_on_the_live_branch"
+  ],
+  "head": {
+    "commit": "2b5964d22d1e33133e28ee3357cf51e7f176345e",
+    "failed_nodeids": [
+      "tests/evaluation/test_snapshot_audit.py::test_readiness_record_passes_on_current_snapshot",
+      "tests/evaluation/test_snapshot_audit.py::test_main_exit_code_is_one_when_a_check_fails",
+      "tests/evaluation/test_snapshot_audit.py::test_accepted_base_coverage_is_disclosed_on_the_live_branch"
+    ],
+    "returncode": 1
+  },
+  "base": {
+    "commit": "84ad0cee2119a6f8f287efd4e1f76849000eead6",
+    "returncode": 1,
+    "failed_nodeids": [
+      "tests/evaluation/test_snapshot_audit.py::test_readiness_record_passes_on_current_snapshot",
+      "tests/evaluation/test_snapshot_audit.py::test_main_exit_code_is_one_when_a_check_fails",
+      "tests/evaluation/test_snapshot_audit.py::test_accepted_base_coverage_is_disclosed_on_the_live_branch"
+    ],
+    "tail": [
+      "=========================== short test summary info ============================",
+      "FAILED tests/evaluation/test_snapshot_audit.py::test_readiness_record_passes_on_current_snapshot - AssertionError: state/evaluation.json publishes no snapshot_audit_<run> block",
+      "assert []",
+      "FAILED tests/evaluation/test_snapshot_audit.py::test_main_exit_code_is_one_when_a_check_fails - AssertionError: state/evaluation.json publishes no snapshot_audit_<run> block",
+      "assert []",
+      "FAILED tests/evaluation/test_snapshot_audit.py::test_accepted_base_coverage_is_disclosed_on_the_live_branch - AssertionError: {'id': 'accepted_base_gate_coverage_recorded', 'status': 'FAIL', 'detail': 'accepted-base coverage problems: [\\'disclo...5600\\', \\'48875118218\\'] (new ungated run)\"]', 'accepted_branch_head': '84ad0cee2119a6f8f287efd4e1f76849000eead6', ...}",
+      "assert 'FAIL' == 'PASS'",
+      "  - PASS",
+      "  + FAIL",
+      "3 failed in 0.25s"
+    ]
+  },
+  "why": "These three tests consume state/evaluation.json's deleted snapshot_audit_<run> block; they are red before this cycle's work. They are disclosed as pre-existing, not counted as this run's delta.",
+  "verdict": "PREEXISTING_RED_CONFIRMED"
+}

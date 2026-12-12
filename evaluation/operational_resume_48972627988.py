@@ -327,7 +327,12 @@ def verify_result_consistency() -> dict:
 
     chk("verdict", block["verdict"], rec["verdict"], block["verdict"] == rec["verdict"])
     chk("exit_code", block["exit_code"], rec["exit_code"], block["exit_code"] == rec["exit_code"])
-    chk("schema", block["schema"], rec["schema"], block["schema"] == rec["schema"])
+    chk("state_block_schema",
+        "lex-evaluation-v68-pivot-crosslingual-counter-state/1", block["schema"],
+        block["schema"] == "lex-evaluation-v68-pivot-crosslingual-counter-state/1")
+    chk("result_schema",
+        "lex-evaluation-v68-pivot-crosslingual-counter-benchmark/1", rec["schema"],
+        rec["schema"] == "lex-evaluation-v68-pivot-crosslingual-counter-benchmark/1")
     chk("direction_version", DIRECTION_VERSION, rec["direction_version"], rec["direction_version"] == DIRECTION_VERSION)
     chk("run_id", RESUMED_RUN_ID, rec["run_id"], rec["run_id"] == RESUMED_RUN_ID)
     questions = rec["questions"]
@@ -653,6 +658,7 @@ def verify() -> dict:
 NEW_REFS = [
     "evaluation/OPERATIONAL_RESUME_48972627988_HYPOTHESIS_V1.json",
     "evaluation/OPERATIONAL_RESUME_48972627988_FREEZE_V1.json",
+    "evaluation/OPERATIONAL_RESUME_48972627988_FREEZE_V1_1_AMENDMENT.json",
     "evaluation/operational_resume_48972627988.py",
     "tests/evaluation/test_v68_pivot_crosslingual_counter_benchmark.py",
     f"{BENCH}/48966506651.json",
@@ -685,7 +691,7 @@ NEW_REFS = [
     f"results/evaluation/operational_resume_{RUN_ID}/write_scope_{RUN_ID}.json",
     f"results/evaluation/operational_resume_{RUN_ID}/summary_{RUN_ID}.json",
     f"results/evaluation/operational_resume_{RUN_ID}/AUDIT_INDEX_{RUN_ID}.json",
-    REPORT,
+    str(REPORT.relative_to(REPO)),
 ]
 
 
@@ -731,6 +737,11 @@ def update_state() -> dict:
         "replay_comparison_sha256": sha256_rel(f"results/evaluation/operational_resume_{RUN_ID}/benchmark_replay_comparison_{RUN_ID}.json"),
         "hypothesis_record": "evaluation/OPERATIONAL_RESUME_48972627988_HYPOTHESIS_V1.json",
         "freeze_record": "evaluation/OPERATIONAL_RESUME_48972627988_FREEZE_V1.json",
+        "freeze_amendment_v1_1": {
+            "path": "evaluation/OPERATIONAL_RESUME_48972627988_FREEZE_V1_1_AMENDMENT.json",
+            "sha256": sha256_rel("evaluation/OPERATIONAL_RESUME_48972627988_FREEZE_V1_1_AMENDMENT.json"),
+            "why": "verification-instrument schema comparison bug; no success rule changed",
+        },
         "instrument_record": "evaluation/operational_resume_48972627988.py",
         "contract_test_record": "tests/evaluation/test_v68_pivot_crosslingual_counter_benchmark.py",
         "deliverable": {
@@ -843,8 +854,12 @@ def update_state() -> dict:
 
 
 def build_audit_index() -> dict:
+    index_path = OUT / f"AUDIT_INDEX_{RUN_ID}.json"
+    index_rel = str(index_path.relative_to(REPO))
     artifacts = []
     for ref in NEW_REFS:
+        if ref == index_rel:
+            continue  # the index cannot embed its own post-write hash
         p = REPO / ref
         if p.is_file():
             artifacts.append({"path": ref, "sha256": sha256_file(p),

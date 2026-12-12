@@ -389,11 +389,34 @@
     "results/evaluation/orchestration/48966506651_reused_accepted_retrieval_benchmark.log",
     "reports/evaluation/V68_PIVOT_CROSSLINGUAL_COUNTER_48966506651.md",
     "evaluation/state_update_48966506651.py",
-    "results/evaluation/state_integrity_gate/48966506651.json"
+    "results/evaluation/state_integrity_gate/48966506651.json",
+    "evaluation/OPERATIONAL_RESUME_48972627988_HYPOTHESIS_V1.json",
+    "evaluation/OPERATIONAL_RESUME_48972627988_FREEZE_V1.json",
+    "evaluation/OPERATIONAL_RESUME_48972627988_FREEZE_V1_1_AMENDMENT.json",
+    "evaluation/operational_resume_48972627988.py",
+    "tests/evaluation/test_v68_pivot_crosslingual_counter_benchmark.py",
+    "results/evaluation/operational_resume_48972627988/diagnosis_48966506651.json",
+    "results/evaluation/operational_resume_48972627988/api/run_48966506651.json",
+    "results/evaluation/operational_resume_48972627988/api/jobs_48966506651.json",
+    "results/evaluation/operational_resume_48972627988/api/checkrun_audit_48966506651.json",
+    "results/evaluation/operational_resume_48972627988/api/annotations_audit_48966506651.json",
+    "results/evaluation/operational_resume_48972627988/deliverable_verification_48972627988.json",
+    "results/evaluation/operational_resume_48972627988/benchmark_replay_comparison_48972627988.json",
+    "results/evaluation/operational_resume_48972627988/replay/48972627988_replay.json",
+    "results/evaluation/operational_resume_48972627988/pytest_reused_accepted_suite_48972627988.json",
+    "results/evaluation/operational_resume_48972627988/pytest_targeted_48972627988.json",
+    "results/evaluation/operational_resume_48972627988/preexisting_red_48972627988.json",
+    "results/evaluation/operational_resume_48972627988/gates_48972627988.json",
+    "results/evaluation/operational_resume_48972627988/state_integrity_gate_48972627988.json",
+    "results/evaluation/operational_resume_48972627988/nested_refs/48972627988_nested_evidence_refs.json",
+    "results/evaluation/operational_resume_48972627988/write_scope_48972627988.json",
+    "results/evaluation/operational_resume_48972627988/summary_48972627988.json",
+    "results/evaluation/operational_resume_48972627988/AUDIT_INDEX_48972627988.json",
+    "reports/evaluation/OPERATIONAL_RESUME_48972627988_AUDIT_READY.md"
   ],
-  "evidence_refs_n": 345,
+  "evidence_refs_n": 368,
   "evidence_tier": "EXPLORATORY",
-  "github_run": 48966506651,
+  "github_run": 48972627988,
   "human_gate_ready": false,
   "lane": "evaluation",
   "machine_gate_ready": false,
@@ -434,8 +457,8 @@
     "verdict": "PRODUCT_FALSIFIED",
     "wrapper_schema": "lex-evaluation-minimal-retrieval-ca-benchmark/1"
   },
-  "next_recommendation": "Cycle 48966506651 executes the PIVOT_WITHIN_MISSION option (a) requested by 48875118218: cross-lingual (fr/de/it) pooling of the baseline channel on the frozen 24-cell retrieval cache under the shipped reranker (product.query.relevance.rerank_product_bundle), mount fe3e1030. Verdict CROSSLINGUAL_POOL_BURIES_COUNTER_AUTHORITY (exit 1; 10/11 controls pass, the one non-passing control is C8 REPORTED_ONLY). H1 (added question-level reach) is FALSE on every question: no known counter id is reachable only via the cross-lingual pool. H2 (no burial) is FALSE in 3 of 12 question/language cells: corporate-criminal-liability/fr loses bger_6B_7_2014 (own 1 -> multi 2 reaches, but that id present yet rank>=20 in a 150-row pool); business-judgment-rule/de loses zh_handelsgericht_HG120149 (own 1 -> multi 0); petty-theft-dismissal/it loses bge_BGE_130_III_28 (own 3 -> multi 4, present but rank>=20). rent-default has no known counter id in any baseline cell, so it is carried but cannot discriminate. The accepted multilingual/provenance suite passed 38/38 unchanged, so the population and provenance base are not the explanation. INTERPRETATION: blind language-pool concatenation is not a free coverage win; it redistributes reach and can destroy a language-local counter authority while adding none at question level. RECOMMENDATION: do not re-run this benchmark unchanged. The next discriminating evaluation step is a NEW hypothesis that tests a retention-constrained fusion (preserve each language's own top-k, then add cross-lingual candidates) against the same frozen population, i.e. turn the 'blind union fails' result into a testable fix. Alternatively, wait for independent audit of this run. accepted_run_id remains 40258497460; this run is PENDING_INDEPENDENT_AUDIT and accepted_as_evidence=false; continue_recommended=false; packet_admitted=false; human_gate_ready=false; machine_gate_ready=false; owner_decision_required=false. No universal-174k benchmark, no network calls, no frozen edit.",
-  "proposed_run_id": 48966506651,
+  "next_recommendation": "CURRENT RUN 48972627988 (operational resume of 48966506651): the persisted producer snapshot 327e53c9 is preserved and its v68 PIVOT cross-lingual counter benchmark (CROSSLINGUAL_POOL_BURIES_COUNTER_AUTHORITY, exit 1) is verified: every pinned artifact re-hashes, the committed result agrees with the state block, and a fresh replay of the producer's own frozen instrument reproduces the claim, per-question measures and control flags. The prior run's failure is diagnosed as AUDIT_WORK_QUANTUM_EXPIRED (check-run exit 78, 'LEX_WORK_QUANTUM_EXPIRED seconds=2700'): the team job succeeded, the audit agent starved, no gate/ref exists and integrate was skipped, so the run issued NO verdict. The correct next action is an independent AUDIT of this snapshot, not a producer repair. accepted_run_id remains 40258497460; the producer verdict stays PENDING_INDEPENDENT_AUDIT and accepted_as_evidence=false; continue_recommended=false; both DO-NOT-SERVE orders stand; admission fail-closed; no 174k benchmark rerun; no frozen edit. The snapshot is AUDIT_READY_PENDING_INDEPENDENT_AUDIT.",
+  "proposed_run_id": 48972627988,
   "query_map_cached_bundle_benchmark": {
     "cache_envelopes": 24,
     "claim_ceiling": "This benchmark proves only that REAL cached OpenCaseLaw rows carry the fields the query_result_bundle contract needs (decision_id, canonical_url on mcp.opencaselaw.ch, language, citation strings, statutes, a frozen-marker-rule text surface) and that the ACCEPTED harness rejects a regressed bundle. It does NOT prove that Product builds such a bundle, that the map is useful to a jurist, that counter labels are calibrated, that the coordinates are a good layout, or anything about the absolute LABEL_SOUND / GEOMETRY_SOUND bars. Recall figures are measured, not thresholded.",
@@ -928,8 +951,8 @@
     "claim_ceiling": "Operational-resume verification, in-lane orchestration repair and provenance relocation only. No frozen bar, rubric, threshold, verdict contract, serve verdict, admission flag or same-question measurement is touched; no packet is scored; the standing falsification of record is unchanged; no audit gate file is created by this run.",
     "status": "AUDIT_READY_PENDING_INDEPENDENT_AUDIT"
   },
-  "audit_status": "PENDING_INDEPENDENT_AUDIT",
-  "current_cycle_audit_status": "PENDING_INDEPENDENT_AUDIT",
+  "audit_status": "AUDIT_READY_PENDING_INDEPENDENT_AUDIT",
+  "current_cycle_audit_status": "AUDIT_READY_PENDING_INDEPENDENT_AUDIT",
   "repair_round1_40237863325": {
     "schema": "lex-evaluation-state-repair/1",
     "repair_round": 1,
@@ -3955,5 +3978,89 @@
     "pending_independent_audit": true,
     "audit_status": "PENDING_INDEPENDENT_AUDIT",
     "note": "This block is the gate artifact pointer, not a claim promotion; the disclosure fields are present so the gate's own no_unaudited_promotion check treats it as disclosed."
-  }
+  },
+  "operational_resume_48972627988": {
+    "schema": "lex-evaluation-operational-resume/1",
+    "run": 48972627988,
+    "run_under_resume": 48966506651,
+    "direction_version": 68,
+    "base_snapshot_commit": "327e53c9f8fe02972f1042ce0f331f811edad83d",
+    "failure_class": "AUDIT_WORK_QUANTUM_EXPIRED__PROVIDER_OR_QUANTUM_CLASS",
+    "failure_summary": "Team job success: the producer completed its lane cycle and the snapshot was persisted. Audit job failure: its single agent step 'Independent audit' ran 46m and ended at check-run exit code 78 with 'LEX_WORK_QUANTUM_EXPIRED seconds=2700'. The scope-read and persist steps were therefore skipped, no audit gate file and no audit ref exist, integrate was skipped and nothing was promoted. This is the provider/work-quantum class of factory-wide requirement 20 - NOT a producer validation failure, NOT a gate REVISE/BLOCKED, NOT a product defect, and NOT a verdict on the producer deliverable.",
+    "audit_status": "AUDIT_READY_PENDING_INDEPENDENT_AUDIT",
+    "pending_independent_audit": true,
+    "accepted_as_evidence": false,
+    "claim_bearing_run": 48966506651,
+    "evidence_tier": "EXPLORATORY",
+    "producer_work_preserved": true,
+    "diagnosis_record": "results/evaluation/operational_resume_48972627988/diagnosis_48966506651.json",
+    "diagnosis_sha256": "d4aa6f5c22ef59a7bdcb5278a0366ec460dec130577e984192b22f96d2d1aa1d",
+    "deliverable_verification_record": "results/evaluation/operational_resume_48972627988/deliverable_verification_48972627988.json",
+    "deliverable_verification_sha256": "4025dfc3c5f46937f5be4c9291aeddf5037b1007511e7fc076b41358aa9c6f2c",
+    "replay_comparison_record": "results/evaluation/operational_resume_48972627988/benchmark_replay_comparison_48972627988.json",
+    "replay_comparison_sha256": "eaf1ef0013c2cd5ef57dcce062f06fb935b384519fdd34eaba2f88a50f164886",
+    "hypothesis_record": "evaluation/OPERATIONAL_RESUME_48972627988_HYPOTHESIS_V1.json",
+    "freeze_record": "evaluation/OPERATIONAL_RESUME_48972627988_FREEZE_V1.json",
+    "freeze_amendment_v1_1": {
+      "path": "evaluation/OPERATIONAL_RESUME_48972627988_FREEZE_V1_1_AMENDMENT.json",
+      "sha256": "2790b224b5915994403da16d16dd805257694e4ec15e01da7f81a302530802e3",
+      "why": "verification-instrument schema comparison bug; no success rule changed"
+    },
+    "instrument_record": "evaluation/operational_resume_48972627988.py",
+    "contract_test_record": "tests/evaluation/test_v68_pivot_crosslingual_counter_benchmark.py",
+    "deliverable": {
+      "benchmark": "DELIVERABLE_VERIFIED",
+      "producer_verdict": "CROSSLINGUAL_POOL_BURIES_COUNTER_AUTHORITY",
+      "producer_exit_code": 1,
+      "replay": "REPLAY_REPRODUCES",
+      "accepted_suite": "PYTEST_PASS",
+      "targeted_tests": "PYTEST_PASS",
+      "preexisting_red": "PREEXISTING_RED_CONFIRMED",
+      "audit_verdict_created_here": false
+    },
+    "verification": {
+      "diagnosis": "DIAGNOSIS_CONFIRMED 7/7",
+      "deliverable": "DELIVERABLE_VERIFIED 44/44",
+      "replay": "REPLAY_REPRODUCES",
+      "accepted_suite": "PYTEST_PASS rc=0",
+      "targeted": "PYTEST_PASS rc=0",
+      "preexisting_red": "PREEXISTING_RED_CONFIRMED",
+      "state_integrity_gate": 0,
+      "nested_evidence_refs": 0,
+      "write_scope": 0,
+      "total_measured_seconds": 21.647
+    },
+    "posture": {
+      "direction_version": 68,
+      "accepted_run_id": 40258497460,
+      "continue_recommended": false,
+      "new_same_question_cycle": false,
+      "universal_174k_rerun": false,
+      "human_gate_ready": false,
+      "machine_gate_ready": false,
+      "owner_decision_required": false,
+      "do_not_serve_orders": "both stand"
+    },
+    "network_call_disclosure": {
+      "no_network_calls": false,
+      "calls": [
+        "HTTPS GET https://api.github.com/repos/Mickalive/LexMachina/actions/runs/48966506651 and /jobs (public, unauthenticated)",
+        "HTTPS GET the audit check-run and its annotations (public, unauthenticated)",
+        "git ls-remote --heads origin refs/heads/cycle/core/evaluation/48966506651/audit (one ref probe)"
+      ],
+      "scope": "public GitHub REST run/job/check-run metadata and one ref-existence probe only; no OpenCaseLaw, no retrieval corpus, no model, no benchmark-data call. The benchmark replay reads only the committed 24-cell cache and the accepted mount.",
+      "record": "results/evaluation/operational_resume_48972627988/api"
+    },
+    "control_plane_hardening_items_recorded_not_edited": [
+      ".github/** is control-plane scope and is NOT edited from this lane. The audit job's single agent step can consume the full 2700s quantum and then exit 78 (LEX_WORK_QUANTUM_EXPIRED) with no gate file; the integrate job is then skipped and the workflow reports failure. The producer snapshot is intact, so the correct recovery is an audit re-dispatch, not a producer repair.",
+      "A green producer team job does not imply a verdict (factory-wide requirement 3); the failure here is operational and must not be read as a REVISE/BLOCKED on the deliverable."
+    ],
+    "report": "reports/evaluation/OPERATIONAL_RESUME_48972627988_AUDIT_READY.md",
+    "summary_record": "results/evaluation/operational_resume_48972627988/summary_48972627988.json",
+    "audit_index_record": "results/evaluation/operational_resume_48972627988/AUDIT_INDEX_48972627988.json",
+    "claim_ceiling": "Operational-resume verification and orchestration diagnosis only. No frozen bar, rubric, threshold, verdict contract, serve verdict, admission flag or same-question measurement is created, moved or re-derived. No audit gate file is written by this lane.",
+    "status": "AUDIT_READY_PENDING_INDEPENDENT_AUDIT",
+    "next_recommendation": "CURRENT RUN 48972627988 (operational resume of 48966506651): the persisted producer snapshot 327e53c9 is preserved and its v68 PIVOT cross-lingual counter benchmark (CROSSLINGUAL_POOL_BURIES_COUNTER_AUTHORITY, exit 1) is verified: every pinned artifact re-hashes, the committed result agrees with the state block, and a fresh replay of the producer's own frozen instrument reproduces the claim, per-question measures and control flags. The prior run's failure is diagnosed as AUDIT_WORK_QUANTUM_EXPIRED (check-run exit 78, 'LEX_WORK_QUANTUM_EXPIRED seconds=2700'): the team job succeeded, the audit agent starved, no gate/ref exists and integrate was skipped, so the run issued NO verdict. The correct next action is an independent AUDIT of this snapshot, not a producer repair. accepted_run_id remains 40258497460; the producer verdict stays PENDING_INDEPENDENT_AUDIT and accepted_as_evidence=false; continue_recommended=false; both DO-NOT-SERVE orders stand; admission fail-closed; no 174k benchmark rerun; no frozen edit. The snapshot is AUDIT_READY_PENDING_INDEPENDENT_AUDIT."
+  },
+  "prior_next_recommendation_before_48972627988": "Cycle 48966506651 executes the PIVOT_WITHIN_MISSION option (a) requested by 48875118218: cross-lingual (fr/de/it) pooling of the baseline channel on the frozen 24-cell retrieval cache under the shipped reranker (product.query.relevance.rerank_product_bundle), mount fe3e1030. Verdict CROSSLINGUAL_POOL_BURIES_COUNTER_AUTHORITY (exit 1; 10/11 controls pass, the one non-passing control is C8 REPORTED_ONLY). H1 (added question-level reach) is FALSE on every question: no known counter id is reachable only via the cross-lingual pool. H2 (no burial) is FALSE in 3 of 12 question/language cells: corporate-criminal-liability/fr loses bger_6B_7_2014 (own 1 -> multi 2 reaches, but that id present yet rank>=20 in a 150-row pool); business-judgment-rule/de loses zh_handelsgericht_HG120149 (own 1 -> multi 0); petty-theft-dismissal/it loses bge_BGE_130_III_28 (own 3 -> multi 4, present but rank>=20). rent-default has no known counter id in any baseline cell, so it is carried but cannot discriminate. The accepted multilingual/provenance suite passed 38/38 unchanged, so the population and provenance base are not the explanation. INTERPRETATION: blind language-pool concatenation is not a free coverage win; it redistributes reach and can destroy a language-local counter authority while adding none at question level. RECOMMENDATION: do not re-run this benchmark unchanged. The next discriminating evaluation step is a NEW hypothesis that tests a retention-constrained fusion (preserve each language's own top-k, then add cross-lingual candidates) against the same frozen population, i.e. turn the 'blind union fails' result into a testable fix. Alternatively, wait for independent audit of this run. accepted_run_id remains 40258497460; this run is PENDING_INDEPENDENT_AUDIT and accepted_as_evidence=false; continue_recommended=false; packet_admitted=false; human_gate_ready=false; machine_gate_ready=false; owner_decision_required=false. No universal-174k benchmark, no network calls, no frozen edit."
 }
