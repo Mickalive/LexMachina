@@ -1,0 +1,757 @@
+{
+  "captured_at_utc": "2026-12-12T01:36:33Z",
+  "dispatch_provenance": {
+    "dispatch_line": 251,
+    "last_change": {
+      "commit": "59b9eca8f05ab82604a71c6062694b8a7d314e4d",
+      "committed_at": "2026-12-10T15:50:15Z",
+      "older_than_run_start_2026_12_12T00_47_21Z": true,
+      "subject": "control: refresh free model health 48582973118"
+    },
+    "note": "the supervisor only takes the resume branch when refs/heads/cycle/core/<lane>/<resume_id>/team exists; this is the source-level reason run 48908307664 was a resume of 48900453851 (branch exists) rather than a fresh dispatch",
+    "resume_branch_required_line": 249,
+    "resume_dispatch_condition_holds": true,
+    "resume_id_line": 248,
+    "sha256": "bba56420e00c46e5bd5f484865598404f48139d58a8f87d55a4a0b53fcbb9f5f",
+    "source": "origin/main:.github/workflows/factory-supervisor.yml",
+    "temporal_containment": {
+      "48908307664_created_at": "2026-12-12T00:47:21Z",
+      "48908307664_resilience_step3_contains_run_creation": true,
+      "48908307664_resilience_step3_window": [
+        "2026-12-12T00:47:17Z",
+        "2026-12-12T00:47:22Z"
+      ],
+      "48909083220_created_at": "2026-12-12T00:53:55Z",
+      "48909083220_resilience_step3_contains_run_creation": true,
+      "48909083220_resilience_step3_window": [
+        "2026-12-12T00:53:50Z",
+        "2026-12-12T00:53:57Z"
+      ]
+    },
+    "workflow_dispatch_inputs_note": "the runs API returns inputs=null for these dispatches, so the resume_from_run_id value is NOT read from REST; linkage is established from workflow source + temporal containment + the existence of the resume branch",
+    "workflow_dispatch_inputs_visible_in_rest": false
+  },
+  "evidence_source": "public GitHub REST API, unauthenticated: /actions/runs/<id>, /actions/runs/<id>/jobs, /actions/jobs/<id>, /check-runs/<id>/annotations; plus local git ref/blob inspection. Job LOGS are NOT available (HTTP 403 to an unauthenticated client), so no model-side error text is claimed.",
+  "freeze_time_network_reads": {
+    "count": 1,
+    "note": "read-only git ls-remote executed once while building this capture; the committed instrument performs ZERO network calls and re-reads only this pinned file",
+    "operations": [
+      {
+        "line_count": 77,
+        "operation": "git ls-remote --heads origin refs/heads/cycle/core/evaluation/*",
+        "purpose": "pin every evaluation cycle branch (incl. audit) at freeze time so the instrument needs no network",
+        "returncode": 0
+      }
+    ]
+  },
+  "git_refs": {
+    "audit_branch_for_prior_run_exists": false,
+    "audit_branch_note": "run 48900453851's 'Persist audit snapshot' step was SKIPPED, so no audit branch was expected; absence is pinned here from the freeze-time ls-remote",
+    "lab_evaluation_is_ancestor_of_prior_team_branch": true,
+    "local_remote_tracking": {
+      "cycle/core/evaluation/48900453851/team": "754f252c3fef69256f8e493780fbdf0a96232c2c",
+      "cycle/core/evaluation/48908307664/team": "754f252c3fef69256f8e493780fbdf0a96232c2c",
+      "lab/evaluation": "84ad0cee2119a6f8f287efd4e1f76849000eead6",
+      "main": "4e3785ff9eed13e8bdd7feb6a895e2d5759d770e"
+    },
+    "local_vs_ls_remote_mismatches": {},
+    "pinned_ls_remote_cycle_refs": {
+      "cycle/core/evaluation/48521232053/team": "578d61283d47d5f08ebd86baf4de5663cca32a14",
+      "cycle/core/evaluation/48521232053/team-attempt-1": "578d61283d47d5f08ebd86baf4de5663cca32a14",
+      "cycle/core/evaluation/48533490873/team": "a976472567263b49f33a918c1439838f1e50019b",
+      "cycle/core/evaluation/48533490873/team-attempt-1": "578d61283d47d5f08ebd86baf4de5663cca32a14",
+      "cycle/core/evaluation/48702571934/team": "4855adad85da324ad78f383a9d521e591d2f70be",
+      "cycle/core/evaluation/48702571934/team-attempt-1": "4855adad85da324ad78f383a9d521e591d2f70be",
+      "cycle/core/evaluation/48710998468/team": "6daf88e1c7fad4b945d47f060bbde75ec58b677d",
+      "cycle/core/evaluation/48710998468/team-attempt-1": "6daf88e1c7fad4b945d47f060bbde75ec58b677d",
+      "cycle/core/evaluation/48740534692/team": "1f44f3b4c5a4fc3cf29959cb1020687b87baf9ad",
+      "cycle/core/evaluation/48740534692/team-attempt-1": "1f44f3b4c5a4fc3cf29959cb1020687b87baf9ad",
+      "cycle/core/evaluation/48761346351/team": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48761346351/team-attempt-1": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48762094405/team-attempt-1": "4ef5c45eaaf2f903f26b963258c560a128532396",
+      "cycle/core/evaluation/48766768125/team-attempt-1": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48770656142/team": "b49c2f5009f4bbdf7a9f5b0214cc62e21c03e9c1",
+      "cycle/core/evaluation/48770656142/team-attempt-1": "b49c2f5009f4bbdf7a9f5b0214cc62e21c03e9c1",
+      "cycle/core/evaluation/48782612654/team": "ad1106d824a113b1b2dfd8ea09dd2fe9306cab0e",
+      "cycle/core/evaluation/48782612654/team-attempt-1": "ad1106d824a113b1b2dfd8ea09dd2fe9306cab0e",
+      "cycle/core/evaluation/48799200550/team": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48799200550/team-attempt-1": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48800155537/team": "4a1729feb8ab27f580eadbd2f17523ad60976f0d",
+      "cycle/core/evaluation/48800155537/team-attempt-1": "4a1729feb8ab27f580eadbd2f17523ad60976f0d",
+      "cycle/core/evaluation/48822705786/team": "394e383ca40d37167912299c729af3c5eb433114",
+      "cycle/core/evaluation/48822705786/team-attempt-1": "394e383ca40d37167912299c729af3c5eb433114",
+      "cycle/core/evaluation/48837319092/team": "4e794844d8c560e44ad34c6358e0cdf5de610670",
+      "cycle/core/evaluation/48837319092/team-attempt-1": "4e794844d8c560e44ad34c6358e0cdf5de610670",
+      "cycle/core/evaluation/48850480060/team": "4e794844d8c560e44ad34c6358e0cdf5de610670",
+      "cycle/core/evaluation/48850480060/team-attempt-1": "4e794844d8c560e44ad34c6358e0cdf5de610670",
+      "cycle/core/evaluation/48859067879/team": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48859067879/team-attempt-1": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48859508434/team": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48859508434/team-attempt-1": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48859735674/team": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48859735674/team-attempt-1": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48860212159/team": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48860212159/team-attempt-1": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48860670213/team": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48860670213/team-attempt-1": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48861099049/team": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48861099049/team-attempt-1": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48861972470/team": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48861972470/team-attempt-1": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48862441660/team": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48862441660/team-attempt-1": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48862857544/team": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48862857544/team-attempt-1": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48863060957/team": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48863060957/team-attempt-1": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48869781313/team": "27781449f365a0d39dcb6885a44f79a0fc0b4005",
+      "cycle/core/evaluation/48869781313/team-attempt-1": "27781449f365a0d39dcb6885a44f79a0fc0b4005",
+      "cycle/core/evaluation/48873419550/team-attempt-1": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48873851843/team": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48873851843/team-attempt-1": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48874247103/team": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48874247103/team-attempt-1": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48874476189/team": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48874476189/team-attempt-1": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48874911179/team-attempt-1": "01c87d65e8dbbc28f8160469cf94f8db99e1a322",
+      "cycle/core/evaluation/48875118218/team": "84ad0cee2119a6f8f287efd4e1f76849000eead6",
+      "cycle/core/evaluation/48875118218/team-attempt-1": "84ad0cee2119a6f8f287efd4e1f76849000eead6",
+      "cycle/core/evaluation/48887008309/team": "84ad0cee2119a6f8f287efd4e1f76849000eead6",
+      "cycle/core/evaluation/48887008309/team-attempt-1": "84ad0cee2119a6f8f287efd4e1f76849000eead6",
+      "cycle/core/evaluation/48888036796/team": "84ad0cee2119a6f8f287efd4e1f76849000eead6",
+      "cycle/core/evaluation/48888036796/team-attempt-1": "84ad0cee2119a6f8f287efd4e1f76849000eead6",
+      "cycle/core/evaluation/48888814533/team": "84ad0cee2119a6f8f287efd4e1f76849000eead6",
+      "cycle/core/evaluation/48888814533/team-attempt-1": "84ad0cee2119a6f8f287efd4e1f76849000eead6",
+      "cycle/core/evaluation/48889026667/team": "84ad0cee2119a6f8f287efd4e1f76849000eead6",
+      "cycle/core/evaluation/48889026667/team-attempt-1": "84ad0cee2119a6f8f287efd4e1f76849000eead6",
+      "cycle/core/evaluation/48889264650/team-attempt-1": "84ad0cee2119a6f8f287efd4e1f76849000eead6",
+      "cycle/core/evaluation/48890263738/team": "84ad0cee2119a6f8f287efd4e1f76849000eead6",
+      "cycle/core/evaluation/48890263738/team-attempt-1": "84ad0cee2119a6f8f287efd4e1f76849000eead6",
+      "cycle/core/evaluation/48891062356/team": "56dec086dd23aa40da6b7673c44d5c52bc28a714",
+      "cycle/core/evaluation/48891062356/team-attempt-1": "56dec086dd23aa40da6b7673c44d5c52bc28a714",
+      "cycle/core/evaluation/48900453851/team": "754f252c3fef69256f8e493780fbdf0a96232c2c",
+      "cycle/core/evaluation/48900453851/team-attempt-1": "754f252c3fef69256f8e493780fbdf0a96232c2c",
+      "cycle/core/evaluation/48908307664/team": "754f252c3fef69256f8e493780fbdf0a96232c2c",
+      "cycle/core/evaluation/48908307664/team-attempt-1": "754f252c3fef69256f8e493780fbdf0a96232c2c"
+    },
+    "prior_team_branch_is_ancestor_of_lab_evaluation": false,
+    "snapshot_commit": "754f252c3fef69256f8e493780fbdf0a96232c2c",
+    "snapshot_is_head": true,
+    "subject_team_branch_differs_from_lab_evaluation": true,
+    "subject_team_branch_equals_prior_team_branch": true
+  },
+  "health_file_at_subject_head_sha": {
+    "healthy": true,
+    "healthy_models": [
+      "opencode/mimo-v2.6-flash-free",
+      "opencode/nemotron-3.5-lightning-free",
+      "opencode/big-pickle",
+      "opencode/deepseek-v4.1-flash-free"
+    ],
+    "last_checked_at": "2026-12-12T00:13:26Z",
+    "last_checked_run_id": "48904009008",
+    "path_at": "b27321dcbf4842f5c7dbbdf0905cd03a9e2ad32e:state/model_health.json",
+    "resolved_model": "opencode/mimo-v2.6-flash-free",
+    "sha256": "88ed1f6c5a700375afbf26cdbfbf6c3dc12608e253673e19bde88b867bce55e8",
+    "using_fallback": true
+  },
+  "job_log_access": {
+    "consequence": "the exact model-side failure text for run 48908307664 is UNDETERMINED and is never invented",
+    "jobs_logs_endpoint_http": 403,
+    "message": "Must have admin rights to Repository.",
+    "run_logs_endpoint_http": 403
+  },
+  "job_log_access_note": "This capture is a measurement INPUT recorded at freeze time, not a result. It is re-read, never re-fetched, by the committed instrument unless --live is passed.",
+  "jobs": {
+    "48900453851": {
+      "audit": {
+        "completed_at": "2026-12-12T00:47:13Z",
+        "conclusion": "failure",
+        "id": 150397075513,
+        "started_at": "2026-12-12T00:01:24Z",
+        "steps": [
+          {
+            "completed_at": "2026-12-12T00:01:25Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "started_at": "2026-12-12T00:01:25Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:01:26Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v6",
+            "number": 2,
+            "started_at": "2026-12-12T00:01:25Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:02:04Z",
+            "conclusion": "success",
+            "name": "Checkout accepted base and mount team",
+            "number": 3,
+            "started_at": "2026-12-12T00:01:26Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:02:05Z",
+            "conclusion": "success",
+            "name": "Install Ox/OpenCode",
+            "number": 4,
+            "started_at": "2026-12-12T00:02:04Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:47:11Z",
+            "conclusion": "failure",
+            "name": "Independent audit",
+            "number": 5,
+            "started_at": "2026-12-12T00:02:05Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:47:11Z",
+            "conclusion": "skipped",
+            "name": "Enforce audit scope and read gate",
+            "number": 6,
+            "started_at": "2026-12-12T00:47:11Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:47:11Z",
+            "conclusion": "skipped",
+            "name": "Persist audit snapshot",
+            "number": 7,
+            "started_at": "2026-12-12T00:47:11Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:47:11Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v6",
+            "number": 14,
+            "started_at": "2026-12-12T00:47:11Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:47:11Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 15,
+            "started_at": "2026-12-12T00:47:11Z"
+          }
+        ]
+      },
+      "integrate": {
+        "completed_at": "2026-12-12T00:47:13Z",
+        "conclusion": "skipped",
+        "id": 150416805992,
+        "started_at": "2026-12-12T00:47:13Z",
+        "steps": []
+      },
+      "resilience": {
+        "completed_at": "2026-12-12T00:47:24Z",
+        "conclusion": "success",
+        "id": 150416804366,
+        "started_at": "2026-12-12T00:47:15Z",
+        "steps": [
+          {
+            "completed_at": "2026-12-12T00:47:16Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "started_at": "2026-12-12T00:47:16Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:47:17Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v6",
+            "number": 2,
+            "started_at": "2026-12-12T00:47:16Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:47:22Z",
+            "conclusion": "success",
+            "name": "Recover failed chain and wake supervisor",
+            "number": 3,
+            "started_at": "2026-12-12T00:47:17Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:47:23Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v6",
+            "number": 6,
+            "started_at": "2026-12-12T00:47:22Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:47:23Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 7,
+            "started_at": "2026-12-12T00:47:23Z"
+          }
+        ]
+      },
+      "team": {
+        "completed_at": "2026-12-12T00:01:21Z",
+        "conclusion": "success",
+        "id": 150389878788,
+        "started_at": "2026-12-11T23:45:24Z",
+        "steps": [
+          {
+            "completed_at": "2026-12-11T23:45:25Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "started_at": "2026-12-11T23:45:25Z"
+          },
+          {
+            "completed_at": "2026-12-11T23:45:27Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v6",
+            "number": 2,
+            "started_at": "2026-12-11T23:45:25Z"
+          },
+          {
+            "completed_at": "2026-12-11T23:46:03Z",
+            "conclusion": "success",
+            "name": "Validate lane and initialize working base",
+            "number": 3,
+            "started_at": "2026-12-11T23:45:27Z"
+          },
+          {
+            "completed_at": "2026-12-11T23:46:06Z",
+            "conclusion": "success",
+            "name": "Mount accepted peer evidence",
+            "number": 4,
+            "started_at": "2026-12-11T23:46:03Z"
+          },
+          {
+            "completed_at": "2026-12-11T23:46:08Z",
+            "conclusion": "success",
+            "name": "Install Ox/OpenCode",
+            "number": 5,
+            "started_at": "2026-12-11T23:46:06Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:01:10Z",
+            "conclusion": "success",
+            "name": "Run lane cycle",
+            "number": 6,
+            "started_at": "2026-12-11T23:46:08Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:01:10Z",
+            "conclusion": "success",
+            "name": "Validate active MVP producer state",
+            "number": 7,
+            "started_at": "2026-12-12T00:01:10Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:01:10Z",
+            "conclusion": "success",
+            "name": "Clean generated junk",
+            "number": 8,
+            "started_at": "2026-12-12T00:01:10Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:01:10Z",
+            "conclusion": "success",
+            "name": "Enforce lane write scope",
+            "number": 9,
+            "started_at": "2026-12-12T00:01:10Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:01:19Z",
+            "conclusion": "success",
+            "name": "Persist team snapshot",
+            "number": 10,
+            "started_at": "2026-12-12T00:01:10Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:01:20Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v6",
+            "number": 20,
+            "started_at": "2026-12-12T00:01:19Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:01:20Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 21,
+            "started_at": "2026-12-12T00:01:20Z"
+          }
+        ]
+      }
+    },
+    "48908307664": {
+      "audit": {
+        "completed_at": "2026-12-12T00:53:39Z",
+        "conclusion": "skipped",
+        "id": 150419398688,
+        "started_at": "2026-12-12T00:53:39Z",
+        "steps": []
+      },
+      "integrate": {
+        "completed_at": "2026-12-12T00:53:39Z",
+        "conclusion": "skipped",
+        "id": 150419400137,
+        "started_at": "2026-12-12T00:53:39Z",
+        "steps": []
+      },
+      "resilience": {
+        "completed_at": "2026-12-12T00:53:59Z",
+        "conclusion": "success",
+        "id": 150419397714,
+        "started_at": "2026-12-12T00:53:42Z",
+        "steps": [
+          {
+            "completed_at": "2026-12-12T00:53:45Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "started_at": "2026-12-12T00:53:43Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:53:50Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v6",
+            "number": 2,
+            "started_at": "2026-12-12T00:53:45Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:53:57Z",
+            "conclusion": "success",
+            "name": "Recover failed chain and wake supervisor",
+            "number": 3,
+            "started_at": "2026-12-12T00:53:50Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:53:57Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v6",
+            "number": 6,
+            "started_at": "2026-12-12T00:53:57Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:53:57Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 7,
+            "started_at": "2026-12-12T00:53:57Z"
+          }
+        ]
+      },
+      "team": {
+        "completed_at": "2026-12-12T00:53:39Z",
+        "conclusion": "failure",
+        "id": 150416884447,
+        "started_at": "2026-12-12T00:47:27Z",
+        "steps": [
+          {
+            "completed_at": "2026-12-12T00:47:28Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "started_at": "2026-12-12T00:47:28Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:47:29Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v6",
+            "number": 2,
+            "started_at": "2026-12-12T00:47:28Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:48:07Z",
+            "conclusion": "success",
+            "name": "Validate lane and initialize working base",
+            "number": 3,
+            "started_at": "2026-12-12T00:47:29Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:48:10Z",
+            "conclusion": "success",
+            "name": "Mount accepted peer evidence",
+            "number": 4,
+            "started_at": "2026-12-12T00:48:07Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:48:12Z",
+            "conclusion": "success",
+            "name": "Install Ox/OpenCode",
+            "number": 5,
+            "started_at": "2026-12-12T00:48:10Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:53:29Z",
+            "conclusion": "failure",
+            "name": "Run lane cycle",
+            "number": 6,
+            "started_at": "2026-12-12T00:48:12Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:53:29Z",
+            "conclusion": "skipped",
+            "name": "Validate active MVP producer state",
+            "number": 7,
+            "started_at": "2026-12-12T00:53:29Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:53:29Z",
+            "conclusion": "success",
+            "name": "Clean generated junk",
+            "number": 8,
+            "started_at": "2026-12-12T00:53:29Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:53:29Z",
+            "conclusion": "skipped",
+            "name": "Enforce lane write scope",
+            "number": 9,
+            "started_at": "2026-12-12T00:53:29Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:53:37Z",
+            "conclusion": "success",
+            "name": "Persist team snapshot",
+            "number": 10,
+            "started_at": "2026-12-12T00:53:29Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:53:38Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v6",
+            "number": 20,
+            "started_at": "2026-12-12T00:53:37Z"
+          },
+          {
+            "completed_at": "2026-12-12T00:53:38Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 21,
+            "started_at": "2026-12-12T00:53:38Z"
+          }
+        ]
+      }
+    }
+  },
+  "lane": "evaluation",
+  "model_slot_derivation_subject": {
+    "algorithm_source": "origin/main:.github/scripts/run-ox-with-retry.sh resolve_model_args() lines 101-115",
+    "derivation_note": "recomputed from the committed health file at the run's head_sha; not an observed runtime value",
+    "index": 1,
+    "index_expression": "16#$hex % pool_len",
+    "pool": [
+      "opencode/mimo-v2.6-flash-free",
+      "opencode/nemotron-3.5-lightning-free",
+      "opencode/big-pickle",
+      "opencode/deepseek-v4.1-flash-free"
+    ],
+    "pool_len": 4,
+    "requested_model_from_workflow_env": "opencode/x-preview-f-free",
+    "selected_model": "opencode/nemotron-3.5-lightning-free",
+    "slot": "core:evaluation:v68:48908307664",
+    "slot_sha256_prefix8": "401c021d"
+  },
+  "model_slot_derivation_this_run": {
+    "algorithm_source": "origin/main:.github/scripts/run-ox-with-retry.sh resolve_model_args() lines 101-115",
+    "derivation_note": "recomputed from the committed health file at the run's head_sha; not an observed runtime value",
+    "index": 0,
+    "index_expression": "16#$hex % pool_len",
+    "pool": [
+      "opencode/mimo-v2.6-flash-free",
+      "opencode/nemotron-3.5-lightning-free",
+      "opencode/big-pickle",
+      "opencode/deepseek-v4.1-flash-free"
+    ],
+    "pool_len": 4,
+    "requested_model_from_workflow_env": "opencode/x-preview-f-free",
+    "selected_model": "opencode/mimo-v2.6-flash-free",
+    "slot": "core:evaluation:v68:48909083220",
+    "slot_sha256_prefix8": "a1deace8"
+  },
+  "runs": {
+    "48900453851": {
+      "conclusion": "failure",
+      "created_at": "2026-12-11T23:45:17Z",
+      "display_title": "Core evaluation dirV68 repair0",
+      "event": "workflow_dispatch",
+      "head_branch": "main",
+      "head_sha": "98691498df7f93c795cc8a054349f633531b3db1",
+      "html_url": "https://github.com/Mickalive/LexMachina/actions/runs/48900453851",
+      "id": 48900453851,
+      "name": "Core evaluation dirV68 repair0",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-12T00:47:25Z"
+    },
+    "48908307664": {
+      "conclusion": "failure",
+      "created_at": "2026-12-12T00:47:21Z",
+      "display_title": "Core evaluation dirV68 repair0",
+      "event": "workflow_dispatch",
+      "head_branch": "main",
+      "head_sha": "b27321dcbf4842f5c7dbbdf0905cd03a9e2ad32e",
+      "html_url": "https://github.com/Mickalive/LexMachina/actions/runs/48908307664",
+      "id": 48908307664,
+      "name": "Core evaluation dirV68 repair0",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-12T00:53:59Z"
+    },
+    "48909083220": {
+      "conclusion": null,
+      "created_at": "2026-12-12T00:53:55Z",
+      "display_title": "Core evaluation dirV68 repair0",
+      "event": "workflow_dispatch",
+      "head_branch": "main",
+      "head_sha": "4e3785ff9eed13e8bdd7feb6a895e2d5759d770e",
+      "html_url": "https://github.com/Mickalive/LexMachina/actions/runs/48909083220",
+      "id": 48909083220,
+      "name": "Core evaluation dirV68 repair0",
+      "run_attempt": 1,
+      "status": "in_progress",
+      "updated_at": "2026-12-12T00:54:02Z"
+    }
+  },
+  "schema": "lex-evaluation-orchestration-rest-capture/1",
+  "subject_run": "48908307664",
+  "subject_team_job_detail": {
+    "annotation_exit_status": 1,
+    "annotation_line_note": "the single failure annotation carries path '.github' start_line 42, which is the workflow's job-level `jobs:` key, not the step's run block; the failing STEP is established independently by the steps API (step 6 'Run lane cycle' conclusion=failure)",
+    "annotations": [
+      {
+        "annotation_level": "failure",
+        "blob_href": "https://github.com/Mickalive/LexMachina/blob/b27321dcbf4842f5c7dbbdf0905cd03a9e2ad32e/.github",
+        "end_column": null,
+        "end_line": 42,
+        "message": "Process completed with exit code 1.",
+        "path": ".github",
+        "raw_details": "",
+        "start_column": null,
+        "start_line": 42,
+        "title": ""
+      }
+    ],
+    "completed_at": "2026-12-12T00:53:39Z",
+    "conclusion": "failure",
+    "job_id": 150416884447,
+    "lane_cycle_step": {
+      "completed_at": "2026-12-12T00:53:29Z",
+      "conclusion": "failure",
+      "duration_s": 317,
+      "name": "Run lane cycle",
+      "started_at": "2026-12-12T00:48:12Z"
+    },
+    "started_at": "2026-12-12T00:47:27Z"
+  },
+  "workflow_provenance": {
+    "annotation_target_is_job_level_key": true,
+    "annotation_target_line": 42,
+    "annotation_target_text": "jobs:",
+    "available": true,
+    "lane_cycle_step_line": 135,
+    "last_change": {
+      "commit": "59b9eca8f05ab82604a71c6062694b8a7d314e4d",
+      "committed_at": "2026-12-10T15:50:15Z",
+      "older_than_run_start_2026_12_12T00_47_21Z": true,
+      "subject": "control: refresh free model health 48582973118"
+    },
+    "model_slot_export_line": 163,
+    "require_delta_applies_to_evaluation_lane": true,
+    "require_delta_export_lines": [
+      156,
+      161
+    ],
+    "require_delta_guard": {
+      "guard_line": 160,
+      "guard_text": "if [[ \"$LANE\" == \"product\" || \"$LANE\" == \"evaluation\" ]]; then",
+      "line": 161,
+      "text": "export LEX_REQUIRE_DELTA=1"
+    },
+    "resume_branch_checkout_line": 81,
+    "sha256": "2bd0f49f2eb877abf4a8e080f15586168d773b780c3a531bd9bb05995efed1e1",
+    "source": "origin/main:.github/workflows/core-lane.yml",
+    "step_exit_status_equals_wrapper_exit_status": {
+      "commands_after_wrapper_invocation": [],
+      "holds": true,
+      "set_euo_line": 144,
+      "step_line": 135,
+      "wrapper_invocation_line": 164
+    },
+    "step_exit_status_note": "the 'Run lane cycle' step body is `set -euo pipefail` followed by an export and the wrapper invocation as its last command, so the step's exit status IS the wrapper's exit status",
+    "workflow_ref_used": "main (gh workflow run core-lane.yml --ref main)",
+    "wrapper_invocation_line": 164
+  },
+  "wrapper_provenance": {
+    "assignment_line": 22,
+    "assignment_text": "WORK_QUANTUM_SECONDS=\"${LEX_AGENT_QUANTUM_SECONDS:-2700}\"",
+    "auth_rotate_warning_line": 228,
+    "available": true,
+    "default_quantum_seconds": 2700,
+    "exit_1_path_is_unique": true,
+    "exit_67_line": 216,
+    "exit_75_lines": [
+      246,
+      253
+    ],
+    "exit_76_auth_exhausted_line": 235,
+    "exit_78_line": 223,
+    "exit_child_rc_line": 250,
+    "exit_code_semantics": {
+      "1": "single reachable source: line 250 `exit \"$rc\"` with the opencode child's rc=1 and no AUTH_RE/NETWORK_RE match in the log (line 212 `restore_overlay || exit 1` is unreachable - see restore_overlay_analysis)",
+      "67": "line 216: LEX_ZERO_DELTA_REPAIR, only reachable when the child returned 0",
+      "70": "cd into GITHUB_WORKSPACE failed",
+      "75": "network/auth retry attempts exhausted (>= 7 sleeps of 90s = 630s minimum)",
+      "76": "model-health or auth pool exhausted",
+      "78": "work quantum expiry at 2700s"
+    },
+    "last_change": {
+      "commit": "59b9eca8f05ab82604a71c6062694b8a7d314e4d",
+      "committed_at": "2026-12-10T15:50:15Z",
+      "older_than_run_start_2026_12_12T00_47_21Z": true,
+      "subject": "control: refresh free model health 48582973118"
+    },
+    "max_attempts_default": 8,
+    "network_retry_warning_line": 239,
+    "nontransient_message_line": 248,
+    "pool_line": 101,
+    "require_delta_sets_repair_intent_line": 161,
+    "restore_overlay_analysis": {
+      "body_lines_1_indexed": [
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44
+      ],
+      "definition_line": 36,
+      "early_return_guards_overlay_false": true,
+      "last_statement_is_assignment": true,
+      "reasoning": "the wrapper runs `set -uo pipefail` only (no -e), and the function is invoked as the left operand of `|| exit 1`, which suppresses errexit inside the function regardless. Every command in the body is guarded by `|| true`/`|| return 0` except the else-branch `rm -rf -- \"$p\"` on line 40; even if that failed, the for-loop would continue and the final statement `OVERLAY=false` (an assignment, status 0) would run, so the function returns 0 on every reachable path. `restore_overlay || exit 1` (line 212) therefore cannot fire.",
+      "rm_r_f_guarded_by_or_true": false,
+      "rm_r_f_in_body": true,
+      "unreachable_exit1_at_line_212": true,
+      "wrapper_enables_errexit": false,
+      "wrapper_set_line": {
+        "line": 2,
+        "text": "set -uo pipefail"
+      }
+    },
+    "restore_overlay_definition_line": 36,
+    "restore_overlay_success_path_exit1_line": 212,
+    "retry_delay_default": 90,
+    "run_once_exit_sources": {
+      "cd_failure": 70,
+      "child_status": "returned verbatim by `wait \"$CHILD_PID\"`",
+      "network_stall": 75,
+      "work_quantum": 78
+    },
+    "self_reexec_from_main_block_line": 6,
+    "sha256": "bd3cae6b903893d63abae8d634f94f97df90830db8e1f1dd711181d54707829e",
+    "slot_index_line": 106,
+    "source": "origin/main:.github/scripts/run-ox-with-retry.sh",
+    "stall_seconds_default": 420,
+    "warning_quantum_line": 183,
+    "zero_delta_guard_line": 216
+  }
+}
