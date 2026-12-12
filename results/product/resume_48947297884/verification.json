@@ -1,0 +1,129 @@
+{
+  "base_commit": "1f6e1a697ed60ebfe15614cc3415a80ed1a7f3ca",
+  "claim_ceiling": "Operational-resume verification only. No frozen bar, rubric, threshold, serve verdict, packet admission, acceptance or human-gate readiness is asserted. The pre-existing failures are environmental/historical and are disclosed with raw logs, not repaired or hidden.",
+  "commands": {
+    "bounded_query_map_group": {
+      "cmd": "python3 -m pytest product/tests/test_query_map_mvp.py product/tests/test_offline_slice.py product/tests/test_state_contract.py product/tests/test_family_role_completeness.py -q",
+      "failed": 0,
+      "passed": 66
+    },
+    "deliverable_tests": {
+      "cmd": "python3 -m pytest product/tests/test_family_role_completeness.py product/tests/test_cycle_40143042888.py product/tests/test_cycle_40200882831.py -q --tb=no",
+      "exit_code": 0,
+      "failed": 0,
+      "log": "results/product/resume_48947297884/cycle_deliverable_tests.log",
+      "log_sha256": "6e37703a353a9b278cdf8354422d2d38c74ab3f91729a1895998e7ab382ae55f",
+      "passed": 35,
+      "skipped": 1
+    },
+    "known_pre_existing_failures": {
+      "classification": "ENVIRONMENTAL_HISTORICAL_NOT_INTRODUCED_BY_THIS_CYCLE",
+      "cmd": "python3 -m pytest product/tests/test_cycle_40168184617.py product/tests/test_cycle_40182739499.py -q --tb=no",
+      "count_by_file": {
+        "product/tests/test_cycle_40168184617.py": 4,
+        "product/tests/test_cycle_40182739499.py": 1
+      },
+      "exit_code": 1,
+      "failed": 5,
+      "failing_test_ids": [
+        "product/tests/test_cycle_40168184617.py::test_accepted_pointer_satisfies_both_halves_of_requirement_4",
+        "product/tests/test_cycle_40168184617.py::test_the_chain_root_died_the_same_way_and_its_snapshot_survived",
+        "product/tests/test_cycle_40168184617.py::test_the_ratchet_reproduces_from_the_tree_not_from_the_artifact",
+        "product/tests/test_cycle_40168184617.py::test_the_validation_failure_is_the_scope_guard_beaten_by_always_persist",
+        "product/tests/test_cycle_40182739499.py::test_zero_delta_diagnosis_reproduces_the_committed_artifact"
+      ],
+      "log": "results/product/resume_48947297884/known_failures_as_submitted.log",
+      "log_sha256": "7397584217bd2d7c6a4f685833a518ed9f9e17740195d0d28989d9b866a6b20b",
+      "passed": 19,
+      "why": {
+        "40168184617": "two tests require origin/cycle refs (40160899758, 40164459036) the remote namespace no longer carries; one requires the accepted-pointer half but origin/lab/product now carries producer commits on top of the accepted commit; one ratchet reproduction differs on artifact bytes",
+        "40182739499": "zero-delta diagnosis artifact re-derivation sees REF_ABSENT for refs no longer present in the remote namespace"
+      }
+    },
+    "state_register_pre_existing_failures": {
+      "a_b_baseline": "the same 4 files at the snapshot HEAD 1f6e1a69 also measure 7 failed, 45 passed (isolated worktree run this cycle), so these are pre-existing historical state-register tests, not introduced by the resume delta",
+      "classification": "PRE_EXISTING_HISTORICAL_STATE_REGISTER_TESTS",
+      "cmd": "python3 -m pytest product/tests/test_state_contract.py product/tests/test_state_register_retention.py product/tests/test_state_register_restore_merge.py product/tests/test_state_cycle_39965089504.py -q --tb=no",
+      "exit_code": 1,
+      "failed": 7,
+      "log": "results/product/resume_48947297884/state_register_pre_existing.log",
+      "log_sha256": "4f3ac456b95135d436a14b2fa6365b314731ac0f361fe3e93cd5cd8e65bdbdaf",
+      "passed": 45
+    }
+  },
+  "deliverable": {
+    "artifact": "results/product/counter_content_family/CYCLE_48947297884.json",
+    "artifact_sha256": "052cd6e8edf4ba2a428985bb58fd5842146358e4fd396e6d9934a871488513c8",
+    "confirmed_sound_row": {
+      "decision_id": "bstger_SK.2023.49",
+      "defects": [],
+      "path": "results/product/offline_slice/20261024T185300Z/corporate-criminal-liability.bundle.json",
+      "still_verified": true
+    },
+    "decisions": 5300,
+    "defect_histogram": {
+      "D1_empty_evidence": 0,
+      "D2_letterhead_zone": 0,
+      "D3_markup_residue": 0,
+      "D4_language_marker_mismatch": 0
+    },
+    "false_reject_count": 0,
+    "family_met": true,
+    "family_roles": {
+      "offline/rent-default": {
+        "defective": 0,
+        "frozen": 11,
+        "post_repair": 21,
+        "superset": true,
+        "verified": 30
+      },
+      "server/served": {
+        "defective": 0,
+        "frozen": 4,
+        "post_repair": 4,
+        "superset": true,
+        "verified": 0
+      }
+    },
+    "family_verdict": "FAMILY_REGENERATED",
+    "fixed_path_bundles": 53,
+    "ordered_work_2_full_success_rule_met": true,
+    "ordered_work_2_success_rule_met": true,
+    "page_contract_assertions": 82,
+    "served_bundle": "results/product/server_slice/48947297884/served.bundle.json",
+    "served_checks_passed": 10,
+    "served_checks_total": 10,
+    "served_summary": "results/product/server_slice/48947297884/summary.json",
+    "served_verdict": "PASS",
+    "verified_defective_rows": 0,
+    "verified_rows": 64
+  },
+  "orchestration_finding": {
+    "audit_job": "skipped",
+    "audit_ref_present": false,
+    "changed_files": 9,
+    "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+    "diagnosis_artifact": "results/product/orchestration/CYCLE_48947297884_resume_diagnosis.json",
+    "durable_delta_classification": "COMMITTED_DELTA",
+    "exit_code": 78,
+    "failed_job": "team",
+    "failed_step": "Run lane cycle",
+    "failed_step_seconds": 2706.0,
+    "gate_file_present": false,
+    "integrate_job": "skipped",
+    "mechanism": "OBSERVED_QUANTUM_EXPIRED",
+    "mechanism_sentence": "The producer agent was stopped by the workflow work quantum at 2706 s (exit 78, LEX_WORK_QUANTUM_EXPIRED seconds=2700) while the Run lane cycle step was still running; the state-validation and write-scope steps were skipped, and the always-run persist step then published the 9-file committed delta to the team ref. Audit and integrate were skipped because the team job failed. This is an orchestration outcome, not a product defect and not a verdict.",
+    "not_a_product_defect": true,
+    "quantum_annotation": "LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2722",
+    "quantum_seconds": 2700,
+    "raw_run_jobs_snapshot": "results/product/orchestration/CYCLE_48947297884_run_jobs_raw.json",
+    "raw_snapshot_sha256": "885258840b0182c964e2ed2c79fa0da65ca8c2fdddb22e8dded3310c827036e0",
+    "state_validation_step": "skipped",
+    "status": "UNADJUDICATED",
+    "team_snapshot_persisted_after_failed_team_job": true,
+    "write_scope_step": "skipped"
+  },
+  "purpose": "Operational-resume verification of the persisted producer snapshot of run 48947297884: reproduce the family-regeneration deliverable and record the exact pre-existing test failures with their commands and raw committed logs.",
+  "run_id": "48947297884",
+  "schema": "product-resume-verification/1"
+}
