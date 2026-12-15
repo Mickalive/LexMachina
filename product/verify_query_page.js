@@ -88,6 +88,38 @@ check(!!documentShim.getElementById("lexSessionExport"), "boot mounts the sessio
 /* Render the real bundle the way a completed query does. */
 page.evaluate("renderBundle(__TEST_BUNDLE__);");
 
+/* Counter-authority emphasis toggle (MVP §9): a non-destructive view control
+ * that dims the non-counter context so counter-authorities stand out WITHOUT
+ * removing any point (unlike the counterFilter select).  Guarded on the page's
+ * own isCounter predicate so a minimal bundle with no counter rows is not
+ * failed by an absent feature. */
+const emphBtn = documentShim.getElementById("emphCounter");
+check(!!emphBtn, "toolbar mounts the counter-authority emphasis toggle");
+const hasCounterRows = page.evaluate("(BUNDLE.decisions||[]).some(isCounter)");
+if (emphBtn && hasCounterRows) {
+  check(emphBtn.getAttribute("aria-pressed") === "false",
+        "emphasis toggle starts unpressed");
+  emphBtn.click();
+  check(emphBtn.getAttribute("aria-pressed") === "true",
+        "clicking the emphasis toggle publishes aria-pressed=true");
+  check(page.evaluate("counterEmphasisActive()") === true,
+        "emphasis toggle activates the emphasis state");
+  const emphasisDimmed = page.evaluate(
+    "(function(){ draw(); return PTS.filter(emphDimmed).length; })()");
+  const nonCounters = page.evaluate(
+    "(BUNDLE.decisions||[]).filter(function (d) { return !isCounter(d); }).length");
+  const emphasisDrawn = page.evaluate("(function(){ draw(); return PTS.length; })()");
+  check(emphasisDimmed === nonCounters,
+        "emphasis dims exactly the non-counter rows (" + emphasisDimmed + "/" + nonCounters + ")");
+  check(emphasisDrawn === bundle.decisions.length,
+        "emphasis never removes a point from the map (" + emphasisDrawn + "/" + bundle.decisions.length + ")");
+  emphBtn.click();
+  check(emphBtn.getAttribute("aria-pressed") === "false",
+        "second click returns the emphasis toggle to unpressed");
+  check(page.evaluate("counterEmphasisActive()") === false,
+        "second click clears the emphasis state");
+}
+
 /* Cluster cards are the map's navigation controls, not static captions: the
  * MVP §7 label must be actionable.  Rendered as native <button>s with
  * aria-pressed; focusing dims (never deletes) the other points; a clear

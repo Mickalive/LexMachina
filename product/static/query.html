@@ -37,6 +37,7 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
 #clusterList .clear-focus{width:100%;text-align:left;font-family:inherit;font-size:12px;margin:6px 0;padding:7px 9px;background:#fff;border:1px dashed #b8bfca;border-radius:8px;cursor:pointer}
 #toolbar{height:54px;background:#fff;border-bottom:1px solid #e2e5ea;display:flex;gap:7px;align-items:center;padding:9px 12px}
 #toolbar input{border:1px solid #d7dbe2;border-radius:7px;padding:7px;width:220px}#toolbar select{border:1px solid #d7dbe2;border-radius:7px;padding:7px}
+#emphCounter[aria-pressed="true"]{background:#fdecef;border-color:#bd2d3a;color:#941d2c}
 #mapWrap{position:relative;flex:1;min-height:0}canvas{width:100%;height:100%;display:block;background:#fafbfc}
 /* host sizing for the accepted baseline list view (the harness styles it as a
    scrolling pane; inside this flex column it must claim the same row as #mapWrap) */
@@ -160,6 +161,12 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
       <option value="outlier">Outliers</option>
     </select>
     <select id="langFilter"><option value="all">Toutes langues</option><option value="de">DE</option><option value="fr">FR</option><option value="it">IT</option><option value="und">Langue non déterminée</option></select>
+    <!-- MVP §9 "toggle / emphasis for counter-authorities": unlike the
+         counterFilter select (which removes non-matching rows), this toggle
+         keeps EVERY point on the map and dims the non-counter context so
+         counter-authorities stand out without hiding the structure around
+         them.  aria-pressed publishes the active state. -->
+    <button id="emphCounter" type="button" aria-pressed="false" title="Mettre en évidence les contre-autorités sans masquer les autres points">Contre-autorités</button>
     <button id="fit">Ajuster</button>
   </div>
   <div id="mapWrap">
@@ -202,6 +209,13 @@ let BUNDLE=null,PTS=[],RUN_ID=null,VIEW={scale:1,ox:0,oy:0};
    every new bundle because cluster ids are query-specific. */
 let FOCUS_CLUSTER=null,PRE_FOCUS_STATUS=null;
 const FOCUS_DIM_ALPHA=0.12;
+/* Counter-authority emphasis (MVP §9 "toggle / emphasis for counter-authorities").
+   The counterFilter select REMOVES non-matching rows; this toggle leaves every
+   point on the map and dims only the non-counter context, so a counter-authority
+   stands out while the surrounding structure stays visible.  DISPLAY state only:
+   geometry, ranks, cluster ids, filters and the bundle are never changed, and
+   it resets on every new bundle. */
+let EMPH_COUNTER=false,PRE_EMPH_STATUS=null;
 /* Selected-decision relation trace (MVP §7: citation/relation edges available on
    selection).  Clicking a point selects it; the map then paints the citation /
    shared-authority edges incident to that decision, with the selected point
@@ -314,6 +328,30 @@ function fit(){
 }
 window.addEventListener("resize",fit);document.getElementById("fit").onclick=fit;
 ["filter","counterFilter","langFilter"].forEach(id=>document.getElementById(id).addEventListener(id==="filter"?"input":"change",draw));
+/* Counter-authority emphasis toggle wiring (reuses the same draw() alpha path as
+   cluster focus).  The button is a native <button> with aria-pressed; toggling
+   it never changes PTS membership or the bundle. */
+function syncCounterEmphasisButton(){
+  const b=document.getElementById("emphCounter");
+  if(b)b.setAttribute("aria-pressed",EMPH_COUNTER?"true":"false");
+}
+function toggleCounterEmphasis(){
+  EMPH_COUNTER=!EMPH_COUNTER;
+  syncCounterEmphasisButton();
+  if(EMPH_COUNTER){
+    if(PRE_EMPH_STATUS===null)PRE_EMPH_STATUS={...LAST_STATUS};
+    const n=(BUNDLE?.decisions||[]).filter(isCounter).length;
+    draw();
+    status("Contre-autorités mises en évidence · "+n+" point(s) · les autres restent visibles (atténués)","contre-autorités");
+  }else{
+    draw();
+    if(PRE_EMPH_STATUS){LAST_STATUS=PRE_EMPH_STATUS;PRE_EMPH_STATUS=null;restoreStatus()}
+    else restoreStatus();
+  }
+  return false;
+}
+const emphBtn=document.getElementById("emphCounter");
+if(emphBtn)emphBtn.addEventListener("click",toggleCounterEmphasis);
 
 function screenPos(p){
   const pad=46,W=cv.width-2*pad,H=cv.height-2*pad;
@@ -330,6 +368,11 @@ function focusDimmed(d){
   if(!focusActive())return false;
   const c=Number(d&&d.cluster_id);return !Number.isFinite(c)||c!==FOCUS_CLUSTER;
 }
+/* Counter-authority emphasis predicate: pure and shared by draw() and the probe.
+   A row is dimmed ONLY while the toggle is active and the row is not a counter
+   authority (isCounter, the same predicate the counter panel uses). */
+function counterEmphasisActive(){return EMPH_COUNTER===true}
+function emphDimmed(d){return counterEmphasisActive()&&!isCounter(d)}
 /* The edges a selection should paint: every bundle relation incident to
    SELECTED_ID whose BOTH endpoints survive the current filter (so an edge is
    never drawn to a point that is not on the map).  Pure and side-effect free so
@@ -445,7 +488,7 @@ function draw(){
   for(const p of PTS){
     const s={x:p._px,y:p._py};
     const r=p.counter_status==="cited"?7:5;
-    const isDim=focusDimmed(p);
+    const isDim=focusDimmed(p)||emphDimmed(p);
     ctx.globalAlpha=isDim?FOCUS_DIM_ALPHA:(p.is_outlier?.48:.88);
     ctx.beginPath();ctx.arc(s.x,s.y,r,0,Math.PI*2);
     ctx.fillStyle=colorFor(p.cluster_id);ctx.fill();
@@ -565,6 +608,7 @@ cv.addEventListener("keydown",e=>{
 function renderBundle(b){
   BUNDLE=b;FOCUS_CLUSTER=null;PRE_FOCUS_STATUS=null;SELECTED_ID=null;
   KB_ID=null;PRE_KB_STATUS=null;HOVER_ID=null;HOVER_ANCHOR=null;
+  EMPH_COUNTER=false;PRE_EMPH_STATUS=null;syncCounterEmphasisButton();
   renderAnswer();renderCounters();renderAdversarial();renderClusters();renderContentCoverage();renderRelationChannel();draw();
   /* accepted harness contract: the conventional list must follow every bundle
      replacement, otherwise it would show the previous query's results */

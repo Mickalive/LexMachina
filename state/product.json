@@ -174,7 +174,13 @@
     "product/static/query.html (canvas tabindex, keydown handler, kbFocusAt/kbStep/kbClearFocus, KB_RING focus stroke in draw, paintTooltip/HOVER_ANCHOR tooltip refactor)",
     "product/verify_query_page.js (section 6c keyboard assertions; page contract 81 assertions)",
     "results/product/offline_slice/20261212T010321Z/rent-default.bundle.json + summary.json (offline slice --verify PASS, page contract 81)",
-    "reports/product/CYCLE_48906470695.md"
+    "reports/product/CYCLE_48906470695.md",
+    "product/counter_emphasis_probe.js -> results/product/counter_emphasis/CYCLE_49603172928.json",
+    "product/tests/test_counter_emphasis_49603172928.py (8 tests, incl. dim-branch and click-wiring discrimination controls)",
+    "product/static/query.html (#emphCounter, EMPH_COUNTER, counterEmphasisActive/emphDimmed/toggleCounterEmphasis, draw() emphasis dim, renderBundle reset)",
+    "product/verify_query_page.js (counter-emphasis assertions; page contract 89 assertions)",
+    "results/product/offline_slice/20261215T174241Z/rent-default.bundle.json + summary.json (offline slice --verify PASS, page contract 89)",
+    "reports/product/CYCLE_49603172928.md"
   ],
   "evidence_tier": "REPRODUCED",
   "human_gate_ready": false,
@@ -195,7 +201,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 48906470695 (this cycle). WHAT THIS CYCLE DID: made the clickable query map keyboard-accessible end to end. product/static/query.html gives the canvas tabindex=0 + aria-label + legend key hint; a single keydown handler walks drawn points with Arrow keys (wrap, Up/Down row-neighbour), Home/End jump, Enter/Space open the same detail panel as a click (showDetail), Escape unwinds one layer (clearSelection first, then kbClearFocus restoring PRE_KB_STATUS). Focus renders as a solid r=11.5/lw=2.6 KB_RING stroke inside the real draw() (dashed_other==0 frozen-shape respected) plus the SAME preview card as hover: tooltip refactored to paintTooltip()/HOVER_ANCHOR so HOVER_ID||KB_ID share one card; draw() clears raw hover first (accepted 48791442480 byte-contract), prunes KB_ID when the point vanished after PTS rebuild, re-anchors at end; renderBundle resets KB/HOVER state. DISPLAY ONLY: geometry, ranks, cluster ids, selection and the bundle are never mutated by a key. Proof: product/keyboard_nav_probe.js boots the unmodified page via dom_shim + recording context and dispatches real keydown events; all 12 invariants true on results/product/CYCLE_fixture_bundle.json (focus+legend, traverse/wrap/home/end, ring painted, Enter opens panel, Escape layered, hover contract intact, new-bundle reset, geometry identical). Artifact results/product/keyboard_nav/CYCLE_48906470695.json; tests product/tests/test_keyboard_nav_48906470695.py (12, incl. 2 discrimination controls); page contract 81 assertions PASS; offline slice --verify PASS; 145-test map/render, 100-test server/state, 75-test gate batch pass (pre-existing failures A/B-verified at HEAD, disclosed). NEXT CANDIDATE DELTAS (not claims): consume Evaluation conditional full-family re-measure when it lands; live latency/precision leg if budget opens; Frontier mount adoption when /tmp/lex_accepted/frontier carries an artifact. The landed P0 rejection/incumbent leg is not re-diagnosed. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; accepted_run_id stays CYCLE_40284658455/7be4480e (no audit for this run).",
+  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 49603172928 (this cycle). WHAT THIS CYCLE DID: added the missing QUERY_MAP_MVP §9 non-destructive counter-authority emphasis toggle to the clickable query map. product/static/query.html adds #emphCounter (native button, aria-pressed) in the toolbar and DISPLAY state EMPH_COUNTER/PRE_EMPH_STATUS; counterEmphasisActive()/emphDimmed() dim ONLY non-counter points through the existing draw() alpha path (isDim=focusDimmed(p)||emphDimmed(p), FOCUS_DIM_ALPHA preserved and the frozen alpha line untouched), so counter-authorities stand out while every point and the surrounding structure stay visible. Unlike the counterFilter select, nothing is removed; toggleCounterEmphasis() restores prior status on toggle-off, renderBundle resets the state, and geometry/ranks/cluster ids/filters/bundle are never mutated. Proof: product/counter_emphasis_probe.js boots the unmodified page via dom_shim + recording context and clicks the real button; on results/product/CYCLE_fixture_bundle.json (105 decisions, 1 counter row) baseline 0 dimmed/105 full, emphasized 104 dimmed/1 full with 105 fills (no point deleted), toggle-off 0 dimmed/105 full, new bundle reset, geometry_identical=true, all 8 invariants true. Artifact results/product/counter_emphasis/CYCLE_49603172928.json; tests product/tests/test_counter_emphasis_49603172928.py (8 passed, incl. 2 discrimination controls and page-contract non-vacuity). Shipped page contract PASS 89 assertions (+8 emphasis assertions); offline slice --verify PASS (results/product/offline_slice/20261215T174241Z/); map/render batch 153 passed; server/state batch 86 passed. The v68 P0 rejection/incumbent leg and full-family regeneration remain landed/accepted and are not re-diagnosed or re-run. NEXT CANDIDATE DELTAS (not claims): consume Evaluation's conditional full-family re-measure when it lands; live latency/precision leg if its budget opens; live OpenCaseLaw smoke when available; Frontier mount adoption when /tmp/lex_accepted/frontier carries an artifact. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; accepted_run_id stays CYCLE_40284658455/7be4480e (no audit for this run); both frozen bars unmet; owner_decision_required=false; zero external spend.",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -1081,9 +1087,9 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": "48906470695",
+  "current_cycle_run_id": "49603172928",
   "last_repair_round": 0,
-  "last_updated": "2026-12-12T00:00:00Z",
+  "last_updated": "2026-12-15T17:42:41Z",
   "cycle_47617844948_cluster_label_legibility": {
     "run_id": 47617844948,
     "direction_version": 68,
@@ -1275,6 +1281,14 @@
       "audit_gate": "NONE_YET",
       "summary": "Keyboard path to the detail/tooltip affordances on the query map: canvas is a focusable keyboard stop; arrow keys walk drawn points with the same preview card hover gives, Home/End jump, Enter/Space open the same detail panel as a click, Escape unwinds one layer (panel then focus card); focus ring is a solid r=11.5/lw=2.6 stroke painted by the real draw(); tooltip refactored to one paintTooltip with HOVER_ANCHOR keeping the accepted hover byte-contract (draw clears raw hover, prunes KB, re-anchors; renderBundle resets KB/HOVER). Probe artifact results/product/keyboard_nav/CYCLE_48906470695.json (12/12 invariants, 2 discrimination controls); page contract 81 assertions PASS; offline slice --verify PASS. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
       "date": "2026-12-12T00:00:00Z"
+    },
+    {
+      "run_id": 49603172928,
+      "repair_round": 0,
+      "status": "FAST_MVP_COUNTER_EMPHASIS",
+      "audit_gate": "NONE_YET",
+      "summary": "Counter-authority emphasis toggle on the query map (QUERY_MAP_MVP §9): #emphCounter is a native button with aria-pressed; toggling it dims (never removes) non-counter points through the same draw() alpha path as cluster focus, keeps every point and the surrounding context visible, restores prior status on toggle-off and resets on a new bundle; geometry/ranks/cluster ids/filters/bundle unchanged. Probe artifact results/product/counter_emphasis/CYCLE_49603172928.json (8/8 invariants, 2 discrimination controls); tests 8 passed; page contract PASS 89 assertions; offline slice --verify PASS; map/render batch 153 passed; server/state batch 86 passed. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
+      "date": "2026-12-15T17:42:41Z"
     }
   ],
   "cycle_40247041354_resume": {
@@ -2275,5 +2289,77 @@
     },
     "claim_ceiling": "Display-state only. No retrieval, legal-usefulness, frozen-bar, serve-verdict or human-gate claim. Pre-existing attribution/test failures disclosed with HEAD A/B evidence, not repaired. The v68 P0 rejection/incumbent leg is not re-diagnosed and the full-family regeneration is not re-run.",
     "date": "2026-12-12T00:00:00Z"
+  },
+  "cycle_49603172928_counter_emphasis": {
+    "run_id": 49603172928,
+    "direction_version": 68,
+    "mode": "FAST-MVP producer cycle; deterministic model-free map-emphasis delta",
+    "status": "COMPLETE",
+    "adjudication": "UNADJUDICATED pending independent audit (no /audit ref and no accept commit exist for this run)",
+    "deliverable": "The clickable query map now delivers QUERY_MAP_MVP §9's \"toggle / emphasis for counter-authorities\" without hiding context. product/static/query.html adds the #emphCounter native button (aria-pressed) to the toolbar plus DISPLAY state EMPH_COUNTER/PRE_EMPH_STATUS; counterEmphasisActive()/emphDimmed() dim ONLY non-counter decisions through the same draw() alpha path as cluster focus (isDim=focusDimmed(p)||emphDimmed(p)); the accepted FOCUS_DIM_ALPHA line and canvas ring geometry are untouched. Every point remains in PTS (no deletion, no re-query); toggle-off restores the previous status; renderBundle() resets the toggle; geometry, ranks, cluster ids, filters and the bundle are never mutated.",
+    "why_it_is_not_cosmetic": "MVP §9 explicitly requires counter-authority toggle/emphasis. The existing counterFilter select only REMOVES non-matching rows, so a jurist could not make counter-authorities stand out while keeping the surrounding jurisprudence visible as context - which is the product's core visual-audit argument (§1/§7). The toggle is non-destructive and reuses the accepted display alpha path and isCounter predicate (same predicate as the counter-authority panel).",
+    "probe": "product/counter_emphasis_probe.js -> results/product/counter_emphasis/CYCLE_49603172928.json",
+    "probe_measurement": {
+      "bundle": "results/product/CYCLE_fixture_bundle.json",
+      "decisions": 105,
+      "counters": 1,
+      "baseline": {
+        "fills": 105,
+        "dimmed": 0,
+        "full": 105,
+        "emphasis_active": false,
+        "aria_pressed": "false"
+      },
+      "emphasized": {
+        "fills": 105,
+        "dimmed": 104,
+        "full": 1,
+        "emphasis_active": true,
+        "aria_pressed": "true"
+      },
+      "toggled_off": {
+        "fills": 105,
+        "dimmed": 0,
+        "full": 105,
+        "emphasis_active": false,
+        "aria_pressed": "false"
+      },
+      "new_bundle": {
+        "dimmed": 0,
+        "full": 105,
+        "emphasis_active": false,
+        "aria_pressed": "false"
+      },
+      "geometry_identical": true,
+      "invariants": {
+        "button_present": true,
+        "baseline_unpressed": true,
+        "emphasis_turns_on": true,
+        "emphasis_dims_only_non_counters": true,
+        "emphasis_never_deletes_a_point": true,
+        "toggle_off_restores_full_alpha": true,
+        "new_bundle_resets_emphasis": true,
+        "geometry_identical": true
+      }
+    },
+    "tests": [
+      "product/tests/test_counter_emphasis_49603172928.py (8 passed, incl. 2 discrimination controls: dim-branch removal and click-wiring detach, plus artifact reproduction and page-contract non-vacuity)",
+      "map/render batch: hover + keyboard + counter-emphasis + relation-selection + cluster-focus + cluster-label + canvas-rings + adversarial-UI + unclustered-renderer + counter-render + relation-direction + relations-labels + progressive-query + query-map-mvp + served-page + relation-channel (153 passed)",
+      "server/state batch: server-query-api + server-slice + state-contract + no-test-writes + test-accounting + offline-slice (86 passed)",
+      "product/verify_query_page.js (PASS 89 assertions, +8 emphasis assertions)",
+      "product/offline_slice.py --verify (PASS, page contract 89 assertions, results/product/offline_slice/20261215T174241Z/)"
+    ],
+    "posture": {
+      "continue_recommended": true,
+      "human_gate_ready": false,
+      "machine_gate_ready": false,
+      "packet_admitted": false,
+      "ready_for_owner_session": false,
+      "owner_decision_required": false,
+      "frozen_bars_met": false,
+      "external_spend": "zero"
+    },
+    "claim_ceiling": "Display-state only. No retrieval, legal-usefulness, frozen-bar, serve-verdict or human-gate claim. The v68 P0 rejection/incumbent leg and full-family regeneration are not re-diagnosed or re-run.",
+    "date": "2026-12-15T17:42:41Z"
   }
 }
