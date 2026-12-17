@@ -193,7 +193,15 @@
     "reports/product/CYCLE_50054264544.md",
     "product/tests/test_cycle_50054264544_resume.py",
     "product/audit_readiness.py (profile 50054264544 and alias 50041980429)",
-    "reports/product/CYCLE_50041980429.md (append-only correction addendum for stale pre-bundle probe numbers)"
+    "reports/product/CYCLE_50041980429.md (append-only correction addendum for stale pre-bundle probe numbers)",
+    "results/product/orchestration/CYCLE_50054264544_run_jobs_raw.json (fresh public run/jobs capture: audit quantum expiry pid=2515, exit 78)",
+    "results/product/orchestration/CYCLE_50054264544_audit_step_diagnosis.json",
+    "results/product/orchestration/CYCLE_50054264544_resume_diagnosis.json (10-file COMMITTED_DELTA over 50041980429 / UNADJUDICATED)",
+    "results/product/counter_content_family/CYCLE_50068001072.json (fresh full-family probe: 58 bundles / 5800 decisions / 76 verified / 0 verified-defective; D2=D3=D4=D1=0; 0 false rejects)",
+    "results/product/audit_readiness/CYCLE_50068001072_audit_readiness.json",
+    "product/tests/test_cycle_50068001072_resume.py",
+    "product/audit_readiness.py (profile 50068001072)",
+    "reports/product/CYCLE_50068001072.md"
   ],
   "evidence_tier": "REPRODUCED",
   "human_gate_ready": false,
@@ -214,7 +222,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, operational resume run 50054264544 (resuming persisted snapshot 50041980429). WHAT THIS RESUME DID: diagnosed the stop from the committed public run/jobs snapshot and check-run annotations: the team job succeeded and persisted a 16-file snapshot (team head 1a49161d over predecessor 48906470695/fe3e1030) but the independent-audit agent's work quantum expired at 2700 s (LEX_WORK_QUANTUM_EXPIRED, exit 78) before writing a gate, so audit/integrate produced no audit half; the durable delta is real but UNADJUDICATED (no audit ref, no gate). PRESERVED VALID WORK: the snapshot's v68 per-row rejection/incumbent before/after, 5-bundle histogram, 4 fresh fixed-path bundles and served slice remain untouched; the prior report body is preserved with a correction addendum. CORRECTED MEASUREMENT: the snapshot's committed counter_content_family/CYCLE_50041980429.json was generated before its 5 fresh bundles were written (52 bundles / 5200 decisions / 64 verified); the fresh probe under this run id (CYCLE_50054264544.json) reports 57 bundles / 5700 decisions / 73 verified / 0 verified-defective, historical_population 99 bundles with 75 historical defects preserved, false_reject_count 0, confirmed sound row bstger_SK.2023.49 still verified; conclusion unchanged. Added a cycle test, an audit-readiness profile/full dossier, and repaired state-pointer hygiene (current_cycle_run_id is now the integer 50054264544). NEXT: independent audit of snapshot 50041980429 consuming results/product/audit_readiness/CYCLE_50054264544_audit_readiness.json. DEFERRED: live latency/precision and accepted-evaluation conditional full-family re-measure; packet-of-record serves remain unclaimed. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; accepted_run_id stays CYCLE_40284658455/7be4480e; no gate minted; snapshot UNADJUDICATED.",
+  "next_recommendation": "Direction v68 / FAST MVP, operational resume run 50068001072 (resuming persisted producer snapshot 50054264544, itself a resume of 50041980429). WHAT THIS RESUME DID: diagnosed the stop from FRESH public run/jobs data captured under this run: snapshot 50054264544's team job succeeded and persisted a 10-file delta (team head 5a72109c over 1a49161d), but the independent-audit agent's work quantum expired at 2700 s (LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2515, exit 78) after 2705 s before writing a gate; audit gate/persist and integrate skipped, no audit ref; UNADJUDICATED. PRESERVED VALID WORK: every claim-bearing artifact from 50041980429 and 50054264544 remains verbatim (per-row rejection/incumbent before/after, histogram, diagnosis, fresh offline bundles, served slice, prior probe and dossier). DELIVERABLE VERIFIED under this run: offline_slice.py --verify PASS (100 decisions, 8 clusters, sourced answer ready, 4 counter rows, page contract 81 assertions); fresh content_family_probe CYCLE_50068001072.json reports fixed-path family 58 bundles / 5800 decisions / 76 verified / 0 verified-defective, D2=D3=D4=D1=0, 0 false rejects, sound row bstger_SK.2023.49 still verified, guarded-arm yield not decreased and packet v3 bytes unchanged; historical 99 bundles / 75 defects preserved and isolated. Added a cycle test, a fresh audit-readiness profile/full dossier, and kept state pointers fail-closed (current_cycle_run_id is the integer 50068001072). NEXT: independent audit of snapshot 50054264544 consuming results/product/audit_readiness/CYCLE_50068001072_audit_readiness.json; the repeat 2700 s audit-agent timeout is a control-plane budget fact recorded, never edited from this lane. DEFERRED: live latency/precision (budget stays 8), accepted-evaluation conditional full-family re-measure, packet-of-record serves. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; accepted_run_id stays CYCLE_40284658455/7be4480e; no gate minted; snapshot and this resume UNADJUDICATED.",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -1100,9 +1108,9 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": 50054264544,
+  "current_cycle_run_id": 50068001072,
   "last_repair_round": 0,
-  "last_updated": "2026-12-17T12:55:00Z",
+  "last_updated": "2026-12-17T14:02:51Z",
   "cycle_47617844948_cluster_label_legibility": {
     "run_id": 47617844948,
     "direction_version": 68,
@@ -1310,6 +1318,14 @@
       "audit_gate": "NONE_YET",
       "summary": "Operational resume of snapshot 50041980429. Diagnosed audit quantum expiry from public run/jobs + check-run annotations (OBSERVED_QUANTUM_EXPIRED 2700 s, exit 78; no gate, audit half absent), preserved all valid snapshot artifacts, generated fresh family probe CYCLE_50054264544.json correcting the pre-bundle stale numbers (52/64 -> 57/73 verified, 0 verified-defective either way; historical 75 defects preserved), added a cycle test and audit-readiness profile/dossier, and repaired state pointer hygiene (current_cycle_run_id int 50054264544). No frozen bar edited; no gate minted; UNADJUDICATED pending audit.",
       "date": "2026-12-17T12:55:00Z"
+    },
+    {
+      "run_id": 50068001072,
+      "repair_round": 0,
+      "status": "OPERATIONAL_RESUME_DELIVERABLE_VERIFIED",
+      "audit_gate": "NONE_YET",
+      "summary": "Operational resume of persisted producer snapshot 50054264544. Fresh public run/jobs capture shows its team job succeeded (10-file delta, team head 5a72109c over 1a49161d) but the independent-audit agent hit the 2700 s work quantum (LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2515, exit 78) after 2705 s with no gate; audit/integrate skipped, UNADJUDICATED. Preserved every snapshot artifact verbatim. Re-verified the v68 deliverable with the product's own commands: offline_slice.py --verify PASS (100 decisions, 8 clusters, sourced answer, 4 counter rows, page contract 81 assertions); content_family_probe CYCLE_50068001072.json fixed-path family 58 bundles / 5800 decisions / 76 verified / 0 verified-defective, D2=D3=D4=D1=0, 0 false rejects, sound row retained, guarded yield not decreased, packet v3 bytes unchanged; historical 99/75 defects preserved. Added a cycle test, an audit-readiness profile/dossier and fresh orchestration diagnosis artifacts; kept posture fail-closed and the accepted pointer unchanged. No frozen bar edited; no gate minted.",
+      "date": "2026-12-17T14:02:51Z"
     }
   ],
   "cycle_40247041354_resume": {
@@ -2312,39 +2328,23 @@
     "date": "2026-12-12T00:00:00Z"
   },
   "last_product_cycle": {
-    "run_id": "50054264544",
+    "run_id": "50068001072",
     "direction_version": 68,
     "cycle_status": "COMPLETE",
-    "mode": "OPERATIONAL RESUME of persisted snapshot 50041980429; UNADJUDICATED pending independent audit",
-    "summary": "Diagnosed snapshot 50041980429: team job persisted a 16-file delta (head 1a49161d over 48906470695/fe3e1030), audit agent quantum expired at 2700 s (exit 78) before writing a gate, audit/integrate skipped, no audit ref. Preserved all snapshot artifacts; generated fresh full-family probe under run 50054264544: fixed-path family 57 bundles / 5700 decisions / 73 verified / 0 verified-defective, false_reject_count 0, sound row preserved; historical population 99 bundles / 75 preserved historical defects (D2=44 D3=31 D4=7). Snapshot probe artifact CYCLE_50041980429.json is preserved but was taken before its 5 fresh bundles were written (52 bundles / 64 verified); corrected numbers are 57 / 73 with the zero-defect conclusion unchanged. No frozen gate/rubric/threshold/bar edits; no serve verdict; not human_gate_ready.",
+    "mode": "OPERATIONAL RESUME of persisted producer snapshot 50054264544; UNADJUDICATED pending independent audit",
+    "summary": "Diagnosed snapshot 50054264544 from fresh public run/jobs data: team job persisted a 10-file delta (head 5a72109c over 1a49161d), audit agent quantum expired at 2700 s (LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2515, exit 78) after 2705 s before writing a gate, audit/integrate skipped, no audit ref. Preserved all prior snapshot artifacts verbatim. Re-verified the shipped v68 rejection/incumbent deliverable under this run id: offline_slice.py --verify PASS (100 decisions, 8 clusters, sourced answer, 4 counter rows, page contract 81 assertions); fresh family probe fixed-path 58 bundles / 5800 decisions / 76 verified / 0 verified-defective, D2=D3=D4=D1=0, 0 false rejects, bstger_SK.2023.49 still verified, guarded-arm yield not decreased and packet v3 bytes unchanged; historical 99 bundles / 75 defects preserved and isolated. Added a cycle test, an audit-readiness profile/full dossier and fresh orchestration diagnosis artifacts; posture fail-closed, accepted pointer unchanged.",
     "artifacts": [
-      "results/product/v68_rejection_incumbent/CYCLE_50041980429.json",
-      "results/product/v68_rejection_incumbent/CYCLE_50041980429_before_after_histogram.json",
-      "results/product/v68_rejection_incumbent/CYCLE_50041980429_diagnosis.json",
-      "results/product/counter_content_family/CYCLE_50041980429.json",
-      "results/product/counter_content_family/CYCLE_50054264544.json",
-      "results/product/orchestration/CYCLE_50041980429_run_jobs_raw.json",
-      "results/product/orchestration/CYCLE_50041980429_audit_step_diagnosis.json",
-      "results/product/orchestration/CYCLE_50041980429_resume_diagnosis.json",
-      "results/product/audit_readiness/CYCLE_50054264544_audit_readiness.json",
-      "reports/product/CYCLE_50054264544.md"
+      "results/product/orchestration/CYCLE_50054264544_run_jobs_raw.json",
+      "results/product/orchestration/CYCLE_50054264544_audit_step_diagnosis.json",
+      "results/product/orchestration/CYCLE_50054264544_resume_diagnosis.json",
+      "results/product/counter_content_family/CYCLE_50068001072.json",
+      "results/product/audit_readiness/CYCLE_50068001072_audit_readiness.json",
+      "product/tests/test_cycle_50068001072_resume.py",
+      "reports/product/CYCLE_50068001072.md"
     ],
-    "supersedes_snapshot_probe": {
-      "path": "results/product/counter_content_family/CYCLE_50041980429.json",
-      "preserved_unmodified": true,
-      "declared": {
-        "n_bundles": 52,
-        "n_decisions": 5200,
-        "n_verified": 64,
-        "n_verified_defective": 0
-      },
-      "remeasured_on_snapshot_tree": {
-        "n_bundles": 57,
-        "n_decisions": 5700,
-        "n_verified": 73,
-        "n_verified_defective": 0
-      },
-      "reason": "the committed probe was generated before the snapshot wrote its 5 fresh fixed-path bundles and served slice"
+    "preserved_snapshots": {
+      "50054264544": "results/product/audit_readiness/CYCLE_50054264544_audit_readiness.json (verbatim, 9/9 PASS at its run)",
+      "50041980429": "results/product/v68_rejection_incumbent/CYCLE_50041980429.json (verbatim, 4/4 named defective rows before verified=true -> after unevidenced; sound row retained)"
     },
     "posture": {
       "continue_recommended": true,
@@ -2356,8 +2356,8 @@
       "frozen_bars_met": false,
       "external_spend": "zero"
     },
-    "claim_ceiling": "Orchestration diagnosis plus reproduction of the snapshot's v68 family measurement. No frozen gate/rubric/threshold/bar edits, no serve verdict, no packet admission, no human gate; the snapshot and this resume remain UNADJUDICATED pending an independent audit of snapshot 50041980429.",
-    "date": "2026-12-17T12:55:00Z"
+    "claim_ceiling": "Orchestration diagnosis plus re-verification of the snapshot's shipped v68 family measurement with the product's own commands. No frozen gate/rubric/threshold/bar edits, no serve verdict, no packet admission, no human gate; the snapshot and this resume remain UNADJUDICATED pending an independent audit of snapshot 50054264544.",
+    "date": "2026-12-17T14:02:51Z"
   },
   "cycle_50054264544_operational_resume": {
     "run_id": 50054264544,
@@ -2434,5 +2434,89 @@
     },
     "claim_ceiling": "Diagnosed orchestration outcome and reproduced a producer-owned measurement; no audit gate, no acceptance, no frozen-bar score, no serve/legal-usefulness verdict, no human gate. Snapshot 50041980429 and this resume remain UNADJUDICATED.",
     "date": "2026-12-17T12:55:00Z"
+  },
+  "cycle_50068001072_operational_resume": {
+    "run_id": 50068001072,
+    "repair_round": 0,
+    "direction_version": 68,
+    "mode": "OPERATIONAL RESUME from persisted producer snapshot of run 50054264544",
+    "resumed_snapshot": {
+      "run_id": 50054264544,
+      "team_ref": "origin/cycle/core/product/50054264544/team",
+      "team_ref_head": "5a72109c61d5fbd38d5c1954ea025a1bf772721f",
+      "predecessor_run_id": 50041980429,
+      "predecessor_head": "1a49161dccc40a0e3206d0fd63c482613db0b62a",
+      "changed_files": 10
+    },
+    "raw_orchestration": {
+      "source": "github rest api (unauthenticated)",
+      "captured_at": "2026-12-17T14:02:51Z",
+      "run_jobs_raw": "results/product/orchestration/CYCLE_50054264544_run_jobs_raw.json",
+      "audit_step_diagnosis": "results/product/orchestration/CYCLE_50054264544_audit_step_diagnosis.json",
+      "resume_diagnosis": "results/product/orchestration/CYCLE_50054264544_resume_diagnosis.json"
+    },
+    "ordinary_orchestration": {
+      "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+      "mechanism": "OBSERVED_QUANTUM_EXPIRED",
+      "failed_job": "audit",
+      "failed_step": "Independent audit",
+      "independent_audit_step_seconds": 2705.0,
+      "quantum_seconds": 2700,
+      "exit_code": 78,
+      "quantum_message": "LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2515",
+      "logs_endpoint_status": 403,
+      "annotations_available": true,
+      "team_job_conclusion": "success",
+      "team_snapshot_persisted": true,
+      "gate_file_written": false,
+      "integrate_conclusion": "skipped",
+      "product_defect": false,
+      "control_plane_note": "repeated 2700 s independent-audit-agent timeout is a control-plane budget fact; .github/** is control-plane scope and is recorded, never edited from this lane"
+    },
+    "adjudication": "UNADJUDICATED: no origin/cycle/core/product/50054264544/audit ref, no gate file, no accept commit for the snapshot or this resume",
+    "deliverable_verification": {
+      "offline_slice_verify": "PASS: 100 decisions, 8 clusters, answer ready, 4 counter rows, page contract 81 assertions; fresh bundle results/product/offline_slice/20261217T135951Z/rent-default.bundle.json",
+      "content_family_probe": "results/product/counter_content_family/CYCLE_50068001072.json: fixed-path 58 bundles / 5800 decisions / 76 verified / 0 verified-defective, D2=D3=D4=D1=0, false_reject_count=0, ordered-work (2) success rule met",
+      "full_leg": "guarded_arm_yield_not_decreased=true, packet_v3_bytes_unchanged=true, accepted_four_before_after_complete=true",
+      "historical_population": "99 bundles / 75 preserved historical defects (D2=44 D3=31 D4=7), isolated from current-head rows",
+      "sound_row": "bstger_SK.2023.49 still verified with no defects"
+    },
+    "preserved_valid_work": [
+      "results/product/v68_rejection_incumbent/CYCLE_50041980429.json and its histogram/diagnosis (verbatim)",
+      "results/product/audit_readiness/CYCLE_50054264544_audit_readiness.json and counter_content_family/CYCLE_50054264544.json (verbatim)",
+      "offline bundles 20261217T114224Z/114225Z/114226Z and server slice 50041980429",
+      "reports/product/CYCLE_50041980429.md and CYCLE_50054264544.md with correction addenda",
+      "all prior evidence_refs and state blocks preserved"
+    ],
+    "validation_repairs": {
+      "cycle_test_added": true,
+      "cycle_test": "product/tests/test_cycle_50068001072_resume.py",
+      "fresh_probe_artifact": "results/product/counter_content_family/CYCLE_50068001072.json",
+      "audit_readiness_profile_added": true,
+      "dossier_generated": true,
+      "historical_artifacts_overwritten": false,
+      "audit_namespace_writes": 0,
+      "gate_minted": false,
+      "frozen_bar_scored": false,
+      "serve_verdict_rerun": false
+    },
+    "accepted_pointer": {
+      "accepted_run_id": "CYCLE_40284658455",
+      "accepted_commit": "7be4480ed3ca623b77ea082404ca3b5b7ac5ee83",
+      "both_halves_verified_this_cycle": true,
+      "note": "unchanged from the persisted snapshot; this resume minted no gate and accepted no run"
+    },
+    "posture": {
+      "continue_recommended": true,
+      "human_gate_ready": false,
+      "machine_gate_ready": false,
+      "packet_admitted": false,
+      "ready_for_owner_session": false,
+      "owner_decision_required": false,
+      "frozen_bars_met": false,
+      "external_spend": "zero"
+    },
+    "claim_ceiling": "Orchestration diagnosis plus re-verification of the shipped v68 deliverable with the product's own commands; no audit gate, no acceptance, no frozen-bar score, no serve/legal-usefulness verdict, no human gate. Snapshot 50054264544 and this resume remain UNADJUDICATED pending an independent audit.",
+    "date": "2026-12-17T14:02:51Z"
   }
 }

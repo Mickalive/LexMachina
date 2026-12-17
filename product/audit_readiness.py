@@ -404,6 +404,42 @@ PROFILES: dict[str, dict[str, Any]] = {
         },
     },
     "50041980429": {"alias_of": "50054264544"},
+    "50068001072": {
+        # Operational resume of persisted producer snapshot 50054264544, which
+        # itself resumed 50041980429.  The resumed run's team job succeeded and
+        # persisted a 10-file delta; its independent-audit agent hit the 2700 s
+        # work quantum (exit 78, pid 2515) before writing a gate.  This profile
+        # targets that snapshot and the fresh full-family probe taken under the
+        # executing run id; older artifacts stay verbatim as history.
+        "resumed_run_id": "50054264544",
+        "predecessor_run_id": "50041980429",
+        "raw": ORCH / "CYCLE_50054264544_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50054264544_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50041980429.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_50068001072.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "failed_job": "audit",
+        "quantum_seconds": 2700,
+        "exit_code": 78,
+        "changed_files": 10,
+        "changed_paths_include": (
+            "results/product/audit_readiness/CYCLE_50054264544_audit_readiness.json",
+            "state/product.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_50068001072_resume.py",
+        "state_block": "cycle_50068001072_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50068001072.json",
+        "content_family_expected": {
+            "n_bundles": 58,
+            "n_decisions": 5800,
+            "n_verified": 76,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
