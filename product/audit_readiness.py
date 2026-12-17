@@ -591,6 +591,53 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    "50155721607": {
+        # Operational resume of persisted producer snapshot 50155721607 - the
+        # repair of cycle 50155327092 (whose own run died at the model-health
+        # dispatch gate, see the profile above).  This time the PRODUCER job
+        # succeeded and committed a real 10-file delta (commit 40503623,
+        # "product cycle 50155327092 repair 0"), and the INDEPENDENT AUDIT
+        # agent step failed after 16 s with exit code 1 and no annotation that
+        # names a quantum, a model-health gate or a provider cause.  The gate
+        # reader and the audit persist steps were skipped, no audit ref exists,
+        # integrate was skipped, and the resilience job woke the supervisor.
+        # The mechanism is unobserved at the log level (the logs endpoint is
+        # 403 unauthenticated), so this profile asserts ONLY the facts the
+        # public run/jobs snapshot shows and invents no cause.  The content
+        # family is re-measured under this run id; the snapshot's own
+        # artifacts stay verbatim.
+        "resumed_run_id": "50155721607",
+        "predecessor_run_id": "50155327092",
+        "raw": ORCH / "CYCLE_50155721607_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50155721607_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50155327092.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_50155721607.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "unobserved_audit_step",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "delta_kind": "committed",
+        "changed_files": 10,
+        "changed_paths_include": (
+            "product/audit_readiness.py",
+            "product/tests/test_cycle_50155327092.py",
+            "state/product.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_50155721607.py",
+        "state_block": "cycle_50155721607_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50155721607.json",
+        "content_family_expected": {
+            "n_bundles": 58,
+            "n_decisions": 5800,
+            "n_verified": 76,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -935,6 +982,33 @@ def check_resumed_diagnosis() -> dict[str, Any]:
             problems.append("gate_file_written")
         if (orch.get("audit") or {}).get("conclusion") != "skipped":
             problems.append("audit_not_skipped")
+    elif mechanism_kind == "unobserved_audit_step":
+        # Fifth real failure mode, observed on run 50155721607: the PRODUCER
+        # job succeeded and persisted a committed delta, then the independent
+        # audit agent step failed after 16 s with exit code 1 and NO
+        # annotation naming a work quantum, a model-health gate or a provider
+        # cause; the gate reader and persist steps were skipped, so no gate
+        # file exists.  The logs endpoint is 403 unauthenticated, so the
+        # mechanism is genuinely UNOBSERVED - the honest record is exactly
+        # that: the observed facts are asserted and no cause is invented.
+        # A quantum wording would be false (no quantum marker exists) and an
+        # "unobserved without raw snapshot" wording would hide that the
+        # public run/jobs record IS committed and does show the audit step.
+        mechanism = orch.get("mechanism") or {}
+        quantum_seconds = None
+        exit_code = p("exit_code", 1)
+        if mechanism.get("status") != "UNOBSERVED":
+            problems.append("mechanism_status")
+        if mechanism.get("quantum_expired") is not False:
+            problems.append("quantum_expired")
+        if mechanism.get("exit_code") != exit_code:
+            problems.append("exit_code")
+        if mechanism.get("annotations_available") is not True:
+            problems.append("annotations_available")
+        if (orch.get("audit") or {}).get("failed_step") != "Independent audit":
+            problems.append("audit_failed_step")
+        if (orch.get("audit") or {}).get("gate_file_written") is not False:
+            problems.append("gate_file_written")
     else:
         # Raw-free resume: the public run/jobs snapshot is unavailable. The
         # only honest record is that the mechanism is unobserved; asserting a
@@ -993,6 +1067,11 @@ def check_resumed_diagnosis() -> dict[str, Any]:
         summary = (f"Resumed run {resumed_id}: model-health dispatch gate "
                    "observed (no healthy free tool model, exit 76), zero "
                    "durable delta, run unadjudicated")
+    elif mechanism_kind == "unobserved_audit_step":
+        summary = (f"Resumed run {resumed_id}: independent-audit agent step "
+                   "failed without an observable mechanism (exit 1, no "
+                   "quantum/model-health annotation, no gate written), durable "
+                   "delta present, run unadjudicated")
     else:
         summary = (f"Resumed run {resumed_id}: raw run/jobs snapshot "
                    "unavailable (mechanism unobserved), team ref carries zero "
@@ -1487,6 +1566,22 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
             "and the always-run persist step published an unchanged team ref "
             "(zero durable delta). Observed from the public check-run "
             "annotations, not inferred.")
+        c1_artifacts = (
+            ([str(raw.relative_to(ROOT))] if raw is not None else [])
+            + [str(resume_diag.relative_to(ROOT))])
+    elif mechanism_kind == "unobserved_audit_step":
+        audit_rec = (resumed.get("orchestration") or {}).get("audit") or {}
+        c1_claim = (
+            f"Run {resumed_id}'s producer job SUCCEEDED and persisted a "
+            f"committed {delta_files}-file delta, but the independent-audit "
+            f"agent step failed after {audit_rec.get('independent_audit_step_seconds')} s "
+            f"with exit code {p('exit_code', 1)} and no check-run annotation "
+            "naming a work quantum, a model-health gate or a provider cause; "
+            "the gate reader and audit persist steps were skipped, so no gate "
+            "file exists and the run is UNADJUDICATED. Observed from the "
+            "public run/jobs snapshot and check-run annotations; the "
+            "log-level mechanism is NOT claimed (the logs endpoint requires "
+            "admin rights).")
         c1_artifacts = (
             ([str(raw.relative_to(ROOT))] if raw is not None else [])
             + [str(resume_diag.relative_to(ROOT))])
