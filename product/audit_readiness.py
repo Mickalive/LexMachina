@@ -476,6 +476,44 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    "50096781094": {
+        # Operational resume of persisted producer snapshot 50082822654, which
+        # itself resumed 50068001072.  The resumed run's team job succeeded and
+        # persisted a 9-file delta over 50068001072; its independent-audit
+        # agent hit the 2700 s work quantum (exit 78, pid 2487) before writing
+        # a gate.  This profile targets that snapshot and the fresh
+        # full-family probe taken under the executing run id; historical
+        # artifacts stay verbatim.
+        "resumed_run_id": "50082822654",
+        "predecessor_run_id": "50068001072",
+        "raw": ORCH / "CYCLE_50082822654_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50082822654_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50082822654.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_50096781094.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "failed_job": "audit",
+        "quantum_seconds": 2700,
+        "exit_code": 78,
+        "changed_files": 9,
+        "changed_paths_include": (
+            "product/tests/test_cycle_50082822654_resume.py",
+            "results/product/audit_readiness/CYCLE_50082822654_audit_readiness.json",
+            "state/product.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_50096781094_resume.py",
+        "state_block": "cycle_50096781094_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50096781094.json",
+        "content_family_expected": {
+            "n_bundles": 58,
+            "n_decisions": 5800,
+            "n_verified": 76,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
