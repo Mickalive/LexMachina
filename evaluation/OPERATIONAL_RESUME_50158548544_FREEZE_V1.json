@@ -1,0 +1,50 @@
+{
+  "schema": "lex-evaluation-operational-resume-freeze/1",
+  "lane": "evaluation",
+  "run_id": "50158548544",
+  "resumed_snapshot_run_id": "50157230929",
+  "direction_version": 68,
+  "frozen_before_execution": true,
+  "hypothesis": {
+    "path": "evaluation/OPERATIONAL_RESUME_50158548544_HYPOTHESIS_V1.json",
+    "sha256": "d91b5e1e32c568dd11ca9a05653bb0d23747e3193aef23b9430cf72fe12ca6d3"
+  },
+  "instrument": {
+    "path": "evaluation/operational_resume_50158548544.py",
+    "sha256": "1dda184e444fbba4933d9ea0425739c1523a1bda4c47901c9ae8415b2486e8ce"
+  },
+  "orchestration_evidence_manifest_sha256": "b5798c7056dfebe3e685bf2312a3222e138d362d24f88f86f880a37ef7353cf3",
+  "test": {
+    "path": "tests/evaluation/test_operational_resume_50158548544.py",
+    "sha256": "36ee249b0e92bf5b653d46a6152b3b52a1df6a7191ce72f6d0693e9a15a13746"
+  },
+  "runner": {
+    "path": "evaluation/run_reused_multiling_prov_tests_50158548544.py",
+    "sha256": "9a596dad45cc28abefd4a05dadce1e12066be659ffba0700dc16fbdf882837e1"
+  },
+  "decision_rules_FROZEN": {
+    "operational_verdict": "SNAPSHOT_50157230929_VERIFIED_AUDIT_READY iff H1 all pass AND H2 all pass AND H3 all pass AND all applicable controls hold (H4/O5/O6 outcomes do not change it)",
+    "item2_disposition": "EXECUTE_ITEM2 iff P1 AND P2 AND P3 else NOT_YET_DISCRIMINATING",
+    "integrity_failure": "any applicable control/H1/H2/H3 failure => INTEGRITY_FAILURE exit 2"
+  },
+  "frozen_pins_FROZEN": {
+    "snapshot_head_expected": "114cd615615a5c28ea177b57277b34b541c7be24",
+    "predecessor_head_expected": "84ad0cee2119a6f8f287efd4e1f76849000eead6",
+    "prior_pack_verification_sha256": "ab0ab1fed7e0ee0fc64f7733f45e2b247fa1b4e1300defd4bf364821851b299e",
+    "prior_pack_replication_sha256": "6313f0d5cea18f72d2a07cea18456f9d15e6616f880717f844d3826a6c00f577",
+    "prior_pack_first_execution_integrity_failure_sha256": "6a1be28b41225b476c30a55611131694df4a2a7302a3e438111a13d60f73693c",
+    "prior_verification_of_50155810858_sha256": "1704cadfd46fb9778e9edf1f2691c9852d6f92d3b35949d7a28a22b5b070cdb0",
+    "rules_label_sha256": "4457e971df3dc5d10af2a727aa675afc15a15564c18eed4cede0af5eb41b4608",
+    "accepted_instrument": "evaluation/counter_evidence_quality_benchmark.py",
+    "accepted_instrument_sha256": "aac86527e5e54f0f9c527daac7ff1016d5124731b8ce673797520ff3dd53067d"
+  },
+  "posture": {
+    "packet_admitted": false,
+    "machine_gate_ready": false,
+    "human_gate_ready": false,
+    "ready_for_owner_session": false,
+    "owner_decision_required": false
+  },
+  "claim_ceiling": "Operational verification and orchestration diagnosis only; no product-quality, serve, admission or human-gate claim.",
+  "calibration_disclosure": "Two pre-freeze calibration executions of the instrument were made before this pin: the first returned INTEGRITY_FAILURE only on C6 (freeze absent, expected) with O5 13/13 and O6 6/7; the second, after fixing the O6 failure-chain counter to skip pending/queued entries instead of breaking on them, returned the same sole C6 failure with O5 13/13 and O6 7/7. C6 was then extended to also pin the reuse runner and the API evidence manifest (provenance pins, no measurement change). A first post-freeze invocation raised NameError: RUNNER_REL not defined BEFORE writing any artifact (exit 1, no result file); the missing constant was added (and a duplicate definition removed) and the instrument was re-pinned here as sha256 1dda184e... No hypothesis, threshold, expected value or decision rule changed after calibration. After the first pinned executions the contract test was run once under the shim and failed 4 of its own assertions on attribute/key names (INSTRUMENT_REL, o5_orchestration_diagnosis, two check keys), not on any measured value; the test file was corrected and re-pinned here (sha256 661377ec...) with no change to the instrument, hypothesis or decision rule. The same shim run also reproduced ONE environment-scoped failure in the prior accepted contract test (test_operational_resume_50157230929.py::test_snapshot_git_facts_durable_delta_no_promotion): its H1 is snapshot-relative and now sees this tree's HEAD subject and state pointer instead of 50155810858. That prior failure is disclosed, not repaired (the prior test is accepted evidence and is not edited). A second shim run of the contract file failed 2 assertions on O5/O6 check-key names; the keys were corrected (no measured value changed) and the test was re-pinned as sha256 36ee249b...."
+}
