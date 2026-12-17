@@ -1,0 +1,51 @@
+{
+  "schema": "product-v68-p0-diagnosis/1",
+  "run_id": "50041980429",
+  "direction_version": 68,
+  "claim_ceiling": "Diagnosis cites accepted findings; no new frozen measurement, no serve verdict, no legal-usefulness claim.",
+  "consumed_accepted_findings": {
+    "evaluation_40070818687_PATH_SCOPE_RESIDUAL": {
+      "status": "PARTIALLY_SUPERSEDED_BY_LANDED_FIX",
+      "routing_leg": "CLOSED. product commit 51d306c removed fixture_generation gate around apply_verified_span_selection (product/query/pipeline.py:1392-1398 in current tree shows call is unconditional in adversarial_retrieval block; no fixture_generation guard). Committed accepted bundle results/product/offline_slice/20261024T142517Z/rent-default.bundle.json at 8b5b08dd carries provenance.counter_evidence_span.applied=true, n_candidates=1, n_selected=0, abstained_ids=['gr_gerichte_ERZ 2010 25'], abstention_reasons={pivot_absent:1}.",
+      "remaining_leg": "REJECTION/INCUMBENT HANDLING. Same accepted bundle row remains counter_evidence_verified=true with trilingual Graubünden letterhead because seam abstained (pivot_absent) and incumbent was left in place; frozen D2/D3/D4 predicates were not applied as a rejection on the incumbent-abstention path before this cycle's code path."
+    },
+    "evaluation_40068038783": {
+      "per_class_verdict": "D2 STILL-DEFECTIVE; D3/D4 CONFIRMED-REPAIRED ON CLASS-ELIGIBLE ROWS ONLY (accepted, not re-derived here).",
+      "reconciliation": "RECONCILIATION_COMPLETE (transform-path divergence). Not re-derived."
+    },
+    "evaluation_40105794124_fast_mvp_falsifier": {
+      "status": "ACCEPTED_MEASUREMENT_CITED_NOT_REDERIVED",
+      "measurement": "4/5 enriched bundles on 8b5b08dd carry frozen content defect (D2 2, D3 2, D4 1) over 4 distinct decisions; 1 sound row bstger_SK.2023.49; bypass explanation superseded by bundle provenance but measured defects stand as evidence of rejection/incumbent residual."
+    }
+  },
+  "this_cycle_delta": {
+    "code_fix_already_present_in_worktree": "product/query/counter_evidence_span.py contains rejection/incumbent leg: on seam abstention it computes frozen_content_defects on incumbent evidence and downgrades verified incumbent when content_fail (defects present or ungrounded non-empty). _content_rejection_sweep covers rows seam never iterated. no-profile path still runs content-only rejection. Provenance publishes downgrades/retained_content_sound/content_filter.",
+    "pipeline_routing": "product/query/pipeline.py calls apply_verified_span_selection in adversarial_retrieval block even in fixture mode (comment: 'Run even in fixture mode so the shipped offline/slice path exercises the filter'); no fixture_generation gate around the call.",
+    "fresh_regeneration_evidence": {
+      "offline_slices": [
+        "results/product/offline_slice/20261217T114224Z/rent-default.bundle.json",
+        "results/product/offline_slice/20261217T114225Z/petty-theft-dismissal.bundle.json",
+        "results/product/offline_slice/20261217T114225Z/corporate-criminal-liability.bundle.json",
+        "results/product/offline_slice/20261217T114226Z/business-judgment-rule.bundle.json"
+      ],
+      "server_slice": "results/product/server_slice/50041980429/served.bundle.json",
+      "per_row_before_after": "results/product/v68_rejection_incumbent/CYCLE_50041980429.json",
+      "before_after_histogram": "results/product/v68_rejection_incumbent/CYCLE_50041980429_before_after_histogram.json",
+      "full_family_probe": "results/product/counter_content_family/CYCLE_50041980429.json"
+    },
+    "named_row_outcomes_on_fresh_regeneration": {
+      "gr_gerichte_ERZ 2010 25": "no longer verified (verified=False, evidence empty after abstention path; D1 on empty evidence means not verified-with-defective-content; downgrade recorded in prior accepted bundle context; current bundle shows row not verified).",
+      "bge_BGE_110_II_391": "downgraded (pivot_absent, D2_letterhead_zone), verified=False, unevidenced=True.",
+      "ge_gerichte_CAPH_107_2004": "downgraded in no-profile content-only leg (d3_markup_residue), verified=False.",
+      "bge_BGE_121_III_260": "downgraded (no_intent_marker, D3_markup_residue+D4_language_marker_mismatch), verified=False.",
+      "bstger_SK.2023.49": "preserved verified=True, content-clean, no downgrade."
+    }
+  },
+  "honest_limits": [
+    "This cycle regenerates 4 offline + 1 server slice fresh; the content_family_probe covers all 52 fixed-path-family bundles in tree and reports 0 verified-defective rows across fixed-path family (64 verified rows total) and full committed family histogram as reported by probe.",
+    "The 4 named defective rows are no longer verified with defective content on fresh regeneration; the gr_gerichte row ends up unverified with empty evidence (not a D2-bearing verified row) which satisfies the no-verified-defective-content contract but is a stronger removal than a downgrade-with-reason record on that specific regenerated row.",
+    "No frozen gate/rubric/threshold/bar edited. No serve verdict. No human gate.",
+    "Live latency/precision deferred (unchanged). Full 15-bundle 'flagship family' definition follows the probe's fixed-path-family identification; this cycle produced fresh regeneration for the 4 canonical offline slugs + 1 server slice and re-ran probe.",
+    "Comparative map-versus-ranked-list remains vacuous until evidenced sound counter rows exist on a packet that could be served under frozen bars as written."
+  ]
+}
