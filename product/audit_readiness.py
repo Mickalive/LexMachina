@@ -638,6 +638,48 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    "50159545593": {
+        # Operational resume of persisted producer snapshot 50159545593, which
+        # itself resumed 50155721607.  The resumed run's team job succeeded and
+        # persisted a 9-file committed delta (team head 3e342da9 over 40503623);
+        # the independent-audit agent step then failed after 16 s with exit code
+        # 1 and no annotation naming a cause (no quantum, no model-health
+        # marker).  The gate reader and audit persist steps were skipped, no
+        # audit ref exists, integrate was skipped, resilience woke the
+        # supervisor.  Mechanism is UNOBSERVED at the log level (logs endpoint
+        # 403 unauthenticated); this profile asserts no cause.
+        "resumed_run_id": "50159545593",
+        "predecessor_run_id": "50155721607",
+        "raw": ORCH / "CYCLE_50159545593_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50159545593_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50155721607.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_50159545593.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "unobserved_audit_step",
+        "delta_kind": "committed",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "changed_files": 9,
+        "changed_paths_include": ("product/audit_readiness.py",),
+        "cycle_test": "product/tests/test_cycle_50159545593.py",
+        "state_block": "cycle_50159545593_operational_resume",
+        # No new counter-content family measured this cycle; the v68
+        # rejection/incumbent deliverable was unchanged by the 50159545593
+        # snapshot (it only added orchestration/dossier artifacts).  Consume
+        # the last verified fixed-path family pins unchanged (REPORTED-ONLY).
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50155721607.json",
+        "content_family_expected": {
+            "n_bundles": 58,
+            "n_decisions": 5800,
+            "n_verified": 76,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
