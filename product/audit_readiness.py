@@ -738,8 +738,10 @@ PROFILES: dict[str, dict[str, Any]] = {
         "run_id": "50173304527",
         "raw": ORCH / "CYCLE_50168530808_run_jobs_raw.json",
         "resume_diag": ORCH / "CYCLE_50168530808_resume_diagnosis.json",
+        # The resumed snapshot 50168530808 committed its own report; the
+        # earlier 50168044333 snapshot was zero-delta and has no report file.
         "inherited_report": ROOT / "reports" / "product"
-                            / "CYCLE_50168044333.md",
+                            / "CYCLE_50168530808.md",
         "current_report": ROOT / "reports" / "product"
                           / "CYCLE_50173304527.md",
         "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
@@ -754,6 +756,49 @@ PROFILES: dict[str, dict[str, Any]] = {
         "state_block": "cycle_50173304527_operational_resume",
         "audit_step_reproduction": ORCH
             / "CYCLE_50173304527_audit_step_reproduction.json",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50155721607.json",
+        "content_family_expected": {
+            "n_bundles": 58,
+            "n_decisions": 5800,
+            "n_verified": 76,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
+    "50181613221": {
+        # Operational resume of persisted producer snapshot 50173304527 (team
+        # job failed at "Run lane cycle" after 2704 s: the workflow's 2700 s
+        # work quantum expired, exit 78, pid 2342; state validation and
+        # write-scope steps skipped; always-run persist published the partial
+        # 11-file delta 0efd1253 over 50168530808's d6a1c605).  The snapshot
+        # committed the orchestration diagnosis/reproduction code but was cut
+        # off before its own report, state block and audit-readiness dossier.
+        # This resume completes those artifacts and re-verifies the v68
+        # rejection/incumbent deliverable.  Observed from public check-run
+        # annotations, not inferred.
+        "resumed_run_id": "50173304527",
+        "predecessor_run_id": "50168530808",
+        "raw": ORCH / "CYCLE_50173304527_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50173304527_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50173304527.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_50181613221.md",
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed",
+        "delta_kind": "committed",
+        "failed_job": "team",
+        "quantum_seconds": 2700,
+        "exit_code": 78,
+        "changed_files": 11,
+        "changed_paths_include": (
+            "product/free_usage_limit_repro.py",
+            "product/run_jobs_snapshot.py",
+            "product/tests/test_cycle_50173304527.py",
+        ),
+        "cycle_test": "product/tests/test_cycle_50181613221.py",
+        "state_block": "cycle_50181613221_operational_resume",
         "content_family": ROOT / "results" / "product" / "counter_content_family"
                           / "CYCLE_50155721607.json",
         "content_family_expected": {
