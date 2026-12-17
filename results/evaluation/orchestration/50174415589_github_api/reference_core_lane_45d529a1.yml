@@ -1,0 +1,396 @@
+name: LEX Core Lane
+run-name: Core ${{ inputs.lane }} dirV${{ inputs.direction_version }} repair${{ inputs.repair_round }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      lane:
+        description: "corpus | legal-distance | fractal-map | evaluation | product"
+        required: true
+        type: string
+      direction_version:
+        description: "Factory direction version used for this cycle"
+        required: true
+        type: number
+      repair_from_run_id:
+        description: "Rejected audited run to repair; empty = not an audit repair"
+        required: false
+        type: string
+        default: ""
+      resume_from_run_id:
+        description: "Operationally failed run whose persisted team snapshot must be resumed"
+        required: false
+        type: string
+        default: ""
+      repair_round:
+        description: "Same-cycle repair round"
+        required: false
+        type: number
+        default: 0
+
+permissions:
+  contents: write
+  actions: write
+
+env:
+  LEX_MODEL: opencode/x-preview-f-free
+
+concurrency:
+  group: lex-core-${{ inputs.lane }}-v${{ inputs.direction_version }}
+  cancel-in-progress: false
+
+jobs:
+  team:
+    runs-on: ubuntu-latest
+    # Wrapper quantum is 45m. This independent GitHub ceiling prevents a leaked
+    # descendant/process-tree bug from ever occupying a lane indefinitely.
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Validate lane and initialize working base
+        shell: bash
+        env:
+          LANE: ${{ inputs.lane }}
+          DIRV: ${{ inputs.direction_version }}
+          REPAIR_FROM: ${{ inputs.repair_from_run_id }}
+          RESUME_FROM: ${{ inputs.resume_from_run_id }}
+        run: |
+          set -euo pipefail
+          case "$LANE" in corpus|legal-distance|fractal-map|evaluation|product) ;; *) echo "::error::invalid lane $LANE"; exit 2;; esac
+          CURRENT_DIRV=$(jq -r '.version // -1' state/factory_direction.json)
+          if [[ "$DIRV" != "$CURRENT_DIRV" ]]; then
+            echo "::warning::Superseded Core dispatch: requested direction v$DIRV, current direction v$CURRENT_DIRV"
+            exit 86
+          fi
+          [[ -z "$REPAIR_FROM" || -z "$RESUME_FROM" ]] || { echo "::error::repair_from and resume_from are mutually exclusive"; exit 2; }
+
+          if [[ -n "$REPAIR_FROM" ]]; then
+            TEAM="cycle/core/${LANE}/${REPAIR_FROM}/team"
+            AUDIT="cycle/core/${LANE}/${REPAIR_FROM}/audit"
+            git fetch origin "$TEAM:refs/remotes/origin/$TEAM" "$AUDIT:refs/remotes/origin/$AUDIT"
+            git switch -C repair-base "origin/$TEAM"
+            git worktree add --detach /tmp/lex_prior_audit "origin/$AUDIT"
+          elif [[ -n "$RESUME_FROM" ]]; then
+            TEAM="cycle/core/${LANE}/${RESUME_FROM}/team"
+            git fetch origin "$TEAM:refs/remotes/origin/$TEAM"
+            git switch -C operational-resume "origin/$TEAM"
+            echo "Resuming persisted producer snapshot from operationally failed run $RESUME_FROM"
+          else
+            BR="lab/$LANE"
+            if git ls-remote --exit-code --heads origin "refs/heads/$BR" >/dev/null 2>&1; then
+              git fetch origin "$BR:refs/remotes/origin/$BR"
+              git switch -C "$BR" "origin/$BR"
+            else
+              git switch -C "$BR" origin/main
+              mkdir -p "results/$LANE" "reports/$LANE" "tests/$LANE" state
+              printf '{"lane":"%s","evidence_tier":"UNTESTED","cycle_status":"INITIALIZED","continue_recommended":true,"accepted_run_id":null,"accepted_commit":null}\n' "$LANE" > "state/$LANE.json"
+              git config user.name "lex-bootstrap"
+              git config user.email "lex-bootstrap@autonomous.local"
+              git add "results/$LANE" "reports/$LANE" "tests/$LANE" "state/$LANE.json" || true
+              git commit -m "bootstrap $LANE lane" || true
+              git push origin "HEAD:refs/heads/$BR"
+            fi
+          fi
+
+      - name: Mount accepted peer evidence
+        shell: bash
+        env:
+          LANE: ${{ inputs.lane }}
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/lex_accepted; mkdir -p /tmp/lex_accepted
+          case "$LANE" in
+            product) PEERS=() ;;
+            evaluation) PEERS=(product) ;;
+            *) PEERS=(corpus legal-distance fractal-map evaluation product) ;;
+          esac
+          for peer in "${PEERS[@]}"; do
+            [[ "$peer" == "$LANE" ]] && continue
+            br="lab/$peer"
+            if git ls-remote --exit-code --heads origin "refs/heads/$br" >/dev/null 2>&1; then
+              git fetch --depth=1 origin "$br:refs/remotes/origin/$br"
+              git worktree add --detach "/tmp/lex_accepted/$peer" "origin/$br" || true
+            fi
+          done
+          mkdir -p /tmp/lex_accepted/frontier
+          if [[ "$LANE" == product || "$LANE" == evaluation ]]; then
+            git show origin/main:state/frontier_portfolio.json | jq -r '.teams[] | select(.status=="RUN" or .status=="PROMOTE") | .team_id' | while read -r team; do
+              [[ -n "$team" ]] || continue
+              ref="refs/heads/lab/frontier/$team"
+              if git ls-remote --exit-code --heads origin "$ref" >/dev/null 2>&1; then
+                git fetch --depth=1 origin "$ref:refs/remotes/origin/lab/frontier/$team"
+                git worktree add --detach "/tmp/lex_accepted/frontier/$team" "origin/lab/frontier/$team" || true
+              fi
+            done
+          fi
+
+      - name: Install Ox/OpenCode
+        shell: bash
+        run: curl --retry 5 --retry-all-errors --retry-delay 15 -fsSL https://opencode.ai/install | bash
+
+      - name: Run lane cycle
+        shell: bash
+        env:
+          LANE: ${{ inputs.lane }}
+          DIRECTION_VERSION: ${{ inputs.direction_version }}
+          REPAIR_FROM: ${{ inputs.repair_from_run_id }}
+          RESUME_FROM: ${{ inputs.resume_from_run_id }}
+          REPAIR_ROUND: ${{ inputs.repair_round }}
+        run: |
+          set -euo pipefail
+          AGENT="lane_researcher"
+          [[ "$LANE" == product ]] && AGENT="product_engineer"
+          MODE=""
+          FAST_MODE=""
+          if [[ "$LANE" == "product" ]]; then
+            FAST_MODE="FAST MVP MODE: prioritize a runnable query->result-bundle->clickable-map vertical slice. Reuse existing server/UI/clustering code before replacing it. Do not spend the cycle on broad research, universal-174k repair, architecture prose, 3D polish or paid dependencies. Use subagents only when they shorten executable delivery."
+          elif [[ "$LANE" == "evaluation" ]]; then
+            FAST_MODE="FAST MVP MODE: build the smallest executable retrieval/counter-authority benchmark that can falsify the product. Reuse existing multilingual/provenance tests. Do not rerun obsolete universal-174k benchmarks."
+          fi
+          if [[ -n "$REPAIR_FROM" ]]; then
+            MODE="REPAIR exact rejected cycle ${REPAIR_FROM}, round ${REPAIR_ROUND}. Read /tmp/lex_prior_audit and fix every required_fixes item without weakening frozen baselines, data, metrics, success rules or scope. A zero-delta repair is invalid."
+            export LEX_REQUIRE_DELTA=1
+          elif [[ -n "$RESUME_FROM" ]]; then
+            MODE="OPERATIONAL RESUME from persisted producer snapshot of run ${RESUME_FROM}. Preserve all valid completed work. Diagnose the orchestration/validation failure, finish or verify the lane deliverable, and make the snapshot audit-ready. Do not restart from scratch merely because the prior workflow failed."
+          fi
+          if [[ "$LANE" == "product" || "$LANE" == "evaluation" ]]; then
+            export LEX_REQUIRE_DELTA=1
+          fi
+          export LEX_MODEL_SLOT="core:${LANE}:v${DIRECTION_VERSION}:${GITHUB_RUN_ID}"
+          bash .github/scripts/run-ox-with-retry.sh run --model "$LEX_MODEL" --agent "$AGENT" \
+            "LexMachina lane=${LANE}; factory direction version=${DIRECTION_VERSION}; GitHub run=${GITHUB_RUN_ID}. Read /tmp/lex_control/AGENTS.md, /tmp/lex_control/LEXMACHINA_MASTER_PROMPT.md, /tmp/lex_control/ARCHITECTURE.md, /tmp/lex_control/docs/RESEARCH_PROTOCOL.md, /tmp/lex_control/state/factory_direction.json and /tmp/lex_control/directives/lanes/${LANE}.md. Relevant ACCEPTED peers are mounted under /tmp/lex_accepted. Execute real work toward the exact current lane question. ${FAST_MODE} ${MODE}"
+
+      - name: Validate active MVP producer state
+        if: ${{ inputs.lane == 'product' || inputs.lane == 'evaluation' }}
+        shell: bash
+        env:
+          LANE: ${{ inputs.lane }}
+          DIRV: ${{ inputs.direction_version }}
+        run: |
+          set -euo pipefail
+          STATE="state/${LANE}.json"
+          test -s "$STATE" || { echo "::error::Missing $STATE"; exit 68; }
+          jq -e --argjson dirv "$DIRV" '
+            (.direction_version // -1) == $dirv and
+            (.cycle_status // "INITIALIZED") != "INITIALIZED"
+          ' "$STATE" >/dev/null || {
+            echo "::error::$LANE producer did not update state for direction v$DIRV"
+            cat "$STATE" || true
+            exit 69
+          }
+
+      - name: Clean generated junk
+        if: always()
+        shell: bash
+        env:
+          LANE: ${{ inputs.lane }}
+        run: |
+          find . -type d -name __pycache__ -prune -exec rm -rf {} + 2>/dev/null || true
+          find . -type f \( -name '*.pyc' -o -name '*.pyo' \) -delete 2>/dev/null || true
+          if [[ "$LANE" == "product" ]]; then
+            find product -maxdepth 1 -type f -name '*.log' -delete 2>/dev/null || true
+          fi
+
+      - name: Enforce lane write scope
+        shell: bash
+        env:
+          LANE: ${{ inputs.lane }}
+        run: |
+          set -euo pipefail
+          case "$LANE" in
+            corpus) CODE='corpus' ;;
+            legal-distance) CODE='legal_distance' ;;
+            fractal-map) CODE='fractal_map' ;;
+            evaluation) CODE='evaluation' ;;
+            product) CODE='product' ;;
+          esac
+          BAD=""
+          while IFS= read -r line; do
+            p="${line:3}"
+            case "$p" in
+              "$CODE"/*|"tests/$LANE"/*|"results/$LANE"/*|"reports/$LANE"/*|"state/$LANE.json"|"data/$LANE"/*|"") ;;
+              requirements.txt|pyproject.toml|uv.lock) [[ "$LANE" == product ]] || BAD+="$p\n" ;;
+              *) BAD+="$p\n" ;;
+            esac
+          done < <(git status --porcelain -uall)
+          if [[ -n "$BAD" ]]; then echo -e "::error::lane crossed protected scope:\n$BAD"; exit 3; fi
+
+      - name: Persist team snapshot
+        if: always()
+        shell: bash
+        env:
+          LANE: ${{ inputs.lane }}
+        run: |
+          set -euo pipefail
+          BR="cycle/core/${LANE}/${GITHUB_RUN_ID}/team"
+          ATT="${BR}-attempt-${GITHUB_RUN_ATTEMPT}"
+          git config user.name "lex-${LANE}-team"
+          git config user.email "lex-team@autonomous.local"
+          git switch -C "$BR"
+          git add -A
+          git commit -m "$LANE cycle ${GITHUB_RUN_ID} repair ${{ inputs.repair_round }}" || true
+          git push --force origin "HEAD:refs/heads/$ATT"
+          git push --force origin "HEAD:refs/heads/$BR"
+
+  audit:
+    needs: team
+    if: needs.team.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    outputs:
+      gate: ${{ steps.gate.outputs.gate }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Checkout accepted base and mount team
+        shell: bash
+        env:
+          LANE: ${{ inputs.lane }}
+        run: |
+          set -euo pipefail
+          ACC="lab/$LANE"; TEAM="cycle/core/${LANE}/${GITHUB_RUN_ID}/team"
+          git fetch origin "$ACC:refs/remotes/origin/$ACC" "$TEAM:refs/remotes/origin/$TEAM"
+          git switch -C audit-base "origin/$ACC"
+          git worktree add --detach /tmp/lex_team "origin/$TEAM"
+      - name: Install Ox/OpenCode
+        run: curl --retry 5 --retry-all-errors --retry-delay 15 -fsSL https://opencode.ai/install | bash
+      - name: Independent audit
+        shell: bash
+        env:
+          LANE: ${{ inputs.lane }}
+        run: |
+          set -euo pipefail
+          mkdir -p "results/audit/$LANE" "reports/audit/$LANE"
+          bash .github/scripts/run-ox-with-retry.sh run --model "$LEX_MODEL" --agent independent_auditor \
+            "Audit LexMachina lane=${LANE}, run=${GITHUB_RUN_ID}, repair round=${{ inputs.repair_round }}. Producer workspace=/tmp/lex_team. Current checkout is untouched accepted base. Read mounted control plane. Independently recompute and attack the work. Write ONLY reports/audit/${LANE}/CYCLE_${GITHUB_RUN_ID}.md and results/audit/${LANE}/CYCLE_${GITHUB_RUN_ID}_GATE.json. Gate JSON MUST contain gate=PASS|REVISE|BLOCKED, safe_to_integrate boolean, required_fixes array, claim_ceiling string, and evidence_summary. Honest negative/null work can PASS. If the same repair pathology is recurring, use BLOCKED rather than infinite REVISE."
+      - name: Enforce audit scope and read gate
+        id: gate
+        shell: bash
+        env:
+          LANE: ${{ inputs.lane }}
+        run: |
+          set -euo pipefail
+          BAD=""
+          while IFS= read -r line; do p="${line:3}"; case "$p" in "results/audit/$LANE"/*|"reports/audit/$LANE"/*|"") ;; *) BAD+="$p\n";; esac; done < <(git status --porcelain -uall)
+          [[ -z "$BAD" ]] || { echo -e "::error::auditor crossed scope:\n$BAD"; exit 3; }
+          F="results/audit/$LANE/CYCLE_${GITHUB_RUN_ID}_GATE.json"
+          jq -e '.gate=="PASS" or .gate=="REVISE" or .gate=="BLOCKED"' "$F" >/dev/null
+          echo "gate=$(jq -r .gate "$F")" >> "$GITHUB_OUTPUT"
+      - name: Persist audit snapshot
+        shell: bash
+        env:
+          LANE: ${{ inputs.lane }}
+        run: |
+          set -euo pipefail
+          BR="cycle/core/${LANE}/${GITHUB_RUN_ID}/audit"
+          git config user.name "lex-independent-auditor"
+          git config user.email "lex-audit@autonomous.local"
+          git switch -C "$BR"
+          git add "results/audit/$LANE" "reports/audit/$LANE"
+          git commit -m "audit $LANE cycle ${GITHUB_RUN_ID}"
+          git push --force origin "HEAD:refs/heads/$BR"
+
+  integrate:
+    needs: audit
+    if: always() && needs.audit.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Promote, repair, or block
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LANE: ${{ inputs.lane }}
+          GATE: ${{ needs.audit.outputs.gate }}
+          ROUND: ${{ inputs.repair_round }}
+          DIRV: ${{ inputs.direction_version }}
+        run: |
+          set -euo pipefail
+          TEAM="cycle/core/${LANE}/${GITHUB_RUN_ID}/team"; AUD="cycle/core/${LANE}/${GITHUB_RUN_ID}/audit"; ACC="lab/$LANE"
+          CURRENT_DIRV=$(jq -r '.version // -1' state/factory_direction.json)
+          if [[ "$DIRV" != "$CURRENT_DIRV" ]]; then
+            echo "::warning::Skipping integration from superseded direction v$DIRV; current is v$CURRENT_DIRV"
+            exit 0
+          fi
+          git fetch --depth=1 origin "$TEAM:refs/remotes/origin/$TEAM" "$AUD:refs/remotes/origin/$AUD" "$ACC:refs/remotes/origin/$ACC"
+          if [[ "$GATE" == PASS ]]; then
+            OLD=$(git rev-parse "origin/$ACC")
+            git switch -C promote "origin/$TEAM"
+            git checkout "origin/$AUD" -- "results/audit/$LANE" "reports/audit/$LANE"
+            git config user.name "lex-integrator"; git config user.email "lex-integrator@autonomous.local"
+            git add "results/audit/$LANE" "reports/audit/$LANE"
+            git commit -m "accept $LANE cycle ${GITHUB_RUN_ID}" || true
+            git push --force-with-lease="refs/heads/$ACC:$OLD" origin "HEAD:refs/heads/$ACC"
+            echo "Accepted $LANE cycle."
+          elif [[ "$GATE" == REVISE ]]; then
+            NEXT=$((ROUND+1))
+            gh workflow run core-lane.yml --repo "$GITHUB_REPOSITORY" --ref main -f lane="$LANE" -f direction_version="$DIRV" -f repair_from_run_id="${GITHUB_RUN_ID}" -f repair_round="$NEXT"
+            echo "Dispatched same-cycle repair $NEXT."
+          else
+            mkdir -p state/blockers
+            HASH=$(jq -r --arg lane "$LANE" '.lanes[$lane].question // ""' state/factory_direction.json | sha256sum | awk '{print $1}')
+            jq -n --arg lane "$LANE" --argjson dirv "$DIRV" --arg run "$GITHUB_RUN_ID" --arg hash "$HASH" '{lane:$lane,direction_version:$dirv,blocked_by_run:$run,question_hash:$hash,reason:"AUDIT_BLOCKED",requires_human:false}' > "state/blockers/$LANE.json"
+            git config user.name "lex-integrator"; git config user.email "lex-integrator@autonomous.local"
+            git add "state/blockers/$LANE.json"; git commit -m "block $LANE after audit ${GITHUB_RUN_ID}"
+            for i in 1 2 3 4 5; do git pull --rebase origin main && git push origin HEAD:main && break || { git rebase --abort 2>/dev/null || true; sleep $((i*3)); }; done
+          fi
+
+  resilience:
+    needs: [team, audit, integrate]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Recover failed chain and wake supervisor
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LANE: ${{ inputs.lane }}
+          DIRV: ${{ inputs.direction_version }}
+          ROUND: ${{ inputs.repair_round }}
+          TEAM_RESULT: ${{ needs.team.result }}
+          AUDIT_RESULT: ${{ needs.audit.result }}
+          INTEGRATE_RESULT: ${{ needs.integrate.result }}
+        run: |
+          set -euo pipefail
+          echo "Core finalizer: team=$TEAM_RESULT audit=$AUDIT_RESULT integrate=$INTEGRATE_RESULT"
+          CURRENT_DIRV=$(jq -r '.version // -1' state/factory_direction.json 2>/dev/null || echo -1)
+
+          if [[ "$DIRV" != "$CURRENT_DIRV" ]]; then
+            echo "Run direction v$DIRV is superseded by current v$CURRENT_DIRV; no stale recovery will be dispatched."
+          elif [[ "$TEAM_RESULT" != success || "$AUDIT_RESULT" == failure || "$AUDIT_RESULT" == cancelled || "$INTEGRATE_RESULT" == failure || "$INTEGRATE_RESULT" == cancelled ]]; then
+            PREFIX="Core ${LANE} dirV${DIRV} "
+            OTHER_ACTIVE=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow core-lane.yml --limit 100 --json databaseId,displayTitle,status \
+              | jq --arg p "$PREFIX" --arg self "$GITHUB_RUN_ID" '[.[] | select((.databaseId|tostring)!=$self) | select(.displayTitle|startswith($p)) | select(.status=="queued" or .status=="in_progress" or .status=="requested" or .status=="waiting" or .status=="pending")] | length')
+            if (( OTHER_ACTIVE > 0 )); then
+              echo "Same-generation ${LANE} work is already active/queued; skipping duplicate recovery."
+            else
+            SNAP="cycle/core/${LANE}/${GITHUB_RUN_ID}/team"
+            if git ls-remote --exit-code --heads origin "refs/heads/$SNAP" >/dev/null 2>&1; then
+              gh workflow run core-lane.yml --repo "$GITHUB_REPOSITORY" --ref main \
+                -f lane="$LANE" -f direction_version="$DIRV" -f resume_from_run_id="$GITHUB_RUN_ID" -f repair_round="$ROUND"
+              echo "Operational recovery dispatched from snapshot $SNAP"
+            else
+              gh workflow run core-lane.yml --repo "$GITHUB_REPOSITORY" --ref main \
+                -f lane="$LANE" -f direction_version="$DIRV" -f repair_round="$ROUND"
+              echo "Operational recovery dispatched fresh because no producer snapshot survived."
+            fi
+            fi
+          fi
+
+          gh workflow run factory-supervisor.yml --repo "$GITHUB_REPOSITORY" --ref main
+          echo "Supervisor explicitly awakened."

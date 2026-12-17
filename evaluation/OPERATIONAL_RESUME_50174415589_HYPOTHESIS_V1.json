@@ -1,0 +1,51 @@
+{
+  "schema": "lex-evaluation-operational-resume-hypothesis/1",
+  "lane": "evaluation",
+  "direction_version": 68,
+  "run_id": 50174415589,
+  "mode": "OPERATIONAL_RESUME",
+  "resumed_snapshot_run_id": 50165849789,
+  "frozen_before_execution": true,
+  "frozen_at_utc_note": "Written before evaluation/operational_resume_50174415589.py is executed; the API captures and the wrapper-reachability record listed below are descriptive inputs pinned by sha256, not outcomes selected after seeing them. The reachability experiment (evaluation/wrapper_annotation_reachability_50174415589.py) is a reported-only control-plane diagnosis executed BEFORE this freeze and disclosed as such in the freeze's calibration_disclosure; it is never verdict-bearing.",
+  "lane_question_ref": "state/factory_direction.json .lanes.evaluation.question (v68), ordered work items (1)-(5)",
+  "why_this_cycle": "Run 50165849789 completed and persisted its deliverable (team ref 0550f8e8, subject 'evaluation cycle 50165849789 repair 0', full verification pack committed), but its team job step 'Run lane cycle' concluded exit 78 LEX_WORK_QUANTUM_EXPIRED seconds=2700 at 22:35:26Z - post-delivery quantum death - so steps 7 and 9 were skipped, the audit job never ran (skipped), integrate was skipped, and the resilience job dispatched THIS run with resume_from_run_id=50165849789. The prior lane deliverable therefore exists but has never been independently audited; this cycle verifies it from committed bytes, diagnoses the orchestration failure with newly pinned public-API evidence plus a local reachability experiment on the pinned wrapper, and makes the snapshot audit-ready. No v68 item-(2) re-measure is executed: Product has not landed the rejection/incumbent leg plus full-family regeneration, so item (2) stays NOT_YET_DISCRIMINATING by its own precondition contract.",
+  "hypotheses": {
+    "H1_snapshot_git_facts": {
+      "claim": "The 50165849789 producer snapshot is durable and unpromoted: refs/remotes/origin/cycle/core/evaluation/50165849789/team == 0550f8e8c1cf0b35773f881fc5368259d6d62dfc, its subject names run 50165849789, the state file committed in that snapshot stamps proposed_run_id/github_run 50165849789 with direction_version 68, origin/lab/evaluation is unmoved at 84ad0cee2119a6f8f287efd4e1f76849000eead6, and no cycle/core/evaluation/50165849789/audit ref exists.",
+      "reads_state_from": "committed tree of SNAPSHOT_HEAD, never the working tree, so the check survives this run's own state update"
+    },
+    "H2_prior_pack_integrity": {
+      "claim": "The 50165849789 verification pack is internally sound and reproduces from committed bytes: verdict SNAPSHOT_50162312530_VERIFIED_AUDIT_READY with exit_code 0, all 13 controls hold, failed_controls empty, verification_replication.json identical to verification.json excluding generated_at_utc/elapsed_s, every FREEZE_V1 sha pin (hypothesis, instrument, test, orchestration manifest, local repro manifest) matches the file on disk, all 13 prior_pack_pins_FROZEN (the 50162312530 chain pack) match committed bytes, every sha256 prefix the AUDIT_READY report claims matches committed bytes, every one of the 33 distinct sha256 prefixes cited by that report resolves to committed bytes (by file sha256 or, for the wrapper reference, by git blob id), the recorded O5 14/14 and O6 10/10, reused totals 66/2/4 with groups 43/1/4 and 23/1, its own resume-contract shim 33 passed / 1 failed, state-integrity gate shim SHIM_PASS 2/0/10-unsupported, disclosure restore 07dff416, the preserved attempt-1 INTEGRITY_FAILURE (exit 2, C10/C11) with a byte-identical success rule in the live freeze, state_integrity_post_update all-pass and the post-update recheck returning the same verdict with H1-H3 all pass."
+    },
+    "H3_state_integrity": {
+      "claim": "Both state/evaluation.json and evaluation/state/evaluation.json carry the mandatory accepted-state fields, direction_version 68, lane evaluation, cycle_status != INITIALIZED, evidence_refs_n equal to the ref count, every evidence ref resolving to a file, no duplicate refs, and every posture flag present is false."
+    },
+    "H4_item2_precondition": {
+      "claim": "Recomputing the frozen v68 item-(2) precondition triple (P1 product rejection/incumbent leg landed, P2 full flagship family regenerated, P3 packet-of-record carries scored counter candidates) on the CURRENT accepted product mount under the frozen definitions of cycle 48875118218 yields NOT_YET_DISCRIMINATING, agreeing by value and by mount head with the resumed pack. Skipped and recorded as NOT_MEASURED_MOUNT_ABSENT when the product mount is absent; a skip is never counted as a pass."
+    },
+    "O5_orchestration_diagnosis_reported_only": {
+      "claim": "Newly pinned public-API captures for run 50165849789 show: run conclusion failure; team job conclusion failure whose ONLY failed step is 'Run lane cycle' (2026-12-17T21:50:20Z -> 22:35:26Z, 2706s >= the 2700s quantum), steps 'Validate active MVP producer state' and 'Enforce lane write scope' skipped, 'Persist team snapshot' SUCCESS so the deliverable was persisted anyway; audit job skipped, integrate skipped, resilience success. The team check-run carries exactly four annotations: LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2601, 'Agent quantum ended cleanly; workflow must snapshot and resume rather than hang.', 'Process completed with exit code 78.' and a failure annotation whose message is exactly LEX_ZERO_DELTA_REPAIR. The job-logs endpoint returns HTTP 403 unauthenticated, so no production log line is read.",
+      "verdict_bearing": false
+    },
+    "O6_failure_mode_and_wrapper_reachability_reported_only": {
+      "claim": "Three separately measured facts, none verdict-bearing. (i) QUANTUM-DEATH CLASSIFICATION: re-applying the frozen classification rule of evaluation/QUANTUM_DEATH_LEDGER_HYPOTHESIS.json to run 50165849789 (producer step failure with duration 2706s >= 2700s AND producer commit present on the team ref) yields POST_DELIVERY_QUANTUM_DEATH with audit_ran=false; disclosed: 50165849789 is NOT in that hypothesis's frozen 14-run population, so this is the rule re-applied to a new run, not a ledger execution. (ii) WRAPPER REACHABILITY: on the pinned wrapper bytes (origin/main blob c8b4e9e9, byte-identical to the committed reference copy) the token LEX_ZERO_DELTA_REPAIR occurs exactly once, inside the rc==0 zero-delta guard at line 216, and never under the rc==78 branch; verbatim execution of the extracted guard and rc-78 blocks in throwaway bash subprocesses confirms the guard exits 67 emitting the annotation only on a clean tree with repair intent, while the rc-78 block exits 78 without it - the two are mutually exclusive within one invocation, so the observed annotation and the exit-78 step conclusion cannot both originate from the single production wrapper invocation (14/14 reachability checks true). (iii) ANNOTATION PROVENANCE: the production annotation message is byte-exactly 'LEX_ZERO_DELTA_REPAIR' and its recorded start_line (1837) precedes the quantum warnings (3428-3430), so the leading candidates are agent stdout echoing the exact workflow-command string earlier in the session; the production origin is NOT established because job logs are HTTP 403 unauthenticated. The three historical failure modes of the prior captures (A: 8 exit-76 annotations over 8 runs, B: 1 exit-78 run, C: 3 audit-leg exit-1 files with only the bare exit-code annotation) are re-counted from the pinned prior captures.",
+      "verdict_bearing": false
+    }
+  },
+  "success_rule_frozen": {
+    "verdict_pass": "SNAPSHOT_50165849789_VERIFIED_AUDIT_READY when H1, H2 and H3 all report all_pass and no control reports holds=false",
+    "verdict_fail": "INTEGRITY_FAILURE with exit code 2 when any of H1, H2, H3 fails or any control is false",
+    "h4_is_not_a_gate": "H4 never changes the verdict; it publishes the item-(2) disposition only",
+    "o5_o6_never_gate": "O5 and O6 are reported-only orchestration evidence and never affect the verdict or any product claim"
+  },
+  "explicit_non_claims": [
+    "no frozen bar, rubric, threshold or verdict contract is read, edited or moved",
+    "no serve verdict is issued and no posture flag changes",
+    "the standing falsification record, the D2 pattern profile and d2_path_scope_probe are not re-run",
+    "no universal-174k benchmark is run and no new same-question cycle is opened",
+    "no product-quality, label-soundness, counter-recall or human-gate claim is made",
+    "the exact production origin of the LEX_ZERO_DELTA_REPAIR annotation and the exact production error behind any step are not asserted; job logs are HTTP 403 unauthenticated",
+    "accepted_run_id does not advance: this run is PENDING_INDEPENDENT_AUDIT and accepted_as_evidence=false until a gate PASS and an accept commit exist"
+  ],
+  "control_plane_scope": ".github/** is control-plane scope: the quantum-death snapshot/resume behaviour, the zero-delta guard annotation and the model-health gate are recorded here and in lane state as hardening items, never edited from this lane."
+}
