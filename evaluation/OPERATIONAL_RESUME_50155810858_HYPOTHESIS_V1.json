@@ -1,0 +1,30 @@
+{
+  "schema": "lex-evaluation-operational-resume-hypothesis/1",
+  "lane": "evaluation",
+  "run_id": "50155810858",
+  "resumed_snapshot_run_id": "50155556784",
+  "direction_version": 68,
+  "frozen_before_execution": true,
+  "mode": "OPERATIONAL_RESUME (not a fresh measurement cycle, not a repair of a rejected audit: no audit branch exists for the resumed run)",
+  "ordered_context": "v68 lanes.evaluation ordered work: item (1) correction of record DISCHARGED by accepted cycle 40133253347; item (2) CONDITIONAL RE-MEASURE only if Product lands the rejection/incumbent leg AND regenerates the full flagship family (else record NOT_YET_DISCRIMINATING, no synthetic stand-in, no standing-falsifier re-run); item (5) no zero-delta re-derivation of closed work. The snapshot deliverable is cycle 48875118218 (v68 item-(2) precondition gate, verdict NOT_YET_DISCRIMINATING, P1 LANDED / P2 server-served 3<4 / P3 packet counter-vacuous), left PENDING audit.",
+  "question": "Is the persisted producer snapshot of run 50155556784 a complete, internally consistent, audit-ready deliverable, why did that run persist no durable delta, and - measured fresh under the SAME frozen definitions - does the v68 item-(2) precondition now hold on the current accepted product mount?",
+  "predictions_FROZEN": {
+    "H1_orchestration": "The 50155556784 team snapshot HEAD is byte-identical to its resume base (origin/lab/evaluation at dispatch) and contains no commit naming 50155556784, no 50155556784-stamped state fields, and no sibling audit branch; i.e. the producer persisted zero durable delta, so the team job could not succeed under the delta guard (LEX_REQUIRE_DELTA=1 for evaluation: rc 67 LEX_ZERO_DELTA_REPAIR if the agent exited cleanly with no writes; rc 78 quantum-expiry before any write is observationally equivalent in the snapshot). Both paths converge: no audit (audit needs team success), snapshot persisted if:always(), resilience dispatched this operational resume. Job-log disambiguation between rc67/rc78 requires GitHub job logs, unavailable to the producer (no GH_TOKEN in producer env); the diagnosis is therefore stated at the snapshot-evidence level, not as a log claim.",
+    "H2_deliverable_integrity": "Cycle 48875118218 artifacts in the snapshot are internally consistent: result verdict NOT_YET_DISCRIMINATING, recorded controls all true, pins_before.all_match true, hypothesis/freeze sha256 fields in the result equal the committed files, and the sha256 prefix claimed in its report (3aa902ae) equals the computed file digest.",
+    "H3_state_integrity": "Both state files (state/evaluation.json and evaluation/state/evaluation.json) parse, carry the mandatory Research Protocol fields, direction_version 68, evidence_refs_n equal to len(evidence_refs), every ref resolves to an existing file, no duplicate refs, and all posture flags (packet_admitted, machine_gate_ready, human_gate_ready, owner_decision_required, ready_for_owner_session if present) are false.",
+    "H4_precondition_now": "Under the frozen definitions of cycle 48875118218 (accepted instrument sha256 aac86527e5e54f0f9c527daac7ff1016d5124731b8ce673797520ff3dd53067d family; RULES_LABEL sha256 4457e971df3dc5d10af2a727aa675afc15a15564c18eed4cede0af5eb41b4608 scored vocabulary; P1 leg-marker tokens + v68_delivery.status; P2 multiset superset per role; P3 packet-of-record 39319405429 scored-candidate count), the precondition triple is recomputed on the CURRENT mount /tmp/lex_accepted/product. Prediction (falsifiable): P3 remains false because the packet-of-record is immutable historical bytes, and P2 remains false unless a fourth content-filtered server/served bundle exists on the mount; either way the decision rule EXECUTE_ITEM2 iff P1 AND P2 AND P3 is applied as written, never adjusted after seeing counts."
+  },
+  "decision_rules_FROZEN": {
+    "operational_verdict": "SNAPSHOT_VERIFIED_AUDIT_READY iff H1 snapshot facts hold AND H2 checks all pass AND H3 checks all pass AND H4 is computed with all instrument controls holding. The P1/P2/P3 outcome does NOT change the operational verdict; it changes only the item-(2) disposition reported alongside it.",
+    "item2_disposition": "EXECUTE_ITEM2 iff P1 AND P2 AND P3 on the current mount; otherwise NOT_YET_DISCRIMINATING (recorded, no synthetic stand-in, standing falsification not re-run).",
+    "integrity_failure": "Any control failure (pin mismatch on frozen family/rules/instrument, state refs unresolved, 488 result digest mismatch, synthetic-control failure) => verdict INTEGRITY_FAILURE exit 2, negative result preserved, no audit-ready claim."
+  },
+  "what_this_is_not": [
+    "NOT a re-run of the standing falsification, the 51-bundle content bench, the D2 profile, bypass diagnosis or d2_path_scope_probe",
+    "NOT a universal-174k benchmark",
+    "NOT a fresh same-question measurement cycle manufacturing delta: the only new measurements are (a) snapshot/state integrity verification and (b) the precondition triple recomputed on a newer product mount under frozen definitions",
+    "NOT a serve verdict, packet admission, posture change, frozen edit or human-gate claim",
+    "No network calls by the instrument; git ls-remote, if attempted, is diagnostic-only and excluded from verdict controls"
+  ],
+  "claim_ceiling": "One narrow operational claim only: whether the 50155556784 snapshot deliverable is complete/audit-ready and why it persisted no delta, plus the current v68 item-(2) precondition disposition under frozen definitions. No product-quality, serve, or jurist-utility claim."
+}
