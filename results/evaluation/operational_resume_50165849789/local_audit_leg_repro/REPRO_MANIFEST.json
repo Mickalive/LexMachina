@@ -1,0 +1,112 @@
+{
+ "context": {
+  "audit_slot_key": "50165849789",
+  "model_pool": [
+   "opencode/mimo-v2.6-flash-free",
+   "opencode/nemotron-3.5-lightning-free",
+   "opencode/big-pickle",
+   "opencode/deepseek-v4.1-flash-free"
+  ],
+  "network_calls_by_instrument": 0,
+  "opencode_version": "opencode v2.6.3",
+  "overlay": "git checkout origin/main -- AGENTS.md .opencode/agents (the control-plane files the audit job also mounts from main)",
+  "team_slot_key": "core:evaluation:v68:50165849789",
+  "worktree": "/tmp/opencode/audit_repro (detached at origin/lab/evaluation 84ad0cee2119a6f8f287efd4e1f76849000eead6)",
+  "wrapper_path": ".github/scripts/run-ox-with-retry.sh",
+  "wrapper_sha256": "bd3cae6b903893d63abae8d634f94f97df90830db8e1f1dd711181d54707829e",
+  "wrapper_source": "origin/main @ a4688aa58b0f644c3e3713cf826a4f8a56d8fb6b (identical bytes to the copy pinned as reference_wrapper_origin_main_c8b4e9e9.sh)"
+ },
+ "direction_version": 68,
+ "disclaimers": [
+  "Job logs for the production runs return HTTP 403 unauthenticated, so the error actually raised in production is NOT established; step D is a candidate mechanism that matches the observed annotation signature, not a proven cause.",
+  "Step A ran with LEX_REQUIRE_DELTA=1 inherited from the researcher session environment and is recorded for completeness only.",
+  "No CI file was edited; this reproduction ran in a throwaway worktree outside the repository."
+ ],
+ "generated_at_utc": "2026-12-17T22:19:46Z",
+ "lane": "evaluation",
+ "purpose": "Local, read-only reproduction of the audit-leg invocation outside CI, to test whether the launch is DETERMINISTICALLY broken by repository/agent-card/pool state. Never a claim about what happened in production.",
+ "run_id": "50165849789",
+ "schema": "lex-evaluation-local-audit-leg-repro/1",
+ "steps": [
+  {
+   "command": "bash .github/scripts/run-ox-with-retry.sh run --model opencode/x-preview-f-free --agent independent_auditor \"Reply with the single word OK.\"",
+   "cwd": "/tmp/opencode/audit_repro",
+   "id": "A",
+   "interpretation": "Session env carried LEX_REQUIRE_DELTA=1, so the wrapper set REPAIR_INTENT and demanded a durable delta; exit 67 is the wrapper contract, NOT the audit-leg failure. Not evidence about the audit leg.",
+   "observed_signature": "LEX_AGENT_CARD_OK + LEX_MODEL_RESOLVED + LEX_OX_ATTEMPT=1/1 + agent reply OK + ::error::LEX_ZERO_DELTA_REPAIR",
+   "output_file": "stepA_wrapped_reexec_skipped.txt",
+   "output_sha256": "3527e06175024b437610451ecfd987c3a61ba0f58bcd67db2db91ff415835602",
+   "rc": 67
+  },
+  {
+   "command": "env -u LEX_WRAPPER_REEXEC -u LEX_REQUIRE_DELTA OX_MAX_ATTEMPTS=1 OX_RETRY_DELAY_SECONDS=1 LEX_AGENT_QUANTUM_SECONDS=240 bash .github/scripts/run-ox-with-retry.sh run --model opencode/x-preview-f-free --agent independent_auditor \"Reply with the single word OK.\"",
+   "cwd": "/tmp/opencode/audit_repro",
+   "id": "B",
+   "interpretation": "Faithful wrapper invocation with the TEAM slot key on a clean worktree of origin/lab/evaluation + main agent cards: rc=0.",
+   "observed_signature": "LEX_MODEL_POOL size=4 slot=core:evaluation:v68:50165849789 selected=opencode/mimo-v2.6-flash-free index=0; agent replied OK",
+   "output_file": "stepB_faithful_team_slot.txt",
+   "output_sha256": "51d63bd3e5ce3c31e782369a30a2105a3fe7f7ce7d0de7e319afd6cc114e7348",
+   "rc": 0
+  },
+  {
+   "command": "env -u LEX_WRAPPER_REEXEC -u LEX_REQUIRE_DELTA -u LEX_MODEL_SLOT OX_MAX_ATTEMPTS=1 LEX_AGENT_QUANTUM_SECONDS=240 bash .github/scripts/run-ox-with-retry.sh run --model opencode/x-preview-f-free --agent independent_auditor \"Reply with the single word OK.\"",
+   "cwd": "/tmp/opencode/audit_repro",
+   "id": "C",
+   "interpretation": "Faithful wrapper invocation with the AUDIT slot key (GITHUB_RUN_ID, no lane/direction prefix): rc=0. The differing pool hash alone does not break launch.",
+   "observed_signature": "LEX_MODEL_POOL size=4 slot=50165849789 selected=opencode/nemotron-3.5-lightning-free index=1; agent replied OK",
+   "output_file": "stepC_faithful_audit_slot.txt",
+   "output_sha256": "787f880510f66c52817e326464525f9719194b0dde307c00c53363efaa373bfd",
+   "rc": 0
+  },
+  {
+   "command": "~/.opencode/bin/opencode run --model opencode/definitely-not-a-real-model-free --agent independent_auditor \"Reply with the single word OK.\"",
+   "cwd": "/tmp/opencode/audit_repro",
+   "id": "D",
+   "interpretation": "Direct opencode probe: an unavailable model exits 1 with the literal 'Model unavailable:'. Neither AUTH_RE ('model is unavailable') nor NETWORK_RE in the wrapper matches this string, so the wrapper reports no ::error:: annotation and exits 1 - the exact production signature of the audit-leg step. Candidate mechanism only; production logs are HTTP 403.",
+   "observed_signature": "Error: Model unavailable: opencode/definitely-not-a-real-model-free",
+   "output_file": "stepD_opencode_unknown_model_rc1.txt",
+   "output_sha256": "a60e516d5d8c4724190a68203f259c84e754f5fe6d6c7a5a6c1c0beaa5e40ed7",
+   "rc": 1
+  },
+  {
+   "command": "~/.opencode/bin/opencode run --model opencode/muse-ember-1.1-free \"Reply with the single word OK.\"",
+   "cwd": "/tmp/opencode/audit_repro",
+   "id": "E",
+   "interpretation": "Historical pool-2 model (present in state/model_health.json at 2026-12-17T20:38:07Z/20:57:09Z) responds: the 20:38 NO_TOOL_CAPABLE_FREE_MODEL window is a health-gate race, not a permanently dead model.",
+   "observed_signature": "OK",
+   "output_file": "stepE_model_probe_muse_ember.txt",
+   "output_sha256": "8c9891d2016b1c870530ca9f3a8d8ad4a0aa80c62e96d8eabb808c5a56302403",
+   "rc": 0
+  },
+  {
+   "command": "~/.opencode/bin/opencode run --model opencode/subq-savant-1.4-free \"Reply with the single word OK.\"",
+   "cwd": "/tmp/opencode/audit_repro",
+   "id": "F",
+   "interpretation": "Historical pool-2 model responds.",
+   "observed_signature": "OK",
+   "output_file": "stepF_model_probe_subq_savant.txt",
+   "output_sha256": "ba85c6cb6d9705eb6533cd8adb8da2125423b732aba638113c1e724e77cced2a",
+   "rc": 0
+  },
+  {
+   "command": "~/.opencode/bin/opencode run --model opencode/big-pickle \"Reply with the single word OK.\"",
+   "cwd": "/tmp/opencode/audit_repro",
+   "id": "G",
+   "interpretation": "Current pool model responds.",
+   "observed_signature": "OK",
+   "output_file": "stepG_model_probe_big_pickle.txt",
+   "output_sha256": "03afdc9350e32143c552969820ae730ff0cac7f56e10f4fe5b6af5edc680c5e7",
+   "rc": 0
+  },
+  {
+   "command": "~/.opencode/bin/opencode run --model opencode/deepseek-v4.1-flash-free \"Reply with the single word OK.\"",
+   "cwd": "/tmp/opencode/audit_repro",
+   "id": "H",
+   "interpretation": "Current pool model responds.",
+   "observed_signature": "OK",
+   "output_file": "stepH_model_probe_deepseek_flash.txt",
+   "output_sha256": "008be1234e44061247258a6d10a6dac2be17b68d2932bad6c6fedf6fbf0e9934",
+   "rc": 0
+  }
+ ]
+}

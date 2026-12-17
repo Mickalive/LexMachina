@@ -1,0 +1,49 @@
+{
+  "schema": "lex-evaluation-freeze-amendment/1",
+  "lane": "evaluation",
+  "direction_version": 68,
+  "run_id": "50165849789",
+  "resumed_snapshot_run_id": "50162312530",
+  "amendment_id": "AMENDMENT_1_VERIFIER_PATH_TABLE_DEFECT",
+  "status": "DISCLOSED_NOT_A_CLAIM_CHANGE",
+  "why_this_file_exists": "The first execution of the frozen instrument returned INTEGRITY_FAILURE for a reason that lives in the verifier's own file-path table, not in the pack under verification. The failed attempt is preserved rather than deleted, and this amendment records exactly what was corrected so an auditor can replay both attempts.",
+  "attempt_1": {
+    "freeze_file": "evaluation/OPERATIONAL_RESUME_50165849789_FREEZE_V1_ATTEMPT1.json",
+    "freeze_sha256": "5c9500ddff2f4270551eb353f4f735f9d88794d6aadae1ea77c48d8646a8a9a6",
+    "instrument_sha256_frozen": "55c525f00d51d636b5208d800cb292dd56685f8e61c9d0659dab8879b076e8d6",
+    "output_file": "results/evaluation/operational_resume_50165849789/verification_attempt1_prefix_table_defect.json",
+    "output_sha256": "dfb0eb24db8040b1a8d84541fc9e9c1db30cd7d3613774f80b71f03d9c87fd4a",
+    "exit_code": 2,
+    "verdict": "INTEGRITY_FAILURE",
+    "failed_controls": ["C10_prior_50162312530_pack_unmodified",
+                        "C11_report_sha_claims_resolve"],
+    "failed_h2_checks": ["report_sha_claims_all_match_committed_bytes",
+                         "prior_50158548544_chain_pack_pins_all_match"],
+    "what_still_passed_in_attempt_1": "H1 all pass, H3 all pass, H4 agreed with the resumed pack (NOT_YET_DISCRIMINATING), O5 14/14, O6 10/10, and every other H2 check - the pack itself was not implicated by any failing check."
+  },
+  "defects_corrected": [
+    {
+      "id": "D1_PRIOR_VERIF_REL_typo",
+      "was": "P_PRIOR_VERIF_REL pointed at results/evaluation/operational_resume_50158548544/verification.json (sha 77e47db6...)",
+      "now": "P_PRIOR_VERIF_REL points at results/evaluation/operational_resume_50157230929/verification.json (sha ab0ab1fe...), the file the 50162312530 report actually cites with the ab0ab1fe prefix",
+      "evidence_the_report_claim_was_always_true": "sha256sum results/evaluation/operational_resume_50157230929/verification.json = ab0ab1fed7e0ee0fc64f7733f45e2b247fa1b4e1300defd4bf364821851b299e, matching the report text; the defect was in the verifier's constant, not in the report or the pack"
+    },
+    {
+      "id": "D2_CHAIN_PACK_KEY_COLLISION",
+      "was": "prior_pack_pins_FROZEN of the 50162312530 freeze (which pins the 50158548544 chain pack) was compared against the 50162312530 pack files, so all seven chain pins reported false",
+      "now": "compared against the 50158548544 chain pack files (CHAIN_*_REL constants)",
+      "evidence": "the seven pinned prefixes resolve: verification 77e47db6, replication 1ca1d017, hypothesis d91b5e1e, freeze 31a26509, instrument 1dda184e, test 36ee249b, runner 9a596dad"
+    }
+  ],
+  "explicitly_unchanged": [
+    "no hypothesis claim, expected value, sha prefix, threshold or decision rule was edited",
+    "no frozen bar, rubric, verdict contract or posture flag was read, edited or moved",
+    "no prior pack artifact, report, result or state file was modified (git status shows only this run's new files)",
+    "the success rule in evaluation/OPERATIONAL_RESUME_50165849789_FREEZE_V1.json is byte-identical to the attempt-1 freeze",
+    "H4/O5/O6 remain non-gating; accepted_run_id does not advance"
+  ],
+  "attempt_2": {
+    "instrument_sha256": "d83707dc37e4b835f46c539e77ec65b9e4480917dae950bc1b6c8154c1eb4cfb",
+    "note": "execution resumes after this amendment; both attempts are committed"
+  }
+}

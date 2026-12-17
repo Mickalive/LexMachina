@@ -1,0 +1,51 @@
+{
+  "schema": "lex-evaluation-operational-resume-hypothesis/1",
+  "lane": "evaluation",
+  "direction_version": 68,
+  "run_id": 50165849789,
+  "mode": "OPERATIONAL_RESUME",
+  "resumed_snapshot_run_id": 50162312530,
+  "frozen_before_execution": true,
+  "frozen_at_utc_note": "Written before evaluation/operational_resume_50165849789.py is executed; the API captures listed under orchestration_evidence are descriptive inputs pinned by sha256, not outcomes selected after seeing them.",
+  "lane_question_ref": "state/factory_direction.json .lanes.evaluation.question (v68), ordered work items (1)-(5)",
+  "why_this_cycle": "Run 50162312530 completed its producer step (team job success, all steps) and persisted its snapshot, but its chain concluded failure because the independent-audit job failed before writing a gate file. The workflow dispatched this run with resume_from_run_id=50162312530. The lane deliverable of the prior cycle therefore exists but has never been independently audited; this cycle verifies it, diagnoses the orchestration failure with newly pinned evidence, and makes the snapshot audit-ready. No v68 item-(2) re-measure is executed: Product has not landed the rejection/incumbent leg plus full-family regeneration, so item (2) stays NOT_YET_DISCRIMINATING by its own precondition contract.",
+  "hypotheses": {
+    "H1_snapshot_git_facts": {
+      "claim": "The 50162312530 producer snapshot is durable and unpromoted: refs/remotes/origin/cycle/core/evaluation/50162312530/team == 1f9f8a1d4b138091ca1dfadd8e27c3bacd7a91fc, its subject names run 50162312530, the state file committed in that snapshot stamps proposed_run_id/github_run 50162312530, origin/lab/evaluation is unmoved at 84ad0cee2119a6f8f287efd4e1f76849000eead6, and no cycle/core/evaluation/50162312530/audit ref exists.",
+      "reads_state_from": "committed tree of SNAPSHOT_HEAD, never the working tree, so the check survives this run's own state update"
+    },
+    "H2_prior_pack_integrity": {
+      "claim": "The 50162312530 verification pack is internally sound and reproduces from committed bytes: verdict SNAPSHOT_50158548544_VERIFIED_AUDIT_READY with exit_code 0, every control holds, failed_controls empty, verification_replication.json identical to verification.json excluding generated_at_utc/elapsed_s, every FREEZE_V1 sha pin (hypothesis, instrument, test, runner, orchestration manifest) matches the file on disk, every sha256 prefix the AUDIT_READY report claims matches committed bytes, reused multilingual/provenance totals match the report claim, state_integrity_post_update is all-pass and the post-update recheck returns the same verdict."
+    },
+    "H3_state_integrity": {
+      "claim": "Both state/evaluation.json and evaluation/state/evaluation.json carry the mandatory accepted-state fields, direction_version 68, lane evaluation, cycle_status != INITIALIZED, evidence_refs_n equal to the ref count, every evidence ref resolving to a file, no duplicate refs, and every posture flag present is false."
+    },
+    "H4_item2_precondition": {
+      "claim": "Recomputing the frozen v68 item-(2) precondition triple (P1 product rejection/incumbent leg landed, P2 full flagship family regenerated, P3 packet-of-record carries scored counter candidates) on the CURRENT accepted product mount under the frozen definitions of cycle 48875118218 yields NOT_YET_DISCRIMINATING, agreeing with the resumed pack. Skipped and recorded as NOT_MEASURED_MOUNT_ABSENT when the product mount is absent (e.g. in a checkout without /tmp/lex_accepted/product); a skip is never counted as a pass."
+    },
+    "O5_orchestration_diagnosis_reported_only": {
+      "claim": "Newly pinned public-API captures for run 50162312530 show: team job conclusion success with every step success (including Validate active MVP producer state, Enforce lane write scope and Persist team snapshot); audit job conclusion failure whose ONLY failed step is Independent audit; the gate-reader step Enforce audit scope and read gate and Persist audit snapshot both skipped; integrate skipped; resilience success; no audit ref exists for the run; origin/lab/evaluation unmoved. The check-run annotation for the audit job carries exactly one failure annotation, 'Process completed with exit code 1.'",
+      "verdict_bearing": false
+    },
+    "O6_failure_mode_taxonomy_reported_only": {
+      "claim": "Across the pinned core-lane run list and a stratified job sample, three distinct failure modes are separable by their annotations: (A) wrapper exit 76 LEX_NO_HEALTHY_FREE_TOOL_MODEL on the team Run lane cycle step, (B) wrapper exit 78 LEX_WORK_QUANTUM_EXPIRED seconds=2700 on the team Run lane cycle step, (C) Independent audit step exit 1 with no wrapper ::error:: annotation. A faithful local reproduction of the audit invocation in a clean worktree of origin/lab/evaluation with main's AGENTS.md/.opencode/agents overlay returns rc=0 for both the team slot key and the audit slot key, so the audit invocation is NOT deterministically broken by repository, agent-card or pool-model state. A direct probe shows `opencode run --model <unknown>` exits 1 with 'Model unavailable: <model>', which matches neither the wrapper's AUTH_RE (which expects 'model is unavailable', one word different) nor its NETWORK_RE, so that class converts to a non-retried exit 1 - the exact observed signature. The production job logs are HTTP 403 unauthenticated, so the error actually raised in production is NOT established and is not asserted.",
+      "verdict_bearing": false
+    }
+  },
+  "success_rule_frozen": {
+    "verdict_pass": "SNAPSHOT_50162312530_VERIFIED_AUDIT_READY when H1, H2 and H3 all report all_pass and no control reports holds=false",
+    "verdict_fail": "INTEGRITY_FAILURE with exit code 2 when any of H1, H2, H3 fails or any control is false",
+    "h4_is_not_a_gate": "H4 never changes the verdict; it publishes the item-(2) disposition only",
+    "o5_o6_never_gate": "O5 and O6 are reported-only orchestration evidence and never affect the verdict or any product claim"
+  },
+  "explicit_non_claims": [
+    "no frozen bar, rubric, threshold or verdict contract is read, edited or moved",
+    "no serve verdict is issued and no posture flag changes",
+    "the standing falsification record, the D2 pattern profile and d2_path_scope_probe are not re-run",
+    "no universal-174k benchmark is run",
+    "no product-quality, label-soundness, counter-recall or human-gate claim is made",
+    "the exact production error behind the audit-leg exit 1 is not asserted; job logs are HTTP 403",
+    "accepted_run_id does not advance: this run is PENDING_INDEPENDENT_AUDIT and accepted_as_evidence=false until a gate PASS and an accept commit exist"
+  ],
+  "control_plane_scope": ".github/** is control-plane scope: the audit-leg defect class and the model-health gate class are recorded here and in lane state as hardening items, never edited from this lane."
+}
