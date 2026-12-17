@@ -1,0 +1,33 @@
+{
+ "schema": "lex-evaluation-operational-resume-freeze-amendment/1",
+ "lane": "evaluation",
+ "run_id": "50181267821",
+ "resumed_snapshot_run_id": "50174415589",
+ "id": "AMENDMENT_1_CAPTURED_REF_AND_PRIOR_CAPTURE_DIR_DEFECT",
+ "frozen_before_execution": true,
+ "amended_at_utc": "2026-12-17T23:34:24Z",
+ "attempt_1_freeze": {
+  "path": "evaluation/OPERATIONAL_RESUME_50181267821_FREEZE_V1_ATTEMPT1.json",
+  "sha256": "7e5be8480a564640c417fff56fb99acfd91c82e1bb23878c6fa4e580569b7049"
+ },
+ "attempt_1_output": {
+  "path": "results/evaluation/operational_resume_50181267821/verification_attempt1_expected_fact_defect.json",
+  "sha256": "352e6662e7d6bc4d1f1f6a12bcc19412c78cf3f50bc4037e2cb5993700a1d05d",
+  "verdict": "INTEGRITY_FAILURE",
+  "exit_code": 2,
+  "failed_controls": [
+   "C8_H1_snapshot_facts",
+   "C11_O5_orchestration_reported_all_true",
+   "C13_O6_diagnostics_reported_all_true"
+  ]
+ },
+ "defects_fixed": [
+  "H1 lab_evaluation ref read only a local remote-tracking ref that is not fetched in this worktree; the same ref sha 84ad0cee is in the pinned remote_refs_diagnostic.txt capture. Fix: fall back to the captured remote ref when the local ref is absent; the captured evidence was already pinned in the freeze.",
+  "O6 historical mode/audit sample recount globbed P.API_DIR_REL (the 12-file 50174415589 capture dir) instead of P.PRIOR_API_DIR_REL (the 35-file 50165849789 capture dir that holds the historical samples). Fix: use P.PRIOR_API_DIR_REL."
+ ],
+ "corrected_instrument": {
+  "path": "evaluation/operational_resume_50181267821.py",
+  "sha256": "341b0326bb647d825b08f528b6b91a937226564beb75417f1391ac6d1026bf8f"
+ },
+ "unchanged": "every hypothesis claim, expected value, sha pin, threshold, decision rule, verdict string and posture flag; decision_rules_FROZEN is byte-identical to the attempt-1 freeze; no prior artifact, frozen bar, rubric or verdict contract was modified"
+}

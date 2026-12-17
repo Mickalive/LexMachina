@@ -1,0 +1,64 @@
+{
+  "schema": "lex-evaluation-operational-resume-hypothesis/1",
+  "lane": "evaluation",
+  "direction_version": 68,
+  "run_id": 50181267821,
+  "mode": "OPERATIONAL_RESUME",
+  "resumed_snapshot_run_id": 50174415589,
+  "frozen_before_execution": true,
+  "frozen_at_utc_note": "Written after diagnosis of the persisted snapshot bytes and orchestration captures but before evaluation/operational_resume_50181267821.py is first executed for a claim-bearing output. The pre-freeze diagnostic execution of the INHERITED 50174415589 instrument is preserved as a negative/diagnostic result (results/evaluation/operational_resume_50181267821/diagnostic_inherited_verifier_50174415589.json) and is not the claim-bearing verification of this run.",
+  "lane_question_ref": "state/factory_direction.json .lanes.evaluation.question (v68), ordered work items (1)-(5)",
+  "why_this_cycle": "Run 50174415589 was dispatched as an operational resume of the persisted 50165849789 snapshot (team ref 0550f8e8). Its team job SUCCEEDED and persisted commit 1bc3682eb42a6d4ccade98577066d53ac0fbe63f, but the persisted snapshot contains only a PARTIAL pack: the hypothesis and verifier for snapshot 50165849789, a 14/14 wrapper-reachability record, public-API captures, and a reproduction of the minimal CA benchmark; it lacks the freeze, contract test, verification outputs, state update and AUDIT_READY report, and the committed state still stamps prior run 50165849789. Its audit job then FAILED at the 'Independent audit' agent step with a single bare exit-code-1 annotation before any gate was written. This run resumes that snapshot, preserves all its valid work byte-for-byte, independently verifies the prior 50165849789 pack and the 50174415589 artifacts from committed bytes, records the producer/orchestration failure diagnosis, completes the missing verification/state/report layer in this run's own namespace, and leaves v68 item-(2) at its frozen precondition disposition NOT_YET_DISCRIMINATING because Product has not landed the full regeneration.",
+  "hypotheses": {
+    "H1_snapshot_git_facts": {
+      "claim": "The persisted 50174415589 snapshot is durable but incomplete and unpromoted: refs/heads/cycle/core/evaluation/50174415589/team == 1bc3682eb42a6d4ccade98577066d53ac0fbe63f, its subject names run 50174415589, origin/lab/evaluation is unmoved at 84ad0cee2119a6f8f287efd4e1f76849000eead6, no cycle/core/evaluation/50174415589/audit ref exists, the state committed in that snapshot still stamps proposed_run_id/github_run 50165849789 with direction_version 68 (producer validation gap), and the expected freeze/test/verification/state-update/AUDIT_READY files of the 50174415589 pack are absent from that snapshot.",
+      "reads_state_from": "committed tree of SNAPSHOT_HEAD, never the working tree"
+    },
+    "H2_prior_50165849789_pack_integrity": {
+      "claim": "The persisted 50165849789 verification pack still reproduces from committed bytes without modification: verdict SNAPSHOT_50162312530_VERIFIED_AUDIT_READY, exit_code 0, all controls true, failed_controls empty, verification_replication.json identical excluding timestamp/elapsed fields, all freeze pins and chain-pack pins match, every one of the 33 sha256 prefixes cited by its AUDIT_READY report resolves to committed bytes, its 35-capture API manifest pins all match, reused totals 66/2/4 with groups 43/1/4 and 23/1, its resume-contract shim 33/1, state-integrity gate shim SHIM_PASS 2/0/10, the preserved attempt-1 INTEGRITY_FAILURE, post-update recheck and post-update state integrity all-pass, and the recorded H4/O5/O6 values unchanged."
+    },
+    "H3_50174415589_preserved_artifacts": {
+      "claim": "Every valid artifact persisted by run 50174415589 is present and internally consistent under sha256 pins: hypothesis 8718d874b1e7, verifier instrument 471b2b1b61b1 (untouched; its three self-check defects are recorded as diagnostic findings, never patched in place), wrapper-reachability instrument 6312e1e1ab38 and record c1e6754eeb92 with 14/14 checks true, single emitter/guard-branch facts true, reported_only true and zero network calls, the minimal CA benchmark wrapper and engine records with frozen pins matching committed files and all measurement-bearing fields (verdict PRODUCT_FALSIFIED exit 1, 18 gates = 11/4/3, failed gates, gates, per_question, non_vacuity, admissibility) identical to accepted record 40237863325, and the 12-file API capture manifest all pins matching. The benchmark reproduction is recorded as a replication on the same packet, not a new falsification or bar movement."
+    },
+    "H4_item2_precondition": {
+      "claim": "Recomputing the frozen v68 item-(2) precondition triple on the CURRENT accepted product mount under the frozen definitions of cycle 48875118218 yields P1 true (rejection/incumbent leg landed), P2 false (full flagship family still deficient in role server/served), P3 false (packet-of-record has 0 scored counter candidates), disposition NOT_YET_DISCRIMINATING, agreeing by value and mount head (fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3) with the recorded prior pack. Skipped as NOT_MEASURED_MOUNT_ABSENT if the mount is absent; a skip is never a pass."
+    },
+    "O5_orchestration_diagnosis_reported_only": {
+      "claim": "Pinned public-API captures for run 50174415589 (in results/evaluation/orchestration/50181267821_github_api, 14 files, MANIFEST sha pinned) show: run conclusion failure; team job success with every step success including 'Run lane cycle', 'Validate active MVP producer state', 'Enforce lane write scope' and 'Persist team snapshot' (so the partial delta was persisted despite the completeness gap); audit job failure whose ONLY failed step is 'Independent audit' (23:15:14Z -> 23:15:30Z, 16s), with 'Enforce audit scope and read gate' and 'Persist audit snapshot' skipped; integrate skipped; resilience success. The audit check-run carries exactly one failure annotation 'Process completed with exit code 1.'; the team check-run carries two warning annotations (model auth failure and model rotation). Both job-log endpoints return HTTP 403 unauthenticated so no production log line is read. This is the known mode-C audit-leg failure signature and NOT a verdict on the snapshot content.",
+      "verdict_bearing": false
+    },
+    "O6_failure_mode_and_diagnostics_reported_only": {
+      "claim": "Three reported-only diagnosis blocks: (i) the inherited pre-freeze diagnostic execution of evaluation/operational_resume_50174415589.py returned exit 2 INTEGRITY_FAILURE with H1/H2/H3 all_pass true, failed controls C6 (no freeze existed), C10/C14/C15, of which C10 and C14 and O5's checkrun check are self-check defects in the inherited instrument (own_pack_pins never produced; reachability key name mismatch guard_line_before_rc78_branch vs guard_before_rc78_branch; checkrun annotations_count read at top level instead of output) while H2 independently confirmed the 50165849789 pack intact; the diagnostic output is preserved; (ii) historical mode re-count from pinned prior captures: A exit-76 model-health annotations 8, B exit-78 quantum 1 run, C audit-leg bare exit-1 samples 3 prior + this current 1 = 4; team annotations on 50174415589 are warnings, not mode A; (iii) the wrapper LEX_ZERO_DELTA_REPAIR reachability record shows the observed token cannot originate from the same exit-78 invocation that ended 50165849789, while its production origin is NOT established because job logs are HTTP 403.",
+      "verdict_bearing": false
+    }
+  },
+  "success_rule_frozen": {
+    "verdict_pass": "SNAPSHOT_50174415589_PARTIAL_DELTA_VERIFIED_AUDIT_READY when H1, H2 and H3 all report all_pass and no control reports holds=false",
+    "verdict_fail": "INTEGRITY_FAILURE with exit code 2 when any of H1, H2, H3 fails or any control is false",
+    "h4_is_not_a_gate": "H4 never changes the verdict; it publishes the item-(2) disposition only",
+    "o5_o6_never_gate": "O5 and O6 are reported-only orchestration and diagnostic evidence and never affect the verdict or any product claim"
+  },
+  "expected_pins": {
+    "snapshot_head": "1bc3682eb42a6d4ccade98577066d53ac0fbe63f",
+    "lab_evaluation_head": "84ad0cee2119a6f8f287efd4e1f76849000eead6",
+    "prior_501744_hypothesis_sha256": "8718d874b1e7c211c76c4bb3f4c3495849b30c356068ad8c87fccd4ef8e161d3",
+    "prior_501744_instrument_sha256": "471b2b1b61b143beecd2f3b133c7c235d75d9c44db07779a10e23ee0d0191531",
+    "prior_501744_reachability_instrument_sha256": "6312e1e1ab38",
+    "prior_501744_reachability_record_sha256": "c1e6754eeb92ce55f1e18e38f6263db6280632b6057f9d436128ac956c667458",
+    "prior_501744_github_api_manifest_sha256": "cdfc4a75cb27da4ade9ca3108a6f4029469369755615765585974ddb8a50131a",
+    "prior_501744_diagnostic_output_sha256": "a72b787244643b4a5555a23be2ab62d4a49b60c06efdb98317851f2c6664957b",
+    "accepted_benchmark_baseline": "results/evaluation/minimal_ca_falsify_benchmark/40237863325.json",
+    "observed_product_mount_head": "fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3"
+  },
+  "explicit_non_claims": [
+    "no frozen bar, rubric, threshold or verdict contract is read, edited or moved",
+    "no serve verdict is issued and no posture flag changes",
+    "the standing falsification record, the D2 pattern profile and d2_path_scope_probe are not re-executed; the 50174415589 minimal CA benchmark record is verified from committed bytes only",
+    "no universal-174k benchmark is run and no new same-question cycle is opened",
+    "no product-quality, label-soundness, counter-recall or human-gate claim is made",
+    "the exact production error behind the audit-step exit 1 and the production origin of LEX_ZERO_DELTA_REPAIR are not asserted; job logs are HTTP 403 unauthenticated",
+    "accepted_run_id does not advance: this run is PENDING_INDEPENDENT_AUDIT and accepted_as_evidence=false until a gate PASS and an accept commit exist",
+    "the snapshot's state still naming 50165849789 is recorded as a producer validation gap of the resumed snapshot, not repaired by rewriting the resumed commit"
+  ],
+  "control_plane_scope": ".github/** is control-plane scope: the audit-leg bare exit 1, the wrapper fallback annotation gap, the model-health race and the resume-loop dispatch behaviour are recorded here and in lane state as hardening items, never edited from this lane."
+}
