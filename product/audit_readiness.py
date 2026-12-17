@@ -680,6 +680,45 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+
+    "50168044333": {
+        # Operational resume of persisted producer snapshot 50168044333 (team
+        # job failed at "Run lane cycle" after 16 s, exit code 1, only generic
+        # annotation; no quantum/model-health marker observable).  The
+        # workflow's if:always() persist step published the team ref, but the
+        # ref is byte-identical to the 50164366553/50159545593 snapshot
+        # (f9f553e4) — ZERO durable delta.  No audit ref, no gate, no
+        # integrate.  This profile targets that snapshot and makes it
+        # audit-ready without inventing a cause or a verdict.
+        "resumed_run_id": "50168044333",
+        "predecessor_run_id": "50159545593",
+        "raw": ORCH / "CYCLE_50168044333_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50168044333_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50159545593.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_50168530808.md",
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "unobserved_team_step",
+        "delta_kind": "zero",
+        "failed_job": "team",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "changed_files": 0,
+        "changed_paths_include": [],
+        "cycle_test": "product/tests/test_cycle_50168530808.py",
+        "state_block": "cycle_50168530808_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50155721607.json",
+        "content_family_expected": {
+            "n_bundles": 58,
+            "n_decisions": 5800,
+            "n_verified": 76,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
+    "50168530808": {"alias_of": "50168044333"},
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -1049,6 +1088,28 @@ def check_resumed_diagnosis() -> dict[str, Any]:
             problems.append("annotations_available")
         if (orch.get("audit") or {}).get("failed_step") != "Independent audit":
             problems.append("audit_failed_step")
+        if (orch.get("audit") or {}).get("gate_file_written") is not False:
+            problems.append("gate_file_written")
+    elif mechanism_kind == "unobserved_team_step":
+        # Producer (team) lane-cycle step failed with a generic exit and no
+        # observable quantum/model-health marker (e.g. 50168044333: exit 1
+        # after 16 s, only "Process completed with exit code 1.").  The
+        # mechanism is UNOBSERVED; we must not invent a cause.  The team job
+        # failed but if:always() may still have persisted a (possibly zero)
+        # snapshot; the durable-delta fact is checked separately below.
+        mechanism = orch.get("mechanism") or {}
+        quantum_seconds = None
+        exit_code = p("exit_code", 1)
+        if mechanism.get("status") != "UNOBSERVED":
+            problems.append("mechanism_status")
+        if mechanism.get("quantum_expired") is not False:
+            problems.append("quantum_expired")
+        if mechanism.get("exit_code") != exit_code:
+            problems.append("exit_code")
+        if mechanism.get("annotations_available") is not True:
+            problems.append("annotations_available")
+        if (orch.get("team") or {}).get("failed_step") != "Run lane cycle":
+            problems.append("team_failed_step")
         if (orch.get("audit") or {}).get("gate_file_written") is not False:
             problems.append("gate_file_written")
     else:
