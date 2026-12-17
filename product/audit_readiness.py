@@ -369,6 +369,41 @@ PROFILES: dict[str, dict[str, Any]] = {
                              / "self_minted_gate_40278460732_producer_"
                                "40283048553.QUARANTINED.json",
     },
+    "50054264544": {
+        "resumed_run_id": "50041980429",
+        "predecessor_run_id": "48906470695",
+        "raw": ORCH / "CYCLE_50041980429_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50041980429_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_48906470695.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_50054264544.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "failed_job": "audit",
+        "quantum_seconds": 2700,
+        "exit_code": 78,
+        "changed_files": 16,
+        "changed_paths_include": (
+            "results/product/v68_rejection_incumbent/CYCLE_50041980429.json",
+            "state/product.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_50054264544_resume.py",
+        "state_block": "cycle_50054264544_operational_resume",
+        # Fresh probe under the executing run id; the snapshot's own artifact
+        # (52 bundles / 64 verified) predated its 5 fresh bundles and is kept
+        # verbatim as history, not overwritten.  The zero-defect conclusion is
+        # unchanged.
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50054264544.json",
+        "content_family_expected": {
+            "n_bundles": 57,
+            "n_decisions": 5700,
+            "n_verified": 73,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
+    "50041980429": {"alias_of": "50054264544"},
 }
 
 # Active profile; empty means "the module constants above" (the original
