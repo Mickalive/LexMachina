@@ -552,6 +552,45 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    "50155327092": {
+        # Operational resume of persisted producer snapshot 50155327092, whose
+        # team ref is byte-identical to 50112742427's (ZERO durable delta).
+        # The run never started agent work: the workflow's model-health
+        # precondition failed (public annotation LEX_NO_HEALTHY_FREE_TOOL_MODEL,
+        # exit 76), so the lane-cycle step failed in ~2 s, the state-validation
+        # and write-scope steps were skipped, audit/integrate were skipped, and
+        # the always-run persist step published the unchanged tree.  This is a
+        # provider-pool availability fact, not a product defect and not a
+        # verdict.  The content family is re-measured under this run id; the
+        # snapshot's own artifacts stay verbatim.
+        "resumed_run_id": "50155327092",
+        "predecessor_run_id": "50112742427",
+        "raw": ORCH / "CYCLE_50155327092_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50155327092_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50112742427.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_50155327092.md",
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed_health",
+        "failed_job": "team",
+        "quantum_seconds": None,
+        "exit_code": 76,
+        "delta_kind": "zero",
+        "changed_files": 0,
+        "changed_paths_include": (),
+        "cycle_test": "product/tests/test_cycle_50155327092.py",
+        "state_block": "cycle_50155327092_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50155327092.json",
+        "content_family_expected": {
+            "n_bundles": 58,
+            "n_decisions": 5800,
+            "n_verified": 76,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -872,6 +911,30 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                 problems.append("raw_scope_step_not_failure")
         else:
             problems.append("raw_snapshot_missing")
+    elif mechanism_kind == "observed_health":
+        # Fifth real failure mode, observed on run 50155327092: the workflow
+        # refused to dispatch agent work because the free tool-model pool had
+        # no healthy model (public annotation
+        # LEX_NO_HEALTHY_FREE_TOOL_MODEL, exit 76).  The team job failed in
+        # ~1.6 minutes with no agent turn, the always-run persist step
+        # published an unchanged tree, and audit/integrate were skipped.  A
+        # quantum wording would be false (no quantum was reached) and an
+        # "unobserved" wording would contradict the annotation.
+        mechanism = orch.get("mechanism") or {}
+        quantum_seconds = None
+        exit_code = p("exit_code", 76)
+        if mechanism.get("status") != "OBSERVED_MODEL_HEALTH_GATE":
+            problems.append("mechanism_status")
+        if mechanism.get("model_health_gate") is not True:
+            problems.append("model_health_gate")
+        if mechanism.get("quantum_expired") is not False:
+            problems.append("quantum_expired")
+        if mechanism.get("exit_code") != exit_code:
+            problems.append("exit_code")
+        if (orch.get("audit") or {}).get("gate_file_written") is not False:
+            problems.append("gate_file_written")
+        if (orch.get("audit") or {}).get("conclusion") != "skipped":
+            problems.append("audit_not_skipped")
     else:
         # Raw-free resume: the public run/jobs snapshot is unavailable. The
         # only honest record is that the mechanism is unobserved; asserting a
@@ -926,6 +989,10 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                    "on a producer-minted auditor-namespace gate file (no "
                    "work quantum reached, audit skipped), durable delta "
                    "present, run unadjudicated")
+    elif mechanism_kind == "observed_health":
+        summary = (f"Resumed run {resumed_id}: model-health dispatch gate "
+                   "observed (no healthy free tool model, exit 76), zero "
+                   "durable delta, run unadjudicated")
     else:
         summary = (f"Resumed run {resumed_id}: raw run/jobs snapshot "
                    "unavailable (mechanism unobserved), team ref carries zero "
@@ -1354,10 +1421,11 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
     cf_expected = dict(p("content_family_expected", CONTENT_FAMILY_EXPECTED))
     live_state = _load(STATE)
 
-    # C1 wording follows the observed mechanism kind: the three real failure
-    # modes this dossier has now measured are a work-quantum expiry, an
-    # unobserved stop, and a model-gateway request rejection.  Wording all
-    # three as "work quantum" would misreport the last one.
+    # C1 wording follows the observed mechanism kind: the real failure modes
+    # this dossier has measured are a work-quantum expiry, an unobserved stop,
+    # a model-gateway request rejection, a write-scope enforcement failure and
+    # a model-health dispatch gate.  Wording them all as "work quantum" would
+    # misreport every one but the first.
     if mechanism_kind == "observed_log":
         log_ev_path = Path(p("lane_cycle_log_evidence",
                              LANE_CYCLE_LOG_EVIDENCE))
@@ -1408,6 +1476,20 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
         c1_artifacts = (
             ([str(raw.relative_to(ROOT))] if raw is not None else [])
             + [str(resume_diag.relative_to(ROOT))])
+    elif mechanism_kind == "observed_health":
+        c1_claim = (
+            f"Run {resumed_id}'s lane-cycle step never started agent work: "
+            "the free tool-model pool had no healthy model, so the workflow "
+            "refused dispatch (public check-run annotation "
+            "'LEX_NO_HEALTHY_FREE_TOOL_MODEL; model-health workflow must pass "
+            f"before agent work is dispatched.', exit {p('exit_code', 76)}). "
+            "No work quantum was reached, audit and integrate were skipped, "
+            "and the always-run persist step published an unchanged team ref "
+            "(zero durable delta). Observed from the public check-run "
+            "annotations, not inferred.")
+        c1_artifacts = (
+            ([str(raw.relative_to(ROOT))] if raw is not None else [])
+            + [str(resume_diag.relative_to(ROOT))])
     else:
         c1_claim = (
             "No public run/jobs snapshot for run "
@@ -1416,8 +1498,7 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
             "cause is asserted.")
         c1_artifacts = [str(resume_diag.relative_to(ROOT))]
 
-    return {
-        "schema": SCHEMA,
+    return {        "schema": SCHEMA,
         "generated_at": _now(),
         "run_id": str(run_id),
         "resumed_run_id": resumed_id,

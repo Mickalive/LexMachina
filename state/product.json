@@ -209,7 +209,15 @@
     "results/product/audit_readiness/CYCLE_50082822654_audit_readiness.json",
     "product/tests/test_cycle_50082822654_resume.py",
     "product/audit_readiness.py (profile 50082822654)",
-    "reports/product/CYCLE_50082822654.md"
+    "reports/product/CYCLE_50082822654.md",
+    "results/product/orchestration/CYCLE_50155327092_run_jobs_raw.json (fresh public run/jobs capture: model-health dispatch gate, exit 76, no agent turn)",
+    "results/product/orchestration/CYCLE_50155327092_audit_step_diagnosis.json (OBSERVED_MODEL_HEALTH_GATE; quantum_expired=false)",
+    "results/product/orchestration/CYCLE_50155327092_resume_diagnosis.json (ZERO_DURABLE_DELTA vs 50112742427 / UNADJUDICATED)",
+    "results/product/counter_content_family/CYCLE_50155327092.json (fresh full-family probe: 58 bundles / 5800 decisions / 76 verified / 0 verified-defective; D2=D3=D4=D1=0; 0 false rejects)",
+    "results/product/audit_readiness/CYCLE_50155327092_audit_readiness.json",
+    "product/tests/test_cycle_50155327092.py",
+    "product/audit_readiness.py (profile 50155327092, mechanism_kind observed_health)",
+    "reports/product/CYCLE_50155327092.md"
   ],
   "evidence_tier": "REPRODUCED",
   "human_gate_ready": false,
@@ -230,7 +238,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "NEXT: Direction v68 / FAST MVP, operational resume run 50112742427 (resuming persisted producer snapshot 50096781094). Diagnosed the stop from fresh public run/jobs data captured under this run: snapshot 50096781094's team job succeeded and persisted a 9-file delta (team head 0994094c over bfdce758), but the independent-audit agent work quantum expired at 2700 s (LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2513, exit 78) after 2705 s before writing a gate - the FIFTH consecutive audit work-quantum expiry (50041980429, 50054264544, 50068001072, 50082822654, 50096781094); audit gate/persist and integrate skipped, no audit ref, UNADJUDICATED. Preserved every claim-bearing artifact verbatim. While making the snapshot audit-ready this resume FOUND AND FIXED a product-owned validation defect: on a fresh runner product/audit_readiness.py reported overall_status=FAIL / runtime_preflight and exited 1 even though its bootstrap exited 0 with 'query fast-path runtime: OK', because the user-site directory does not exist at interpreter start so site.py never puts it on sys.path and the already-running probe process cannot import what new processes can (reproduced with PYTHONUSERBASE: bootstrap exit 0, in-process ModuleNotFoundError, subprocess numpy 2.5.4). Repair: product/query_env.py::refresh_user_site() re-syncs sys.path after a successful bootstrap (also used by ensure()), check_runtime_preflight re-probes in-process and adds _fresh_process_probe() (a NEW interpreter) as the decisive signal, and run() now publishes per_check_wall_seconds plus a budget block against the auditor's 2700 s quantum so the next auditor can budget instead of rediscovering. Deliverable re-verified under this run id: the dossier runs the progressive query smoke over a real socket (23/23), the bounded MVP core pytest set (170 tests) and the cycle test; claim artifacts are unchanged (fixed-path family 58 bundles / 5800 decisions / 76 verified / 0 verified-defective, false_reject_count 0, sound row bstger_SK.2023.49 retained). DEFERRED: live latency/precision (live budget stays 8) and the accepted-evaluation conditional full-family re-measure. UNADJUDICATED: snapshot 50096781094 and this resume have no gate and no accept commit; the next actor is the independent auditor, which should consume results/product/audit_readiness/CYCLE_50112742427_audit_readiness.json (one command: python3 product/audit_readiness.py --run-id 50112742427 --out /tmp/lex_audit_readiness.json) instead of re-deriving the slice; the dossier now publishes its own wall time per check. Both DO-NOT-SERVE orders stand; posture stays fail-closed; continue_recommended=true.",
+  "next_recommendation": "NEXT: Direction v68 / FAST MVP, operational resume run 50155327092 (resuming persisted producer snapshot 50155327092). The run stopped before any agent work: the workflow's model-health precondition failed (LEX_NO_HEALTHY_FREE_TOOL_MODEL, exit 76), the team job failed in ~2 s of the lane-cycle step, audit/integrate were skipped, and the persisted team ref is byte-identical to 50112742427 (ZERO durable delta) - a provider-pool availability fact, not a product defect. This cycle diagnosed the stop from fresh public run/jobs data and annotations, extended product/audit_step_diagnosis.py with the OBSERVED_MODEL_HEALTH_GATE mechanism (so the annotation is no longer misreported as UNOBSERVED), re-verified the v68 rejection/incumbent deliverable under this run id (fixed-path family 58 bundles / 5800 decisions / 76 verified / 0 verified-defective, 0 false rejects; offline slice PASS, page contract 81 assertions, written to scratch), and registered a bounded audit-readiness dossier profile for this run. UNADJUDICATED: no gate and no accept commit for the snapshot or this resume; the next actor is the independent auditor, which should consume results/product/audit_readiness/CYCLE_50155327092_audit_readiness.json (one command: python3 product/audit_readiness.py --run-id 50155327092 --out /tmp/lex_audit_readiness.json). Re-dispatch only after a fresh model-health probe passes or the pool rotates. Both DO-NOT-SERVE orders stand; posture stays fail-closed; continue_recommended=true.",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -1116,9 +1124,9 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": 50112742427,
+  "current_cycle_run_id": 50155327092,
   "last_repair_round": 0,
-  "last_updated": "2026-12-17T17:50:18Z",
+  "last_updated": "2026-12-17T21:04:56Z",
   "cycle_47617844948_cluster_label_legibility": {
     "run_id": 47617844948,
     "direction_version": 68,
@@ -1362,6 +1370,19 @@
       "predecessor_run_id": "50082822654",
       "predecessor_head": "bfdce758c50fedd7a665285e0fbdd134b471f286",
       "changed_files": 9,
+      "adjudication": "UNADJUDICATED"
+    },
+    {
+      "run_id": 50155327092,
+      "repair_round": 0,
+      "status": "OPERATIONAL_RESUME_MODEL_HEALTH_DISPATCH_STOP",
+      "audit_gate": "NONE_YET",
+      "summary": "Operational resume of persisted producer snapshot 50155327092, whose team ref is byte-identical to 50112742427 (ZERO durable delta). Fresh public run/jobs capture and check-run annotations show the workflow refused to dispatch agent work because the free tool-model pool had no healthy model (LEX_NO_HEALTHY_FREE_TOOL_MODEL, exit 76): the 'Run lane cycle' step failed in ~2 s, state validation and write-scope were skipped, audit/integrate were skipped, and the always-run persist step published the unchanged tree. This is a provider-pool availability fact, not a product defect; no quantum expired and no gate exists. Diagnosed the mechanism, extended the diagnosis instrument with OBSERVED_MODEL_HEALTH_GATE, re-verified the v68 rejection/incumbent deliverable under this run id (fixed-path family 58 bundles / 5800 decisions / 76 verified / 0 verified-defective; offline slice PASS with the 81-assertion page contract, written to scratch), and registered a bounded audit-readiness dossier profile for this run.",
+      "snapshot_run_id": "50155327092",
+      "snapshot_head": "9c4ed31fc4d0932b2c8b0eb5862b9a54875f2e1d",
+      "predecessor_run_id": "50112742427",
+      "predecessor_head": "9c4ed31fc4d0932b2c8b0eb5862b9a54875f2e1d",
+      "changed_files": 0,
       "adjudication": "UNADJUDICATED"
     }
   ],
@@ -2747,5 +2768,50 @@
       "results/product/audit_readiness/CYCLE_50112742427_audit_readiness.json"
     ],
     "posture": "fail-closed: human_gate_ready=false, machine_gate_ready=false, packet_admitted=false, ready_for_owner_session=false, both DO-NOT-SERVE orders stand, no gate minted"
+  },
+  "cycle_50155327092_operational_resume": {
+    "run_id": 50155327092,
+    "repair_round": 0,
+    "direction_version": 68,
+    "mode": "OPERATIONAL RESUME of persisted producer snapshot 50155327092; UNADJUDICATED pending independent audit",
+    "resumed_snapshot_run_id": "50155327092",
+    "resumed_snapshot_head": "9c4ed31fc4d0932b2c8b0eb5862b9a54875f2e1d",
+    "predecessor_run_id": "50112742427",
+    "predecessor_head": "9c4ed31fc4d0932b2c8b0eb5862b9a54875f2e1d",
+    "durable_delta": "ZERO_DURABLE_DELTA",
+    "mechanism": "OBSERVED_MODEL_HEALTH_GATE",
+    "orchestration_diagnosis": {
+      "artifacts": [
+        "results/product/orchestration/CYCLE_50155327092_run_jobs_raw.json",
+        "results/product/orchestration/CYCLE_50155327092_audit_step_diagnosis.json",
+        "results/product/orchestration/CYCLE_50155327092_resume_diagnosis.json"
+      ],
+      "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+      "failed_job": "team",
+      "failed_step": "Run lane cycle",
+      "failed_step_seconds": 2.0,
+      "exit_code": 76,
+      "annotation": "LEX_NO_HEALTHY_FREE_TOOL_MODEL; model-health workflow must pass before agent work is dispatched.",
+      "quantum_expired": false,
+      "gate_written": false,
+      "audit_ref": null,
+      "integrate": "skipped",
+      "adjudication": "UNADJUDICATED",
+      "logs_available": false,
+      "note": "No healthy free tool model at dispatch time: the workflow refused to start agent work, so the lane-cycle step failed in ~2 s, state validation and write-scope were skipped, audit/integrate were skipped, and the always-run persist step published a team ref byte-identical to its predecessor. This is a provider-pool availability fact, not a product defect and not a verdict; .github/** is control-plane scope and is recorded, never edited from this lane. Re-dispatch only after a fresh model-health probe passes."
+    },
+    "deliverable_verification": {
+      "content_family_probe": "results/product/counter_content_family/CYCLE_50155327092.json: fixed-path 58 bundles / 5800 decisions / 76 verified / 0 verified-defective, D2=D3=D4=D1=0, false_reject_count=0, ordered-work (2) success rule met",
+      "offline_slice": "PASS in 2.3 s on rent-default to scratch /tmp/opencode/resume_50155327092: 100 decisions, 8 clusters, 100/100 source links, answer ready, 4 cited decisions, 4 counter rows, geometry preserved by enrich, page contract PASS 81 assertions; written to scratch so the measured fixed-path family stays at 58 bundles",
+      "sound_row": "bstger_SK.2023.49 still verified with no defects",
+      "historical_population": "157 committed bundles; 44 D2 / 31 D3 / 7 D4 historical defects preserved and isolated from current-head rows"
+    },
+    "audit_readiness": {
+      "profile_registered": true,
+      "dossier": "results/product/audit_readiness/CYCLE_50155327092_audit_readiness.json",
+      "one_command": "python3 product/audit_readiness.py --run-id 50155327092 --out /tmp/lex_audit_readiness.json"
+    },
+    "adjudication": "UNADJUDICATED: no origin/cycle/core/product/50155327092/audit ref, no gate file, no accept commit for the snapshot or this resume",
+    "next_actor": "independent auditor"
   }
 }

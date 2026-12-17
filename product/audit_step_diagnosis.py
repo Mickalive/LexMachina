@@ -40,6 +40,11 @@ AUDIT_JOB = "audit"
 AUDIT_STEP = "Independent audit"
 QUANTUM_RE = re.compile(r"LEX_WORK_QUANTUM_EXPIRED\s+seconds=(\d+)")
 EXIT_CODE_RE = re.compile(r"exit code\s+(\d+)", re.IGNORECASE)
+# The workflow refuses to dispatch agent work when the free tool-model pool has
+# no healthy model.  The annotation is public evidence, exactly like the quantum
+# marker, so it must be reported as observed instead of falling through to
+# "UNOBSERVED / no mechanism claimed".
+MODEL_HEALTH_RE = re.compile(r"LEX_NO_HEALTHY_FREE_TOOL_MODEL")
 
 
 def _step(job: dict, name: str) -> dict | None:
@@ -97,15 +102,18 @@ def _failure_annotations(snapshot: dict, team: dict, audit: dict,
     quantum_seconds = None
     exit_code = None
     quantum_message = None
+    model_health_message = None
     for message in messages:
         m = QUANTUM_RE.search(message)
         if m:
             quantum_seconds = int(m.group(1))
             quantum_message = message.strip()
+        if MODEL_HEALTH_RE.search(message):
+            model_health_message = message.strip()
         e = EXIT_CODE_RE.search(message)
         if e and exit_code is None:
             exit_code = int(e.group(1))
-    return {
+    out = {
         "source": (
             "github_actions_check_run_annotations" if messages else "none"
         ),
@@ -117,6 +125,14 @@ def _failure_annotations(snapshot: dict, team: dict, audit: dict,
         "quantum_message": quantum_message,
         "messages": messages,
     }
+    if model_health_message is not None:
+        # Added only when observed: historical snapshots' classification
+        # records are compared byte-for-byte by accepted cycle tests, and a
+        # key that is always present (even as False/None) would break that
+        # reproduction without adding information.
+        out["model_health_gate"] = True
+        out["model_health_message"] = model_health_message
+    return out
 
 
 def classify(snapshot: dict) -> dict:
@@ -155,6 +171,7 @@ def classify(snapshot: dict) -> dict:
     )
     quantum_seconds = annotations.get("quantum_seconds")
     quantum_expired = bool(annotations.get("quantum_expired"))
+    model_health_gate = bool(annotations.get("model_health_gate"))
     # HTTP 200 on the run-jobs logs endpoint means the producing cycle (or a
     # later resume holding the producer token) actually downloaded the job
     # logs; "not downloadable" is then a false sentence, see the branch below.
@@ -203,6 +220,30 @@ def classify(snapshot: dict) -> dict:
                      "then published the tree it had."
             )
             + " No provider or auth cause is claimed."
+        )
+    elif model_health_gate and not team_ok:
+        # Fifth real failure mode, observed on run 50155327092: the workflow
+        # refused to start agent work because the free tool-model pool had no
+        # healthy model (annotation LEX_NO_HEALTHY_FREE_TOOL_MODEL, exit 76).
+        # The lane-cycle step therefore failed in ~1.5 minutes with no agent
+        # turn at all.  Calling this "UNOBSERVED / no mechanism claimed" would
+        # contradict a public annotation that names the gate exactly, and
+        # calling it a quantum expiry would be false (no quantum was reached).
+        mechanism_status = "OBSERVED_MODEL_HEALTH_GATE"
+        mechanism_claim = (
+            "The workflow refused to dispatch agent work because the free "
+            "tool-model pool had no healthy model: the public check-run "
+            f"annotation reads {annotations.get('model_health_message')!r}"
+            + (f" with exit code {annotations.get('exit_code')}"
+               if annotations.get("exit_code") is not None else "")
+            + " after "
+            f"{_seconds_between((failed_team_step or {}).get('started_at'), (failed_team_step or {}).get('completed_at'))} s "
+            "of the 'Run lane cycle' step. No work quantum was reached "
+            "(quantum_expired=false). The workflow's 'Persist team snapshot' "
+            "step is guarded by `if: always()` and concluded "
+            f"{(snapshot_step or {}).get('conclusion')!r}, so the team ref can "
+            "be published with ZERO durable delta. No provider, auth or token "
+            "cause is asserted beyond the annotation."
         )
     elif not team_ok:
         # The mechanism block's vocabulary used to be binary: observed quantum
@@ -304,6 +345,21 @@ def classify(snapshot: dict) -> dict:
             "infer a REVISE, BLOCKED verdict or a product regression from a "
             "quantum expiry."
         )
+    elif model_health_gate and not team_ok:
+        control_plane_attention = (
+            "the free tool-model pool had no healthy model at dispatch time, "
+            "so the workflow refused to start agent work. This is a "
+            "provider-pool availability fact, not a product defect; the "
+            "model-health workflow is the dispatch precondition and "
+            ".github/** is control-plane scope, recorded and never edited "
+            "from a lane."
+        )
+        next_action = (
+            "Re-dispatch only after a fresh model-health probe passes (or "
+            "after the pool rotates), then resume from the persisted snapshot "
+            "and verify its durable delta; do not treat this as a REVISE, a "
+            "BLOCKED verdict or a product regression."
+        )
     elif team_ok:
         control_plane_attention = (
             "re-run the independent audit; no workflow change is identified "
@@ -392,6 +448,12 @@ def classify(snapshot: dict) -> dict:
             "quantum_seconds": quantum_seconds,
             "exit_code": annotations.get("exit_code"),
             "claim": mechanism_claim,
+            # Present only when observed, so historical classification records
+            # (compared byte-for-byte by accepted cycle tests) reproduce.
+            **({"model_health_gate": True,
+                "model_health_message": annotations.get(
+                    "model_health_message")}
+               if model_health_gate else {}),
         },
         "observed_failure": annotations,
         "adjudication": {
