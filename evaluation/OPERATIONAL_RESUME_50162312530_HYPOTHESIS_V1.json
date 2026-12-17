@@ -1,0 +1,60 @@
+{
+  "schema": "lex-evaluation-operational-resume-hypothesis/1",
+  "lane": "evaluation",
+  "direction_version": 68,
+  "run_id": "50162312530",
+  "resumed_snapshot_run_id": "50158548544",
+  "mode": "OPERATIONAL_RESUME (persisted producer snapshot; preserve completed work, do not restart)",
+  "frozen_before_execution": true,
+  "calibration_disclosure": "The operational facts of this resume (snapshot refs, 50158548544 pack contents, current product mount head/precondition state, and the public-API job listing/annotations that the O5 diagnosis reads) were inspected during the diagnosis that motivated this freeze. No decision rule, threshold or expected value was changed after measurement; the instrument deterministically recomputes every check from the committed snapshot and the pinned API captures, and its pins are recorded in FREEZE_V1 before the recorded execution.",
+  "lane_question": "FAST-MVP smallest executable retrieval/counter-authority benchmark that can falsify the product; on a resume cycle: verify the persisted 50158548544 snapshot is audit-ready, diagnose the orchestration failure, and record the v68 item-(2) disposition (execute only if P1 AND P2 AND P3, else NOT_YET_DISCRIMINATING with no synthetic stand-in and no re-run of the standing falsification).",
+  "hypotheses_FROZEN": {
+    "H1_snapshot_git_facts": {
+      "expected": "cycle/core/evaluation/50158548544/team ref == 1418670eea7bfb20d8c60c6633d814defcae7cb8 (durable delta WAS persisted; HEAD subject 'evaluation cycle 50158548544 repair 0'); origin/lab/evaluation == 84ad0cee2119a6f8f287efd4e1f76849000eead6 (unmoved: no promotion); no team audit ref locally or remotely; state/evaluation.json at SNAPSHOT_HEAD stamps proposed_run_id/github_run 50158548544. Snapshot-level diagnosis only: job logs are not retrievable unauthenticated.",
+      "checks": ["snapshot_head_resolves_to_commit", "team_ref_equals_snapshot_head_1418670e", "snapshot_subject_mentions_resumed_run", "lab_evaluation_unmoved_at_predecessor_head", "no_local_audit_ref", "no_remote_audit_ref", "snapshot_state_stamps_resumed_run"]
+    },
+    "H2_snapshot_pack_integrity": {
+      "expected": "50158548544 verification.json verdict SNAPSHOT_50157230929_VERIFIED_AUDIT_READY exit 0, controls all true, failed_controls []; replication identical excluding generated_at_utc/elapsed_s; FREEZE_V1 pins hypothesis d91b5e1e..., instrument 1dda184e..., test 36ee249b..., runner 9a596dad..., API evidence manifest b5798c70... all match files on disk; report's sha claims 77e47db6 (verification), 31a26509 (freeze), 1dda184e (instrument), d91b5e1e (hypothesis), 36ee249b (contract test), 0fe23169 (reused artifact), 57b631a6 (post-update recheck), 3aa902ae (cycle 48875118218 result), ab0ab1fe (prior 50157230929 verification) all match committed bytes; reused-test totals 57 passed / 2 failed / 4 unsupported and the report's group claims 43/1/4 and 14/1 match the artifact; prior 50157230929 per-file all-match true; disclosure clobber restored to committed bytes 07dff416; post-update recheck same verdict with H1-H3 all pass; state_integrity_post_update all_pass true.",
+      "checks": ["verdict_and_exit", "controls_all_true", "replication_identical_excluding_ts_elapsed", "freeze_pins_match_files", "report_sha_claims_match", "reused_totals_match_report", "prior_per_file_all_match", "disclosure_restore_to_committed_bytes", "post_update_recheck_passes", "post_update_integrity_all_pass"]
+    },
+    "H3_state_integrity_now": {
+      "expected": "both state files parse, mandatory fields present, direction_version 68, evidence_refs_n == len, all refs resolve to files, no duplicates, posture flags false (pre-update snapshot state).",
+      "checks": ["mandatory_fields", "direction_68", "refs_resolve", "counts_match", "no_duplicates", "posture_false"]
+    },
+    "H4_item2_precondition_now": {
+      "expected": "recompute P1/P2/P3 on the CURRENT product mount under the frozen definitions of cycle 48875118218 (accepted instrument aac86527..., RULES_LABEL 4457e971...), reusing evaluation.v68_item2_precondition_gate helpers; compare by value with 50158548544's H4 (mount head fe3e1030, P1 true, P2 false, P3 false). Disposition EXECUTE_ITEM2 iff P1 AND P2 AND P3 else NOT_YET_DISCRIMINATING. No falsifier re-run either way. If the peer mount is absent (audit-job checkout) the leg is SKIPPED and recorded NOT_MEASURED_MOUNT_ABSENT, never a pass.",
+      "checks": ["frozen_family_member_pins_on_mount", "set_relation_superset_per_role", "packet_non_vacuous", "leg_markers_landed"]
+    }
+  },
+  "reported_only_FROZEN": {
+    "O5_orchestration_evidence": {
+      "source": "public read-only GitHub REST API captures pinned by sha256 in results/evaluation/orchestration/50162312530_github_api/MANIFEST.json (unauthenticated)",
+      "expected": "50158548544 run concluded failure; team job success; audit job failure with the single failed step 'Independent audit'; 'Enforce audit scope and read gate' and 'Persist audit snapshot' skipped; integrate skipped; resilience success; the audit check-run annotation carries 'Process completed with exit code 1.'; job logs endpoint HTTP 403 unauthenticated. The same audit-step signature for 50157230929 and for product control 50155721607.",
+      "note": "reported, never verdict-bearing, never a gate verdict"
+    },
+    "O6_redispatch_loop": {
+      "expected": "in the captured core-lane run window (170 runs): zero successful completed runs; at least 3 evaluation runs with a newest-first failure chain of at least 3; the current run 50162312530 present in_progress; accepted state on lab/evaluation continue_recommended=false; no blocker file on main (HTTP 404).",
+      "note": "reported control-plane condition, recorded not edited"
+    }
+  },
+  "decision_rules_FROZEN": {
+    "operational_verdict": "SNAPSHOT_50158548544_VERIFIED_AUDIT_READY iff H1 all pass AND H2 all pass AND H3 all pass AND all applicable controls hold (H4/O5/O6 outcomes do not change it)",
+    "integrity_failure": "any applicable control/H1/H2/H3 failure => INTEGRITY_FAILURE exit 2",
+    "item2_disposition": "EXECUTE_ITEM2 iff P1 AND P2 AND P3 else NOT_YET_DISCRIMINATING (recorded, not executed, in resume mode)"
+  },
+  "forbidden_FROZEN": [
+    "no re-run of standing falsification / d2_path_scope_probe / content bench / D2 profile",
+    "no universal-174k benchmark",
+    "no frozen bar/rubric/threshold edit",
+    "no overwrite of any 50158548544 claim-bearing artifact (new artifacts only, under run 50162312530)",
+    "accepted_run_id must not advance (still 40258497460; pointer advances only to a run whose artifacts resolve AND both halves of requirement 4 hold)",
+    "no edit of .github/** or of the control plane"
+  ],
+  "posture_FROZEN": {
+    "packet_admitted": false,
+    "machine_gate_ready": false,
+    "human_gate_ready": false,
+    "ready_for_owner_session": false,
+    "owner_decision_required": false
+  }
+}
