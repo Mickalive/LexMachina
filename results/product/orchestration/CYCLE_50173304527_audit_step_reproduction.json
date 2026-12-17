@@ -1,0 +1,293 @@
+{
+  "schema": "product-free-usage-limit-reproduction/1",
+  "generated_at": "2026-12-17T23:10:09Z",
+  "run_id": "50173304527",
+  "resumed_run_id": "50168530808",
+  "purpose": "Turn the recurring no-annotation exit-1 agent-step failure into a machine-checkable mechanism: wrapper exit-path analysis + local reproduction of the identical command + CI cross-check.",
+  "wrapper_source": {
+    "note": "Both copies are parsed: a lab/cycle checkout executes its own copy unless the bootstrap block re-execs origin/main's copy (skipped when LEX_WRAPPER_REEXEC=1 is already exported).",
+    "variants": [
+      {
+        "label": "checked_out_copy",
+        "source": ".github/scripts/run-ox-with-retry.sh",
+        "bytes": 7480,
+        "sha256": "5398375cc3bf7aedfbdd129b7c595cb726096c4195ab72fadcc73534d4094603",
+        "has_bootstrap_reexec": true,
+        "constants": {
+          "MAX_ATTEMPTS": "8",
+          "RETRY_DELAY": "90",
+          "STALL_SECONDS": "420",
+          "WORK_QUANTUM_SECONDS": null
+        },
+        "exit_paths": [
+          {
+            "exit_code": 0,
+            "line": 109,
+            "annotation_in_preceding_window": true,
+            "context": "exit 0"
+          }
+        ],
+        "exit_1_has_annotation": false,
+        "fallthrough": {
+          "line": 112,
+          "text": "echo \"OpenCode failed without transient signature (rc=$rc)\" >&2; restore_overlay || true; exit \"$rc\""
+        },
+        "retryable_patterns": {
+          "NETWORK_RE": "(network_error|NetworkError|network error|fetch failed|APIConnectionError|ECONNRESET|ECONNREFUSED|EAI_AGAIN|ENETUNREACH|ENOTFOUND|ETIMEDOUT|timed out|timeout|socket hang up|connection (reset|refused|closed|error)|upstream.*(reset|closed|unavailable|error)|HTTP[^0-9]*(429|500|502|503|504)|status[^0-9]*(429|500|502|503|504)|too many requests|rate.?limit|service unavailable|bad gateway|gateway timeout|temporar(y|ily) unavailable|TLS|SSL.*error|Unexpected server error|internal server error)",
+          "AUTH_RE": null
+        }
+      },
+      {
+        "label": "origin_main_copy",
+        "source": "origin/main:.github/scripts/run-ox-with-retry.sh",
+        "bytes": 10793,
+        "sha256": "bd3cae6b903893d63abae8d634f94f97df90830db8e1f1dd711181d54707829e",
+        "has_bootstrap_reexec": true,
+        "constants": {
+          "MAX_ATTEMPTS": "8",
+          "RETRY_DELAY": "90",
+          "STALL_SECONDS": "420",
+          "WORK_QUANTUM_SECONDS": "2700"
+        },
+        "exit_paths": [
+          {
+            "exit_code": 0,
+            "line": 218,
+            "annotation_in_preceding_window": true,
+            "context": "exit 0"
+          },
+          {
+            "exit_code": 78,
+            "line": 223,
+            "annotation_in_preceding_window": true,
+            "context": "exit 78"
+          },
+          {
+            "exit_code": 76,
+            "line": 235,
+            "annotation_in_preceding_window": true,
+            "context": "exit 76"
+          },
+          {
+            "exit_code": 75,
+            "line": 246,
+            "annotation_in_preceding_window": false,
+            "context": "exit 75"
+          },
+          {
+            "exit_code": 75,
+            "line": 253,
+            "annotation_in_preceding_window": false,
+            "context": "exit 75"
+          }
+        ],
+        "exit_1_has_annotation": false,
+        "fallthrough": {
+          "line": 248,
+          "text": "echo \"OpenCode failed without transient/auth signature (rc=$rc)\" >&2"
+        },
+        "retryable_patterns": {
+          "NETWORK_RE": "(network_error|NetworkError|network error|fetch failed|APIConnectionError|ECONNRESET|ECONNREFUSED|EAI_AGAIN|ENETUNREACH|ENOTFOUND|ETIMEDOUT|timed out|timeout|socket hang up|connection (reset|refused|closed|error)|upstream.*(reset|closed|unavailable|error)|HTTP[^0-9]*(429|500|502|503|504)|status[^0-9]*(429|500|502|503|504)|too many requests|rate.?limit|service unavailable|bad gateway|gateway timeout|temporar(y|ily) unavailable|TLS|SSL.*error|Unexpected server error|internal server error)",
+          "AUTH_RE": "(Invalid credential|invalid credential|authentication failed|unauthorized|forbidden|HTTP[^0-9]*(401|403)|status[^0-9]*(401|403)|Model is unavailable|model is unavailable)"
+        }
+      }
+    ],
+    "exit_1_is_annotated_in_either_copy": false
+  },
+  "error_line_classification": {
+    "checked_out_copy": {
+      "NETWORK_RE": {
+        "matched": false
+      },
+      "AUTH_RE": {
+        "matched": null,
+        "reason": "pattern not parsed"
+      },
+      "would_retry": false
+    },
+    "origin_main_copy": {
+      "NETWORK_RE": {
+        "matched": false
+      },
+      "AUTH_RE": {
+        "matched": false
+      },
+      "would_retry": false
+    }
+  },
+  "reproduction_runs": {
+    "faithful_ci": {
+      "log_path": "results/product/orchestration/CYCLE_50173304527_audit_step_reproduction.log",
+      "log_mtime_utc": "2026-12-17T23:08:04Z",
+      "log_sha256": "9e1b785c6fdaf67f23d42ffafada1b39996d5b11c772d162ec7d6c40e95ae8e3",
+      "bytes": 1774,
+      "wrapper_reported_rc": 1,
+      "quota_error_line": "\u001b[91m\u001b[1mError: \u001b[0mFree usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+      "attempts": 1,
+      "max_attempts": 8,
+      "error_annotations_in_log": 0,
+      "selected_model": "opencode/nemotron-3.5-lightning-free",
+      "model_selection_key": "50168530808",
+      "agent_header": "> independent_auditor \u00b7 nemotron-3.5-lightning-free",
+      "log_full": "LEX_AGENT_CARD_OK agent=independent_auditor\nLEX_MODEL_POOL size=4 slot=50168530808 requested=opencode/x-preview-f-free selected=opencode/nemotron-3.5-lightning-free index=1\nLEX_OX_ATTEMPT=1/8 quantum=2700s\nLEX_AGENT_SESSION_PID=8565 quantum=2700s\n\u001b[0m\n> independent_auditor \u00b7 nemotron-3.5-lightning-free\n\u001b[0m$ \u001b[0mls -la /tmp/lex_team/\ntotal 92\ndrwxr-xr-x 12 runner runner 4096 Dec 17 22:58 .\ndrwxrwxrwt 16 root   root   4096 Dec 17 23:04 ..\n-rw-r--r--  1 runner runner   55 Dec 17 22:58 .git\ndrwxr-xr-x  4 runner runner 4096 Dec 17 22:58 .github\n-rw-r--r--  1 runner runner  143 Dec 17 22:58 .gitignore\ndrwxr-xr-x  3 runner runner 4096 Dec 17 22:58 .opencode\n-rw-r--r--  1 runner runner 2095 Dec 17 22:58 AGENTS.md\n-rw-r--r--  1 runner runner 2743 Dec 17 22:58 ARCHITECTURE.md\n-rw-r--r--  1 runner runner 5209 Dec 17 22:58 LEXMACHINA_MASTER_PROMPT.md\n-rw-r--r--  1 runner runner 2345 Dec 17 22:58 README.md\ndrwxr-xr-x  3 runner runner 4096 Dec 17 22:58 directives\ndrwxr-xr-x  3 runner runner 4096 Dec 17 22:58 docs\ndrwxr-xr-x  5 runner runner 4096 Dec 17 22:58 frontier\ndrwxr-xr-x 10 runner runner 4096 Dec 17 22:58 product\ndrwxr-xr-x  4 runner runner 4096 Dec 17 22:58 reports\ndrwxr-xr-x  5 runner runner 4096 Dec 17 22:58 results\ndrwxr-xr-x  2 runner runner 4096 Dec 17 22:58 state\n-rw-r--r--  1 runner runner 4287 Dec 17 22:58 sync_174k_artifacts.py\n-rw-r--r--  1 runner runner 2317 Dec 17 22:58 test_server.py\n-rw-r--r--  1 runner runner 3577 Dec 17 22:58 test_server_progressive.py\ndrwxr-xr-x  3 runner runner 4096 Dec 17 22:58 tests\n> independent_auditor \u00b7 nemotron-3.5-lightning-free\n\u001b[91m\u001b[1mError: \u001b[0mFree usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.\nOpenCode failed without transient/auth signature (rc=1)\n",
+      "elapsed_seconds": 16.0,
+      "executed_wrapper": "origin_main_copy"
+    },
+    "slot_forced_mimo": {
+      "log_path": "results/product/orchestration/CYCLE_50173304527_audit_step_reproduction_mimo.log",
+      "log_mtime_utc": "2026-12-17T23:10:09Z",
+      "log_sha256": "cda156fe70931e144bd9d40f64e83d85c75a3c287f2b639758e9a767e0fce994",
+      "bytes": 1781,
+      "wrapper_reported_rc": 1,
+      "quota_error_line": "\u001b[91m\u001b[1mError: \u001b[0mFree usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+      "attempts": 1,
+      "max_attempts": 8,
+      "error_annotations_in_log": 0,
+      "selected_model": "opencode/mimo-v2.6-flash-free",
+      "model_selection_key": null,
+      "agent_header": "> independent_auditor \u00b7 mimo-v2.6-flash-free",
+      "log_full": "LEX_AGENT_CARD_OK agent=independent_auditor\nLEX_MODEL_RESOLVED requested=opencode/x-preview-f-free resolved=opencode/mimo-v2.6-flash-free fallback=true\nLEX_OX_ATTEMPT=1/8\n\u001b[0m\n> independent_auditor \u00b7 mimo-v2.6-flash-free\n\u001b[0m$ \u001b[0mls -la /tmp/lex_team 2>/dev/null || echo \"NO lex_team\"\nNO lex_team\n\u001b[0m$ \u001b[0mls -la /home/runner/work/LexMachina/LexMachina\ntotal 92\ndrwxr-xr-x 13 runner runner 4096 Dec 17 22:32 .\ndrwxr-xr-x  3 runner runner 4096 Dec 17 22:29 ..\ndrwxr-xr-x  7 runner runner 4096 Dec 17 22:41 .git\ndrwxr-xr-x  4 runner runner 4096 Dec 17 22:29 .github\n-rw-r--r--  1 runner runner  143 Dec 17 22:32 .gitignore\ndrwxr-xr-x  3 runner runner 4096 Dec 17 22:29 .opencode\n-rw-r--r--  1 runner runner 2095 Dec 17 22:29 AGENTS.md\n-rw-r--r--  1 runner runner 2743 Dec 17 22:32 ARCHITECTURE.md\n-rw-r--r--  1 runner runner 5209 Dec 17 22:32 LEXMACHINA_MASTER_PROMPT.md\n-rw-r--r--  1 runner runner 2345 Dec 17 22:32 README.md\ndrwxr-xr-x  3 runner runner 4096 Dec 17 22:29 directives\ndrwxr-xr-x  3 runner runner 4096 Dec 17 22:32 docs\ndrwxr-xr-x  5 runner runner 4096 Dec 17 22:32 frontier\ndrwxr-xr-x 10 runner runner 4096 Dec 17 22:32 product\ndrwxr-xr-x  4 runner runner 4096 Dec 17 22:32 reports\ndrwxr-xr-x  5 runner runner 4096 Dec 17 22:32 results\ndrwxr-xr-x  2 runner runner 4096 Dec 17 22:32 state\n-rw-r--r--  1 runner runner 4287 Dec 17 22:32 sync_174k_artifacts.py\n-rw-r--r--  1 runner runner 2317 Dec 17 22:32 test_server.py\n-rw-r--r--  1 runner runner 3577 Dec 17 22:32 test_server_progressive.py\ndrwxr-xr-x  3 runner runner 4096 Dec 17 22:32 tests\n> independent_auditor \u00b7 mimo-v2.6-flash-free\n\u001b[91m\u001b[1mError: \u001b[0mFree usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.\nOpenCode failed without transient signature (rc=1)\n",
+      "elapsed_seconds": 3.0,
+      "executed_wrapper": "checked_out_copy"
+    },
+    "control_trivial_ok": {
+      "log_path": "results/product/orchestration/CYCLE_50173304527_audit_step_control_trivial_ok.log",
+      "log_mtime_utc": "2026-12-17T23:10:09Z",
+      "log_sha256": "30627c085102b9d3445e7837252c1c9ba8617871861c99fab533fa650f75fe03",
+      "bytes": 321,
+      "wrapper_reported_rc": null,
+      "quota_error_line": null,
+      "attempts": 1,
+      "max_attempts": 8,
+      "error_annotations_in_log": 0,
+      "selected_model": "opencode/mimo-v2.6-flash-free",
+      "model_selection_key": "core:product:v68:50173304527",
+      "agent_header": "> independent_auditor \u00b7 mimo-v2.6-flash-free",
+      "log_full": "LEX_AGENT_CARD_OK agent=independent_auditor\nLEX_MODEL_POOL size=4 slot=core:product:v68:50173304527 requested=opencode/x-preview-f-free selected=opencode/mimo-v2.6-flash-free index=0\nLEX_OX_ATTEMPT=1/8 quantum=2700s\nLEX_AGENT_SESSION_PID=6595 quantum=2700s\n\u001b[0m\n> independent_auditor \u00b7 mimo-v2.6-flash-free\nREPRO_MAIN_OK\n",
+      "elapsed_seconds": 15.0,
+      "executed_wrapper": "origin_main_copy"
+    }
+  },
+  "reproduction_summary": {
+    "n_runs": 3,
+    "n_quota_error": 2,
+    "reproduced_ci_signature": true,
+    "ci_signature": "agent step exit code 1, single attempt, no LEX_* annotation, gate/persist steps skipped",
+    "elapsed_provenance": "local elapsed_seconds measured by the operator harness (date +%s deltas around the wrapper invocation); CI seconds come from the committed run/jobs snapshot"
+  },
+  "ci_cross_check": {
+    "raw_snapshot": "results/product/orchestration/CYCLE_50168530808_run_jobs_raw.json",
+    "run": {
+      "id": 50168530808,
+      "name": "Core product dirV68 repair0",
+      "conclusion": "failure",
+      "status": "completed",
+      "head_sha": "a4688aa58b0f644c3e3713cf826a4f8a56d8fb6b",
+      "head_branch": "main",
+      "event": "workflow_dispatch",
+      "html_url": "https://github.com/Mickalive/LexMachina/actions/runs/50168530808",
+      "created_at": "2026-12-17T22:03:36Z",
+      "run_attempt": 1
+    },
+    "team_job": {
+      "conclusion": "success",
+      "completed_at": "2026-12-17T22:27:12Z",
+      "lane_cycle_step_conclusion": "success",
+      "lane_cycle_step_seconds": 1307.0
+    },
+    "audit_job": {
+      "conclusion": "failure",
+      "independent_audit_step_conclusion": "failure",
+      "independent_audit_step_seconds": 17.0,
+      "gate_step_conclusion": "skipped",
+      "persist_step_conclusion": "skipped"
+    },
+    "team_end_to_audit_step_start_seconds": 115.0,
+    "annotation_exit_codes": [
+      1
+    ],
+    "lex_markers_in_annotations": [],
+    "annotation_messages": [
+      "Process completed with exit code 1."
+    ],
+    "logs_endpoint_status": 403,
+    "gate_file_written": false,
+    "audit_ref_present": false
+  },
+  "signature_match": {
+    "exit_code_equal": true,
+    "single_attempt_locally": true,
+    "no_error_annotation_locally": true,
+    "no_lex_marker_in_ci_annotations": true,
+    "gate_persist_skipped_in_ci": true,
+    "quota_error_line_present_locally": true,
+    "duration_band": {
+      "ci_seconds": 17.0,
+      "local_seconds": 16.0,
+      "abs_delta_seconds": 1.0,
+      "same_order_of_magnitude": true
+    },
+    "all_equal": true
+  },
+  "model_selection_analysis": {
+    "pool_provenance": {
+      "ref": "origin/main:state/model_health.json",
+      "available": true,
+      "healthy": true,
+      "resolved_model": "opencode/mimo-v2.6-flash-free",
+      "pool": [
+        "opencode/mimo-v2.6-flash-free",
+        "opencode/nemotron-3.5-lightning-free",
+        "opencode/big-pickle",
+        "opencode/deepseek-v4.1-flash-free"
+      ],
+      "last_checked_at": "2026-12-17T22:31:06Z",
+      "last_checked_run_id": "50173459781"
+    },
+    "note": "The team step exports LEX_MODEL_SLOT=core:product:v68:<run> while the audit step exports no slot, so the wrapper hashes different keys and can pick DIFFERENT models for the two jobs of one run; the audit failures therefore cannot be attributed to one broken model.",
+    "selections": {
+      "50168530808": {
+        "audit_job_key": {
+          "slot": "50168530808",
+          "sha256_prefix": "151aac99",
+          "index": 1,
+          "model": "opencode/nemotron-3.5-lightning-free"
+        },
+        "team_job_key": {
+          "slot": "core:product:v68:50168530808",
+          "sha256_prefix": "ad53a972",
+          "index": 2,
+          "model": "opencode/big-pickle"
+        }
+      },
+      "50173304527": {
+        "audit_job_key": {
+          "slot": "50173304527",
+          "sha256_prefix": "61026131",
+          "index": 1,
+          "model": "opencode/nemotron-3.5-lightning-free"
+        },
+        "team_job_key": {
+          "slot": "core:product:v68:50173304527",
+          "sha256_prefix": "71fc8aec",
+          "index": 0,
+          "model": "opencode/mimo-v2.6-flash-free"
+        }
+      }
+    }
+  },
+  "inference": {
+    "statement": "The CI agent steps most likely died on the same opencode free-usage-limit rejection reproduced locally: the error is not classified as transient or auth by the wrapper, so the wrapper exits 1 immediately with no annotation and no retry.",
+    "kind": "INFERENCE_SUPPORTED_BY_LOCAL_REPRODUCTION",
+    "ci_job_logs_read": false,
+    "ci_logs_endpoint_status": "403 unauthenticated (admin only)",
+    "what_would_make_it_an_observation": "a readable CI job log containing the same error line, or a workflow change that annotates this failure class"
+  },
+  "scope": {
+    "github_workflows_edited": false,
+    "gate_minted": false,
+    "run_labelled": false,
+    "frozen_artifacts_touched": false
+  },
+  "claim_ceiling": "This artifact proves (a) how the committed wrapper can exit 1 without an annotation, by parsing its own source, and (b) that the identical command reproduces that signature locally with the free-usage-limit error. It does NOT claim to have read the CI job logs, does not attribute the CI failures to a specific provider state as observed fact, and makes no acceptance, gate, product or serve claim."
+}
