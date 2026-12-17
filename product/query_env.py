@@ -47,6 +47,7 @@ from __future__ import annotations
 
 import importlib
 import os
+import site
 import subprocess
 import sys
 from pathlib import Path
@@ -74,6 +75,59 @@ PINNED: dict[str, str] = {
 }
 
 REMEDY = "bash product/bootstrap_query_env.sh"
+
+
+#: Why ``refresh_user_site()`` exists, published so reports and tests cite the
+#: same observed fact.  On a fresh runner the user-site directory does not
+#: exist when the interpreter starts, so ``site.py`` never puts it on
+#: ``sys.path``; ``bootstrap_query_env.sh`` then installs into it and every
+#: NEW process (pytest, the auditor's own commands) imports fine while the
+#: ALREADY-RUNNING process still cannot.  The observed instance is run
+#: 50112742427's own fresh-runner execution of ``product/audit_readiness.py``:
+#: the bootstrap subprocess exited 0 with "query fast-path runtime: OK", yet
+#: the dossier reported ``overall_status=FAIL / runtime_preflight`` and exited
+#: 1, because ``probe()`` ran in-process after the install.  A false FAIL on
+#: the one-command dossier an auditor is told to run is indistinguishable from
+#: a product defect to that auditor, so the probe path re-syncs instead of
+#: reporting a phantom missing dependency.
+REFRESH_REASON = (
+    "the user-site directory is absent at interpreter start on a fresh "
+    "runner, so site.py does not add it to sys.path; a successful bootstrap "
+    "installs into it and new processes import while the running process does "
+    "not (observed run 50112742427: bootstrap exit 0 / runtime: OK, dossier "
+    "runtime_preflight FAIL)")
+
+
+def refresh_user_site() -> dict:
+    """Re-sync ``sys.path`` with the user site the bootstrap just installed into.
+
+    Stdlib-only, no install, no network: this does exactly what ``site.py``
+    would have done had the directory existed at startup.  It adds the path
+    only when user site is enabled (``site.ENABLE_USER_SITE``, i.e. not ``-S``
+    and not ``PYTHONNOUSERSITE``) and the directory exists, and it never
+    removes or reorders anything already importable.  Returns a dict describing
+    what happened so callers can publish it as evidence.
+    """
+    enabled = bool(site.ENABLE_USER_SITE)
+    try:
+        user_site = site.getusersitepackages()
+    except Exception:                                    # pragma: no cover
+        user_site = ""
+    existed = bool(user_site) and os.path.isdir(user_site)
+    on_path = bool(user_site) and user_site in sys.path
+    added = False
+    if enabled and existed and not on_path:
+        site.addsitedir(user_site)
+        added = user_site in sys.path
+    return {
+        "enabled": enabled,
+        "user_site": user_site or None,
+        "existed": existed,
+        "already_on_sys_path": on_path,
+        "added": added,
+        "ok": (not enabled) or (not existed) or on_path or added,
+        "reason": REFRESH_REASON,
+    }
 
 
 def installed_version(module: str) -> str | None:
@@ -189,6 +243,10 @@ def ensure(*, install: bool = True, timeout_s: int = 900) -> dict:
         tail = (proc.stdout + proc.stderr).strip().splitlines()[-3:]
         block["error"] = f"exit {proc.returncode}: {tail}"
         return result
+    # The install landed in the user site, which a fresh runner's interpreter
+    # never put on sys.path (see REFRESH_REASON): re-sync before probing or the
+    # caller is told the runtime is still missing while new processes see it.
+    block["user_site_refresh"] = refresh_user_site()
     after = probe()
     block["installed_by_ensure"] = bool(after["ok"])
     after["ensured"] = block

@@ -514,6 +514,44 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    "50112742427": {
+        # Operational resume of persisted producer snapshot 50096781094, the
+        # FIFTH consecutive independent-audit work-quantum expiry in this lane
+        # (audit step 2705 s, LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2513,
+        # exit 78, no gate, no audit ref).  This profile targets that snapshot
+        # and the fresh diagnosis the resume took under its own run id; the
+        # snapshot's own claim-bearing artifacts stay verbatim.
+        "resumed_run_id": "50096781094",
+        "predecessor_run_id": "50082822654",
+        "raw": ORCH / "CYCLE_50096781094_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50096781094_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50096781094.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_50112742427.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "failed_job": "audit",
+        "quantum_seconds": 2700,
+        "exit_code": 78,
+        "changed_files": 9,
+        "changed_paths_include": (
+            "product/tests/test_cycle_50096781094_resume.py",
+            "results/product/audit_readiness/CYCLE_50096781094_audit_readiness"
+            ".json",
+            "state/product.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_50112742427.py",
+        "state_block": "cycle_50112742427_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50096781094.json",
+        "content_family_expected": {
+            "n_bundles": 58,
+            "n_decisions": 5800,
+            "n_verified": 76,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -1014,6 +1052,40 @@ def check_claim_artifacts() -> dict[str, Any]:
     )
 
 
+def _fresh_process_probe(timeout_s: int = 120) -> dict[str, Any]:
+    """Probe the runtime the way every *new* process (pytest, the auditor) does.
+
+    The in-process probe of a long-running agent cannot see a user-site install
+    that landed after the interpreter started (``query_env.REFRESH_REASON``).
+    The dossier's verdict is therefore decided by a fresh interpreter, which is
+    the environment the auditor's own commands run in.
+    """
+    code = (
+        "import json,sys;"
+        f"sys.path.insert(0, {str(ROOT)!r});"
+        "from product import query_env;"
+        "d = query_env.probe();"
+        "d['pytest'] = query_env.installed_version('pytest');"
+        "print(json.dumps(d))"
+    )
+    started = time.monotonic()
+    try:
+        proc = subprocess.run([sys.executable, "-c", code], cwd=str(ROOT),
+                              capture_output=True, text=True,
+                              timeout=timeout_s, check=False)
+        seconds = round(time.monotonic() - started, 3)
+        payload = json.loads(proc.stdout.strip().splitlines()[-1])
+        return {"ok": bool(payload.get("ok")) and payload.get("pytest") is not None,
+                "probe": payload, "exit_code": proc.returncode,
+                "seconds": seconds, "timed_out": False,
+                "stderr_tail": proc.stderr.strip()[-400:]}
+    except (subprocess.SubprocessError, ValueError, IndexError) as exc:
+        return {"ok": False, "probe": None, "exit_code": None,
+                "seconds": round(time.monotonic() - started, 3),
+                "timed_out": isinstance(exc, subprocess.TimeoutExpired),
+                "error": f"{type(exc).__name__}: {exc}"}
+
+
 def check_runtime_preflight(auto_bootstrap: bool = True) -> dict[str, Any]:
     """Fail closed on the fresh-runner dependency gap before running re-checks.
 
@@ -1022,23 +1094,44 @@ def check_runtime_preflight(auto_bootstrap: bool = True) -> dict[str, Any]:
     ``ModuleNotFoundError: No module named 'numpy'`` (see
     ``results/product/reality_check/*missing-deps*.json``), which looks like a
     product defect to an auditor.  This check records the probe, applies the
-    lane's own pinned bootstrap when needed, and re-probes.  It never weakens a
-    test or a frozen bar; it only makes the runtime explicit.
+    lane's own pinned bootstrap when needed, re-syncs the user site
+    (``query_env.refresh_user_site``) and re-probes BOTH in-process and in a
+    fresh interpreter.  It never weakens a test or a frozen bar; it only makes
+    the runtime explicit.
+
+    The fresh-process probe is decisive: on a fresh runner the in-process
+    probe alone reported ``missing`` after a bootstrap that had succeeded,
+    so the dossier published ``overall_status=FAIL`` and exited 1 (observed
+    run 50112742427) - a false FAIL in the one-command dossier the auditor is
+    told to run.
     """
+    started = time.monotonic()
     before = query_env.probe()
     pytest_before = query_env.installed_version("pytest")
     action: dict[str, Any] | None = None
+    refresh: dict[str, Any] | None = None
     after = before
     pytest_after = pytest_before
     if (not before["ok"] or pytest_before is None) and auto_bootstrap:
         action = _run(["bash", "product/bootstrap_query_env.sh"], 600)
+        refresh = query_env.refresh_user_site()
         after = query_env.probe()
         pytest_after = query_env.installed_version("pytest")
-    ok = bool(after["ok"]) and pytest_after is not None
+    fresh = _fresh_process_probe()
+    in_process_ok = bool(after["ok"]) and pytest_after is not None
+    # The verdict follows the environment the auditor's commands actually run
+    # in (a fresh interpreter).  The in-process result is disclosed beside it
+    # and still has to agree after the user-site re-sync: if the running
+    # process cannot import what a new process can, the re-sync itself failed
+    # and that is a real defect, not a disclosure.
+    ok = bool(fresh["ok"]) and (in_process_ok or refresh is None)
+    if refresh is not None and not refresh.get("ok", False):
+        ok = False
     return _check(
         "runtime_preflight",
         "Pinned query runtime (numpy/sklearn/pytest) is present, bootstrapped "
-        "with the lane's own free PyPI pins when missing",
+        "with the lane's own free PyPI pins when missing, and visible to a "
+        "fresh interpreter",
         ok,
         {
             "before": {"ok": before["ok"], "missing": before["missing"],
@@ -1047,15 +1140,17 @@ def check_runtime_preflight(auto_bootstrap: bool = True) -> dict[str, Any]:
             "after": {"ok": after["ok"], "missing": after["missing"],
                       "installed": after["installed"],
                       "pytest": pytest_after},
+            "user_site_refresh": refresh,
+            "fresh_process_probe": fresh,
             "bootstrap": action,
             "pins": dict(query_env.PINNED),
             "remedy": query_env.REMEDY,
-            "workflow_gap": after["workflow_gap"],
+            "workflow_gap": (after or before)["workflow_gap"],
         },
         ["product/bootstrap_query_env.sh", "product/query_env.py",
          "product/requirements-query.txt"],
-        (action or {}).get("command"),
-        (action or {}).get("seconds"),
+        (action or {}).get("command") or query_env.REMEDY,
+        round(time.monotonic() - started, 3),
     )
 
 
@@ -1203,32 +1298,48 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
     mechanism_kind = p("mechanism_kind", "observed")
     delta_kind = p("delta_kind", "committed")
     resumed = _load(resume_diag)
+    dossier_started = time.monotonic()
+
+    def _timed(call: Any) -> dict[str, Any]:
+        """Run one dossier check and record its own wall time.
+
+        The auditor's independent-audit step has a 2700 s work quantum and has
+        now expired in it five runs running; a dossier that publishes how long
+        each check actually took lets that auditor budget the quantum instead
+        of rediscovering where the time goes.
+        """
+        t0 = time.monotonic()
+        check = call()
+        check["wall_seconds"] = round(time.monotonic() - t0, 3)
+        return check
+
     checks = [
-        check_runtime_preflight(auto_bootstrap=auto_bootstrap),
-        check_state_contract(),
-        check_posture(),
-        check_resumed_diagnosis(),
-        check_claim_artifacts(),
+        _timed(lambda: check_runtime_preflight(auto_bootstrap=auto_bootstrap)),
+        _timed(check_state_contract),
+        _timed(check_posture),
+        _timed(check_resumed_diagnosis),
+        _timed(check_claim_artifacts),
     ]
     if include_tests:
-        checks.append(check_cycle_test(str(p("cycle_test", ""))))
+        checks.append(_timed(lambda: check_cycle_test(str(p("cycle_test", "")))))
     else:
         checks.append(_skip("cycle_test",
                             "Cycle test exists and is green",
                             "skipped by --skip-tests"))
     if include_smoke:
-        checks.append(check_progressive_smoke(run_id))
+        checks.append(_timed(lambda: check_progressive_smoke(run_id)))
     else:
         checks.append(_skip("progressive_smoke",
                             "Shipped progressive API answers over a real socket",
                             "skipped by --skip-smoke"))
     if include_tests:
-        checks.append(check_mvp_tests())
+        checks.append(_timed(check_mvp_tests))
     else:
         checks.append(_skip("mvp_core_tests",
                             "Bounded MVP core pytest set is green",
                             "skipped by --skip-tests"))
-    checks.append(check_audit_namespace(run_id))
+    checks.append(_timed(lambda: check_audit_namespace(run_id)))
+    dossier_wall_s = round(time.monotonic() - dossier_started, 3)
 
     failed = [c["id"] for c in checks if c["status"] == "FAIL"]
     skipped = [c["id"] for c in checks if c["status"] == "SKIP"]
@@ -1317,6 +1428,19 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
         "failed_checks": failed,
         "skipped_checks": skipped,
         "checks": checks,
+        "budget": {
+            "dossier_wall_seconds": dossier_wall_s,
+            "per_check_wall_seconds": {c["id"]: c.get("wall_seconds")
+                                       for c in checks},
+            "audit_work_quantum_seconds": 2700,
+            "quantum_note": (
+                "Independent-audit agent runs are killed at 2700 s "
+                "(LEX_WORK_QUANTUM_EXPIRED, exit 78); this dossier is the "
+                "bounded pre-attack re-derivation, published so the auditor "
+                "spends its quantum on attacking claims, and "
+                "wall_seconds/2700 is the share it may spend here."),
+            "budget_ok": dossier_wall_s < 900,
+        },
         "resumed_run": {
             "classification": (resumed.get("orchestration") or {}).get(
                 "classification"),

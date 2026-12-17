@@ -1,0 +1,49 @@
+{
+ "claim": "arm A reproduces the shipped defect: bootstrap exit 0 while the in-process probe still reports the runtime missing; arm B shows query_env.refresh_user_site() closing the gap in that same process",
+ "defect": "audit_readiness runtime_preflight false FAIL on a fresh runner",
+ "defect_observed": true,
+ "direction_version": 68,
+ "fix_verified": true,
+ "generated_at": "2026-12-17T17:57:43Z",
+ "instrument": "PYTHONUSERBASE pointed at a directory that does not exist yet (the fresh GitHub-runner shape); bootstrap and probe run in the SAME interpreter, exactly as product/audit_readiness.py::check_runtime_preflight did before this cycle",
+ "measurement": {
+  "arm_a_pre_fix": {
+   "defect_reproduced": true,
+   "missing": [
+    "numpy",
+    "sklearn"
+   ],
+   "ok": false
+  },
+  "arm_b_fixed": {
+   "fix_verified": true,
+   "missing": [],
+   "probe_ok": true,
+   "refresh": {
+    "added": true,
+    "already_on_sys_path": false,
+    "enabled": true,
+    "existed": true,
+    "ok": true,
+    "reason": "the user-site directory is absent at interpreter start on a fresh runner, so site.py does not add it to sys.path; a successful bootstrap installs into it and new processes import while the running process does not (observed run 50112742427: bootstrap exit 0 / runtime: OK, dossier runtime_preflight FAIL)",
+    "user_site": "/tmp/tmpoy_kvd99/ub/lib/python3.14/site-packages"
+   }
+  },
+  "before": {
+   "missing": [
+    "numpy",
+    "sklearn"
+   ],
+   "ok": false
+  },
+  "bootstrap": {
+   "exit_code": 0,
+   "seconds": 11.246,
+   "stdout_tail": "query fast-path runtime: OK"
+  },
+  "user_site_at_start_on_sys_path": false
+ },
+ "network": "PyPI only, for the lane's own pinned bootstrap; no paid API",
+ "run_id": "50112742427",
+ "schema": "product-fresh-runner-runtime-reproduction/1"
+}
