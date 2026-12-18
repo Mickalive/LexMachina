@@ -829,10 +829,12 @@ def collect_added(pending: list[str]) -> tuple[list[str], list[str]]:
     cands = list(fixed)
     cands += [str(p.relative_to(ROOT)) for p in sorted(
         ROOT.glob(f"evaluation/OPERATIONAL_RESUME_{RUN}_*.json"))]
-    cands += [str(p.relative_to(ROOT)) for p in sorted(OWN_CAP.glob("*"))]
+    cands += [str(p.relative_to(ROOT)) for p in sorted(OWN_CAP.glob("*"))
+              if p.is_file()]
     cands += [str(p.relative_to(ROOT)) for p in sorted(RUN_DIR.glob("*"))
-              if RUN in p.name]
-    cands += [str(p.relative_to(ROOT)) for p in sorted(ORCH.glob(f"{RUN}_*"))]
+              if RUN in p.name and p.is_file()]
+    cands += [str(p.relative_to(ROOT)) for p in sorted(ORCH.glob(f"{RUN}_*"))
+              if p.is_file()]
     seen, existing = set(), []
     for r in cands + list(pending):
         if r in seen:
