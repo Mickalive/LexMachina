@@ -1,0 +1,49 @@
+{
+  "schema": "lex-evaluation-operational-resume-freeze-amendment/1",
+  "lane": "evaluation",
+  "direction_version": 68,
+  "run_id": 50223369084,
+  "resumed_snapshot_run_id": 50217553813,
+  "amends": "evaluation/OPERATIONAL_RESUME_50223369084_FREEZE_V1.json",
+  "original_freeze_sha256": "8a0ef69a9c9b1b809177fa261ca9289d614e0e7f73384410896963babc75899f",
+  "amends_also": "evaluation/OPERATIONAL_RESUME_50223369084_FREEZE_AMENDMENT_V1.json",
+  "amendment_v1_sha256": "541eee0cec611d5182a3bb43fa355d97416fcfd818ec4504bd26766b107e3de6",
+  "created_at_utc": "2026-12-18T04:37:15Z",
+  "why": "The FREEZE_V1 pinned_inputs map records sha256 pins for its inputs, two of which are the state twins (state/evaluation.json, evaluation/state/evaluation.json). At freeze time those bytes are the pristine snapshot of run 50217553813. The lane\u2019s sanctioned additive state update (evaluation/state_update_50223369084.py) necessarily changes them afterwards, so re-running the FROZEN pre-update instrument unchanged would report two pin mismatches that are BY DESIGN rather than a preservation failure. Editing the frozen instrument would break its own instrument_sha256 pin, so the lane does not touch it: a separate, separately-pinned post-update instrument re-derives every post-update invariant and treats exactly those two paths as EXPECTED-TO-CHANGE (recording before/after sha256 instead of asserting a match), while requiring every OTHER freeze pin to still match byte-for-byte. No hypothesis, success rule, threshold, rubric, frozen bar or verdict contract is changed; no claim is weakened; the frozen pre-update verification record stands unedited.",
+  "expected_to_change_paths": [
+    "state/evaluation.json",
+    "evaluation/state/evaluation.json"
+  ],
+  "expected_to_change_rule": "These two paths are the sanctioned OUTPUT of the additive state update, not preserved inputs. Their freeze-time sha256 is retained in FREEZE_V1 as the snapshot observation; the post-update instrument records both values and asserts only that they differ as designed AND that the two twins are byte-identical to each other post-update.",
+  "pinned_in_this_amendment": {
+    "evaluation/state_update_50223369084.py": {
+      "sha256": "2aedc6d060b2bdc83a94203e9ddbc50253656e6eee655945a661d14d6c40a981",
+      "bytes": 19579
+    },
+    "evaluation/operational_resume_50223369084_post_update.py": {
+      "sha256": "a85a93b41b45cb98ba99592b1cbad8b3d47791c1c4e2875e5426c88f342fe19a",
+      "bytes": 12036
+    },
+    "evaluation/run_preexisting_state_test_check_50223369084.py": {
+      "sha256": "f976e4cb3eed985e2dc31e2af313840eca5d7fa1805c7014b5ed37c8c1198b9b",
+      "bytes": 12560
+    }
+  },
+  "unchanged_from_original_freeze": [
+    "frozen_success_rule",
+    "frozen_non_claims",
+    "hypothesis_sha256",
+    "instrument_sha256",
+    "snapshot_head",
+    "capture_manifest_sha256",
+    "pinned_inputs",
+    "frozen_preupdate_verification_record"
+  ],
+  "no_success_rule_change": true,
+  "no_threshold_change": true,
+  "no_frozen_bar_change": true,
+  "no_serve_verdict": true,
+  "no_posture_flag_change": true,
+  "no_benchmark_rerun": true,
+  "post_instrument_hardening_note": "Pins reflect the committed instrument bytes before state update/post-update execution; any strengthening edit would be recorded in a further append-only amendment."
+}

@@ -1,0 +1,62 @@
+{
+  "schema": "lex-evaluation-operational-resume-hypothesis/1",
+  "lane": "evaluation",
+  "direction_version": 68,
+  "run_id": 50223369084,
+  "mode": "OPERATIONAL_RESUME",
+  "resumed_snapshot_run_id": 50217553813,
+  "frozen_before_execution": true,
+  "frozen_at_utc_note": "Written after reading only (a) the persisted producer-snapshot bytes of run 50217553813 (team ref 2dd60162e543d6b71ed9b333e0cfd2217b7b28a5, branch operational-resume checked out from origin/cycle/core/evaluation/50217553813/team), (b) unauthenticated public GitHub REST API captures of run 50217553813 plus a 12-run cross-lane control sweep of the most recent completed core-lane runs, saved under results/evaluation/orchestration/50223369084_github_api/, and (c) the mounted control-plane direction/architecture/protocol/directive. No verification instrument, reused-test runner, state-integrity gate, nested-refs guard or v68 item-(2) read had been executed for this run at freeze time. Captures and snapshot-byte reads are descriptive inputs pinned in the freeze record, never outcomes of this instrument.",
+  "lane_question_ref": "state/factory_direction.json .lanes.evaluation.question (v68), ordered work items (1)-(5); this cycle is an OPERATIONAL RESUME of the persisted producer snapshot of run 50217553813, not a new same-question evidence cycle",
+  "why_this_cycle": "Run 50217553813 (Core evaluation dirV68 repair0, head dad1de9112b1cf232dc7197dce2023bd270eb02e on main, attempt 1) failed in its team job 154876976627 at step 'Run lane cycle' after ~2705 s with exit code 78 and annotation warnings 'LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=3038' and 'Agent quantum ended cleanly; workflow must snapshot and resume rather than hang.'. The workflow skipped 'Validate active MVP producer state' and 'Enforce lane write scope', then ran 'Clean generated junk' and 'Persist team snapshot' successfully, pushing snapshot commit 2dd60162 to refs/heads/cycle/core/evaluation/50217553813/team(+team-attempt-1). The audit and integrate jobs were skipped; resilience succeeded and dispatched this resume (resume_from_run_id=50217553813, repair_round=0). No cycle/core/evaluation/50217553813/audit ref exists and no results/audit/evaluation/CYCLE_50217553813_GATE.json exists. The snapshot already contains the predecessor operational-resume pack for 50214784018 (verification, gates, reused-test evidence, pre-existing-failure proof, summary, report, additive state with 859 refs). This resume preserves the valid completed work, records the orchestration failure honestly with a cross-lane control sweep (work-quantum class distinct from the audit-leg class), verifies the snapshot deliverable from committed bytes, discloses one point-in-time self-hash staleness in the predecessor summary without editing it, reuses the committed multilingual/provenance tests, and makes the snapshot audit-ready without restarting from scratch and without re-running any benchmark/falsifier/D2 probe.",
+  "hypotheses": {
+    "H1_orchestration_failure_diagnosed": "Run 50217553813 failed at team job 154876976627 step 'Run lane cycle' (duration 2705 s, exit code 78, annotation 'Process completed with exit code 78.' plus warnings 'LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=3038' and 'Agent quantum ended cleanly; workflow must snapshot and resume rather than hang.'). The workflow skipped 'Validate active MVP producer state' and 'Enforce lane write scope'; 'Clean generated junk' and 'Persist team snapshot' succeeded and pushed snapshot 2dd60162. Audit job 154895906414 and integrate job 154895907154 were skipped; resilience job 154895905006 succeeded and dispatched this resume. No audit ref and no gate file exist for 50217553813. Failure class: WORK_QUANTUM_EXPIRED (rc 78) at the 2700 s quantum. Not audit-leg failure (exit 1), not write-scope failure (exit 3), not MVP-state validation failure (exit 69), not zero-delta repair (rc 67). A 12-run cross-lane control sweep shows the work-quantum class in both lanes (50217791825 product, 50217553813 evaluation, 50206893193 evaluation), 8 audit-leg failures, and 1 lane-write-scope failure; it is a public API sample, not a complete census. Log endpoints return HTTP 403 unauthenticated, so agent-internal log bytes are a stated limitation; the exit code and quantum warning are annotation-proven.",
+    "H2_snapshot_deliverable_verifies": "The persisted snapshot 2dd60162 is internally consistent: state twins byte-identical, evidence_refs_n == len(evidence_refs) == 859, all 859 refs resolve with zero duplicates, the v68 item-(1) correction note exists and is referenced, the accepted gate 40258497460 remains PASS/safe_to_integrate in tree, all freeze pinned inputs match byte-for-byte, state-integrity gate ALL_CHECKS_PASS, nested-refs guard no worse than baseline 6 unresolved / 0 top-level, the workflow's MVP-state validation condition (direction_version==68 and cycle_status != INITIALIZED) holds even though the step was skipped, the predecessor pack's pre-update and post-update verification records and summary all carry verdict SNAPSHOT_50214784018_VERIFIED_AUDIT_READY, and one known point-in-time self-hash staleness in the predecessor summary (generated 2026-12-18T04:13:08Z, before the post-update records were regenerated at 04:15:28-41Z and the cycle was killed at 04:15:48Z) is recorded truthfully without editing the summary: summary .post_update.sha256 and .state.post_update_gate_sha256 do not match the current actual files, while .pre_update.sha256 matches and all underlying records verify.",
+    "H3_preservation_no_claim_drift": "This resume adds only evaluation-namespaced operational artifacts plus the sanctioned additive state stamp for 50223369084; it does not alter any snapshot claim-bearing artifact (byte-verified against 2dd60162), does not advance accepted_run_id, does not flip any posture flag, and does not issue a serve/human-gate verdict.",
+    "H4_item2_precondition_reported_only": "v68 item (2) remains NOT_YET_DISCRIMINATING unless Product has landed the rejection/incumbent leg AND regenerated the full flagship family; the accepted product mount /tmp/lex_accepted/product (origin/lab/product) is still at fe3e1030, unchanged since the prior packs, so this run reports the precondition from committed/accepted state only and does not execute the conditional re-measure."
+  },
+  "success_rule_frozen": "PASS (audit-ready) iff: (1) orchestration failure is recorded with exact known API/annotation metadata, the log-unconfirmed limitation stated, and the cross-lane work-quantum control sweep published; (2) snapshot 2dd60162 deliverable verifies from committed bytes (twins identical, refs resolve, evidence_refs_n matches, freeze pins match, state integrity gate PASS, nested-refs guard no worse than baseline 6 unresolved / 0 top-level, predecessor verdicts PASS, predecessor summary self-hash staleness truthfully recorded with the expected two stale fields); (3) v68 item (1) correction note present/referenced/byte-stable at b10eeb3a; (4) accepted_run_id remains 40258497460 and no posture flag changes; (5) reused multilingual/provenance suites executed unchanged with disclosure-clobber restore proven; (6) no benchmark/falsifier/D2 probe/174k rerun, no serve verdict, no frozen edit; (7) state twins updated additively and byte-identical with evidence_refs_n recomputed; (8) pre-existing contract-test failures are proven against the pristine snapshot arm and no regression is introduced. FAIL if any claim-bearing artifact is mutated, any ref goes missing, any posture flag flips, or a frozen bar is moved.",
+  "expected_pins": {
+    "resumed_snapshot_head": "2dd60162e543d6b71ed9b333e0cfd2217b7b28a5",
+    "resumed_snapshot_branch": "origin/cycle/core/evaluation/50217553813/team",
+    "resumed_run_id": 50217553813,
+    "resumed_run_conclusion": "failure",
+    "resumed_run_head_sha": "dad1de9112b1cf232dc7197dce2023bd270eb02e",
+    "team_job_id": 154876976627,
+    "team_job_conclusion": "failure",
+    "team_failed_step": "Run lane cycle",
+    "team_job_duration_s": 2763,
+    "run_lane_cycle_step_duration_s": 2705,
+    "work_quantum_seconds": 2700,
+    "team_exit_code": 78,
+    "audit_job_id": 154895906414,
+    "audit_job_conclusion": "skipped",
+    "integrate_job_id": 154895907154,
+    "integrate_job_conclusion": "skipped",
+    "resilience_job_id": 154895905006,
+    "resilience_job_conclusion": "success",
+    "accepted_run_id_must_remain": 40258497460,
+    "direction_version": 68,
+    "correction_note": "reports/evaluation/BYPASS_CLAUSE_CORRECTION_OF_RECORD_40105794124_v68.md",
+    "correction_note_sha256": "b10eeb3a720cd6352fbc7eabbf8d3430989b52d90193d0f948e69908ef5dc48d",
+    "accepted_gate_sha256": "0d63d6d63d4bd34d7c8a535ce438c26f21c4f6481081de0c0d356750027a2964",
+    "accepted_product_mount_head": "fe3e1030",
+    "state_integrity_baseline_unresolved": 6,
+    "state_integrity_baseline_top_level_unresolved": 0,
+    "predecessor_summary_expected_stale_hash_fields": [
+      ".post_update.sha256",
+      ".state.post_update_gate_sha256"
+    ]
+  },
+  "explicit_non_claims": [
+    "NOT a new benchmark/falsifier/D2 probe measurement",
+    "NOT a frozen-bar movement or serve verdict",
+    "NOT a human-gate/owner-session action",
+    "NOT accepted evidence (requirement 4 not satisfied for 50217553813 or 50223369084)",
+    "Does NOT re-run the 40105794124 falsifier or any 174k benchmark",
+    "Does NOT claim agent-internal runtime log bytes were retrieved (log endpoints HTTP 403 unauthenticated); the exit code and LEX_WORK_QUANTUM_EXPIRED warning are annotation-proven",
+    "Does NOT claim the cross-lane sweep is a complete census; it is a 12-run sample of the most recent completed core-lane runs",
+    "Does NOT edit or re-derive the predecessor summary, verification, report or any snapshot claim-bearing artifact; the stale self-hash fields are disclosed only"
+  ],
+  "control_plane_scope": "No .github/** edit. No workflow change. Control-plane items recorded only."
+}
