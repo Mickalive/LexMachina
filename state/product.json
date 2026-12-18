@@ -58,7 +58,7 @@
       "scope": ".github/** is control-plane scope and is recorded, never edited from a lane"
     }
   ],
-  "current_cycle_run_id": 50184554708,
+  "current_cycle_run_id": 50191816347,
   "cycle_38764203_verification": {
     "accepted_by_both_halves": false,
     "adjudication": {
@@ -2616,19 +2616,20 @@
   },
   "lane": "product",
   "last_product_cycle": {
-    "adjudication": "UNADJUDICATED",
-    "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
-    "delta": "COMMITTED_DELTA",
-    "mechanism": "UNOBSERVED",
+    "run_id": 50191816347,
     "mode": "operational_resume",
+    "resumed_run_id": "50184554708",
+    "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+    "mechanism": "OBSERVED_QUANTUM_EXPIRED",
+    "delta": "COMMITTED_DELTA",
     "product_defect": false,
-    "resumed_run_id": "50181613221",
-    "run_id": 50184554708
+    "adjudication": "UNADJUDICATED",
+    "population_scan": "157 bundles, 0 post-filter violations"
   },
   "last_repair_round": 0,
-  "last_updated": "2026-12-18T00:12:00Z",
+  "last_updated": "2026-12-18T00:45:00Z",
   "machine_gate_ready": false,
-  "next_recommendation": "NEXT: Direction v68 / FAST MVP, operational resume run 50184554708 (resuming persisted producer snapshot 50181613221). The snapshot's TEAM job succeeded end to end and its report/state/dossier are complete; the AUDIT job's Independent audit step failed after 16.0 s with exit code 1 and no cause annotation (logs 403), leaving the run UNADJUDICATED. This cycle recorded the public run/jobs snapshot, classified the failure, computed the wrapper exit path and slot-model selection from committed bytes (INFERENCE_SUPPORTED_BY_LOCAL_REPRODUCTION), registered audit-readiness profile 50184554708 and re-verified the v68 deliverable. Next actor: independent auditor; human attention not required this cycle.",
+  "next_recommendation": "NEXT: Direction v68 / FAST MVP, operational resume run 50191816347 (resuming persisted producer snapshot 50184554708). The snapshot TEAM job was cut off by the workflow own 2700 s work quantum (observed annotation LEX_WORK_QUANTUM_EXPIRED seconds=2700, exit 78) AFTER it had already committed its complete 10-file delta 74421c6a; state validation and write scope therefore report skipped, audit and integrate were skipped by the workflow condition, no audit ref exists and the run is UNADJUDICATED. This cycle re-derived the snapshot dossier to PASS, added a population scan of the v68 content/abstention invariants over all 157 shipped bundles (0 regenerated-path violations; the only abstention violations are the two disclosed pre-filter bundles), registered profile 50191816347 and published a new abstention_invariant dossier check. Next actor: independent auditor; human attention not required this cycle.",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -2927,6 +2928,19 @@
       "snapshot_run_id": "50181613221",
       "status": "OPERATIONAL_RESUME_AUDIT_STEP_FAILED_NO_GATE",
       "summary": "Operational resume of persisted producer snapshot 50181613221, which carries a committed 10-file delta (team head 7f9f2d7e over 0efd1253). The producer job succeeded end to end (lane cycle 828 s, state validation and write scope green, always-run persist published the tree) and the snapshot completed its own report, state block and dossier; the independent-audit agent step then failed after 16.0 s with exit code 1 and one generic annotation, so the gate reader and audit persist steps were skipped, no audit ref exists and the run is UNADJUDICATED. CI job logs remain unread (endpoint 403): the mechanism is UNOBSERVED, while the wrapper exit path, the slot model each job hashed and the 16.0 s duration match were computed from committed bytes against the committed local reproduction (INFERENCE_SUPPORTED_BY_LOCAL_REPRODUCTION). No gate, no audit-namespace path, no frozen artifact edited."
+    },
+    {
+      "run_id": 50191816347,
+      "snapshot_run_id": "50184554708",
+      "predecessor_run_id": "50181613221",
+      "repair_round": 0,
+      "status": "OPERATIONAL_RESUME_TEAM_QUANTUM_EXPIRED_NO_GATE",
+      "changed_files": 10,
+      "snapshot_head": "74421c6aa753359d7f660a3bc11feec75c4e8b90",
+      "predecessor_head": "7f9f2d7ee7ad5a5fd21477ba06ea0708ff03dec1",
+      "audit_gate": "NONE_YET",
+      "adjudication": "UNADJUDICATED",
+      "summary": "Operational resume of persisted producer snapshot 50184554708. The team job lane-cycle step was stopped by the workflow own 2700 s work quantum (public annotations: LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2618, exit code 78) after 2706.0 s, so producer state validation and lane write scope were skipped and the always-run persist step published the already-complete 10-file delta 74421c6a over 7f9f2d7e; audit and integrate were skipped, no audit ref exists. Mechanism OBSERVED from check-run annotations (logs 403). The snapshot own dossier re-derives to PASS on all 9 checks. This cycle added the shipped-bundle population scan of the v68 content/abstention invariants (157 bundles: 0 regenerated-path violations, 2 disclosed pre-filter abstention residues, 10 abstained-but-sound retentions of bstger_SK.2023.49), registered audit-readiness profile 50191816347 with an opt-in abstention_invariant check, and published no gate."
     }
   ],
   "v55_delivery": {
@@ -3233,5 +3247,105 @@
       "new_instrument": "product/audit_step_signature.py (computes wrapper exit path, slot models and duration match from committed bytes; mechanism stays UNOBSERVED)",
       "resume_diagnosis_delta": "regenerated after fetching the predecessor ref: COMMITTED_DELTA, 10 files, 7f9f2d7e over 0efd1253"
     }
+  },
+  "cycle_50191816347_operational_resume": {
+    "mode": "operational_resume",
+    "run_id": 50191816347,
+    "resumed_run_id": "50184554708",
+    "predecessor_run_id": "50181613221",
+    "direction_version": 68,
+    "status": "COMPLETE_OPERATIONAL_DIAGNOSIS_AND_POPULATION_VERIFICATION",
+    "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+    "mechanism": {
+      "status": "OBSERVED_QUANTUM_EXPIRED",
+      "failed_job": "team",
+      "failed_step": "Run lane cycle",
+      "failed_step_seconds": 2706.0,
+      "quantum_expired": true,
+      "quantum_seconds": 2700,
+      "exit_code": 78,
+      "annotation": "LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2618",
+      "logs_available": false,
+      "logs_endpoint_status": 403,
+      "annotations_available": true,
+      "gate_file_written": false,
+      "note": "observed from the public run/jobs snapshot and check-run annotations; the CI log-level mechanism beyond the annotation is NOT claimed; .github/** is control-plane scope and was not edited"
+    },
+    "durable_delta": {
+      "classification": "COMMITTED_DELTA",
+      "changed_files": 10,
+      "snapshot_head": "74421c6aa753359d7f660a3bc11feec75c4e8b90",
+      "predecessor_head": "7f9f2d7ee7ad5a5fd21477ba06ea0708ff03dec1",
+      "note": "the resumed snapshot delta was already complete as committed (its own report, state block and dossier are inside the 10-file delta); the producer was cut off only after that work, so state validation and write scope report 'skipped' and the always-run persist step published the tree it had"
+    },
+    "preserved_valid_work": [
+      "the full 10-file delta 74421c6a (product/audit_readiness.py, product/audit_step_signature.py, product/tests/test_cycle_50184554708.py, reports/product/CYCLE_50184554708.md, both audit-readiness dossiers, the 50181613221 orchestration artifacts, state/product.json)",
+      "reports/product/CYCLE_50184554708.md and the cycle_50184554708_operational_resume state block",
+      "results/product/audit_readiness/CYCLE_50184554708_audit_readiness.json (re-derived this cycle: overall PASS, 0 failed, 0 skipped, all 9 checks PASS)",
+      "product/audit_step_signature.py and its committed signature artifact",
+      "all prior state blocks and evidence_refs"
+    ],
+    "snapshot_verification": {
+      "command": "python3 product/audit_readiness.py --run-id 50184554708 --out /tmp/lex_audit_readiness_50184554708.json",
+      "result": "PASS",
+      "failed_checks": [],
+      "skipped_checks": [],
+      "checks": [
+        "runtime_preflight",
+        "state_contract",
+        "posture",
+        "resumed_diagnosis",
+        "claim_artifacts",
+        "cycle_test",
+        "progressive_smoke",
+        "mvp_core_tests",
+        "audit_namespace"
+      ],
+      "also_run": "python3 -m pytest product/tests/test_counter_content_rejection_v68.py product/tests/test_cycle_50184554708.py -q -> 23 passed"
+    },
+    "abstention_invariant_population_scan": {
+      "instrument": "product/abstention_invariant_scan.py",
+      "artifact": "results/product/abstention_invariant/CYCLE_50191816347.json",
+      "schema": "product-abstention-invariant-scan/2",
+      "n_bundles_scanned": 157,
+      "n_post_filter_bundles": 58,
+      "n_pre_filter_bundles": 99,
+      "n_post_filter_verified_defective": 0,
+      "n_post_filter_abstained_verified_defective": 0,
+      "n_pre_filter_verified_defective": 75,
+      "n_abstained_verified_defective_bundles": 2,
+      "abstention_violating_set": [
+        "results/product/offline_slice/20261024T130306Z/rent-default.bundle.json",
+        "results/product/offline_slice/20261024T142517Z/rent-default.bundle.json"
+      ],
+      "set_relations": "violating set == pinned pre-filter reference set (intersection = both, both differences empty, computed not matched by count)",
+      "n_abstained_sound_retained": 10,
+      "abstained_sound_row": "bstger_SK.2023.49 (accepted sound row; abstained by the seam on pivot_absent and correctly retained as verified - pinned by test_sound_row_stays_verified_and_sound)",
+      "meaning": "the v68 rejection/incumbent leg holds across the whole regenerated-path population: zero post-filter bundles leave a defective incumbent verified; the two abstention violations that remain are pre-fix historical bytes that are disclosed, never rewritten",
+      "verified_defect_histogram_over_shipped_bundles": {
+        "D2_letterhead_zone": 44,
+        "D3_markup_residue": 31,
+        "D4_language_marker_mismatch": 7
+      }
+    },
+    "audit_readiness": {
+      "dossier": "results/product/audit_readiness/CYCLE_50191816347_audit_readiness.json",
+      "one_command": "python3 product/audit_readiness.py --run-id 50191816347 --out /tmp/lex_audit_readiness.json",
+      "profile_registered": true
+    },
+    "validation_repairs": {
+      "gate_minted": false,
+      "audit_namespace_written": false,
+      "frozen_artifacts_edited": false,
+      "bundle_bytes_rewritten": false,
+      "registered_profile": "50191816347 in product/audit_readiness.py (mechanism_kind=observed, opt-in abstention_invariant check)",
+      "new_instrument": "product/abstention_invariant_scan.py (population scan of the content and abstention invariants over every shipped bundle, reusing the product byte-aligned frozen D1-D4 predicates)",
+      "new_dossier_check": "abstention_invariant (re-runs the scan in memory and reconciles it with the committed artifact field-for-field except generated_at)",
+      "cycle_test": "product/tests/test_cycle_50191816347.py"
+    },
+    "adjudication": "UNADJUDICATED",
+    "product_defect": false,
+    "next_actor": "independent auditor",
+    "claim_ceiling": "OPERATIONAL-RESUME, POPULATION-INVARIANT AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   }
 }

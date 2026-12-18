@@ -860,6 +860,56 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    "50191816347": {
+        # Operational resume of persisted producer snapshot 50184554708.  That
+        # snapshot's TEAM job was cut off by the workflow's own 2700 s work
+        # quantum (public annotations: LEX_WORK_QUANTUM_EXPIRED seconds=2700
+        # pid=2618, exit code 78) at "Run lane cycle" after 2706.0 s, so the
+        # producer state-validation and lane write-scope steps were SKIPPED and
+        # the always-run persist step published its 10-file committed delta
+        # 74421c6a over 7f9f2d7e - which already contains the snapshot's own
+        # report, state block and dossier.  audit and integrate were skipped by
+        # the workflow condition, no audit ref exists, and the run is
+        # UNADJUDICATED.  The mechanism is OBSERVED from check-run annotations
+        # (logs endpoint 403, unread), never inferred.  This resume adds the
+        # population-level abstention/content invariant scan of every shipped
+        # bundle (v68 P0's rejection/incumbent leg measured at population
+        # scale, not only on the falsifier sample).
+        "resumed_run_id": "50184554708",
+        "predecessor_run_id": "50181613221",
+        "raw": ORCH / "CYCLE_50184554708_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50184554708_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50184554708.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_50191816347.md",
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed",
+        "delta_kind": "committed",
+        "failed_job": "team",
+        "quantum_seconds": 2700,
+        "exit_code": 78,
+        "changed_files": 10,
+        "changed_paths_include": (
+            "product/tests/test_cycle_50184554708.py",
+            "product/audit_step_signature.py",
+            "state/product.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_50191816347.py",
+        "state_block": "cycle_50191816347_operational_resume",
+        "abstention_invariant_artifact": ROOT / "results" / "product"
+                                         / "abstention_invariant"
+                                         / "CYCLE_50191816347.json",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50155721607.json",
+        "content_family_expected": {
+            "n_bundles": 58,
+            "n_decisions": 5800,
+            "n_verified": 76,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -1640,6 +1690,74 @@ def _fresh_process_probe(timeout_s: int = 120) -> dict[str, Any]:
                 "error": f"{type(exc).__name__}: {exc}"}
 
 
+def check_abstention_invariant() -> dict[str, Any]:
+    """Re-run the shipped-bundle population scan and reconcile with its artifact.
+
+    The v68 P0 rejection/incumbent leg is proven on the accepted falsifier
+    population by ``test_counter_content_rejection_v68.py``; this check measures
+    the SAME invariants over every shipped ``*.bundle.json`` so a regression on
+    a bundle the falsifier never sampled still fails closed.  The scan runs
+    against a fresh in-memory pass (no repository mutation) and must reconcile
+    with the committed artifact field-for-field except ``generated_at``.
+    """
+    artifact = p("abstention_invariant_artifact")
+    problems: list[str] = []
+    # Deferred import: only profiles that opt into this check pay for the
+    # frozen-predicate module, and a missing optional dep cannot break the
+    # dossier's module-level import for every other profile.
+    from product import abstention_invariant_scan  # noqa: E402
+
+    fresh = abstention_invariant_scan.scan()
+    totals = fresh["totals"]
+    relations = fresh["set_relations"]
+    if totals.get("n_post_filter_verified_defective"):
+        problems.append("post_filter_verified_defective")
+    if totals.get("n_post_filter_abstained_verified_defective"):
+        problems.append("post_filter_abstained_verified_defective")
+    if relations.get("abstention_violating_not_pinned"):
+        problems.append("abstention_violating_not_pinned")
+    if relations.get("abstention_pinned_not_violating"):
+        problems.append("abstention_pinned_not_violating")
+    if relations.get("abstained_sound_pinned_not_found"):
+        problems.append("abstained_sound_pinned_not_found")
+
+    committed: dict[str, Any] | None = None
+    if artifact and Path(artifact).is_file():
+        committed = _load(Path(artifact))
+        for key in ("totals", "set_relations", "post_filter_verified_defective",
+                    "pre_filter_residue", "abstained_sound_retained"):
+            if committed.get(key) != fresh.get(key):
+                problems.append(f"artifact_mismatch:{key}")
+    else:
+        problems.append("artifact_missing")
+
+    return _check(
+        "abstention_invariant",
+        "No shipped bundle leaves a defective incumbent verified on the "
+        "regenerated path; pre-fix residue is disclosed, not rewritten",
+        not problems,
+        {"problems": problems,
+         "n_bundles_scanned": totals.get("n_bundles_scanned"),
+         "n_post_filter_bundles": totals.get("n_post_filter_bundles"),
+         "n_post_filter_verified_defective":
+             totals.get("n_post_filter_verified_defective"),
+         "n_post_filter_abstained_verified_defective":
+             totals.get("n_post_filter_abstained_verified_defective"),
+         "n_pre_filter_verified_defective":
+             totals.get("n_pre_filter_verified_defective"),
+         "n_abstained_verified_defective_bundles":
+             totals.get("n_abstained_verified_defective_bundles"),
+         "n_abstained_sound_retained": totals.get("n_abstained_sound_retained"),
+         "abstention_violating_set": relations.get("abstention_violating_set"),
+         "artifact": (str(Path(artifact).relative_to(ROOT))
+                      if artifact and Path(artifact).is_file() else None)},
+        [str(Path(artifact).relative_to(ROOT))]
+        if artifact and Path(artifact).is_file() else [],
+        command=("python3 product/abstention_invariant_scan.py --out "
+                 "/tmp/lex_abstention_invariant.json"),
+    )
+
+
 def check_runtime_preflight(auto_bootstrap: bool = True) -> dict[str, Any]:
     """Fail closed on the fresh-runner dependency gap before running re-checks.
 
@@ -1874,6 +1992,8 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
         _timed(check_resumed_diagnosis),
         _timed(check_claim_artifacts),
     ]
+    if p("abstention_invariant_artifact"):
+        checks.append(_timed(check_abstention_invariant))
     if include_tests:
         checks.append(_timed(lambda: check_cycle_test(str(p("cycle_test", "")))))
     else:
@@ -2153,7 +2273,19 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
              "claim": "This run minted no audit gate and wrote no "
                       "auditor-namespace path.",
              "check": "audit_namespace", "artifacts": []},
-        ],
+        ] + ([{
+             "id": "C9",
+             "claim": "Across every shipped bundle, zero regenerated-path "
+                      "bundles leave a verified incumbent carrying a frozen "
+                      "D1-D4 content defect and zero leave an abstained, "
+                      "defective row verified; the abstention violations that "
+                      "remain are exactly the disclosed pre-filter residue, "
+                      "and the accepted sound row stays verified.",
+             "check": "abstention_invariant",
+             "artifacts": (
+                 [str(Path(p("abstention_invariant_artifact")).relative_to(ROOT))]
+                 if Path(p("abstention_invariant_artifact")).is_file() else [])}]
+            if p("abstention_invariant_artifact") else []),
         "audit_entry_points": {
             "one_command": (
                 "python3 product/audit_readiness.py --run-id "

@@ -196,7 +196,17 @@ def test_snapshot_report_and_state_blocks_exist():
     assert "cycle_50184554708_operational_resume" in state
     assert state["direction_version"] == 68
     assert state["cycle_status"] != "INITIALIZED"
-    assert state["current_cycle_run_id"] == int(RUN_ID)
+    # POINTER-PIN AMENDMENT (product cycle 50191816347), following the
+    # amendment recorded in ``test_cycle_40263666190_resume.py``: later cycles
+    # legitimately advance ``current_cycle_run_id`` past this cycle's era, so
+    # pinning it to 50184554708 breaks the moment the next operational resume
+    # writes its own state (the exact failure this amendment exists for).
+    # What survives is stronger: the pointer must never REGRESS below this
+    # cycle's executing run, and every other assertion below still pins this
+    # cycle's block and the fail-closed posture verbatim.
+    assert state["current_cycle_run_id"] >= int(RUN_ID), (
+        "current_cycle_run_id regressed below this cycle's executing run",
+        state["current_cycle_run_id"], RUN_ID)
     assert state["continue_recommended"] is True
     assert state["human_gate_ready"] is False
     assert state["machine_gate_ready"] is False
