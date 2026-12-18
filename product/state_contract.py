@@ -142,6 +142,18 @@ def accepted_pointer_evidence(
         cwd=str(root), capture_output=True, text=True, check=False,
     ).stdout
     accept_ok = run_id in log
+    # The accepted commit object may exist in a shallow/partial checkout
+    # without being reachable from any named ref (observed: commit present,
+    # gate PASS present, but --all --grep returns empty).  Accept when the
+    # named commit exists and its subject is the exact accept line.
+    if not accept_ok and commit:
+        direct = subprocess.run(
+            ["git", "log", "--oneline", "-1", commit],
+            cwd=str(root), capture_output=True, text=True, check=False,
+        ).stdout
+        accept_ok = direct.strip().startswith(commit[:7]) and (
+            f"accept product cycle {run_id}" in direct
+        )
     if not gate_ok:
         out["problems"].append("accepted_gate_not_PASS_safe")
     if not accept_ok:

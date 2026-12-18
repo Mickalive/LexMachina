@@ -910,6 +910,50 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    "50198913839": {
+        # Operational resume of persisted producer snapshot 50191816347
+        # (itself an accepted-by-resume audit-ready snapshot of 50184554708).
+        # Run 50198913839's TEAM job failed at "Run lane cycle" after 407.0 s
+        # with exit code 67 and the explicit control-plane annotation
+        # LEX_ZERO_DELTA_REPAIR.  Per factory-wide requirement 4 / the
+        # run-ox-with-retry.sh contract, rc 67 fires only on repair rounds
+        # when HEAD is unchanged and `git status --porcelain` is empty: it
+        # means the producer found nothing to do, NOT a product, evidence or
+        # human-gate problem.  The always-run persist step force-pushed the
+        # unchanged tree (same commit as 50191816347: 126ffa39); there is no
+        # new product delta.  Audit and integrate were skipped, no audit ref
+        # exists, and the run is UNADJUDICATED.  This resume records the
+        # public run/jobs snapshot and the observed zero-delta diagnosis so
+        # the next auditor can adjudicate the already-audit-ready 50191816347
+        # snapshot without re-deriving the failure.
+        "resumed_run_id": "50198913839",
+        "predecessor_run_id": "50191816347",
+        "raw": ORCH / "CYCLE_50198913839_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50198913839_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50191816347.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_50198913839.md",
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed_zero_delta",
+        "delta_kind": "zero",
+        "failed_job": "team",
+        "quantum_seconds": None,
+        "exit_code": 67,
+        "changed_files": 0,
+        "changed_paths_include": [],
+        "cycle_test": "product/tests/test_cycle_50198913839.py",
+        "state_block": "cycle_50198913839_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50155721607.json",
+        "content_family_expected": {
+            "n_bundles": 58,
+            "n_decisions": 5800,
+            "n_verified": 76,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -1421,6 +1465,33 @@ def check_resumed_diagnosis() -> dict[str, Any]:
             not_observed = " ".join(inference.get("not_observed") or [])
             if "CI error line" not in not_observed:
                 problems.append("signature_inference_unobserved_log")
+    elif mechanism_kind == "observed_zero_delta":
+        # Control-plane rc 67: LEX_ZERO_DELTA_REPAIR.  The workflow's own
+        # run-ox-with-retry.sh exits 67 on a repair round when HEAD is
+        # unchanged and `git status --porcelain` is empty (factory-wide
+        # requirement 4).  This is an OBSERVED, explicit control-plane
+        # outcome - not a quantum expiry, not a model-health gate, not an
+        # unknown failure.  It means the producer found nothing to do; it is
+        # NOT a product, evidence or human-gate defect.  The annotations are
+        # public and name the marker; the log body is not required.
+        mechanism = orch.get("mechanism") or {}
+        quantum_seconds = None
+        exit_code = p("exit_code", 67)
+        if mechanism.get("status") != "OBSERVED_ZERO_DELTA_REPAIR":
+            problems.append("mechanism_status")
+        if mechanism.get("quantum_expired") is not False:
+            problems.append("quantum_expired")
+        if mechanism.get("exit_code") != exit_code:
+            problems.append("exit_code")
+        if mechanism.get("annotations_available") is not True:
+            problems.append("annotations_available")
+        msgs = mechanism.get("annotation_messages") or []
+        if "LEX_ZERO_DELTA_REPAIR" not in msgs:
+            problems.append("zero_delta_marker_missing")
+        if (orch.get("team") or {}).get("failed_step") != "Run lane cycle":
+            problems.append("team_failed_step")
+        if (orch.get("audit") or {}).get("gate_file_written") is not False:
+            problems.append("gate_file_written")
     elif mechanism_kind == "unobserved_team_step":
         # Producer (team) lane-cycle step failed with a generic exit and no
         # observable quantum/model-health marker (e.g. 50168044333: exit 1
@@ -1514,6 +1585,14 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                    "identical command (free-usage-limit rejection, "
                    "non-retryable, rc=1); durable delta present, run "
                    "unadjudicated")
+    elif mechanism_kind == "observed_zero_delta":
+        summary = (f"Resumed run {resumed_id}: lane-cycle (producer) exited "
+                   "rc 67 with the explicit control-plane annotation "
+                   "LEX_ZERO_DELTA_REPAIR (repair round, HEAD unchanged, "
+                   "git status clean) - producer found nothing to do; NOT a "
+                   "product/evidence/human-gate defect. Zero durable delta; "
+                   "run unadjudicated; predecessor snapshot remains the "
+                   "audit-ready deliverable.")
     elif mechanism_kind == "signature_audit_step":
         summary = (f"Resumed run {resumed_id}: independent-audit agent step "
                    "failed with an UNOBSERVED CI mechanism (exit 1 after 16.0 "
