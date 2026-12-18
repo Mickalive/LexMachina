@@ -1795,6 +1795,9 @@ MVP_CORE_TESTS = (
     # (product/query_app.py --fixture) driven end to end, plus the
     # discrimination half of its checker.
     "product/tests/test_vertical_slice_e2e.py",
+    # Cycle 50278215348: the four query_result_bundle adapter routes added
+    # by snapshot d00b792d shipped untested; pin the seam and its checker.
+    "product/tests/test_query_bundle_adapter_e2e.py",
 )
 
 STATE_TIMEOUT_S = 180
