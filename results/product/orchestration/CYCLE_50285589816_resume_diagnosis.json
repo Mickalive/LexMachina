@@ -1,0 +1,85 @@
+{
+  "schema": "product-resume-diagnosis/1",
+  "lane": "product",
+  "resumed_run_id": "50285589816",
+  "executing_run_id": "50285904403",
+  "direction_version": 68,
+  "generated_by": "product operational resume 50285904403",
+  "run": {
+    "name": "Core product dirV68 repair0",
+    "event": "workflow_dispatch",
+    "status": "completed",
+    "conclusion": "failure",
+    "created_at": "2026-12-18T11:26:43Z",
+    "updated_at": "2026-12-18T11:28:52Z",
+    "head_sha": "7afb4805ac00093b50a489e1f7d6307ac0ceed76",
+    "head_sha_note": "origin/main at dispatch, not a producer commit"
+  },
+  "orchestration_failure": {
+    "classification": "TEAM_JOB_INSTALL_STEP_FAILED_BEFORE_LANE_CYCLE",
+    "status": "OBSERVED_TEAM_JOB_FAILURE",
+    "failed_job": "team",
+    "failed_step": "Install Ox/OpenCode (team job step 5)",
+    "observed_step_window_utc": "2026-12-18T11:28:28Z - 2026-12-18T11:28:29Z",
+    "exit_code": 1,
+    "skipped_steps": [
+      "Run lane cycle (step 6)",
+      "Validate active MVP producer state (step 7)",
+      "Enforce lane write scope (step 9)"
+    ],
+    "logs_endpoint_status": 403,
+    "logs_endpoint_detail": "Must have admin rights to Repository. (unauthenticated api.github.com/actions/jobs/155102609850/logs)",
+    "annotations_count": 0,
+    "mechanism": "The TEAM job failed at 'Install Ox/OpenCode' before the lane-cycle agent could run; Run lane cycle and the two validation steps were skipped. Persist team snapshot still succeeded and pushed the working base. The exact install failure cause is UNOBSERVED: job logs require admin rights (HTTP 403) and the check-run published no annotations, so no root-cause line was read. What is OBSERVED is the failing step name and the skipped downstream steps from the public Jobs API.",
+    "product_defect": false,
+    "control_plane_scope": ".github/** (Install Ox/OpenCode step)",
+    "note": "control-plane/tooling step, never edited from a lane; recorded, not repaired"
+  },
+  "jobs": {
+    "team": "failure",
+    "audit": "skipped",
+    "integrate": "skipped",
+    "resilience": "success"
+  },
+  "run_conclusion": "failure",
+  "producer_snapshot": {
+    "ref": "cycle/core/product/50285589816/team",
+    "head": "7a97fc35ecd5a49db62e6d3801ec7b1a91c175c4",
+    "head_subject": "product cycle 50278215348 repair 0",
+    "relationship": "The persisted snapshot equals the working-base HEAD (previous cycle's committed work); because the lane-cycle step was skipped, run 50285589816 committed no new producer delta. Valid completed work is preserved, not restarted.",
+    "preserved": true,
+    "no_frozen_artifact_moved": true
+  },
+  "adjudication": {
+    "audit_ref_exists": false,
+    "gate_file_exists": false,
+    "accept_commit_on_lab_product": false,
+    "status": "UNADJUDICATED",
+    "meaning": "The TEAM snapshot is valid preserved work, but no independent audit ran and no 'accept product cycle 50285589816' commit exists. Requirement 4 needs both halves; the run is neither accepted nor rejected and no gate was minted by this resume."
+  },
+  "verified_delta_this_cycle": {
+    "runnable_fix": "product/query_app.py /api/query/run now calls _remember so the one-shot entry point seeds the four query_result_bundle adapter routes",
+    "checker": "product/query_bundle_adapter_e2e.py::run_one_shot",
+    "test": "product/tests/test_query_run_adapter_seed.py",
+    "artifact": "results/product/vertical_slice/CYCLE_50285904403_one_shot_adapter.json",
+    "verdict": "PASS",
+    "checks": "12/12",
+    "before_fix": "all four adapter routes returned HTTP 404 after a successful /api/query/run (empirically observed this run)",
+    "after_fix": "all four adapter routes return HTTP 200 and evaluate_adapter reports zero obligations failed",
+    "why": "The README's documented one-command query (/api/query/run) historically left the map shell cold; the progressive /api/query/start path already seeded the adapter. This closes the one-shot half of question -> sourced answer -> clickable map."
+  },
+  "accepted_findings_consumed": {
+    "note": "Accepted findings below are cited, not re-derived this cycle.",
+    "evaluation_40105794124": "4/5 enriched source-valid bundles carry one verified scored counter row with a frozen content defect (D2 x2, D3 x2, D4 x1); one sound row bstger_SK.2023.49; frozen surface gate is content-blind.",
+    "evaluation_40068038783": "per-class D2/D3/D4 verdict, CONFIRMED-REPAIRED on class-eligible rows only.",
+    "evaluation_40070818687": "path-scope residual.",
+    "product_50278215348": "fixed-path rejection/incumbent family D2=D3=D4=D1=0, 0 false rejects, sound row retained; historical histogram preserved D2=44 D3=31 D4=7."
+  },
+  "claim_ceiling": "OFFLINE CACHED FIXTURE ENGINEERING CHECK plus orchestration diagnosis only. No live OpenCaseLaw latency, answer-quality, legal-usefulness, frozen-bar or serve claim. All posture flags stay FALSE, no gate minted, and both DO-NOT-SERVE orders stand.",
+  "evidence": {
+    "CYCLE_50285589816_run_jobs_raw.json": "764ad9ba08e86bd0175747f983666a7a2f1eee68c072ee0a010d41220142a1df",
+    "CYCLE_50285589816_run_meta.json": "6541694789e1efb176193eb818ebd59310a9d13b5e211645ff037ee79844b9b5",
+    "CYCLE_50285904403_one_shot_adapter.json": "6d62719a4e7703b3221e11e0d5578c9bf63444bc74a75103fd8a27fe5e04e006",
+    "evidence_source": "public api.github.com Actions REST (jobs + run), fetched 2026-12-18; job logs 403 unauthenticated"
+  }
+}

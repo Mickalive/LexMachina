@@ -48,6 +48,15 @@ from product import vertical_slice_e2e as vse  # noqa: E402
 FIXTURE_QUERY = vse.FIXTURE_QUERY  # one canonical query, no second fixture
 OUT_DIR = ROOT / "results" / "product" / "vertical_slice"
 SCHEMA = "product-query-bundle-adapter-e2e/1"
+SCHEMA_ONE_SHOT = "product-query-bundle-adapter-one-shot/1"
+ADAPTER_ROUTES = (
+    "/data/bundle.json", "/data/visualization.json",
+    "/api/overview", "/api/map",
+)
+
+
+def _body_text(body: Any) -> str:
+    return body.decode("utf-8", "replace") if isinstance(body, (bytes, bytearray)) else body
 
 
 def evaluate_adapter(bundle: dict, data_bundle: dict, viz: dict,
@@ -233,13 +242,106 @@ def run(run_id: str) -> dict[str, Any]:
     }
 
 
+def run_one_shot(run_id: str) -> dict[str, Any]:
+    """Check that the one-shot ``/api/query/run`` entry point seeds the adapter.
+
+    The progressive ``/api/query/start`` path calls ``_remember``; the README's
+    documented one-command query uses ``/api/query/run``.  Before run
+    50285904403 the latter never populated ``_LATEST_BUNDLE``/``_LATEST_VIZ``,
+    so every map-shell route stayed cold (404) after a completed one-shot
+    query.  This check is pure over a real fixture socket and fails if either
+    the cold contract or the warm coherence contract is broken.
+    """
+    checks: list[dict] = []
+    failures: list[str] = []
+
+    def check(name: str, ok: bool, detail: Any) -> None:
+        checks.append({"check": name, "ok": bool(ok), "detail": detail})
+        if not ok:
+            failures.append(f"{name}: {detail}")
+
+    with vse._App() as app:
+        health = vse._json(app.port, "/api/health")
+        check("one_shot_server_fixture_mode", health.get("fixture_mode") is True,
+              health.get("fixture_mode"))
+
+        # Cold: before any query the adapter serves nothing (404, not stale).
+        for path in ADAPTER_ROUTES:
+            code, _h, _b = vse._get(app.port, path)
+            check(f"one_shot_cold_{path.strip('/').replace('/', '_')}_no_data",
+                  code == 404, f"HTTP {code}")
+
+        # One-shot query, the README's documented entry point.
+        q = urllib.parse.quote(FIXTURE_QUERY)
+        code, _h, body = vse._get(app.port, f"/api/query/run?q={q}&n=60")
+        check("one_shot_run_http_200", code == 200, f"HTTP {code}")
+        run_payload = json.loads(_body_text(body))
+        rid = run_payload.get("run_id") or ""
+        check("one_shot_returns_run_id", bool(rid), rid[:80])
+        check("one_shot_has_decisions",
+              len(run_payload.get("decisions") or []) >= 10,
+              len(run_payload.get("decisions") or []))
+
+        # Warm: all four map-shell routes now serve the same result set.
+        adapter: dict[str, dict] = {}
+        for path in ADAPTER_ROUTES:
+            wcode, _wh, wbody = vse._get(app.port, path)
+            check(f"one_shot_warm_{path.strip('/').replace('/', '_')}_http_200",
+                  wcode == 200, f"HTTP {wcode}")
+            adapter[path] = json.loads(_body_text(wbody))
+
+        # The run_id must also address the same bundle via the browser route.
+        browser_payload = json.loads(_body_text(
+            vse._get(app.port, f"/api/query/bundle?run_id={rid}")[2]))
+        browser_bundle = browser_payload.get("bundle") or {}
+
+    adapter_failures = evaluate_adapter(
+        browser_bundle,
+        adapter.get(ADAPTER_ROUTES[0]) or {},
+        adapter.get(ADAPTER_ROUTES[1]) or {},
+        adapter.get(ADAPTER_ROUTES[2]) or {},
+        adapter.get(ADAPTER_ROUTES[3]) or {},
+    )
+    for failure in adapter_failures:
+        name, _, detail = failure.partition(":")
+        check(name, False, detail.strip())
+
+    verdict = "PASS" if not failures else "FAIL"
+    return {
+        "schema": SCHEMA_ONE_SHOT,
+        "run_id": run_id,
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "entry_point": "python3 product/query_app.py --fixture --port <free>",
+        "query_endpoint": "/api/query/run?q=<fixture>&n=60",
+        "query": FIXTURE_QUERY,
+        "network": "none (fixture mode: local cache replay)",
+        "adapter_routes": list(ADAPTER_ROUTES),
+        "seed_run_id": rid,
+        "checks_passed": sum(1 for c in checks if c["ok"]),
+        "checks_total": len(checks),
+        "checks": checks,
+        "bundle_decisions": len(browser_bundle.get("decisions") or []),
+        "failures": failures,
+        "verdict": verdict,
+        "claim_ceiling": (
+            "Engineering socket check that the documented one-shot /api/query/run "
+            "entry point seeds the same query_result_bundle adapter as the "
+            "progressive path, so the map shell's four routes serve one coherent "
+            "query-specific result set. No live OpenCaseLaw latency, answer-quality, "
+            "legal-usefulness, frozen-bar or serve claim; fail-closed posture unchanged."
+        ),
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--run-id", default="manual")
     ap.add_argument("--json", action="store_true", help="print only the JSON")
     ap.add_argument("--out", default="", help="optional artifact path")
+    ap.add_argument("--one-shot", action="store_true",
+                    help="check the /api/query/run one-shot adapter seed instead")
     args = ap.parse_args(argv)
-    result = run(args.run_id)
+    result = run_one_shot(args.run_id) if args.one_shot else run(args.run_id)
     text = json.dumps(result, indent=2, ensure_ascii=False)
     if args.out:
         out = Path(args.out)

@@ -1,0 +1,84 @@
+{
+  "schema": "product-query-bundle-adapter-one-shot/1",
+  "run_id": "50285904403",
+  "generated_at": "2026-12-18T11:46:55+00:00",
+  "entry_point": "python3 product/query_app.py --fixture --port <free>",
+  "query_endpoint": "/api/query/run?q=<fixture>&n=60",
+  "query": "Kündigung Mietvertrag Mietrecht",
+  "network": "none (fixture mode: local cache replay)",
+  "adapter_routes": [
+    "/data/bundle.json",
+    "/data/visualization.json",
+    "/api/overview",
+    "/api/map"
+  ],
+  "seed_run_id": "486b410c5144",
+  "checks_passed": 12,
+  "checks_total": 12,
+  "checks": [
+    {
+      "check": "one_shot_server_fixture_mode",
+      "ok": true,
+      "detail": true
+    },
+    {
+      "check": "one_shot_cold_data_bundle.json_no_data",
+      "ok": true,
+      "detail": "HTTP 404"
+    },
+    {
+      "check": "one_shot_cold_data_visualization.json_no_data",
+      "ok": true,
+      "detail": "HTTP 404"
+    },
+    {
+      "check": "one_shot_cold_api_overview_no_data",
+      "ok": true,
+      "detail": "HTTP 404"
+    },
+    {
+      "check": "one_shot_cold_api_map_no_data",
+      "ok": true,
+      "detail": "HTTP 404"
+    },
+    {
+      "check": "one_shot_run_http_200",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "check": "one_shot_returns_run_id",
+      "ok": true,
+      "detail": "486b410c5144"
+    },
+    {
+      "check": "one_shot_has_decisions",
+      "ok": true,
+      "detail": 60
+    },
+    {
+      "check": "one_shot_warm_data_bundle.json_http_200",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "check": "one_shot_warm_data_visualization.json_http_200",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "check": "one_shot_warm_api_overview_http_200",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "check": "one_shot_warm_api_map_http_200",
+      "ok": true,
+      "detail": "HTTP 200"
+    }
+  ],
+  "bundle_decisions": 60,
+  "failures": [],
+  "verdict": "PASS",
+  "claim_ceiling": "Engineering socket check that the documented one-shot /api/query/run entry point seeds the same query_result_bundle adapter as the progressive path, so the map shell's four routes serve one coherent query-specific result set. No live OpenCaseLaw latency, answer-quality, legal-usefulness, frozen-bar or serve claim; fail-closed posture unchanged."
+}

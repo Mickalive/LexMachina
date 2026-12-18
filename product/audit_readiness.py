@@ -1798,6 +1798,9 @@ MVP_CORE_TESTS = (
     # Cycle 50278215348: the four query_result_bundle adapter routes added
     # by snapshot d00b792d shipped untested; pin the seam and its checker.
     "product/tests/test_query_bundle_adapter_e2e.py",
+    # Cycle 50285904403: the one-shot /api/query/run entry point left those
+    # adapter routes cold; pin the _remember seed fix and its socket checker.
+    "product/tests/test_query_run_adapter_seed.py",
 )
 
 STATE_TIMEOUT_S = 180

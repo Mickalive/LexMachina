@@ -486,12 +486,23 @@ class Handler(BaseHTTPRequestHandler):
             n = _int_param(params, "n", 150)
             if not q:
                 return self._json({"error": "empty query"}, 400)
-            return self._json(run_query(
+            bundle = run_query(
                 q,
                 top_n=n,
                 retrieval_mode=mode,
                 fixture_generation=fixture_mode,
-            ))
+            )
+            # The one-shot entry point must feed the SAME query_result_bundle
+            # adapter as the progressive /api/query/start path.  Without this
+            # the map shell's /data/*.json, /api/overview and /api/map routes
+            # stay cold (404) after the README's documented one-command query,
+            # so a completed question -> answer -> bundle never reaches the
+            # clickable map.  _remember is additive: it only registers the run
+            # and refreshes the latest bundle/visualization views.
+            run_id = _remember(q, n, bundle, mode)
+            result = dict(bundle)
+            result["run_id"] = run_id
+            return self._json(result)
 
         if path == "/api/overview":
             viz = _LATEST_VIZ
