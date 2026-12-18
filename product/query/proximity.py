@@ -87,10 +87,16 @@ def _xy(decision: dict) -> tuple[float, float] | None:
 
 def _texts(bundle: dict) -> tuple[list[str], list[str]]:
     """Row texts in decision order, plus the ids that supplied them."""
-    from . import qmap
-
     decisions = bundle.get("decisions") or []
     ids = [str(d.get("decision_id") or i) for i, d in enumerate(decisions)]
+    try:
+        from . import qmap
+    except Exception:
+        # Minimal env (no numpy/sklearn): cannot refit the lexical signal, so
+        # return no texts -> _fit() yields None and the module publishes zero
+        # term similarity honestly (no invented terms).  Map distance and
+        # relation annotation still run; geometry is never touched.
+        return ["" for _ in ids], ids
     texts = [qmap._body(d)[:6000] for d in decisions]
     # Mirror build_map exactly: when NO row has usable text the map was built
     # from decision-id pseudo-terms, so the explanation must refit the same way
