@@ -386,3 +386,69 @@ def test_fixture_mode_offline_slice_downgrades_the_known_letterhead_row():
     assert len(bundle["decisions"]) == 100
     assert all(d.get("cluster_id") is not None for d in bundle["decisions"])
     assert all(d.get("canonical_url") for d in bundle["decisions"])
+
+
+# --------------------------------------------------------------------------- #
+# 6. span-record incumbent sweep — the 50338982651 repair leg
+# --------------------------------------------------------------------------- #
+
+def _span_row(did: str, incumbent: str, span_quote: str, *, language="de") -> dict:
+    """A verified row that ALSO carries a span-selection audit record."""
+    return {
+        "decision_id": did,
+        "language": language,
+        "counter_status": "proposed_contrary",
+        "counter_evidence_verified": True,
+        "counter_evidence": incumbent,
+        "counter_evidence_span": {"quote": span_quote, "field": "snippet"},
+        "full_text": "substantive body text of the decision",
+        "snippet": "body snippet",
+        "regeste": "Zusammenfassung des Entscheids",
+    }
+
+
+#: D3 markup residue — a deterministic frozen predicate (no gate needed).
+_MARKUP = "<mark>Gemäss Art. 337 OR</mark> ist die Kuendigung unrechtmaessig"
+_SOUND = "Das Bundesgericht hat die Beschwerde abgewiesen und erwogen, dass."
+
+
+def test_span_record_row_with_defective_incumbent_is_still_swept():
+    """DISCRIMINATION: a row with a span record is NOT exempt from the final
+    incumbent sweep.  Re-introducing ``if d.get('counter_evidence_span'):
+    continue`` (the pre-50338982651 behaviour) makes this test FAIL: the
+    defective incumbent would remain ``counter_evidence_verified=True``.
+    """
+    row = _span_row("span-defective-incumbent", _MARKUP, _SOUND)
+    sweeps = ces._content_rejection_sweep({"decisions": [row]})
+    assert len(sweeps) == 1
+    rec = sweeps[0]
+    assert rec["leg"] == "incumbent_sweep"
+    assert rec["reason_code"] == "d3_markup_residue"
+    assert "D3_markup_residue" in rec["defects"]
+    assert rec["before"]["counter_evidence_head"].startswith("<mark>")
+    assert row["counter_evidence_verified"] is False
+    assert row["counter_evidence_unevidenced"] is True
+    assert row["counter_evidence_unevidenced_reason"] == "d3_markup_residue"
+
+
+def test_span_record_row_with_sound_incumbent_is_not_downgraded():
+    """Control: a sound incumbent on a span-record row is left verified — the
+    leg rejects content, it does not re-score or drop rows."""
+    row = _span_row("span-sound-incumbent", _SOUND, _MARKUP)
+    sweeps = ces._content_rejection_sweep({"decisions": [row]})
+    assert sweeps == []
+    assert row["counter_evidence_verified"] is True
+    assert "counter_evidence_unevidenced" not in row
+
+
+def test_span_record_row_with_empty_incumbent_uses_span_quote_fallback():
+    """The sweep falls back to the span's own ``quote`` when the incumbent
+    ``counter_evidence`` field is empty, so a defective span cannot hide behind
+    an empty incumbent string."""
+    row = _span_row("span-empty-incumbent", "", _MARKUP)
+    sweeps = ces._content_rejection_sweep({"decisions": [row]})
+    assert len(sweeps) == 1
+    assert sweeps[0]["reason_code"] == "d3_markup_residue"
+    assert "D3_markup_residue" in sweeps[0]["defects"]
+    assert sweeps[0]["before"]["counter_evidence_head"].startswith("<mark>")
+    assert row["counter_evidence_verified"] is False
