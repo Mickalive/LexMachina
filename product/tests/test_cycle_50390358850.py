@@ -369,8 +369,16 @@ def test_state_block_and_posture_are_fail_closed() -> None:
     assert st["packet_admitted"] is False
     assert st["ready_for_owner_session"] is False
     assert st.get("owner_decision_required") in (False, None)
-    assert str(st["current_cycle_run_id"]) == RUN_ID
-    assert st["report_of_record"] == f"reports/product/CYCLE_{RUN_ID}.md"
+    # The pointer may only ADVANCE past this cycle: it is never rewound onto a
+    # superseded run, and whatever report it names must exist on disk.  (This
+    # test originally pinned ``== 50390358850``, which broke every successor
+    # cycle's suite; repaired by cycle 50398075984 to the advancing form the
+    # earlier cycle tests already use.)
+    assert str(st["current_cycle_run_id"]).isdigit()
+    assert int(st["current_cycle_run_id"]) >= int(RUN_ID)
+    assert st["report_of_record"].startswith("reports/product/CYCLE_")
+    assert st["report_of_record"].endswith(".md")
+    assert (REPO_ROOT / st["report_of_record"]).is_file()
     block = st["cycle_50390358850_operational_resume"]
     assert str(block["run_id"]) == RESUMED_RUN_ID
     assert str(block["executing_run_id"]) == RUN_ID

@@ -98,12 +98,21 @@ def test_committed_snapshot_denominator_classifies_every_snapshot() -> None:
     out = sweep.committed_snapshot_denominator(api_ids)
     total = sum(out["classification_histogram"].values())
     assert out["committed_snapshots_classified"] == total
-    assert total >= 49
+    assert total >= 50
     assert out["unparsable"] == []
-    # Only runs with a committed snapshot are counted as covered; the sweep
-    # publishes the uncovered remainder instead of assuming full coverage.
-    assert out["snapshots_in_api_population"] == 2
-    assert out["api_runs_without_committed_snapshot"] == 1
+    # Coverage is derived from the filesystem, never from a frozen integer.
+    # The count legitimately grows every time this lane commits another
+    # ``CYCLE_<id>_run_jobs_raw.json`` — cycle 50390358850 added the third
+    # one and broke the previous literal ``== 2`` pin — so a hard-coded
+    # expectation here would fail the suite for a reason that has nothing to
+    # do with the instrument.  The assertions below still prove the sweep
+    # counts exactly the snapshots that exist and publishes the remainder.
+    expected_covered = sum(
+        (sweep.ORCH / f"CYCLE_{rid}_run_jobs_raw.json").is_file()
+        for rid in api_ids)
+    assert out["snapshots_in_api_population"] == expected_covered
+    assert (out["api_runs_without_committed_snapshot"]
+            == len(api_ids) - expected_covered)
     assert ("AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE"
             in out["classification_histogram"])
 

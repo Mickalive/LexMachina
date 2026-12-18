@@ -2423,6 +2423,66 @@ PROFILES: dict[str, dict[str, Any]] = {
                                          / "abstention_invariant"
                                          / "CYCLE_50390358850.json",
     },
+    "50398075984": {
+        # Operational resume of persisted producer snapshot 50390358850
+        # (team ref fb981355, 19-file committed delta over predecessor
+        # 50385426712's c3d678e3).  This run's failure class is NOT the
+        # audit-step death of its predecessor: the TEAM job's own "Run lane
+        # cycle" step died at LEX_WORK_QUANTUM_EXPIRED seconds=2700 with exit
+        # code 78 after 2705.0 s (public check-run annotations; job logs HTTP
+        # 403), so state validation and write scope report "skipped", the
+        # always-run persist step published the tree the producer had, and
+        # audit/integrate never started -> no gate, no audit ref, no accept
+        # commit -> UNADJUDICATED.  Classification
+        # TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE, mechanism OBSERVED_QUANTUM.
+        # What this resume ADDS: (a) the committed run/jobs snapshot and
+        # resume diagnosis for 50390358850 (it had none of its own), (b) the
+        # correction of record that the snapshot's own dossier FAILed
+        # mvp_core_tests 251/1 while its report claimed the suite green, plus
+        # a failing-test-name recording fix so the next dossier names the
+        # failure instead of only counting it, (c) fresh served slice, fresh
+        # 70-bundle content probe, fresh abstention scan and a fresh run
+        # sweep (0 success again; the public run total itself moved 94 -> 37
+        # between the two readings, disclosed side by side).
+        "resumed_run_id": "50390358850",
+        "predecessor_run_id": "50385426712",
+        "raw": ORCH / "CYCLE_50390358850_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50390358850_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50390358850.md",
+        "current_report": ROOT / "reports" / "product" / "CYCLE_50398075984.md",
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed",
+        "delta_kind": "committed",
+        "failed_job": "team",
+        "quantum_seconds": 2700,
+        "exit_code": 78,
+        "changed_files": 19,
+        "changed_paths_include": (
+            "product/audit_readiness.py",
+            "product/core_lane_run_sweep.py",
+            "product/tests/test_cycle_50390358850.py",
+            "reports/product/CYCLE_50390358850.md",
+            "results/product/counter_content_family/CYCLE_50390358850.json",
+            "results/product/orchestration/CYCLE_50385426712_run_jobs_raw.json",
+            "results/product/server_slice/50390358850/served.bundle.json",
+            "state/product.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_50398075984.py",
+        "state_block": "cycle_50398075984_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50398075984.json",
+        "content_family_expected": {
+            "n_bundles": 70,
+            "n_decisions": 7000,
+            "n_verified": 78,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        "abstention_invariant_artifact": ROOT / "results" / "product"
+                                         / "abstention_invariant"
+                                         / "CYCLE_50398075984.json",
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -2526,6 +2586,12 @@ MVP_CORE_TESTS = (
     # conclusion/lane histograms, and the committed-snapshot denominator,
     # all exercised against a stubbed HTTP layer (no network in tests).
     "product/tests/test_core_lane_run_sweep.py",
+    # Cycle 50398075984: operational resume of snapshot 50390358850 — its
+    # team-step quantum expiry (exit 78) diagnosed from the committed
+    # run/jobs snapshot, the snapshot dossier's mvp_core_tests 251/1 FAIL
+    # corrected against its report's green claim, the failing-test-name
+    # recording fix, and fresh slice/probe/scan/sweep re-verification.
+    "product/tests/test_cycle_50398075984.py",
 )
 
 STATE_TIMEOUT_S = 180
@@ -3695,23 +3761,50 @@ _SKIPPED_RE = re.compile(r"(\d+) skipped")
 _ERROR_RE = re.compile(r"(\d+) error")
 
 
+def parse_pytest_counts(text: str) -> dict[str, Any]:
+    """Parse pytest's ``-q`` summary plus the FAILED/ERROR short-summary lines.
+
+    Kept as a pure function so the dossier's counting logic is testable
+    without re-running the suite (``test_cycle_50398075984`` pins it with
+    representative outputs, including a collect-time ERROR line).
+    """
+    def _count(rx: re.Pattern) -> int:
+        return int((rx.search(text) or [0, 0])[1] or 0)
+
+    return {
+        "passed": _count(_PASSED_RE),
+        "failed": _count(_FAILED_RE),
+        "errors": _count(_ERROR_RE),
+        "skipped": _count(_SKIPPED_RE),
+        "failed_tests": re.findall(r"^FAILED (\S+)", text, flags=re.M),
+        "error_tests": re.findall(r"^ERROR (\S+)", text, flags=re.M),
+    }
+
+
 def check_mvp_tests() -> dict[str, Any]:
     cmd = [sys.executable, "-m", "pytest", *MVP_CORE_TESTS, "-q",
            "--maxfail=1"]
     run = _run(cmd, PYTEST_TIMEOUT_S)
     text = run["stdout_tail"] + "\n" + run["stderr_tail"]
-    passed = int((_PASSED_RE.search(text) or [0, 0])[1] or 0)
-    failed = int((_FAILED_RE.search(text) or [0, 0])[1] or 0)
-    errors = int((_ERROR_RE.search(text) or [0, 0])[1] or 0)
-    skipped = int((_SKIPPED_RE.search(text) or [0, 0])[1] or 0)
-    ok = run["exit_code"] == 0 and passed > 0 and failed == 0 and errors == 0
+    # Name the failing tests, not just their count.  The committed dossier of
+    # run 50390358850 recorded ``251 passed, 1 failed`` and nothing else, so
+    # the resuming cycle could only recover the failing test by re-deriving
+    # pytest's collect order by arithmetic; a counts-only dossier cannot be
+    # reproduced or refuted from its own bytes.  ``--maxfail=1`` still stops
+    # at the first failure, so this list is the failing test(s) actually hit.
+    counts = parse_pytest_counts(text)
+    ok = (run["exit_code"] == 0 and counts["passed"] > 0
+          and counts["failed"] == 0 and counts["errors"] == 0)
+    detail = dict(counts)
+    detail.update({"timed_out": run["timed_out"],
+                   "stopped_at_first_failure": bool(counts["failed"]
+                                                    or counts["errors"]),
+                   "files": list(MVP_CORE_TESTS)})
     return _check(
         "mvp_core_tests",
         "Bounded MVP core pytest set is green",
         ok,
-        {"passed": passed, "failed": failed, "errors": errors,
-         "skipped": skipped, "timed_out": run["timed_out"],
-         "files": list(MVP_CORE_TESTS)},
+        detail,
         [], run["command"], run["seconds"],
     )
 
