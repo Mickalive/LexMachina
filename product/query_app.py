@@ -43,7 +43,11 @@ if str(PRODUCT_ROOT) not in sys.path:
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from query import (  # noqa: E402
+# Track the latest bundle for /data/ routes
+_LATEST_BUNDLE: dict | None = None
+_LATEST_VIZ: dict | None = None
+
+from query import (  # noqa: E402  # noqa: E402
     enrich_query_bundle,
     expand_query_bundle,
     run_query,
@@ -76,6 +80,7 @@ def _job(name: str) -> dict:
 
 
 def _remember(query: str, top_n: int, bundle: dict, mode: str) -> str:
+    global _LATEST_BUNDLE, _LATEST_VIZ
     run_id = uuid.uuid4().hex[:12]
     with RUNS_LOCK:
         while len(RUNS) >= MAX_STORED_RUNS:
@@ -89,6 +94,30 @@ def _remember(query: str, top_n: int, bundle: dict, mode: str) -> str:
             "created_at": _now(),
             "jobs": {"expand": _job("expand"), "enrich": _job("enrich")},
         }
+    _LATEST_BUNDLE = bundle
+    dcs = bundle.get("decisions") or []
+    xs = [float(d.get("x", 0)) for d in dcs]
+    ys = [float(d.get("y", 0)) for d in dcs]
+    if xs and ys:
+        bounds = {"x_min": min(xs), "x_max": max(xs), "y_min": min(ys), "y_max": max(ys)}
+    else:
+        bounds = {"x_min": -1, "x_max": 1, "y_min": -1, "y_max": 1}
+    _LATEST_VIZ = {
+        "decisions": dcs,
+        "clusters": bundle.get("clusters", []),
+        "relations": bundle.get("relations", []),
+        "summary": {
+            "n_decisions": len(dcs),
+            "n_clusters": len(bundle.get("clusters", [])),
+            "n_relations": len(bundle.get("relations", [])),
+            "n_counter": sum(1 for d in dcs if d.get("counter_status") and d.get("counter_status") not in ("none", "cited")),
+            "n_cited": sum(1 for d in dcs if d.get("counter_status") == "cited"),
+            "n_outliers": sum(1 for d in dcs if d.get("is_outlier")),
+            "languages": sorted(set(d.get("language") or "?" for d in dcs if d.get("language") and d.get("language") != "?")),
+        },
+        "languages": sorted(set(d.get("language") or "?" for d in dcs if d.get("language") and d.get("language") != "?")),
+        "bounds": bounds,
+    }
     return run_id
 
 
@@ -98,10 +127,35 @@ def _get(run_id: str) -> dict | None:
 
 
 def _set_bundle(run_id: str, bundle: dict) -> None:
+    global _LATEST_BUNDLE, _LATEST_VIZ
     with RUNS_LOCK:
         record = RUNS.get(run_id)
         if record is not None:
             record["bundle"] = bundle
+    _LATEST_BUNDLE = bundle
+    dcs = bundle.get("decisions") or []
+    xs = [float(d.get("x", 0)) for d in dcs]
+    ys = [float(d.get("y", 0)) for d in dcs]
+    if xs and ys:
+        bounds = {"x_min": min(xs), "x_max": max(xs), "y_min": min(ys), "y_max": max(ys)}
+    else:
+        bounds = {"x_min": -1, "x_max": 1, "y_min": -1, "y_max": 1}
+    _LATEST_VIZ = {
+        "decisions": dcs,
+        "clusters": bundle.get("clusters", []),
+        "relations": bundle.get("relations", []),
+        "summary": {
+            "n_decisions": len(dcs),
+            "n_clusters": len(bundle.get("clusters", [])),
+            "n_relations": len(bundle.get("relations", [])),
+            "n_counter": sum(1 for d in dcs if d.get("counter_status") and d.get("counter_status") not in ("none", "cited")),
+            "n_cited": sum(1 for d in dcs if d.get("counter_status") == "cited"),
+            "n_outliers": sum(1 for d in dcs if d.get("is_outlier")),
+            "languages": sorted(set(d.get("language") or "?" for d in dcs if d.get("language") and d.get("language") != "?")),
+        },
+        "languages": sorted(set(d.get("language") or "?" for d in dcs if d.get("language") and d.get("language") != "?")),
+        "bounds": bounds,
+    }
 
 
 def _set_job(run_id: str, name: str, **fields) -> None:
@@ -417,6 +471,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"error": "unknown or expired run_id"}, 404)
             return self._json({"run_id": run_id, "status": run_status(run_id), "bundle": record["bundle"]})
 
+        if path == "/data/bundle.json":
+            if _LATEST_BUNDLE is not None:
+                return self._json(_LATEST_BUNDLE)
+            return self._json({"error": "no bundle available"}, 404)
+
+        if path == "/data/visualization.json":
+            if _LATEST_VIZ is not None:
+                return self._json(_LATEST_VIZ)
+            return self._json({"error": "no visualization data available"}, 404)
+
         if path == "/api/query/run":
             q = (params.get("q") or [""])[0].strip()
             n = _int_param(params, "n", 150)
@@ -428,6 +492,38 @@ class Handler(BaseHTTPRequestHandler):
                 retrieval_mode=mode,
                 fixture_generation=fixture_mode,
             ))
+
+        if path == "/api/overview":
+            viz = _LATEST_VIZ
+            if viz is not None:
+                decisions = viz.get("decisions", [])
+                clusters = viz.get("clusters", [])
+                relations = viz.get("relations", [])
+                languages = viz.get("summary", {}).get("languages", [])
+                return self._json({
+                    "n_decisions": len(decisions),
+                    "n_clusters": len(clusters),
+                    "n_relations": len(relations),
+                    "languages": languages,
+                    "bounds": viz.get("bounds", {"x_min": -1, "x_max": 1, "y_min": -1, "y_max": 1}),
+                })
+            return self._json({"error": "no data available"}, 404)
+
+        if path == "/api/map":
+            viz = _LATEST_VIZ
+            if viz is not None:
+                decisions = viz.get("decisions", [])
+                clusters = viz.get("clusters", [])
+                relations = viz.get("relations", [])
+                # Build map data format expected by frontend renderMap
+                map_data = {
+                    "decisions": decisions,
+                    "clusters": clusters,
+                    "relations": relations,
+                    "summary": viz.get("summary", {}),
+                }
+                return self._json(map_data)
+            return self._json({"error": "no data available"}, 404)
 
         return self._json({"error": "not found", "path": path}, 404)
 
