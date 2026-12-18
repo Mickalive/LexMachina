@@ -1,0 +1,46 @@
+{
+ "schema": "lex-evaluation-operational-resume-hypothesis/1",
+ "lane": "evaluation",
+ "run_id": "50363815977",
+ "direction_version": 68,
+ "mode": "OPERATIONAL_RESUME",
+ "written_at_utc": "2026-12-18T19:00:53Z",
+ "written_before_claim_bearing_execution": true,
+ "resumed_snapshot": {
+  "run_id": "50362727922",
+  "team_ref": "cycle/core/evaluation/50362727922/team",
+  "head": "204d2cdf85654c08eac3f57560465b23511927ee",
+  "parent": "b41a3ddd2eb3c89c59a36109c43b819f22431cd2"
+ },
+ "lane_question_item": "v68 lanes.evaluation ordered work: (1) report-only correction of the superseded bypass clause; (2) conditional re-measure ONLY if Product lands the rejection/incumbent leg AND regenerates the full flagship family, otherwise record NOT_YET_DISCRIMINATING and stop; (3) keep the standing falsification record; (4) report-only the three non-blocking required fixes; (5) no new same-question cycle that re-derives closed work. Operational-resume overlay: preserve valid completed work, diagnose the orchestration/validation failure, finish or verify the lane deliverable, make the snapshot audit-ready.",
+ "H1_predecessor_failure_class": "HYPOTHESIS (to be tested against committed artifacts and public run/job records, not asserted in advance): run 50362727922's team job 155368772442 completed step 6 'Run lane cycle' but failed at step 9 'Enforce lane write scope' because the producer wrote files into the independent auditor's namespace (reports/audit/evaluation/ and results/audit/evaluation/), after which the always-run step 10 persisted the snapshot anyway and audit+integrate were skipped; hence the run issued NO verdict and was not promoted. Falsifier: any other failing step, or a scope-clean status.",
+ "H2_snapshot_content_defect": "HYPOTHESIS: the two persisted audit-namespace files are PRODUCER-AUTHORED (not an independent audit: independent audits are authored by lex-independent-auditor on cycle/<lane>/<run>/audit, and no evaluation /audit ref exists) and their stated failure class for run 50354073306 (fast rc=1 within 15 s, both legs, audit leg 16 s) is contradicted by run 50354073306's own job record (team job 155338691927 ran 17:52:12Z-18:38:25Z; step 6 ended in the 2700 s work quantum; audit job skipped). Falsifier: a job record showing a 16 s step-6 failure and a failed audit job for 50354073306.",
+ "H3_lane_deliverable_state": "HYPOTHESIS: the v68 ordered deliverable is already complete in the snapshot - item (1) correction-of-record present and byte-exact, item (2) gated NOT_YET_DISCRIMINATING because the full 15-member flagship family is not regenerated (server/served deficit) and the packet-of-record carries zero scored counter candidates, item (3) standing falsification record intact - so this cycle verifies and reproduces rather than re-deriving, and executes no falsifier, no D2 probe and no 174k benchmark.",
+ "success_rule": "Snapshot preserved byte-exact (0 pins broken, 0 files modified), failure class established from committed/public records with the log-evidence extract committed, item-(1) recheck reproduces ITEM1_UNCHANGED_BYTE_EXACT, item-(2) gate re-executes to NOT_YET_DISCRIMINATING with failed_controls=[], workflow state and write-scope validations PASS pre and post, reused multilingual/provenance tests executed with counts preserved, own contract test SHIM_PASS, state updated additively with posture flags false, and the final working tree inside the lane write scope.",
+ "forbidden": [
+  "no falsifier / D2 path-scope probe / conditional item-(2) re-measure execution unless the preconditions P1 AND P2 AND P3 all hold",
+  "no universal-174k benchmark rerun",
+  "no edit of any frozen bar, rubric, threshold, predicate or verdict contract",
+  "no deletion or in-place overwrite of any committed claim-bearing artifact, including the two out-of-scope audit-namespace files",
+  "no authoring of results/audit/** or reports/audit/** (auditor namespace) - that is exactly the defect this run diagnoses",
+  "no serve verdict, no posture flag change, no human decision",
+  ".github/** read-only (control-plane scope)"
+ ],
+ "pins_frozen_before_execution": {
+  "state/evaluation.json": "1bdec11c7a7b62dce2efde9b25def010662ff5e0f6c7098363c81efbc7458243",
+  "results/evaluation/orchestration/50363815977_github_api/MANIFEST.json": "ed6fb6c09a767649caadda1f8dd19560042bacd794496c17a520660a0a727cc0",
+  "results/evaluation/orchestration/50363815977_snapshot_manifest.json": "7a6e8333b3f1d50a999a505d041287b6509ec61392341b566087132959f62575",
+  "reports/evaluation/BYPASS_CLAUSE_CORRECTION_OF_RECORD_40105794124_v68.md": "b10eeb3a720cd6352fbc7eabbf8d3430989b52d90193d0f948e69908ef5dc48d",
+  "results/evaluation/bypass_clause_correction/40113448025.json": "6dd962eaf472dae1144f6a763bbee01e0fba88057ffdd028ebd2eefd9e3de086",
+  "results/evaluation/counter_authority_falsify_v68/68.json": "4056768160acbbe7d113568b4e31f696a33d82bc0b16084279bfa5e3e3953f8e",
+  "evaluation/v68_item2_precondition_gate_v2.py": "57e052d5bdacdac0611625bd8ad704144cb7a18d958cee73b80e2061a838f2ca",
+  "evaluation/counter_evidence_quality_benchmark.py": "aac86527e5e54f0f9c527daac7ff1016d5124731b8ce673797520ff3dd53067d",
+  "evaluation/frozen_bars/RULES_LABEL.json": "4457e971df3dc5d10af2a727aa675afc15a15564c18eed4cede0af5eb41b4608",
+  "evaluation/frozen_bars/RULES_GEOMETRY.json": "a7452748d40c511a14a1c7848ece5fe7f8f8901cc30f45a66918c89eb593a633",
+  "results/audit/evaluation/CYCLE_50354073306_GATE.json": "a3d17f07d9aabc65e74cecebc01c376e24ca73e674b03982731b9d91e1b9e493",
+  "reports/audit/evaluation/CYCLE_50354073306.md": "bd329d8c9cb33efe7c06fe32bd769fbc8180fb09405135e1455bb95afed40921",
+  "origin/main:.github/workflows/core-lane.yml": "2bd0f49f2eb877abf4a8e080f15586168d773b780c3a531bd9bb05995efed1e1",
+  "origin/main:.github/scripts/run-ox-with-retry.sh": "bd3cae6b903893d63abae8d634f94f97df90830db8e1f1dd711181d54707829e",
+  "mount:/tmp/lex_accepted/product/state/product.json": "31100e105eb0d389ca358c5c3f9809fb164811c39b334885ed1416066f9a70ab"
+ }
+}
