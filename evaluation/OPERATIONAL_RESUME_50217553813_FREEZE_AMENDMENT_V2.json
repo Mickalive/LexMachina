@@ -1,0 +1,50 @@
+{
+  "schema": "lex-evaluation-operational-resume-freeze-amendment/1",
+  "lane": "evaluation",
+  "direction_version": 68,
+  "run_id": 50217553813,
+  "resumed_snapshot_run_id": 50214784018,
+  "amends": "evaluation/OPERATIONAL_RESUME_50217553813_FREEZE_V1.json",
+  "original_freeze_sha256": "09115f61defca416ed5d3dd59245693b92c553a661700b507b732b8042116e01",
+  "amends_also": "evaluation/OPERATIONAL_RESUME_50217553813_FREEZE_AMENDMENT_V1.json",
+  "amendment_v1_sha256": "3901936bae9c1a9bd21ccde5de2bfee4d772a20470996097da8811c9e314bd14",
+  "created_at_utc": "2026-12-18T04:15:28Z",
+  "why": "The FREEZE_V1 pinned_inputs map records sha256 pins for its inputs, two of which are the state twins (state/evaluation.json, evaluation/state/evaluation.json). At freeze time those bytes are the pristine snapshot of run 50214784018. The lane's sanctioned additive state update (evaluation/state_update_50217553813.py) necessarily changes them afterwards, so re-running the FROZEN pre-update instrument unchanged would report two pin mismatches that are BY DESIGN rather than a preservation failure. Editing the frozen instrument would break its own instrument_sha256 pin, so the lane does not touch it: a separate, separately-pinned post-update instrument re-derives every post-update invariant and treats exactly those two paths as EXPECTED-TO-CHANGE (recording before/after sha256 instead of asserting a match), while requiring every OTHER freeze pin to still match byte-for-byte. No hypothesis, success rule, threshold, rubric, frozen bar or verdict contract is changed; no claim is weakened; the frozen pre-update verification record stands unedited.",
+  "expected_to_change_paths": [
+    "state/evaluation.json",
+    "evaluation/state/evaluation.json"
+  ],
+  "expected_to_change_rule": "These two paths are the sanctioned OUTPUT of the additive state update, not preserved inputs. Their freeze-time sha256 is retained in FREEZE_V1 as the snapshot observation; the post-update instrument records both values and asserts only that they differ as designed AND that the two twins are byte-identical to each other post-update.",
+  "pinned_in_this_amendment": {
+    "evaluation/state_update_50217553813.py": {
+      "sha256": "2c7c0b13698122778c56a53b5726a39b515cbc778987944a993f61dfac5c6b94",
+      "bytes": 18290
+    },
+    "evaluation/operational_resume_50217553813_post_update.py": {
+      "sha256": "4b2af62fb6ac6b9dcb55646af8bdd746feded39e0eae3f430863e7bb7a75c748",
+      "bytes": 13011
+    },
+    "evaluation/run_preexisting_state_test_check_50217553813.py": {
+      "sha256": "097841fb7387c0185f0ce67cba5ab5a93fdef062e73bd30f7b3f0595e831b623",
+      "bytes": 13392
+    }
+  },
+  "unchanged_from_original_freeze": [
+    "frozen_success_rule",
+    "frozen_non_claims",
+    "hypothesis_sha256",
+    "instrument_sha256",
+    "snapshot_head",
+    "capture_manifest_sha256",
+    "pinned_inputs",
+    "frozen_preupdate_verification_record"
+  ],
+  "no_success_rule_change": true,
+  "no_threshold_change": true,
+  "no_frozen_bar_change": true,
+  "no_serve_verdict": true,
+  "no_posture_flag_change": true,
+  "no_benchmark_rerun": true,
+  "post_instrument_hardening_note": "Before any commit, the post-update instrument's nested-refs invocation was corrected: the guard CLI exposes --out-dir (not --out), so the first draft's nested-guard record was absent and its no-worse-than-baseline check passed VACUOUSLY. The instrument now runs the guard into a scratch dir, copies the record to the post-update name without clobbering the pre-update record, and requires both counts to be real integers from an existing record (vacuous-pass protection). This is a STRENGTHENING edit made before commit and before any claim is published; the amended sha256 above is the committed one.",
+  "final_pin_note": "Pins refreshed after the last edit to each instrument and before commit: (1) the post-update instrument's nested-guard invocation was corrected from an argparse-abbreviated --out to the guard's real --out-dir (a stray directory named like a file was created by the bug and removed), its no-worse-than-baseline check was made non-vacuous (both counts must be real integers from an existing record) and its 0-falsy integer extraction was fixed; (2) state_update gained the run_preexisting_state_test_check late ref; (3) run_preexisting_state_test_check_50217553813 is new. Every change is a STRENGTHENING or a late-ref addition made before commit, before any claim is published; no success rule, threshold, pin value or claim changed."
+}
