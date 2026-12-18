@@ -1,0 +1,53 @@
+{
+  "schema": "lex-evaluation-orchestration-diagnosis/1",
+  "run_id": "50294918476",
+  "direction_version": 68,
+  "mode": "OPERATIONAL_RESUME",
+  "resumed_snapshot_run_id": "50293279626",
+  "resumed_snapshot_head": "ad056798b5aec6a2ff0dea1056d90f055e2aacd5",
+  "claim_ceiling": "Diagnose why the persisted snapshot was not promoted and why the lane re-dispatches. Run ids, commit ids, file existence and state pointers are ESTABLISHED from committed bytes; the exact failing step/exit code of the 50293279626 audit job is INFERENCE because no GH_TOKEN is available to re-fetch GitHub REST.",
+  "established_facts": {
+    "team_job_succeeded": true,
+    "team_commit": "ad056798b5aec6a2ff0dea1056d90f055e2aacd5",
+    "team_commit_message": "evaluation cycle 50293279626 repair 0",
+    "team_commit_n_files": 11,
+    "team_commit_content": "audit-readiness verification artifacts for predecessor runs 50277477502 / 50285987016 (report, summary, state_validation, verification, write_scope, nested_evidence_refs, item-(2) precondition recheck) - no new claim-bearing measurement and no overwrite of predecessor files",
+    "git_status_at_resume": "clean",
+    "audit_gate_path_checked": "results/audit/evaluation/CYCLE_50293279626_GATE.json",
+    "audit_gate_exists": false,
+    "accept_commit_for_run_exists": false,
+    "lab_evaluation_head": "84ad0cee2119a6f8f287efd4e1f76849000eead6",
+    "state_evaluation_last_written_at_commit": "364e041d",
+    "state_direction_version": 68,
+    "state_cycle_status": "COMPLETE",
+    "state_continue_recommended": false,
+    "state_accepted_run_id": 40258497460,
+    "github_rest_token_available": false,
+    "github_rest_probe_result": "gh api returns: 'To use GitHub CLI in a GitHub Actions workflow, set the GH_TOKEN environment variable.'"
+  },
+  "inference": {
+    "most_likely_stop": "The producer/team job completed and persisted ad056798; the independent audit job then died before writing results/audit/evaluation/CYCLE_50293279626_GATE.json (established pattern: OpenCode free-usage quota / provider auth failure / LEX_WORK_QUANTUM_EXPIRED rc 78).",
+    "why_re_dispatched": "The core-lane supervisor guard evaluates `jq -r '.continue_recommended // true'`; jq's alternative operator treats literal false as empty, so state/evaluation.json continue_recommended=false can never stop re-dispatch (factory-wide requirement 13). The durable stop is the portfolio .status field, which is control-plane scope.",
+    "confidence": "MEDIUM for the stop location (gate and accept commit are absent while the team commit exists); LOW for the precise exit code, which is not re-fetchable without GH_TOKEN.",
+    "explicitly_not_asserted": [
+      "no specific exit code or step name is claimed for run 50293279626",
+      "no fabricated GitHub REST capture, log line or sha is introduced",
+      "the absence of a gate is an operational fact, not an audit verdict (PASS/REVISE/BLOCKED)"
+    ]
+  },
+  "factory_wide_requirements_applied": [
+    "requirement 5: audit gate path is results/audit/<lane>/CYCLE_<run_id>_GATE.json in the AUDIT job checkout; producer never writes it",
+    "requirement 13: the jq // guard is dead code for literal false; status is the only reliable stop",
+    "requirement 20: provider/quota/overload deaths are operational, not verdicts, not product defects, not human-gate problems",
+    "requirement 33: numeric/digest/attribution claims require committed artifact + named run id + named commit; unverifiable claims are labelled UNVERIFIED",
+    "requirement 39: acceptance currency is read from both halves of requirement 4, never from the mount or index alone"
+  ],
+  "no_lane_action_on_control_plane": ".github/** is recorded, never edited. The control-plane hardening items remain gaps for the owner/control-plane maintainer; no lane action is taken and no human decision is raised.",
+  "posture": {
+    "human_gate_ready": false,
+    "machine_gate_ready": false,
+    "packet_admitted": false,
+    "ready_for_owner_session": false,
+    "owner_decision_required": false
+  }
+}

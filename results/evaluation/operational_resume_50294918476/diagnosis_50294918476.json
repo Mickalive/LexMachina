@@ -1,0 +1,88 @@
+{
+  "schema": "lex-evaluation-orchestration-diagnosis/1",
+  "run_id": "50294918476",
+  "direction_version": 68,
+  "mode": "OPERATIONAL_RESUME",
+  "resumed_snapshot_run_id": "50293279626",
+  "resumed_snapshot_head": "ad056798b5aec6a2ff0dea1056d90f055e2aacd5",
+  "supersedes": "results/evaluation/operational_resume_50294918476/diagnosis_50294918476_BEFORE_GITHUB_REST.json (preserved: exact step/exit code labelled INFERENCE when only committed bytes were available)",
+  "claim_ceiling": "Diagnose why the persisted snapshot was not promoted and why the lane re-dispatches. Job ids, step conclusions, exit code and state pointers are ESTABLISHED from committed public REST captures; the ROOT CAUSE of the rc1 (quota/auth/quantum) remains INFERENCE because no log-line body is public. No audit verdict, no gate authored, no control-plane edit.",
+  "evidence_sources": {
+    "github_rest_manifest": "results/evaluation/orchestration/50293279626_github_api/MANIFEST.json",
+    "github_rest_auth": "unauthenticated public read; GH_TOKEN/GITHUB_TOKEN unavailable to gh CLI, but api.github.com is publicly reachable",
+    "local_committed_bytes": "git show ad056798; state/evaluation.json; results/audit/evaluation/ (gate absent)"
+  },
+  "established_facts": {
+    "run_conclusion": "failure",
+    "team_job": {
+      "id": 155128575393,
+      "name": "team",
+      "conclusion": "success",
+      "started_at": "2026-12-18T12:16:08Z",
+      "completed_at": "2026-12-18T12:24:46Z",
+      "steps_of_note": {
+        "6_Run_lane_cycle": "success",
+        "7_Validate_active_MVP_producer_state": "success",
+        "9_Enforce_lane_write_scope": "success",
+        "10_Persist_team_snapshot": "success"
+      },
+      "note": "Producer-side validations were NOT skipped for this run; they passed. This differs from snapshot 50285781966."
+    },
+    "audit_job": {
+      "id": 155133449499,
+      "name": "audit",
+      "conclusion": "failure",
+      "started_at": "2026-12-18T12:24:49Z",
+      "completed_at": "2026-12-18T12:25:46Z",
+      "failed_step": "step 5 Independent audit",
+      "failed_step_window": "2026-12-18T12:25:28Z -> 2026-12-18T12:25:44Z (~16s)",
+      "skipped_steps": ["step 6 Enforce audit scope and read gate", "step 7 Persist audit snapshot"],
+      "check_run_annotation": "Process completed with exit code 1.",
+      "annotation_path": ".github",
+      "annotation_level": "failure",
+      "annotation_output_title_summary_text": null,
+      "error_string_publicly_available": false
+    },
+    "resilience_job": {"id": 155133993240, "name": "resilience", "conclusion": "success"},
+    "integrate_job": {"id": 155133995931, "name": "integrate", "conclusion": "skipped"},
+    "team_commit": "ad056798b5aec6a2ff0dea1056d90f055e2aacd5",
+    "team_commit_message": "evaluation cycle 50293279626 repair 0",
+    "team_commit_n_files": 11,
+    "team_commit_content": "audit-readiness verification artifacts for predecessor runs 50277477502 / 50285987016 - no new claim-bearing measurement and no overwrite of predecessor files",
+    "audit_gate_path_checked": "results/audit/evaluation/CYCLE_50293279626_GATE.json",
+    "audit_gate_exists": false,
+    "accept_commit_for_run_exists": false,
+    "lab_evaluation_head": "84ad0cee2119a6f8f287efd4e1f76849000eead6",
+    "state_evaluation_last_written_at_commit": "364e041d",
+    "state_direction_version": 68,
+    "state_cycle_status": "COMPLETE",
+    "state_continue_recommended": false,
+    "state_accepted_run_id": 40258497460
+  },
+  "inference": {
+    "root_cause_of_rc1": "The ~16s rc1 at step 5 with no public annotation detail matches a log-proven recurring pattern: OpenCode free-usage-limit / provider-auth rc1 ('Free usage limit reached... OpenCode failed without transient/auth signature (rc=1)'), which the wrapper run-ox-with-retry.sh does not retry because retries fire only on rc75/NETWORK_RE. This cause is NOT log-proven for 50293279626 - the job-log body was not retrievable and the public annotation carries no error string.",
+    "why_re_dispatched": "The core-lane/factory-supervisor guard evaluates `jq -r '.continue_recommended // true'`; jq's alternative operator treats literal false as empty, so state/evaluation.json continue_recommended=false can never stop re-dispatch (factory-wide requirement 13). Verified locally: `.continue_recommended // true` -> true while `.continue_recommended` -> false. The durable stop is the portfolio .status field, which is control-plane scope.",
+    "confidence": "HIGH for the stop location and rc1 (REST-established: audit job failed at step 5, exit code 1, gate absent, accept absent); HIGH for the re-dispatch mechanism (jq // semantics reproduced locally); LOW for the specific quota/auth root cause (pattern inference, no log body).",
+    "explicitly_not_asserted": [
+      "the quota/auth/quantum string is NOT asserted as a log-proven error for run 50293279626",
+      "no fabricated GitHub REST capture, log line or sha is introduced - raw bytes are in the MANIFEST-named files",
+      "the absent gate is an operational fact, not an audit verdict (PASS/REVISE/BLOCKED)"
+    ]
+  },
+  "factory_wide_requirements_applied": [
+    "requirement 5: audit gate path is results/audit/<lane>/CYCLE_<run_id>_GATE.json in the AUDIT job checkout; producer never writes it",
+    "requirement 13: the jq // guard is dead code for literal false; status is the only reliable stop",
+    "requirement 20: provider/quota/overload deaths are operational, not verdicts, not product defects, not human-gate problems",
+    "requirement 33: numeric/digest/attribution claims require committed artifact + named run id + named commit; unverifiable claims are labelled UNVERIFIED",
+    "requirement 39: acceptance currency is read from both halves of requirement 4, never from the mount or index alone"
+  ],
+  "no_lane_action_on_control_plane": ".github/** is recorded, never edited. The control-plane hardening items remain gaps for the owner/control-plane maintainer; no lane action is taken and no human decision is raised.",
+  "audit_status_note": "This snapshot is AUDIT-READY (auditable), not AUDITED. Status stays PENDING_INDEPENDENT_AUDIT; no gate or promotion claim is made by the producer.",
+  "posture": {
+    "human_gate_ready": false,
+    "machine_gate_ready": false,
+    "packet_admitted": false,
+    "ready_for_owner_session": false,
+    "owner_decision_required": false
+  }
+}
