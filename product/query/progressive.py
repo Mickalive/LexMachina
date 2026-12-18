@@ -246,11 +246,11 @@ def run_query_first_page(query: str, top_n: int = 150, *, retrieval_mode: str = 
     # of defective incumbent evidence is the P0 rejection/incumbent leg.
     # Set a default counter_status so the span selection loop has candidates
     # to evaluate.
-    from product.query.counter_status import is_counter_status
-    for d in bundle.setdefault("decisions", []):
-        if not is_counter_status(d.get("counter_status")):
-            d["counter_status"] = "candidate-limiting"
-    
+    # No provisional counter_status is written here: the first page must not
+    # ship counter claims (QUERY_MAP_MVP §9A / test_progressive_query).  The
+    # seam still runs so the content filter's provenance is exercised and any
+    # pre-existing verified incumbent is swept; real counter statuses arrive
+    # with the background adversarial pass.
     from product.query.counter_evidence_span import apply_verified_span_selection, _content_rejection_sweep
     qid = (bundle.get("provenance") or {}).get("qid")
     audited = apply_verified_span_selection(bundle, qid=qid)

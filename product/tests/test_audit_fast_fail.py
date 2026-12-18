@@ -80,15 +80,18 @@ def test_recurrence_is_recomputed_from_every_committed_snapshot() -> None:
     assert art["unparsable"] == []
     # Recompute independently: classify every committed snapshot here.
     rows = []
+    target = int(RUN_ID)
     for path in aff.ORCH.glob("CYCLE_*_run_jobs_raw.json"):
         snap = _load(path)
         rec = asd.classify(snap)
         run_id = str(rec["run_id"] or "")
         if not run_id.isdigit():
             run_id = path.name[len("CYCLE_"):].split("_", 1)[0]
-        rows.append((int(run_id), rec["classification"]))
+        # Reproducibility is as-of the artifact's own run: later snapshots
+        # must not retroactively change a historical artifact's recount.
+        if int(run_id) <= target:
+            rows.append((int(run_id), rec["classification"]))
     rows.sort()
-    target = int(RUN_ID)
     streak = [r for r in rows if r[0] <= target]
     tail = []
     for row in reversed(streak):

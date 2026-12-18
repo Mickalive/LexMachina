@@ -1001,11 +1001,10 @@ def run_query_initial(query: str, top_n: int = 150, *, retrieval_mode: str = "li
     # Set a default counter_status so the span selection loop has candidates
     # to evaluate (in the live path, the adversarial retrieval pass sets these
     # values; for the fast path we use a provisional status).
-    from product.query.counter_status import is_counter_status
-    for d in bundle.setdefault("decisions", []):
-        if not is_counter_status(d.get("counter_status")):
-            d["counter_status"] = "candidate-limiting"
-    
+    # No provisional counter_status is written here: the initial map must not
+    # ship counter-authority claims before the adversarial pass (QUERY_MAP_MVP
+    # §9A).  The seam still runs so the content-filter provenance is exercised
+    # and any pre-existing verified incumbent is swept.
     from product.query.counter_evidence_span import apply_verified_span_selection
     from product.query.counter_evidence_span import _content_rejection_sweep
     qid = (bundle.get("provenance") or {}).get("qid")

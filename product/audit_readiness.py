@@ -2309,6 +2309,61 @@ PROFILES: dict[str, dict[str, Any]] = {
                                          / "abstention_invariant"
                                          / "CYCLE_50209752502.json",
     },
+    "50385426712": {
+        # Operational resume of persisted producer snapshot 50383070599
+        # (team ref 8dfd84cc, 13-file committed delta over predecessor
+        # 50382172727's 17bb3463).  The TEAM job SUCCEEDED end to end (lane
+        # cycle green, producer state validation / write scope / persist all
+        # green) and the AUDIT job's "Independent audit" step then failed
+        # after 17.0 s with exit code 1 and one generic annotation ("Process
+        # completed with exit code 1.", .github line 66); the gate reader and
+        # audit persist steps were skipped, integrate was skipped, and no
+        # audit ref, no gate file in any ref and no accept commit exist ->
+        # UNADJUDICATED.  Job logs HTTP 403, so the CI mechanism is UNOBSERVED
+        # (no cause invented).  This resume preserves snapshot 8dfd84cc, adds
+        # the missing audit-readiness profile for that snapshot, re-verifies
+        # the v68 rejection/incumbent deliverable on committed bytes (fresh
+        # served slice PASS + fresh 66-bundle fixed-path probe with 0
+        # verified+defective / 0 false rejects), and makes the snapshot
+        # audit-ready.  Fail-closed posture stays; no gate is minted.
+        "resumed_run_id": "50383070599",
+        "predecessor_run_id": "50382172727",
+        "raw": ORCH / "CYCLE_50383070599_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50383070599_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50383070599.md",
+        "current_report": ROOT / "reports" / "product" / "CYCLE_50385426712.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "unobserved_audit_step",
+        "delta_kind": "committed",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "changed_files": 13,
+        "changed_paths_include": (
+            "product/audit_readiness.py",
+            "product/tests/test_v68_item2_precondition.py",
+            "product/v68_item2_precondition.py",
+            "reports/product/CYCLE_50383070599.md",
+            "results/product/server_slice/50383070599/served.bundle.json",
+            "state/product.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_50385426712.py",
+        "state_block": "cycle_50385426712_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50385426712.json",
+        "content_family_expected": {
+            "n_bundles": 66,
+            "n_decisions": 6600,
+            "n_verified": 78,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        "abstention_invariant_artifact": ROOT / "results" / "product"
+                                         / "abstention_invariant"
+                                         / "CYCLE_50385426712.json",
+    },
+    "50383070599": {"alias_of": "50385426712"},
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -2397,6 +2452,12 @@ MVP_CORE_TESTS = (
     # frozen 15-member flagship family (offline/rent-default 11 + server/served
     # 4) and the freshly served slice downgrades its defective incumbent.
     "product/tests/test_v68_item2_precondition.py",
+    # Cycle 50385426712: operational resume of snapshot 50383070599 — its
+    # missing audit-readiness profile is added, the audit-step death is
+    # diagnosed from the committed run/jobs snapshot, and the v68
+    # rejection/incumbent deliverable is re-verified on fresh bytes without
+    # editing the snapshot's claim artifacts.
+    "product/tests/test_cycle_50385426712.py",
 )
 
 STATE_TIMEOUT_S = 180

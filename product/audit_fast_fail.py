@@ -193,10 +193,12 @@ def preflight_gate_indications(snapshot: dict) -> dict[str, Any]:
 def recurrence(target_run_id: str, orch_dir: Path = ORCH) -> dict[str, Any]:
     """Trailing streak of committed snapshots with the same classification.
 
-    Every committed ``CYCLE_*_run_jobs_raw.json`` is re-classified from its
-    own bytes with :func:`product.audit_step_diagnosis.classify` - the streak
-    is measured, never asserted.  Snapshots whose run id cannot be parsed are
-    reported instead of dropped silently.
+    Every committed ``CYCLE_*_run_jobs_raw.json`` at or before the target run
+    is re-classified from its own bytes with
+    :func:`product.audit_step_diagnosis.classify` - the streak is measured,
+    never asserted.  Snapshots whose run id cannot be parsed are reported
+    instead of dropped silently.  Snapshots from *later* runs are excluded so
+    a historical artifact stays reproducible after new runs add snapshots.
     """
     from product.audit_step_diagnosis import classify
 
@@ -225,19 +227,21 @@ def recurrence(target_run_id: str, orch_dir: Path = ORCH) -> dict[str, Any]:
         except Exception as exc:  # noqa: BLE001 - reported, never fatal
             unparsable.append(f"{path.name}: {exc}")
     rows.sort(key=lambda r: r[0])
+    target_id = int(target_run_id)
+    rows_as_of = [row for row in rows if row[0] <= target_id]
     target = None
-    for run_id, classification, name, seconds in rows:
-        if run_id == int(target_run_id):
+    for run_id, classification, name, seconds in rows_as_of:
+        if run_id == target_id:
             target = (run_id, classification, name, seconds)
     if target is None:
         return {
             "available": False,
             "reason": "no committed run/jobs snapshot for this run id",
-            "snapshots_classified": len(rows),
+            "snapshots_classified": len(rows_as_of),
             "unparsable": unparsable,
         }
     streak: list[tuple[int, str, str, float | None]] = [target]
-    for row in reversed(rows):
+    for row in reversed(rows_as_of):
         if row[0] == target[0]:
             continue
         if row[0] < target[0] and row[1] == target[1]:
@@ -247,7 +251,7 @@ def recurrence(target_run_id: str, orch_dir: Path = ORCH) -> dict[str, Any]:
     streak.reverse()
     return {
         "available": True,
-        "snapshots_classified": len(rows),
+        "snapshots_classified": len(rows_as_of),
         "classification": target[1],
         "streak_length": len(streak),
         "streak_run_ids": [str(r[0]) for r in streak],
