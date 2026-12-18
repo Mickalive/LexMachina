@@ -13,6 +13,7 @@
 - 17 pack files byte-exact against their git blobs **and** the pre-freeze snapshot manifest; 15 frozen pins match; state twin byte-identical; origin team ref == snapshot head.
 - Delta over `b41a3ddd`: **2 paths**, 0 in lane namespace, 2 in the independent auditor's namespace.
 - Verdict: `SNAPSHOT_VERIFIED_BYTE_EXACT`.
+- **Ref provenance disclosure**: that check was evaluated *before* this run published, when `origin/cycle/core/evaluation/50362727922/team` still pointed at `204d2cdf85654c08eac3f57560465b23511927ee`. This run's own two commits were then fast-forwarded onto that tracked branch (`204d2cdf8..652c1cdbf`, fast-forward only, no force, no history rewrite), so the branch name now points at this run's head while **204d2cdf8… remains the recorded snapshot head of record** for run 50362727922 and stays in that ref's ancestry. Every snapshot pin in this pack is bound to the snapshot head by commit sha, not by a moving branch name. (Correction to the accompanying commit message: the frozen-pin census is **15/15**, not 16/16.)
 
 ## 2. Orchestration / validation failure diagnosis (recorded, never repaired in place)
 
