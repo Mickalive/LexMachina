@@ -226,12 +226,13 @@ def test_pure_parser_reproduces_the_classification_from_committed_bytes():
 
 def test_profile_registered_and_executing_alias_resolves():
     assert RUN_ID in ar.PROFILES and "alias_of" not in ar.PROFILES[RUN_ID]
-    # The former alias is now a real profile: run 50228393036 is itself the
-    # resumed snapshot, so a dossier keyed 50228393036 must describe its
-    # snapshot rather than re-deriving 50226453430's claims.
-    assert ar.PROFILES[EXECUTING_RUN_ID] == {"alias_of": RUN_ID}
+    # Executing run 50231558548 has since become a resumed snapshot in its
+    # own right (operational resume run 50237163143), so it now carries its
+    # own real profile rather than aliasing this one; 50237163143 is the
+    # current alias into it.
+    assert "alias_of" not in ar.PROFILES[EXECUTING_RUN_ID]
+    assert ar.PROFILES["50237163143"] == {"alias_of": EXECUTING_RUN_ID}
     prof = ar.select_profile(RUN_ID)
-    assert prof == ar.select_profile(EXECUTING_RUN_ID)
     assert prof["resumed_run_id"] == RUN_ID
     assert prof["predecessor_run_id"] == PREDECESSOR
     assert prof["mechanism_kind"] == "observed_audit_log"
@@ -278,7 +279,8 @@ def test_state_block_pinned_and_posture_fail_closed():
     # runs; this snapshot's cycle must not regress below its own run id.
     assert int(st["current_cycle_run_id"]) >= int(EXECUTING_RUN_ID)
     assert any(int(h["run_id"]) == int(RUN_ID) for h in st["run_history"])
-    assert st["last_product_cycle"]["run_id"] == int(RUN_ID)
+    # last_product_cycle advances on later resume cycles; it must not regress.
+    assert int(st["last_product_cycle"]["run_id"]) >= int(RUN_ID)
     assert "50231558548" in st["next_recommendation"]
     assert st["human_gate_ready"] is False
     assert st["machine_gate_ready"] is False

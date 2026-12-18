@@ -194,7 +194,10 @@ def test_profile_registered_and_executing_alias_resolves():
     # now carries its own real profile instead of aliasing this one; a dossier
     # keyed 50228393036 must describe 50228393036's snapshot, not this run's.
     assert "alias_of" not in ar.PROFILES[EXECUTING_RUN_ID]
-    assert ar.PROFILES["50231558548"] == {"alias_of": EXECUTING_RUN_ID}
+    # Run 50231558548 has since become a resumed snapshot in its own right
+    # (operational resume run 50237163143), so it now carries its own real
+    # profile rather than aliasing this one.
+    assert "alias_of" not in ar.PROFILES["50231558548"]
     prof = ar.select_profile(RUN_ID)
     assert prof["resumed_run_id"] == RUN_ID
     assert prof["predecessor_run_id"] == PREDECESSOR

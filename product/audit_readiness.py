@@ -1404,7 +1404,69 @@ PROFILES: dict[str, dict[str, Any]] = {
                                          / "abstention_invariant"
                                          / "CYCLE_50209752502.json",
     },
-    "50231558548": {"alias_of": "50228393036"},
+    "50231558548": {
+        # Operational resume of persisted producer snapshot 50231558548 (team
+        # ref at ef74e5f6, commit "product cycle 50231558548 repair 0"), a
+        # 12-file delta over predecessor 50228393036's 53035249: the bounded
+        # audit-readiness package that cycle built for run 50228393036
+        # (profile, report, state block, cycle test, dossier, raw/diagnosis/
+        # log-evidence and the committed team+audit job logs) plus
+        # state/product.json.  The TEAM job of run 50231558548 SUCCEEDED end
+        # to end (Run lane cycle 2417.0 s, Validate active MVP producer state,
+        # Enforce lane write scope and Persist team snapshot all green); the
+        # AUDIT job's "Independent audit" agent step then failed after 16.0 s
+        # with exit code 1, the gate reader and audit persist steps were
+        # skipped, no /audit ref exists, no CYCLE_50231558548_GATE.json exists
+        # in any ref and no accept commit exists on origin/lab/product (head
+        # fe3e1030): the run is UNADJUDICATED.  In executing run 50237163143
+        # the job-logs endpoint answered HTTP 403 ("Must have admin rights to
+        # Repository"), so the CI log body was NOT readable and the mechanism
+        # is UNOBSERVED: only the public check-run annotation (one generic
+        # "Process completed with exit code 1.") and the 16.0 s step duration
+        # are asserted, and no provider, model, auth, timeout or quota cause
+        # is claimed.  mechanism_kind="unobserved_audit_step" records exactly
+        # that ceiling.  The durable delta is the preserved 50228393036
+        # package; executing run 50237163143 kept its bytes unchanged and
+        # added the audit-readiness surfaces for THIS run (a real, non-alias
+        # profile 50231558548 with alias 50237163143 -> 50231558548, report,
+        # state block, cycle test and PASS dossier).  No frozen artifact, bar
+        # or bundle byte was edited and no gate was minted.
+        "resumed_run_id": "50231558548",
+        "predecessor_run_id": "50228393036",
+        "raw": ORCH / "CYCLE_50231558548_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50231558548_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50228393036.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_50231558548.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "unobserved_audit_step",
+        "delta_kind": "committed",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "changed_files": 12,
+        "changed_paths_include": (
+            "product/audit_readiness.py",
+            "state/product.json",
+            "results/product/audit_readiness/",
+        ),
+        "cycle_test": "product/tests/test_cycle_50231558548.py",
+        "state_block": "cycle_50231558548_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50209752502.json",
+        "content_family_expected": {
+            "n_bundles": 58,
+            "n_decisions": 5800,
+            "n_verified": 76,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        "abstention_invariant_artifact": ROOT / "results" / "product"
+                                         / "abstention_invariant"
+                                         / "CYCLE_50209752502.json",
+    },
+    "50237163143": {"alias_of": "50231558548"},
 }
 
 # Active profile; empty means "the module constants above" (the original
