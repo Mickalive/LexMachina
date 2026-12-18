@@ -1271,6 +1271,72 @@ PROFILES: dict[str, dict[str, Any]] = {
                                          / "abstention_invariant"
                                          / "CYCLE_50209752502.json",
     },
+    "50226453430": {
+        # Operational resume of persisted producer snapshot 50226453430 (team
+        # ref and team-attempt-1 at 7fe4f1f7, commit "product cycle 50226453430
+        # repair 0"), a 54-file delta over predecessor 50223668766's 3a4d0d1d:
+        # 23 added + 31 modified OpenCaseLaw query-cache envelopes, all under
+        # results/product/query_cache/ (27 body changes, 4 fetched_at-only,
+        # params unchanged, all status 200).  The TEAM job of run 50226453430
+        # SUCCEEDED end to end (Run lane cycle, producer state validation,
+        # write scope and always-run persist all green); the AUDIT job's
+        # "Independent audit" agent step then failed after 16.0 s with exit
+        # code 1, the gate reader and audit persist steps were skipped, no
+        # /audit ref exists, no CYCLE_50226453430_GATE.json exists in any ref
+        # and no accept commit exists on origin/lab/product (head fe3e1030):
+        # the run is UNADJUDICATED.  The job-logs endpoint answered HTTP 200 to
+        # the resuming run's persisted token, so the audit job log is
+        # committed and read: the OpenCode CLI printed "Free usage limit
+        # reached" on the pool-selected slot model
+        # (opencode/deepseek-v4.1-flash-free, requested opencode/x-preview-f-free,
+        # attempt 1/8) and the wrapper's own non-retryable fall-through emitted
+        # the single generic exit-1 annotation.  mechanism_kind=
+        # "observed_audit_log" therefore records an OBSERVED log-level cause
+        # (status OBSERVED_LOGS_AVAILABLE_NO_QUANTUM), not an inference; no
+        # work quantum, model-health gate or other provider/auth cause is
+        # asserted.  Executing run 50228393036 (alias below) preserved the
+        # 54-file delta byte-for-byte, added the bounded audit-readiness
+        # surfaces and re-verified the slice and the v68 rejection/incumbent
+        # leg from committed bytes.  No frozen artifact or bar was edited and
+        # no gate was minted.
+        "resumed_run_id": "50226453430",
+        "predecessor_run_id": "50223668766",
+        "raw": ORCH / "CYCLE_50226453430_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50226453430_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50223668766.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_50226453430.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed_audit_log",
+        "delta_kind": "committed",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "changed_files": 54,
+        "changed_paths_include": (
+            "results/product/query_cache/",
+        ),
+        "cycle_test": "product/tests/test_cycle_50226453430.py",
+        "state_block": "cycle_50226453430_operational_resume",
+        "audit_job_log_evidence": ORCH
+            / "CYCLE_50226453430_audit_job_log_evidence.json",
+        "audit_job_log_classification": "AUDIT_AGENT_FREE_USAGE_LIMIT_REACHED",
+        "audit_job_log_model": "opencode/deepseek-v4.1-flash-free",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50209752502.json",
+        "content_family_expected": {
+            "n_bundles": 58,
+            "n_decisions": 5800,
+            "n_verified": 76,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        "abstention_invariant_artifact": ROOT / "results" / "product"
+                                         / "abstention_invariant"
+                                         / "CYCLE_50209752502.json",
+    },
+    "50228393036": {"alias_of": "50226453430"},
 }
 
 # Active profile; empty means "the module constants above" (the original

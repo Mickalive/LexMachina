@@ -167,7 +167,9 @@ def test_state_block_pinned_and_posture_fail_closed():
         "UNADJUDICATED")
     assert blk["orchestration_failure_of_record"]["verdict_written"] is False
     assert blk["orchestration_failure_of_record"]["gate_file_written"] is False
-    assert st["current_cycle_run_id"] == RUN_ID
+    # current_cycle_run_id names the executing cycle and advances on later
+    # runs; this snapshot's cycle must not regress below its own run id.
+    assert int(st["current_cycle_run_id"]) >= int(RUN_ID)
     assert st["human_gate_ready"] is False
     assert st["machine_gate_ready"] is False
     assert st["packet_admitted"] is False
