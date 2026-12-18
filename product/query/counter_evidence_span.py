@@ -815,15 +815,25 @@ def _content_rejection_sweep(out: dict) -> list[dict[str, Any]]:
     re-scored, no row is dropped and no geometry is touched.  Runs whether or
     not a frozen anchor profile exists, because the content predicates are
     deterministic and need no gate.
+
+    IMPORTANT: rows that carry a ``counter_evidence_span`` record are also
+    examined.  The incumbent evidence stored in ``counter_evidence`` (or the
+    span's ``quote``) is checked against the frozen D1-D4 predicates, and if
+    defects are found the row is downgraded even though the span-selection loop
+    already ran.  This covers the rejection/incumbent leg (direction v68 P0):
+    an incumbent that fails content soundness is not left verified just because
+    a span record exists.
     """
     downgrades: list[dict[str, Any]] = []
     for d in out.get("decisions") or []:
         if d.get("counter_evidence_verified") is not True:
             continue
-        if d.get("counter_evidence_span"):
-            continue  # handled by the span-selection loop above
-        ev = str(d.get("counter_evidence") or "")
-        ok, cf_reason = passes_content_filter(ev, d)
+        # Check incumbent evidence regardless of whether a span record exists.
+        # The incumbent quote is the best source; fall back to counter_evidence.
+        incumbent_ev = str(d.get("counter_evidence") or "")
+        if not incumbent_ev.strip() and d.get("counter_evidence_span"):
+            incumbent_ev = str(d.get("counter_evidence_span", {}).get("quote") or "")
+        ok, cf_reason = passes_content_filter(incumbent_ev, d)
         if ok:
             continue
         downgrades.append({
@@ -832,7 +842,7 @@ def _content_rejection_sweep(out: dict) -> list[dict[str, Any]]:
             "before": {
                 "counter_evidence_verified": True,
                 "counter_status": d.get("counter_status"),
-                "counter_evidence_head": ev[:160],
+                "counter_evidence_head": incumbent_ev[:160],
             },
             "after": {
                 "counter_evidence_verified": False,
@@ -840,7 +850,7 @@ def _content_rejection_sweep(out: dict) -> list[dict[str, Any]]:
                 "counter_evidence_unevidenced_reason": cf_reason,
             },
             "reason_code": cf_reason,
-            "defects": frozen_content_defects(ev, d),
+            "defects": frozen_content_defects(incumbent_ev, d),
         })
         d["counter_evidence_verified"] = False
         d["counter_evidence_unevidenced"] = True
