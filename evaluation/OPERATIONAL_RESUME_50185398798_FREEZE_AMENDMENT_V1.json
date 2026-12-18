@@ -1,0 +1,46 @@
+{
+ "schema": "lex-evaluation-operational-resume-freeze-amendment/1",
+ "lane": "evaluation",
+ "run_id": "50185398798",
+ "resumed_snapshot_run_id": "50181267821",
+ "id": "AMENDMENT_1_CONTRACT_TEST_PIN_MAPPING_DEFECT",
+ "frozen_before_execution": true,
+ "amended_at_utc": "2026-12-18T00:00:59Z",
+ "attempt_1_freeze": {
+  "path": "evaluation/OPERATIONAL_RESUME_50185398798_FREEZE_V1_ATTEMPT1.json",
+  "sha256": "44794eb1a200d5798c06916047a18993f4baaceae15379a7ae22ff3880e3559d"
+ },
+ "attempt_1_outputs": {
+  "verification": {
+   "path": "results/evaluation/operational_resume_50185398798/verification_attempt1_contract_test_pin_defect.json",
+   "sha256": "f2a33d5fe9daae675ca13471010216d3b27e36470230bc5d07887ed513c42158",
+   "verdict": "SNAPSHOT_50181267821_VERIFIED_AUDIT_READY",
+   "exit_code": 0
+  },
+  "replication": {
+   "path": "results/evaluation/operational_resume_50185398798/verification_replication_attempt1_contract_test_pin_defect.json",
+   "sha256": "ad612b10e1a03408be01113c725aa1531cf5bf8b2213aec3fcca28e7ff9d8c9b"
+  },
+  "contract_shim": {
+   "path": "results/evaluation/orchestration/50185398798_resume_contract_pytest_shim_attempt1.json",
+   "sha256": "90e458a580e46783d0bcd9b7b4f096fdd887bc9905d7ab83c3c50f713f8f94fa",
+   "verdict": "SHIM_FAIL",
+   "n_passed": 10,
+   "n_failed": 1,
+   "n_unsupported": 0
+  }
+ },
+ "defects_fixed": [
+  "The contract test iterated every entry of R.PRIOR_PINS and looked each name up in a 12-field freeze mapping, but R.PRIOR_PINS also contains freeze_attempt1, diagnostic_inherited_verifier, attempt1_output, contract_shim and state_shim pins that the freeze intentionally does not carry as separate fields; the test raised KeyError 'freeze_attempt1' under the no-pytest shim (10 passed / 1 failed). Fix: iterate the 12 mapped freeze fields and assert every mapped field is present and matches committed bytes; the five additional PRIOR_PINS entries remain verified by H3 and the instrument pin check. No evidence claim, expected value, sha pin, threshold, decision rule, verdict string or posture flag changed; the instrument is byte-identical to attempt 1."
+ ],
+ "corrected_test": {
+  "path": "tests/evaluation/test_operational_resume_50185398798.py",
+  "sha256": "bc62ab9a50ac0ba0e16050b0a3b4647461fcd2abfc4ab4318894776d607ae471"
+ },
+ "corrected_instrument": {
+  "path": "evaluation/operational_resume_50185398798.py",
+  "sha256": "a3bf136ee33a1637d4f5df3c38e826133ee5da376c4d38c8444b4db03015f8dc",
+  "changed": false
+ },
+ "unchanged": "every hypothesis claim, expected value, sha pin, threshold, decision rule, verdict string and posture flag; decision_rules_FROZEN is byte-identical to the attempt-1 freeze; no prior artifact, frozen bar, rubric or verdict contract was modified"
+}
