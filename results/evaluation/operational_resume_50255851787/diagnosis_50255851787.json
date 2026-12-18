@@ -1,0 +1,112 @@
+{
+  "capture_inputs_sha256": {
+    "results/evaluation/orchestration/50262386568_github_api/MANIFEST.json": "21ea6cebc331fe565029839e9882140f9f899cd179900b832aa4d54c3b506111",
+    "results/evaluation/orchestration/50262386568_github_api/audit_job_155023250915_signature_extract.json": "00357de1586b099dd5ea12a3c56c042e4f0791e2592b7d2a9fd813087bc94a9b",
+    "results/evaluation/orchestration/50262386568_github_api/audit_leg_failure_pattern_EXTENSION.json": "1bd98c54d507776872a2dfd954bc89dd234974586f900474a487b97d6710c125",
+    "results/evaluation/orchestration/50262386568_github_api/quota_regex_test.json": "1b9155ff0a2a0090ae2b8d16e48cfc607e3cef59a71b3cace09edf6f29dc1e56",
+    "results/evaluation/orchestration/50262386568_github_api/run_step_table.json": "90c27a07176a52e9e2c23ad6de70f2b56531f50eaced2d627fc688e6098c6220"
+  },
+  "claim_ceiling": "Operational diagnosis and snapshot verification only. No retrieval measurement, no frozen-bar result, no serve verdict, no packet admission, no human decision.",
+  "direction_version": 68,
+  "failure_under_diagnosis": {
+    "audit_failed_steps": [
+      "Independent audit"
+    ],
+    "audit_job": {
+      "completed_at": "2026-12-18T09:02:57Z",
+      "conclusion": "failure",
+      "id": 155023250915,
+      "started_at": "2026-12-18T09:01:55Z"
+    },
+    "audit_skipped_steps": [
+      "Enforce audit scope and read gate",
+      "Persist audit snapshot"
+    ],
+    "failing_step": "Independent audit",
+    "integrate_conclusion": "skipped",
+    "not_a_verdict": "A provider quota failure is an environmental/control-plane defect (factory-wide requirement 20), never an audit verdict about the lane's work: no gate file exists, nothing was accepted, revised or blocked, and this run cannot promote 50255851787 (both halves of requirement 4 are absent).",
+    "resilience_conclusion": "success",
+    "root_cause": "The AUDIT job's independent-auditor Ox invocation hit the OpenCode free-usage quota on its FIRST attempt (LEX_OX_ATTEMPT=1/8 quantum=2700s at 09:02:39Z): 'Free usage limit reached' at 09:02:42Z, the wrapper's own terminal 'OpenCode failed without transient/auth signature (rc=1)' at 09:02:54Z, 'Process completed with exit code 1.' at 09:02:54Z.  Because the quota sentence matches NEITHER NETWORK_RE nor AUTH_RE of the wrapper that executed (proved by the executed regex test), the wrapper performed no retry and no model rotation, so the leg died deterministically after ~62 s instead of recovering.",
+    "run_conclusion": "failure",
+    "run_id": "50255851787",
+    "signature": {
+      "attempt_line_first": {
+        "line_no": 183,
+        "text": "2026-12-18T09:02:39.6895184Z LEX_OX_ATTEMPT=1/8 quantum=2700s"
+      },
+      "attempt_line_last": {
+        "line_no": 183,
+        "text": "2026-12-18T09:02:39.6895184Z LEX_OX_ATTEMPT=1/8 quantum=2700s"
+      },
+      "auth_failure_count": 0,
+      "credential_clean": true,
+      "exit_line_last": {
+        "line_no": 246,
+        "text": "2026-12-18T09:02:54.7533862Z ##[error]Process completed with exit code 1."
+      },
+      "full_log_committed": false,
+      "http_status": 200,
+      "job_id": 155023250915,
+      "log_bytes": 26541,
+      "log_lines": 280,
+      "log_sha256": "e111b5707c02190e7d6f9d239b11b7cc252de318fa049c24573b73d56fc5c6dd",
+      "model_line_last": {
+        "line_no": 243,
+        "text": "2026-12-18T09:02:42.3870806Z > independent_auditor \u00b7 deepseek-v4.1-flash-free"
+      },
+      "network_stall_count": 0,
+      "quantum_expired_count": 0,
+      "quota_error_first": {
+        "line_no": 244,
+        "text": "2026-12-18T09:02:42.4192721Z \u001b[91m\u001b[1mError: \u001b[0mFree usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models."
+      },
+      "quota_error_last": {
+        "line_no": 244,
+        "text": "2026-12-18T09:02:42.4192721Z \u001b[91m\u001b[1mError: \u001b[0mFree usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models."
+      },
+      "quota_marker_count": 1,
+      "wrapper_signature_legacy_last": null,
+      "wrapper_signature_main_last": {
+        "line_no": 245,
+        "text": "2026-12-18T09:02:54.7115799Z OpenCode failed without transient/auth signature (rc=1)"
+      },
+      "zero_delta_count": 0
+    },
+    "signature_source": {
+      "note": "only the sha-pinned signature extract is committed; any auditor holding checkout credentials can re-fetch the same raw bytes and re-derive the same lines",
+      "raw_log_committed": false,
+      "raw_log_sha256": "e111b5707c02190e7d6f9d239b11b7cc252de318fa049c24573b73d56fc5c6dd",
+      "url": "https://api.github.com/repos/Mickalive/LexMachina/actions/jobs/155023250915/logs"
+    },
+    "team_failed_steps": [],
+    "team_job": {
+      "completed_at": "2026-12-18T09:01:47Z",
+      "conclusion": "success",
+      "id": 155002114500,
+      "started_at": "2026-12-18T08:20:31Z"
+    },
+    "team_leg_was_green": "Unlike its nine predecessors, this snapshot's TEAM job succeeded through EVERY step - Run lane cycle, Validate active MVP producer state, Clean generated junk, Enforce lane write scope, Persist team snapshot - so the snapshot is workflow-VALIDATED and workflow-SCOPE-CHECKED; only the audit leg failed.",
+    "team_skipped_steps": [],
+    "workflow_gates_skipped": "'Enforce audit scope and read gate' and 'Persist audit snapshot' were skipped because 'Independent audit' failed, so no results/audit/evaluation/CYCLE_50255851787_GATE.json was produced and no cycle/core/evaluation/50255851787/audit ref exists; integrate was skipped (needs.audit.result != success); the run conclusion is failure."
+  },
+  "generated_at_utc": "2026-12-18T09:31:34Z",
+  "lane": "evaluation",
+  "recurrence_H3": {
+    "audit_branches_existing_for_evaluation": 0,
+    "combined_n_quota_error": 10,
+    "combined_n_runs": 10,
+    "extension_record": "results/evaluation/orchestration/50262386568_github_api/audit_leg_failure_pattern_EXTENSION.json",
+    "frozen_nine_row_record": "results/evaluation/orchestration/50249177805_github_api/audit_leg_failure_pattern.json (READ ONLY)"
+  },
+  "regex_test_H2": {
+    "AUTH_RE_matches_quota_sentence": false,
+    "NETWORK_RE_matches_quota_sentence": false,
+    "conclusion": "quota sentence matches NEITHER regex -> wrapper neither retries nor rotates the model; the audit leg dies deterministically with exit 1",
+    "record": "results/evaluation/orchestration/50262386568_github_api/quota_regex_test.json",
+    "wrapper_sha256": "bd3cae6b903893d63abae8d634f94f97df90830db8e1f1dd711181d54707829e"
+  },
+  "resumed_snapshot_head": "1618c87fc3ac29ed6f46b234689ab28f9df2fc75",
+  "resumed_snapshot_run_id": "50255851787",
+  "run_id": "50262386568",
+  "schema": "lex-evaluation-resume-diagnosis/1"
+}
