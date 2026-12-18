@@ -1,0 +1,42 @@
+{
+ "schema": "lex-evaluation-operational-resume-freeze-amendment/1",
+ "lane": "evaluation",
+ "run_id": "50189253107",
+ "resumed_snapshot_run_id": "50185398798",
+ "id": "AMENDMENT_1_PRIOR_H2_ENV_NORMALIZATION_AND_FREEZE_PIN_DEFECTS",
+ "frozen_before_execution": true,
+ "amended_at_utc": "2026-12-18T00:36:27Z",
+ "attempt_1_freeze": {
+  "path": "evaluation/OPERATIONAL_RESUME_50189253107_FREEZE_V1_ATTEMPT1.json",
+  "sha256": "4a0193a04906491e2cfb47fc5f364819097dda9ff9304de656a80be2e05215ca"
+ },
+ "attempt_1_outputs": {
+  "contract_shim": {
+   "path": "results/evaluation/orchestration/50189253107_resume_contract_pytest_shim_attempt1.json",
+   "sha256": "d1dddad9fb9545de27ef5979beab3b79e73c4f16a5745f3d6bebaf446bd8f73d",
+   "verdict": "SHIM_FAIL",
+   "n_passed": 10,
+   "n_failed": 1,
+   "n_unsupported": 0
+  },
+  "replay_attempt1": {
+   "path": "results/evaluation/operational_resume_50189253107/replay_50185398798_verification_attempt1.json",
+   "sha256": "cfa470b15cb788ec90f10ff130185152b5a6cfcaf438182ef3137af15053abf7"
+  }
+ },
+ "defects_fixed": [
+  "The H2 check freeze_prior_50185398798_pins_match looked for prior_50185398798_* fields in the prior 50185398798 freeze, but that freeze pins its predecessor 50181267821 pack (12 prior_50181267821_* fields), not its own artifacts; the check also expected a reachability_record_sha256 field the prior freeze does not carry. Fix: assert the prior freeze's actual 12 prior_50181267821_* pins against committed bytes (as the original 50185398798 instrument did) and drop the nonexistent reachability pin check; reachability remains verified by H3 and by this run's freeze/controls.",
+  "Replaying the frozen 50185398798 verifier in this environment yields both H1 ref-source labels swapped (lab local vs captured, team captured vs local) rather than only team, adding one allowed ref-source entry to its nested replay diff_paths_observed list and therefore to controls C9.detail.replay_diff_paths (12 -> 13 entries). Fix: normalise only those two nested environment-derived diff lists out of the prior-vs-replay comparison and record the normalisation, while still requiring the nested replay's unexpected_diff_paths=[], nested core_equal all true, nested H2 checks equal, and controls holds equal."
+ ],
+ "corrected_test": {
+  "path": "tests/evaluation/test_operational_resume_50189253107.py",
+  "sha256": "e47eb5d4f70cce9f5a3ba184b81a9375f28b5883c12aa5c1ab1e50b8e6b691a4",
+  "changed": false
+ },
+ "corrected_instrument": {
+  "path": "evaluation/operational_resume_50189253107.py",
+  "sha256": "21430d97d5ac924ffcd0a1602d8895f4a8d21dc958e050dad840facc29f761bb",
+  "changed": true
+ },
+ "unchanged": "every hypothesis claim, expected value, sha pin, threshold, decision rule, verdict string and posture flag; decision_rules_FROZEN is byte-identical to the attempt-1 freeze; the hypothesis file is byte-identical to attempt 1; no prior artifact, frozen bar, rubric or verdict contract was modified"
+}

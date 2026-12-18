@@ -1,0 +1,45 @@
+{
+ "schema": "lex-evaluation-operational-resume-freeze-amendment/1",
+ "lane": "evaluation",
+ "run_id": "50189253107",
+ "resumed_snapshot_run_id": "50185398798",
+ "id": "AMENDMENT_2_REPLAY_CONTROLS_COMPARISON_SHAPE_DEFECT",
+ "frozen_before_execution": true,
+ "amended_at_utc": "2026-12-18T00:37:36Z",
+ "supersedes_attempt_freeze": {
+  "path": "evaluation/OPERATIONAL_RESUME_50189253107_FREEZE_V1_ATTEMPT2.json",
+  "sha256": "6c4982e3ba93619030d169fd78ccfa39c31a7c1dbf702e7701140f10420dbc38"
+ },
+ "prior_amendment": {
+  "path": "evaluation/OPERATIONAL_RESUME_50189253107_FREEZE_AMENDMENT_V1.json",
+  "sha256": "6e9c4b082230a7ddf81d6e3a37041fc0d2f07561dad04ac08a2add85f5bcff16"
+ },
+ "attempt_2_outputs": {
+  "contract_shim": {
+   "path": "results/evaluation/orchestration/50189253107_resume_contract_pytest_shim_attempt2.json",
+   "sha256": "872062f3f3c33c37cc807b0e862fc1963a1d994fa54fb7a4c499b53788574e82",
+   "verdict": "SHIM_FAIL",
+   "n_passed": 10,
+   "n_failed": 1,
+   "n_unsupported": 0
+  },
+  "replay_attempt2": {
+   "path": "results/evaluation/operational_resume_50189253107/replay_50185398798_verification_attempt2.json",
+   "sha256": "e37808270f965f6f40e561ad9423ec1caaeb6e80873cc388bdae865eea46031a"
+  }
+ },
+ "defects_fixed": [
+  "After amendment 1, the core_equal controls comparison still compared whole verification documents after stripping only the C9 nested diff list (so timestamps, platform, ref_sources and post-update state values still differed), instead of comparing only the controls mapping. Fix: wrap the two controls mappings in {'controls': ...} before the same strip helper and compare those mappings only. H2 checks and replay differences already matched under amendment 1; nested replay semantics (unexpected_diff_paths=[], core_equal all true, checks equal) remain required unchanged."
+ ],
+ "corrected_test": {
+  "path": "tests/evaluation/test_operational_resume_50189253107.py",
+  "sha256": "e47eb5d4f70cce9f5a3ba184b81a9375f28b5883c12aa5c1ab1e50b8e6b691a4",
+  "changed": false
+ },
+ "corrected_instrument": {
+  "path": "evaluation/operational_resume_50189253107.py",
+  "sha256": "cce7a0c30f075191c8a6e47d13e9ed7fb67b975da120cf71e6f2045f867187ba",
+  "changed": true
+ },
+ "unchanged": "every hypothesis claim, expected value, sha pin, threshold, decision rule, verdict string and posture flag; decision_rules_FROZEN is byte-identical to attempt 1 and attempt 2; the hypothesis file is byte-identical to attempts 1 and 2; no prior artifact, frozen bar, rubric or verdict contract was modified"
+}

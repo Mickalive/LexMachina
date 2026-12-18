@@ -1,0 +1,93 @@
+{
+ "schema": "lex-evaluation-audit-wrapper-local-diagnostic/1",
+ "lane": "evaluation",
+ "direction_version": 68,
+ "run_id": 50189253107,
+ "resumed_snapshot_run_id": 50185398798,
+ "captured_at_utc": "2026-12-18T00:22:20Z",
+ "status": "LOCAL_DIAGNOSTIC_NOT_PRODUCTION_LOG",
+ "scope": "Diagnosis of run 50185398798 audit-leg exit-1 failure using local wrapper reproduction. Production job logs are HTTP 403 unauthenticated and were never read; this file is a descriptive input pinned in the freeze, never a verdict-bearing outcome and never proof of the production error.",
+ "control_plane_reference": {
+  "workflow_commit": "b5113d2136a21efd9e8ead51d9c51150a11b5e06",
+  "workflow_sha256": "2bd0f49f2eb877abf4a8e080f15586168d773b780c3a531bd9bb05995efed1e1",
+  "wrapper_commit": "482db20c86fee2ec40925930bfbdde574d89b9e5",
+  "wrapper_sha256": "bd3cae6b903893d63abae8d634f94f97df90830db8e1f1dd711181d54707829e",
+  "wrapper_reexec": "the branch snapshot wrapper bootstrap re-executes the exact current wrapper from origin/main",
+  "workflow_facts": {
+   "team_step_exports_lex_require_delta_for_evaluation": true,
+   "team_export_line": 161,
+   "audit_job_exports_lex_require_delta": false,
+   "audit_job_independent_audit_step": "runs run-ox-with-retry.sh run --model $LEX_MODEL --agent independent_auditor with env LANE only (no LEX_REQUIRE_DELTA, no LEX_MODEL_SLOT)",
+   "wrapper_repair_intent_lines": "160-161 (REPAIR_INTENT=true when argv contains REPAIR or LEX_REQUIRE_DELTA=1)",
+   "wrapper_zero_delta_guard_lines": "213-216 (only inside rc==0 branch; prints ::error::LEX_ZERO_DELTA_REPAIR and exits 67)",
+   "wrapper_auth_rotation_lines": "225-236 (AUTH_RE match quarantines and rotates model, exit 76 if exhausted)",
+   "wrapper_network_retry_lines": "237-247 (NETWORK_RE match rotates/retries, exit 75 if exhausted)",
+   "wrapper_fallback_lines": "248-250 (echo OpenCode failed without transient/auth signature to stderr, exit rc; no ::error:: annotation)"
+  },
+  "regex_source_sha256_check": "the wrapper NETWORK_RE and AUTH_RE regex strings below are extracted verbatim from the pinned wrapper sha256"
+ },
+ "local_experiments": [
+  {
+   "name": "free_usage_limit_repro_realistic_audit_prompt",
+   "cwd": "/tmp/audit_diag (detached worktree of origin/lab/evaluation 84ad0cee)",
+   "env": "LEX_REQUIRE_DELTA and LEX_WRAPPER_REEXEC unset; LEX_MODEL_SLOT=50185398798",
+   "note": "audit job does not set LEX_MODEL_SLOT, so the wrapper key defaults to GITHUB_RUN_ID=50185398798; sha256(\"50185398798\")[:8] hex 57ca25bc mod 4 = 0 -> same pool index 0 -> opencode/mimo-v2.6-flash-free",
+   "selected_model": "opencode/mimo-v2.6-flash-free",
+   "selected_index": 0,
+   "pool_size": 4,
+   "observed_opencode_error": "Error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+   "wrapper_stderr_line": "OpenCode failed without transient/auth signature (rc=1)",
+   "wrapper_exit_code": 1,
+   "annotation_emitted": "Process completed with exit code 1. (for a bash step failure; wrapper itself emits no ::error:: on this fallback path)",
+   "duration_class": "short (agent started, performed tool calls, then provider error; production audit step was 16 s)",
+   "interpretation": "candidate local mechanism for the production audit-leg mode-C signature: provider free-usage-limit error is not classified by NETWORK_RE or AUTH_RE, so wrapper falls through to the generic rc=1 path with no ::error:: annotation; NOT asserted as the production error"
+  },
+  {
+   "name": "free_usage_limit_phrase_not_classified_static",
+   "observed_message": "Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+   "matches_network_re": false,
+   "matches_auth_re": false,
+   "detail": "AUTH_RE lacks usage-limit/quota/free-limit wording; NETWORK_RE has rate.?limit but not usage limit"
+  },
+  {
+   "name": "zero_delta_guard_repro_with_inherited_env",
+   "cwd": "/tmp/audit_repro",
+   "env": "producer environment inherited LEX_REQUIRE_DELTA=1 (exported by the team workflow step for evaluation); LEX_MODEL_SLOT unset",
+   "selected_model": "opencode/mimo-v2.6-flash-free",
+   "agent_reply": "AUDIT_REPRO_OK",
+   "wrapper_exit_code": 67,
+   "wrapper_error": "::error::LEX_ZERO_DELTA_REPAIR",
+   "interpretation": "with LEX_REQUIRE_DELTA=1 and no git delta (HEAD unchanged, status empty) the wrapper treats the run as a repair and exits 67 after an otherwise successful agent reply; the audit job workflow does NOT export LEX_REQUIRE_DELTA, so this is NOT asserted as the production audit cause"
+  },
+  {
+   "name": "trivial_prompt_smoke_controls",
+   "experiments": [
+    {
+     "env": "LEX_REQUIRE_DELTA and LEX_WRAPPER_REEXEC unset; LEX_MODEL_SLOT=50185398798",
+     "selected_model": "opencode/mimo-v2.6-flash-free",
+     "agent_reply": "AUDIT_REPRO_OK4",
+     "wrapper_exit_code": 0
+    },
+    {
+     "env": "LEX_REQUIRE_DELTA and LEX_WRAPPER_REEXEC unset; LEX_MODEL_SLOT=50189253107",
+     "selected_model": "opencode/big-pickle",
+     "agent_reply": "AUDIT_REPRO_OK3",
+     "wrapper_exit_code": 0
+    }
+   ],
+   "interpretation": "wrapper succeeds when the free model reply is available; the free usage limit error is intermittent/provider-side"
+  }
+ ],
+ "claim_ceiling": "Local reproduction only. Production audit job logs are HTTP 403 unauthenticated so the exact production error is NOT asserted. This diagnostic adds a candidate mechanism (unclassified provider free-usage-limit error on the model selected for the audit job slot) and confirms the zero-delta guard is not armed by the audit job env; it changes no prior claim and no bar.",
+ "observed_stdout_excerpts": {
+  "audit_diag_head": [
+   "LEX_AGENT_CARD_OK agent=independent_auditor",
+   "LEX_MODEL_POOL size=4 slot=50185398798 requested=opencode/x-preview-f-free selected=opencode/mimo-v2.6-flash-free index=0",
+   "LEX_OX_ATTEMPT=1/8 quantum=2700s"
+  ],
+  "audit_diag_error_tail": [
+   "Error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+   "OpenCode failed without transient/auth signature (rc=1)"
+  ]
+ }
+}
