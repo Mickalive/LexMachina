@@ -1216,6 +1216,61 @@ PROFILES: dict[str, dict[str, Any]] = {
                                          / "abstention_invariant"
                                          / "CYCLE_50209752502.json",
     },
+    "50223668766": {
+        # Operational resume of persisted producer snapshot 50217791825 (team
+        # ref and team-attempt-1 both at 059e57b7, commit "product cycle
+        # 50217791825 repair 0", a 9-file delta over 50215773229's a753d536).
+        # That run's TEAM job failed at "Run lane cycle" after 2705.0 s: the
+        # public check-run annotations and the committed team job log both
+        # show LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2323 and exit code 78.
+        # Producer state validation and write scope were skipped; the
+        # always-run persist step published the 9-file delta; audit and
+        # integrate were skipped, no audit ref exists, no gate file exists in
+        # any ref and no accept commit exists on origin/lab/product: the run
+        # is UNADJUDICATED.  The quantum-killed snapshot was TRUNCATED: its
+        # own cycle test expected the report, state block and dossier it never
+        # wrote and pinned two family artifacts to CYCLE_50213336481.json (a
+        # resume-only cycle).  Executing run 50223668766 completed those
+        # audit-readiness surfaces, corrected the two dangling test constants
+        # to the pinned family artifact CYCLE_50209752502.json, regenerated
+        # the 50217791825 dossier (PASS, all 10 checks) and re-verified the
+        # slice and the v68 rejection/incumbent leg from committed bytes.  No
+        # frozen artifact or bar was edited and no gate was minted.
+        "resumed_run_id": "50217791825",
+        "predecessor_run_id": "50215773229",
+        "raw": ORCH / "CYCLE_50217791825_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50217791825_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50217791825.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_50223668766.md",
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed",
+        "delta_kind": "committed",
+        "failed_job": "team",
+        "quantum_seconds": 2700,
+        "exit_code": 78,
+        "changed_files": 9,
+        "changed_paths_include": (
+            "product/audit_job_log_evidence.py",
+            "product/audit_readiness.py",
+            "product/tests/test_cycle_50217791825.py",
+        ),
+        "cycle_test": "product/tests/test_cycle_50223668766.py",
+        "state_block": "cycle_50223668766_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50209752502.json",
+        "content_family_expected": {
+            "n_bundles": 58,
+            "n_decisions": 5800,
+            "n_verified": 76,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        "abstention_invariant_artifact": ROOT / "results" / "product"
+                                         / "abstention_invariant"
+                                         / "CYCLE_50209752502.json",
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
