@@ -1,0 +1,533 @@
+{
+  "schema": "product-audit-readiness/1",
+  "generated_at": "2026-12-18T21:58:21Z",
+  "run_id": "50390358850",
+  "resumed_run_id": "50385426712",
+  "predecessor_run_id": "50383070599",
+  "profile": "50385426712",
+  "direction_version": 68,
+  "overall_status": "FAIL",
+  "failed_checks": [
+    "mvp_core_tests"
+  ],
+  "skipped_checks": [],
+  "checks": [
+    {
+      "id": "runtime_preflight",
+      "title": "Pinned query runtime (numpy/sklearn/pytest) is present, bootstrapped with the lane's own free PyPI pins when missing, and visible to a fresh interpreter",
+      "status": "PASS",
+      "mandatory": true,
+      "detail": {
+        "before": {
+          "ok": true,
+          "missing": [],
+          "installed": {
+            "numpy": "2.5.4",
+            "sklearn": "1.9.1"
+          },
+          "pytest": "9.1.1"
+        },
+        "after": {
+          "ok": true,
+          "missing": [],
+          "installed": {
+            "numpy": "2.5.4",
+            "sklearn": "1.9.1"
+          },
+          "pytest": "9.1.1"
+        },
+        "user_site_refresh": null,
+        "fresh_process_probe": {
+          "ok": true,
+          "probe": {
+            "python": "3.14.4",
+            "required": {
+              "numpy": "product/query/qmap.py, product/query/relevance.py",
+              "sklearn": "product/query/qmap.py (TfidfVectorizer/TruncatedSVD/KMeans)"
+            },
+            "pinned": {
+              "numpy": "2.5.4",
+              "scipy": "1.18.1",
+              "sklearn": "1.9.1",
+              "pytest": "9.1.1"
+            },
+            "installed": {
+              "numpy": "2.5.4",
+              "sklearn": "1.9.1"
+            },
+            "installed_matches_pin": {
+              "numpy": true,
+              "sklearn": true
+            },
+            "missing": [],
+            "ok": true,
+            "remedy": "bash product/bootstrap_query_env.sh",
+            "requirements_file": "product/requirements-query.txt",
+            "workflow_gap": "no step of .github/workflows/core-lane.yml installs product/requirements-query.txt, so a fresh runner has none of these; recorded as a control-plane item, never edited from this lane",
+            "pytest": "9.1.1"
+          },
+          "exit_code": 0,
+          "seconds": 0.932,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "bootstrap": null,
+        "pins": {
+          "numpy": "2.5.4",
+          "scipy": "1.18.1",
+          "sklearn": "1.9.1",
+          "pytest": "9.1.1"
+        },
+        "remedy": "bash product/bootstrap_query_env.sh",
+        "workflow_gap": "no step of .github/workflows/core-lane.yml installs product/requirements-query.txt, so a fresh runner has none of these; recorded as a control-plane item, never edited from this lane"
+      },
+      "evidence": [
+        "product/bootstrap_query_env.sh",
+        "product/query_env.py",
+        "product/requirements-query.txt"
+      ],
+      "command": "bash product/bootstrap_query_env.sh",
+      "seconds": 1.621,
+      "wall_seconds": 1.622
+    },
+    {
+      "id": "state_contract",
+      "title": "Canonical state satisfies the workflow contract and lane scope",
+      "status": "PASS",
+      "mandatory": true,
+      "detail": {
+        "timed_out": false,
+        "stderr_tail": "",
+        "workflow_validation": {
+          "ok": true,
+          "message": "/home/runner/work/LexMachina/LexMachina/state/product.json: direction_version=68, cycle_status='COMPLETE' -> workflow step passes",
+          "workflow_exit": 0
+        },
+        "write_scope": {
+          "checked_paths": 18,
+          "ok": true,
+          "violations": [],
+          "workflow_exit": 0
+        },
+        "audit_artifact_ownership": {
+          "ok": true,
+          "producer_wrote_audit_paths": []
+        },
+        "shadow_state": {
+          "ok": true,
+          "findings": []
+        }
+      },
+      "evidence": [
+        "state/product.json",
+        "product/state_contract.py"
+      ],
+      "command": "/usr/bin/python3 product/state_contract.py --check --direction-version 68 --json",
+      "seconds": 0.084,
+      "wall_seconds": 0.084
+    },
+    {
+      "id": "posture",
+      "title": "Fail-closed posture and an accepted pointer that still satisfies both halves of requirement 4",
+      "status": "PASS",
+      "mandatory": true,
+      "detail": {
+        "mismatches": {},
+        "accepted_pointer": {
+          "accepted_run_id": "CYCLE_40284658455",
+          "accepted_commit": "7be4480ed3ca623b77ea082404ca3b5b7ac5ee83",
+          "problems": [],
+          "gate": "results/audit/product/CYCLE_40284658455_GATE.json",
+          "gate_present": true,
+          "gate_ok": true,
+          "accept_commit_present": true,
+          "accept_log_sample": [
+            "7be4480ed accept product cycle 40284658455"
+          ]
+        }
+      },
+      "evidence": [
+        "state/product.json"
+      ],
+      "command": null,
+      "seconds": null,
+      "wall_seconds": 0.088
+    },
+    {
+      "id": "resumed_diagnosis",
+      "title": "Resumed run 50385426712: independent-audit agent step failed without an observable mechanism (exit 1, no quantum/model-health annotation, no gate written), durable delta present, run unadjudicated",
+      "status": "PASS",
+      "mandatory": true,
+      "detail": {
+        "problems": [],
+        "failed_job": "audit",
+        "mechanism_kind": "unobserved_audit_step",
+        "delta_kind": "committed",
+        "audit_step_seconds": 16.0,
+        "failed_step_seconds": null,
+        "changed_files": 18,
+        "changed_paths_sample": [
+          "product/audit_fast_fail.py",
+          "product/audit_readiness.py",
+          "product/query/pipeline.py",
+          "product/query/progressive.py",
+          "product/tests/test_audit_fast_fail.py",
+          "product/tests/test_cycle_50385426712.py",
+          "reports/product/CYCLE_50385426712.md",
+          "results/product/abstention_invariant/CYCLE_50385426712.json",
+          "results/product/audit_readiness/CYCLE_50385426712_audit_readiness.json",
+          "results/product/counter_content_family/CYCLE_50385426712.json",
+          "results/product/orchestration/CYCLE_50383070599_audit_fast_fail.json",
+          "results/product/orchestration/CYCLE_50383070599_resume_diagnosis.json",
+          "results/product/orchestration/CYCLE_50383070599_run_jobs_raw.json",
+          "results/product/server_slice/50385426712/first_page.bundle.json",
+          "results/product/server_slice/50385426712/served.bundle.json",
+          "results/product/server_slice/50385426712/summary.json",
+          "results/product/v68_item2_precondition/CYCLE_50385426712.json",
+          "state/product.json"
+        ]
+      },
+      "evidence": [
+        "results/product/orchestration/CYCLE_50385426712_run_jobs_raw.json",
+        "results/product/orchestration/CYCLE_50385426712_resume_diagnosis.json"
+      ],
+      "command": null,
+      "seconds": null,
+      "wall_seconds": 0.0
+    },
+    {
+      "id": "claim_artifacts",
+      "title": "Claim-bearing artifacts exist, hash, and re-derive the v68 before/after D2 rejection",
+      "status": "PASS",
+      "mandatory": true,
+      "detail": {
+        "missing": [],
+        "problems": [],
+        "content_family": {
+          "path": "results/product/counter_content_family/CYCLE_50390358850.json",
+          "expected": {
+            "n_bundles": 68,
+            "n_decisions": 6800,
+            "n_verified": 78,
+            "n_verified_defective": 0,
+            "false_reject_count": 0
+          },
+          "n_bundles": 68,
+          "n_decisions": 6800,
+          "n_verified": 78,
+          "n_verified_defective": 0,
+          "defect_histogram": {
+            "D1_empty_evidence": 0,
+            "D2_letterhead_zone": 0,
+            "D3_markup_residue": 0,
+            "D4_language_marker_mismatch": 0
+          },
+          "false_reject_count": 0
+        },
+        "d2_before_after": {
+          "decision_id": "gr_gerichte_ERZ 2010 25",
+          "before_verified": true,
+          "after_verified": false,
+          "after_reason": "pivot_absent"
+        },
+        "sha256": {
+          "results/product/counter_content_family/CYCLE_50390358850.json": "2bf860e2edd6bbf1948a6b9f2f81532066cf0254874e44e7392c1669212d3ce7",
+          "results/product/offline_slice/20261024T142517Z/rent-default.bundle.json": "6eee1149b3c0ec23124746af482e15d9298c2120ee25de4bc4dd7e1cf7d93fa9",
+          "results/product/offline_slice/20261025T070356Z/rent-default.bundle.json": "f060fa2914605eebf4b7121f91463df28bc5ef7f97a346dd995fa68d7152c76e",
+          "results/product/orchestration/CYCLE_50385426712_run_jobs_raw.json": "cd6c9ba2c3152446fe6b92d3ebfb1259822c54a648f4c932c18aea7774d841dc",
+          "results/product/orchestration/CYCLE_50385426712_resume_diagnosis.json": "04b43a5cdeb64f54e37d09042faa658ddc527eeae9cfe5bda7d20dc8c56f1b3b",
+          "reports/product/CYCLE_50385426712.md": "4ede6ef962bbf7f197486a58ff17d0c0ff6ab410c570963fa540a6aa5296b5f8",
+          "reports/product/CYCLE_50390358850.md": "33e31cf16287f5f9fd144d9126a723f2c1a1c982adda187739c58025e8e56bc3",
+          "state/product.json": "f11f138cdbd921818ac6367ba617ce2cc003dac8848ff34107be69c1b06ac850"
+        }
+      },
+      "evidence": [
+        "results/product/counter_content_family/CYCLE_50390358850.json",
+        "results/product/offline_slice/20261024T142517Z/rent-default.bundle.json",
+        "results/product/offline_slice/20261025T070356Z/rent-default.bundle.json",
+        "results/product/orchestration/CYCLE_50385426712_run_jobs_raw.json",
+        "results/product/orchestration/CYCLE_50385426712_resume_diagnosis.json",
+        "reports/product/CYCLE_50385426712.md",
+        "reports/product/CYCLE_50390358850.md",
+        "state/product.json"
+      ],
+      "command": null,
+      "seconds": null,
+      "wall_seconds": 0.025
+    },
+    {
+      "id": "abstention_invariant",
+      "title": "No shipped bundle leaves a defective incumbent verified on the regenerated path; pre-fix residue is disclosed, not rewritten",
+      "status": "PASS",
+      "mandatory": true,
+      "detail": {
+        "problems": [],
+        "n_bundles_scanned": 167,
+        "n_post_filter_bundles": 68,
+        "n_post_filter_verified_defective": 0,
+        "n_post_filter_abstained_verified_defective": 0,
+        "n_pre_filter_verified_defective": 75,
+        "n_abstained_verified_defective_bundles": 2,
+        "n_abstained_sound_retained": 11,
+        "abstention_violating_set": [
+          "results/product/offline_slice/20261024T130306Z/rent-default.bundle.json",
+          "results/product/offline_slice/20261024T142517Z/rent-default.bundle.json"
+        ],
+        "artifact": "results/product/abstention_invariant/CYCLE_50390358850.json"
+      },
+      "evidence": [
+        "results/product/abstention_invariant/CYCLE_50390358850.json"
+      ],
+      "command": "python3 product/abstention_invariant_scan.py --out /tmp/lex_abstention_invariant.json",
+      "seconds": null,
+      "wall_seconds": 0.831
+    },
+    {
+      "id": "cycle_test",
+      "title": "Cycle test product/tests/test_cycle_50390358850.py exists and is green",
+      "status": "PASS",
+      "mandatory": true,
+      "detail": {
+        "path": "product/tests/test_cycle_50390358850.py",
+        "present": true,
+        "passed": 11,
+        "failed": 0,
+        "errors": 0,
+        "timed_out": false
+      },
+      "evidence": [
+        "product/tests/test_cycle_50390358850.py"
+      ],
+      "command": "/usr/bin/python3 -m pytest product/tests/test_cycle_50390358850.py -q --maxfail=1",
+      "seconds": 1.152,
+      "wall_seconds": 1.152
+    },
+    {
+      "id": "progressive_smoke",
+      "title": "Shipped progressive API answers over a real socket (fixture mode)",
+      "status": "PASS",
+      "mandatory": true,
+      "detail": {
+        "problems": [],
+        "verdict": "PASS",
+        "checks": "23/23",
+        "timings_s": {
+          "health_s": 0.001,
+          "server_boot_s": 1.012,
+          "start_s": 0.925,
+          "status_s": 0.01,
+          "expand_s": 0.427,
+          "enrich_s": 0.513,
+          "bundle_s": 0.02,
+          "static_query.html_s": 0.001,
+          "static_static_query.html_s": 0.001
+        },
+        "mode": "fixture (retrieval replays from the local cache, fixture generation, no network)"
+      },
+      "evidence": [],
+      "command": "/usr/bin/python3 product/progressive_smoke.py --run-id 50390358850 --out /tmp/lex_audit_smoke_28gs_fc9/smoke.json",
+      "seconds": 3.826,
+      "wall_seconds": 3.827
+    },
+    {
+      "id": "mvp_core_tests",
+      "title": "Bounded MVP core pytest set is green",
+      "status": "FAIL",
+      "mandatory": true,
+      "detail": {
+        "passed": 251,
+        "failed": 1,
+        "errors": 0,
+        "skipped": 0,
+        "timed_out": false,
+        "files": [
+          "product/tests/test_query_map_mvp.py",
+          "product/tests/test_server_query_api.py",
+          "product/tests/test_offline_slice.py",
+          "product/tests/test_progressive_smoke.py",
+          "product/tests/test_adversarial_retrieval.py",
+          "product/tests/test_counter_evidence_span.py",
+          "product/tests/test_counter_content_rejection_v68.py",
+          "product/tests/test_state_contract.py",
+          "product/tests/test_progressive_query.py",
+          "product/tests/test_vertical_slice_e2e.py",
+          "product/tests/test_query_bundle_adapter_e2e.py",
+          "product/tests/test_query_run_adapter_seed.py",
+          "product/tests/test_result_count.py",
+          "product/tests/test_counter_evidence_reason.py",
+          "product/tests/test_record_metadata.py",
+          "product/tests/test_counter_emphasis.py",
+          "product/tests/test_audit_fast_fail.py",
+          "product/tests/test_proximity_explanation.py",
+          "product/tests/test_v68_item2_precondition.py",
+          "product/tests/test_cycle_50385426712.py",
+          "product/tests/test_cycle_50390358850.py",
+          "product/tests/test_core_lane_run_sweep.py"
+        ]
+      },
+      "evidence": [],
+      "command": "/usr/bin/python3 -m pytest product/tests/test_query_map_mvp.py product/tests/test_server_query_api.py product/tests/test_offline_slice.py product/tests/test_progressive_smoke.py product/tests/test_adversarial_retrieval.py product/tests/test_counter_evidence_span.py product/tests/test_counter_content_rejection_v68.py product/tests/test_state_contract.py product/tests/test_progressive_query.py product/tests/test_vertical_slice_e2e.py product/tests/test_query_bundle_adapter_e2e.py product/tests/test_query_run_adapter_seed.py product/tests/test_result_count.py product/tests/test_counter_evidence_reason.py product/tests/test_record_metadata.py product/tests/test_counter_emphasis.py product/tests/test_audit_fast_fail.py product/tests/test_proximity_explanation.py product/tests/test_v68_item2_precondition.py product/tests/test_cycle_50385426712.py product/tests/test_cycle_50390358850.py product/tests/test_core_lane_run_sweep.py -q --maxfail=1",
+      "seconds": 94.597,
+      "wall_seconds": 94.597
+    },
+    {
+      "id": "audit_namespace",
+      "title": "Producer wrote no auditor-namespace path and minted no gate",
+      "status": "PASS",
+      "mandatory": true,
+      "detail": {
+        "gate_exists": false,
+        "report_exists": false,
+        "pending_audit_paths": []
+      },
+      "evidence": [
+        "results/audit/product/CYCLE_50390358850_GATE.json",
+        "reports/audit/product/CYCLE_50390358850.md"
+      ],
+      "command": null,
+      "seconds": null,
+      "wall_seconds": 0.017
+    }
+  ],
+  "budget": {
+    "dossier_wall_seconds": 102.241,
+    "per_check_wall_seconds": {
+      "runtime_preflight": 1.622,
+      "state_contract": 0.084,
+      "posture": 0.088,
+      "resumed_diagnosis": 0.0,
+      "claim_artifacts": 0.025,
+      "abstention_invariant": 0.831,
+      "cycle_test": 1.152,
+      "progressive_smoke": 3.827,
+      "mvp_core_tests": 94.597,
+      "audit_namespace": 0.017
+    },
+    "audit_work_quantum_seconds": 2700,
+    "quantum_note": "Independent-audit agent runs are killed at 2700 s (LEX_WORK_QUANTUM_EXPIRED, exit 78); this dossier is the bounded pre-attack re-derivation, published so the auditor spends its quantum on attacking claims, and wall_seconds/2700 is the share it may spend here.",
+    "budget_ok": true
+  },
+  "resumed_run": {
+    "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+    "mechanism": "UNOBSERVED",
+    "quantum_seconds": null,
+    "exit_code": 1,
+    "failed_job": "audit",
+    "durable_delta": "COMMITTED_DELTA",
+    "adjudication": "UNADJUDICATED"
+  },
+  "claims": [
+    {
+      "id": "C1",
+      "claim": "Run 50385426712's producer job SUCCEEDED and persisted a committed 18-file delta, but the independent-audit agent step failed after 16.0 s with exit code 1 and no check-run annotation naming a work quantum, a model-health gate or a provider cause; the gate reader and audit persist steps were skipped, so no gate file exists and the run is UNADJUDICATED. Observed from the public run/jobs snapshot and check-run annotations; the log-level mechanism is NOT claimed (the logs endpoint requires admin rights).",
+      "check": "resumed_diagnosis",
+      "artifacts": [
+        "results/product/orchestration/CYCLE_50385426712_run_jobs_raw.json",
+        "results/product/orchestration/CYCLE_50385426712_resume_diagnosis.json"
+      ]
+    },
+    {
+      "id": "C2",
+      "claim": "Run 50385426712 persisted an 18-file durable delta over 50383070599 and is UNADJUDICATED.",
+      "check": "resumed_diagnosis",
+      "artifacts": [
+        "results/product/orchestration/CYCLE_50385426712_resume_diagnosis.json"
+      ]
+    },
+    {
+      "id": "C3",
+      "claim": "The v68 rejection/incumbent leg flips the D2 letterhead row from verified to unverified with reason pivot_absent.",
+      "check": "claim_artifacts",
+      "artifacts": [
+        "results/product/offline_slice/20261024T142517Z/rent-default.bundle.json",
+        "results/product/offline_slice/20261025T070356Z/rent-default.bundle.json",
+        "results/product/counter_content_family/CYCLE_50390358850.json"
+      ]
+    },
+    {
+      "id": "C4",
+      "claim": "The fixed-path family is 68 bundles / 6800 decisions / 78 verified rows / 0 verified-and-defective, with the sound row retained and 0 false rejects (REPORTED-ONLY measurement).",
+      "check": "claim_artifacts",
+      "artifacts": [
+        "results/product/counter_content_family/CYCLE_50390358850.json"
+      ]
+    },
+    {
+      "id": "C5",
+      "claim": "The shipped progressive query slice still answers over a real socket in fixture mode within the local budgets.",
+      "check": "progressive_smoke",
+      "artifacts": [
+        "re-run to a temp path (no repository mutation)"
+      ]
+    },
+    {
+      "id": "C6",
+      "claim": "The bounded MVP core pytest set is green.",
+      "check": "mvp_core_tests",
+      "artifacts": [
+        "product/tests/test_query_map_mvp.py",
+        "product/tests/test_server_query_api.py",
+        "product/tests/test_offline_slice.py",
+        "product/tests/test_progressive_smoke.py",
+        "product/tests/test_adversarial_retrieval.py",
+        "product/tests/test_counter_evidence_span.py",
+        "product/tests/test_counter_content_rejection_v68.py",
+        "product/tests/test_state_contract.py",
+        "product/tests/test_progressive_query.py",
+        "product/tests/test_vertical_slice_e2e.py",
+        "product/tests/test_query_bundle_adapter_e2e.py",
+        "product/tests/test_query_run_adapter_seed.py",
+        "product/tests/test_result_count.py",
+        "product/tests/test_counter_evidence_reason.py",
+        "product/tests/test_record_metadata.py",
+        "product/tests/test_counter_emphasis.py",
+        "product/tests/test_audit_fast_fail.py",
+        "product/tests/test_proximity_explanation.py",
+        "product/tests/test_v68_item2_precondition.py",
+        "product/tests/test_cycle_50385426712.py",
+        "product/tests/test_cycle_50390358850.py",
+        "product/tests/test_core_lane_run_sweep.py"
+      ]
+    },
+    {
+      "id": "C7",
+      "claim": "Posture is fail-closed and the accepted pointer (CYCLE_40284658455 / 7be4480ed) satisfies BOTH halves of requirement 4: a committed PASS/safe gate and an accept commit.",
+      "check": "posture",
+      "artifacts": [
+        "state/product.json"
+      ]
+    },
+    {
+      "id": "C8",
+      "claim": "This run minted no audit gate and wrote no auditor-namespace path.",
+      "check": "audit_namespace",
+      "artifacts": []
+    },
+    {
+      "id": "C9",
+      "claim": "Across every shipped bundle, zero regenerated-path bundles leave a verified incumbent carrying a frozen D1-D4 content defect and zero leave an abstained, defective row verified; the abstention violations that remain are exactly the disclosed pre-filter residue, and the accepted sound row stays verified.",
+      "check": "abstention_invariant",
+      "artifacts": [
+        "results/product/abstention_invariant/CYCLE_50390358850.json"
+      ]
+    }
+  ],
+  "audit_entry_points": {
+    "one_command": "python3 product/audit_readiness.py --run-id 50390358850 --out /tmp/lex_audit_readiness.json",
+    "resumed_run_diagnosis": "results/product/orchestration/CYCLE_50385426712_resume_diagnosis.json",
+    "inherited_report": "reports/product/CYCLE_50385426712.md",
+    "current_report": "reports/product/CYCLE_50390358850.md",
+    "current_cycle_test": "python3 -m pytest product/tests/test_cycle_50390358850.py -q",
+    "not_required": "Do not re-derive accepted evaluation 40070818687 / 40068038783 / 40105794124 or the D2 profile 40089391202; they are consumed findings cited by the lane. Historical cycle tests that assert predecessor git refs are not part of this snapshot's claim set and may report REF_ABSENT in the audit worktree, which fetches only the accepted base and the current team ref."
+  },
+  "posture": {
+    "audit_write_scope": "producer wrote only product-owned paths",
+    "gate_minted": false,
+    "frozen_bar_scored": false,
+    "serve_verdict_rerun": false,
+    "run_label": "UNADJUDICATED",
+    "human_gate_ready": false,
+    "machine_gate_ready": false
+  },
+  "claim_ceiling": "A bounded audit-readiness dossier, not an audit. It re-derives or hashes the snapshot's published claims and records the exact commands; it writes no gate, scores no frozen bar, re-runs no serve verdict, and labels no run accepted or rejected."
+}

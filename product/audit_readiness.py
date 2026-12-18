@@ -2364,6 +2364,65 @@ PROFILES: dict[str, dict[str, Any]] = {
                                          / "CYCLE_50385426712.json",
     },
     "50383070599": {"alias_of": "50385426712"},
+    "50390358850": {
+        # Operational resume of persisted producer snapshot 50385426712
+        # (team ref c3d678e3, 18-file committed delta over predecessor
+        # 50383070599's 8dfd84cc).  The TEAM job SUCCEEDED end to end (lane
+        # cycle green, producer state validation / write scope / persist all
+        # green) and the AUDIT job's "Independent audit" step then failed
+        # after 16.0 s with exit code 1 and one generic annotation ("Process
+        # completed with exit code 1."); the gate reader and audit persist
+        # steps were skipped, integrate was skipped, and no audit ref, no
+        # gate file in any ref and no accept commit exist -> UNADJUDICATED.
+        # Job logs HTTP 403, so the CI mechanism stays UNOBSERVED in the
+        # diagnosis artifact.  What this resume ADDS beyond the routine
+        # diagnosis: (a) the audit-step signature for this run (exit 1 is
+        # reachable only through the wrapper's final fall-through, no LEX_*
+        # branch annotated, slot model recomputed from the run's own
+        # workflow/head bytes), (b) a public-API core-lane run sweep that
+        # measures the denominator (94 recorded runs, 0 success) beside the
+        # committed-snapshot streak, and (c) a fresh vertical-slice /
+        # full-family re-verification on this run's bytes.
+        "resumed_run_id": "50385426712",
+        "predecessor_run_id": "50383070599",
+        "raw": ORCH / "CYCLE_50385426712_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50385426712_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50385426712.md",
+        "current_report": ROOT / "reports" / "product" / "CYCLE_50390358850.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "unobserved_audit_step",
+        "delta_kind": "committed",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        # The resumed snapshot's OWN durable delta (18 files over 50383070599)
+        # and a sample of its paths — check_resumed_diagnosis compares both
+        # against CYCLE_50385426712_resume_diagnosis.json, not against the
+        # files this executing cycle happens to add.
+        "changed_files": 18,
+        "changed_paths_include": (
+            "product/audit_readiness.py",
+            "product/tests/test_cycle_50385426712.py",
+            "reports/product/CYCLE_50385426712.md",
+            "results/product/server_slice/50385426712/served.bundle.json",
+            "state/product.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_50390358850.py",
+        "state_block": "cycle_50390358850_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50390358850.json",
+        "content_family_expected": {
+            "n_bundles": 68,
+            "n_decisions": 6800,
+            "n_verified": 78,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        "abstention_invariant_artifact": ROOT / "results" / "product"
+                                         / "abstention_invariant"
+                                         / "CYCLE_50390358850.json",
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -2458,6 +2517,15 @@ MVP_CORE_TESTS = (
     # rejection/incumbent deliverable is re-verified on fresh bytes without
     # editing the snapshot's claim artifacts.
     "product/tests/test_cycle_50385426712.py",
+    # Cycle 50390358850: operational resume of snapshot 50385426712 — the
+    # audit-step signature for the run, the public-API core-lane run sweep
+    # (denominator beside the committed-snapshot streak) and a fresh
+    # vertical-slice / full-family re-verification.
+    "product/tests/test_cycle_50390358850.py",
+    # Cycle 50390358850: the sweep module itself — paged public run list,
+    # conclusion/lane histograms, and the committed-snapshot denominator,
+    # all exercised against a stubbed HTTP layer (no network in tests).
+    "product/tests/test_core_lane_run_sweep.py",
 )
 
 STATE_TIMEOUT_S = 180

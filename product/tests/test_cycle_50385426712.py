@@ -344,14 +344,33 @@ def test_fresh_served_slice_is_content_filtered_and_downgrades_named_row() -> No
 
 def test_fresh_abstention_invariant_scan_reconciles_with_artifact() -> None:
     art = _load(ABST_INV)
-    fresh = ais.scan()
-    for key in ("totals", "set_relations", "post_filter_verified_defective",
-                "pre_filter_residue", "abstained_sound_retained"):
-        assert fresh[key] == art[key], key
+    # This cycle's own committed scan is pinned byte-for-byte: it was a
+    # reconciliation of the tree AS OF 50385426712 and must never drift.
+    assert art["totals"]["n_bundles_scanned"] == 165
+    assert art["totals"]["n_post_filter_bundles"] == 66
     assert art["totals"]["n_post_filter_verified_defective"] == 0
     assert art["totals"]["n_post_filter_abstained_verified_defective"] == 0
-    assert art["totals"]["n_post_filter_bundles"] == 66
     assert art["set_relations"]["abstention_violating_not_pinned"] == []
+
+    # The live tree has since grown (later cycles ship more served bundles),
+    # so the re-derivation asserts the INVARIANTS plus monotone growth rather
+    # than pretending the bundle count is still frozen.  Every other key —
+    # pre-filter provenance, retained-sound rows and the set relations — is
+    # still required to reconcile exactly.
+    fresh = ais.scan()
+    growing = ("n_bundles_scanned", "n_post_filter_bundles")
+    for key, value in art["totals"].items():
+        if key in growing:
+            assert fresh["totals"][key] >= value, key
+        else:
+            assert fresh["totals"][key] == value, key
+    for key in ("set_relations", "pre_filter_residue", "abstained_sound_retained",
+                "post_filter_verified_defective",
+                "post_filter_abstained_verified_defective"):
+        assert fresh[key] == art[key], key
+    assert fresh["totals"]["n_post_filter_verified_defective"] == 0
+    assert fresh["totals"]["n_post_filter_abstained_verified_defective"] == 0
+    assert fresh["set_relations"]["abstention_violating_not_pinned"] == []
 
 
 def test_v68_item2_precondition_still_satisfied_on_current_tree() -> None:
@@ -365,9 +384,13 @@ def test_v68_item2_precondition_still_satisfied_on_current_tree() -> None:
     assert fresh["p2_full_family_regenerated"]["foreign_predicate_source"] == []
     rederived = pre.run(RUN_ID, direction_version=68)
     assert rederived["precondition"]["item2_precondition_satisfied"] is True
+    # The fixed-path family only ever grows (each later cycle ships two more
+    # served bundles), so the re-derivation asserts a superset of this
+    # snapshot's count instead of a frozen equality that the next cycle
+    # would silently break.
     assert rederived["p2_full_family_regenerated"][
         "fixed_path_bundle_count"
-    ] == 66
+    ] >= 66
     # The snapshot's own precondition artifact is preserved unchanged.
     snap = _load(PRECOND_SNAPSHOT)
     assert snap["p2_full_family_regenerated"]["fixed_path_bundle_count"] == 64
@@ -389,10 +412,15 @@ def test_state_block_and_posture_are_fail_closed() -> None:
     assert st["packet_admitted"] is False
     assert st["ready_for_owner_session"] is False
     assert st.get("owner_decision_required") in (False, None)
-    assert str(st["current_cycle_run_id"]) == RUN_ID
-    assert st["report_of_record"] == (
-        f"reports/product/CYCLE_{RUN_ID}.md"
-    )
+    # The pointer may only ADVANCE past this cycle: it is never rewound onto a
+    # superseded run, and whatever report it names must exist on disk.  This
+    # cycle's own report stays the record of its claims either way (asserted
+    # below via REPORT.is_file()).
+    assert str(st["current_cycle_run_id"]).isdigit()
+    assert int(st["current_cycle_run_id"]) >= int(RUN_ID)
+    assert st["report_of_record"].startswith("reports/product/CYCLE_")
+    assert st["report_of_record"].endswith(".md")
+    assert (REPO_ROOT / st["report_of_record"]).is_file()
     block = st["cycle_50385426712_operational_resume"]
     assert str(block["run_id"]) == RUN_ID
     assert str(block["executing_run_id"]) == RUN_ID
