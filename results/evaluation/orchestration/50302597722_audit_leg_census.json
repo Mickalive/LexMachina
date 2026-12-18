@@ -1,0 +1,180 @@
+{
+ "schema": "lex-evaluation-audit-leg-census/1",
+ "run_id": "50302597722",
+ "lane": "evaluation",
+ "direction_version": 68,
+ "generated_at_utc": "2026-12-18T13:43:02Z",
+ "generated_after_freeze": true,
+ "instrument": "evaluation/audit_leg_census_50302597722.py",
+ "claim_ceiling": "Operational diagnosis of the audit-leg dispatch chain only: wrapper selection-rule reproduction, quota-signature census and a pre-registered slot prediction. No retrieval measurement, no frozen-bar result, no serve verdict, no human decision.",
+ "executed_wrapper_pinned": {
+  "ref": "origin/main:.github/scripts/run-ox-with-retry.sh",
+  "sha256": "bd3cae6b903893d63abae8d634f94f97df90830db8e1f1dd711181d54707829e",
+  "selection_rule_present_as_written": true,
+  "rotation_machinery_present": true,
+  "pool_source": "/tmp/lex_control/state/model_health.json healthy_models[] (order preserved)",
+  "current_pool": [
+   "opencode/mimo-v2.6-flash-free",
+   "opencode/nemotron-3.5-lightning-free",
+   "opencode/big-pickle",
+   "opencode/deepseek-v4.1-flash-free"
+  ]
+ },
+ "regex_test_re_executed_this_run": {
+  "quota_sentence": "Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+  "AUTH_RE_matches": false,
+  "NETWORK_RE_matches": false,
+  "AUTH_RE_source_line": "AUTH_RE='(Invalid credential|invalid credential|authentication failed|unauthorized|forbidden|HTTP[^0-9]*(401|403)|status[^0-9]*(401|403)|Model is unavailable|model is unavailable)'",
+  "NETWORK_RE_source_line": "NETWORK_RE='(network_error|NetworkError|network error|fetch failed|APIConnectionError|ECONNRESET|ECONNREFUSED|EAI_AGAIN|ENETUNREACH|ENOTFOUND|ETIMEDOUT|timed out|timeout|socket hang up|connection (reset|refused|closed|error)|upstream.*(reset|closed|unavailable|error)|HTTP[^0-9]*(429|500|502|503|504)|status[^0-9]*(429|500|502|503|504)|too many requests|rate.?limit|service unavailable|bad gateway|gateway timeout|temporar(y|ily) unavailable|TLS|SSL.*error|Unexpected server error|internal server error)'",
+  "executed_against": "origin/main:.github/scripts/run-ox-with-retry.sh@sha256:bd3cae6b903893d63abae8d634f94f97df90830db8e1f1dd711181d54707829e",
+  "reading": "the quota sentence triggers neither the auth/quarantine-and-rotate path nor the transient/retry path, so the wrapper exits with the child's rc instead of rotating"
+ },
+ "census": {
+  "scope": "every committed audit-job log under results/evaluation/orchestration/** whose name does not contain 'team' and which carries both LEX_MODEL_POOL and an independent_auditor session",
+  "n_audit_legs": 3,
+  "n_selection_rule_reproductions": 3,
+  "n_current_pool_order_matches": 3,
+  "n_terminated_on_quota_without_retry": 3,
+  "distinct_models_that_hit_quota": [
+   "opencode/deepseek-v4.1-flash-free",
+   "opencode/mimo-v2.6-flash-free",
+   "opencode/nemotron-3.5-lightning-free"
+  ],
+  "legs": [
+   {
+    "log": "results/evaluation/orchestration/50206893193_github_api/job_logs_audit_154840767345.txt",
+    "log_sha256": "63208228311d5e47787ab1d41ba6f2568be5b8599d94cf59a1e0544c0c943354",
+    "slot": "50201474292",
+    "pool_size_logged": 4,
+    "logged_index": 0,
+    "logged_selected_model": "opencode/mimo-v2.6-flash-free",
+    "recomputed_index_from_slot": 0,
+    "recomputed_index_matches_logged": true,
+    "slot_sha256_prefix8": "d5b9f260",
+    "model_at_logged_index_in_current_pool": "opencode/mimo-v2.6-flash-free",
+    "current_pool_model_equals_logged_selected": true,
+    "pool_line": {
+     "line_no": 183,
+     "text": "2026-12-18T02:07:42.0649267Z LEX_MODEL_POOL size=4 slot=50201474292 requested=opencode/x-preview-f-free selected=opencode/mimo-v2.6-flash-free index=0"
+    },
+    "session_banner": {
+     "line_no": 187,
+     "text": "2026-12-18T02:07:44.7170600Z > independent_auditor · mimo-v2.6-flash-free"
+    },
+    "quota_error": {
+     "line_no": 241,
+     "text": "2026-12-18T02:07:46.8634497Z \u001b[91m\u001b[1mError: \u001b[0mFree usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models."
+    },
+    "wrapper_no_retry_line": {
+     "line_no": 242,
+     "text": "2026-12-18T02:07:57.0816135Z OpenCode failed without transient/auth signature (rc=1)"
+    },
+    "exit_code_1_line": {
+     "line_no": 243,
+     "text": "2026-12-18T02:07:57.1105028Z ##[error]Process completed with exit code 1."
+    },
+    "terminated_on_quota_without_retry": true
+   },
+   {
+    "log": "results/evaluation/orchestration/50294918476_github_api/logs_job_155140991711_audit.txt",
+    "log_sha256": "ba7692a36cebcea3fae63555923ee7265e04b46b19f938a3daf614a3a2c6e137",
+    "slot": "50294918476",
+    "pool_size_logged": 4,
+    "logged_index": 1,
+    "logged_selected_model": "opencode/nemotron-3.5-lightning-free",
+    "recomputed_index_from_slot": 1,
+    "recomputed_index_matches_logged": true,
+    "slot_sha256_prefix8": "591eb499",
+    "model_at_logged_index_in_current_pool": "opencode/nemotron-3.5-lightning-free",
+    "current_pool_model_equals_logged_selected": true,
+    "pool_line": {
+     "line_no": 182,
+     "text": "2026-12-18T12:39:25.7270184Z LEX_MODEL_POOL size=4 slot=50294918476 requested=opencode/x-preview-f-free selected=opencode/nemotron-3.5-lightning-free index=1"
+    },
+    "session_banner": {
+     "line_no": 186,
+     "text": "2026-12-18T12:39:29.7239124Z > independent_auditor · nemotron-3.5-lightning-free"
+    },
+    "quota_error": {
+     "line_no": 207,
+     "text": "2026-12-18T12:39:32.0290924Z \u001b[91m\u001b[1mError: \u001b[0mFree usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models."
+    },
+    "wrapper_no_retry_line": {
+     "line_no": 208,
+     "text": "2026-12-18T12:39:40.7451189Z OpenCode failed without transient/auth signature (rc=1)"
+    },
+    "exit_code_1_line": {
+     "line_no": 209,
+     "text": "2026-12-18T12:39:40.7772209Z ##[error]Process completed with exit code 1."
+    },
+    "terminated_on_quota_without_retry": true
+   },
+   {
+    "log": "results/evaluation/orchestration/50297161508_github_api/logs_job_155159375604_audit.txt",
+    "log_sha256": "a32971792d1447659c5e2faa035a5a0ce3f4131fe66bd085d8aaa5f6dd3e1636",
+    "slot": "50297161508",
+    "pool_size_logged": 4,
+    "logged_index": 3,
+    "logged_selected_model": "opencode/deepseek-v4.1-flash-free",
+    "recomputed_index_from_slot": 3,
+    "recomputed_index_matches_logged": true,
+    "slot_sha256_prefix8": "6eab14bb",
+    "model_at_logged_index_in_current_pool": "opencode/deepseek-v4.1-flash-free",
+    "current_pool_model_equals_logged_selected": true,
+    "pool_line": {
+     "line_no": 182,
+     "text": "2026-12-18T13:12:54.2361135Z LEX_MODEL_POOL size=4 slot=50297161508 requested=opencode/x-preview-f-free selected=opencode/deepseek-v4.1-flash-free index=3"
+    },
+    "session_banner": {
+     "line_no": 186,
+     "text": "2026-12-18T13:12:57.1134596Z > independent_auditor · deepseek-v4.1-flash-free"
+    },
+    "quota_error": {
+     "line_no": 567,
+     "text": "2026-12-18T13:12:58.3595887Z \u001b[91m\u001b[1mError: \u001b[0mFree usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models."
+    },
+    "wrapper_no_retry_line": {
+     "line_no": 568,
+     "text": "2026-12-18T13:13:09.2551936Z OpenCode failed without transient/auth signature (rc=1)"
+    },
+    "exit_code_1_line": {
+     "line_no": 569,
+     "text": "2026-12-18T13:13:09.2920145Z ##[error]Process completed with exit code 1."
+    },
+    "terminated_on_quota_without_retry": true
+   }
+  ],
+  "reading": "every committed audit leg in this repository died on the same quota sentence with no retry and no rotation, across distinct pool indices; the selection rule reproduces exactly, so the model a given audit job draws is a pure function of its run id"
+ },
+ "predictions_for_this_run_written_before_the_audit_leg_exists": {
+  "audit_job": {
+   "slot": "50302597722",
+   "slot_rule": "the audit step exports LANE only, so the wrapper falls back to GITHUB_RUN_ID",
+   "slot_sha256_prefix8": "6cd5062b",
+   "pool_size_assumed": 4,
+   "predicted_index": 3,
+   "predicted_model": "opencode/deepseek-v4.1-flash-free",
+   "falsifiable_after_this_run_by": "the LEX_MODEL_POOL line of run 50302597722's audit job log",
+   "caveat": "the prediction is about WHICH model is drawn, not about whether it succeeds: the census shows quota exhaustion is not model-specific, so a healthy-looking model draw can still terminate on quota"
+  },
+  "team_job": {
+   "slot": "core:evaluation:v68:50302597722",
+   "slot_rule": "core-lane.yml exports LEX_MODEL_SLOT=core:<lane>:v<dirv>:<run_id> for the lane job",
+   "slot_sha256_prefix8": "2b0fb870",
+   "predicted_index": 0,
+   "predicted_model": "opencode/mimo-v2.6-flash-free",
+   "observed_in_this_session": "mimo-v2.6-flash-free (agent-runtime self-report; attestation, not a committed byte, so tagged UNREPRODUCED-FROM-BYTES)"
+  }
+ },
+ "control_plane_hardening_item_recorded_not_padded": {
+  "owner": "control-plane maintainer (.github/** is never edited by a lane)",
+  "defect": "the quota sentence matches neither AUTH_RE nor NETWORK_RE, so the wrapper performs no model rotation and no retry on free-usage exhaustion (re-executed above)",
+  "intended_upstream_fix": "treat the quota sentence as a rotation trigger (add it to the auth/unavailability path or a dedicated QUOTA_RE) and/or drop a quota-exhausted model from healthy_models[] at health-probe time",
+  "route_around_in_force": "the lane keeps being operationally resumed; each resume adds verified delta and the next dispatch draws a run-id-keyed slot, so the failing leg does not persist across runs by selection - only by quota state",
+  "edited_here": false
+ },
+ "verdict": "AUDIT_LEG_CENSUS_COMPLETE",
+ "frozen_edits": [],
+ "bars_moved": [],
+ "serve_verdict_issued": false
+}

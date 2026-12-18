@@ -1,0 +1,174 @@
+{
+ "schema": "lex-evaluation-operational-resume-verification/2",
+ "run_id": "50302597722",
+ "direction_version": 68,
+ "lane": "evaluation",
+ "mode": "OPERATIONAL_RESUME",
+ "generated_at_utc": "2026-12-18T13:53:01Z",
+ "resumed_snapshot": {
+  "run_id": "50297161508",
+  "team_ref": "refs/heads/cycle/core/evaluation/50297161508/team",
+  "head": "5b0aa24141d88e9349ce56f4c5418419a420b007",
+  "files": 30,
+  "preserved": true
+ },
+ "freeze_first": {
+  "committed_before_claim_bearing_execution": true,
+  "commit": "d7fef4432ab637a0355228968f5d9dbd51b2ceaf",
+  "commit_subject": "freeze-first: v68 operational-resume hypothesis/freeze for run 50302597722 (resuming snapshot 50297161508 head 5b0aa241; no claim-bearing execution yet; pre-freeze REST captures disclosed raw)",
+  "hypothesis": "evaluation/OPERATIONAL_RESUME_50302597722_HYPOTHESIS_V1.json",
+  "hypothesis_sha256": "4ca6cad9377bb37c15e3360884543aa601d570f304393cd4fb3bf00bd34bef76",
+  "freeze": "evaluation/OPERATIONAL_RESUME_50302597722_FREEZE_V1.json",
+  "freeze_sha256": "374b500de1a57e1107ff7e616e25f22aebc42659fd05746e2ffbf448843cfa68",
+  "pre_freeze_probes_disclosed": 6
+ },
+ "orchestration_diagnosis": {
+  "artifact": "results/evaluation/operational_resume_50302597722/diagnosis_50302597722.json",
+  "diagnosed_run_id": "50297161508",
+  "root_cause_evidence_class": "ESTABLISHED (named by the captured log body, not inferred)",
+  "failing_job": 155159375604,
+  "failing_step": "5 Independent audit",
+  "exit_code": 1,
+  "cause": "free-model pool slot drawn for this run selected opencode/deepseek-v4.1-flash-free (index 3); the provider answered with 'Free usage limit reached'; the wrapper classified the failure as non-transient and non-auth and exited rc=1 instead of retrying or rotating to another healthy pool model",
+  "team_job": "155141727753 success (all 12 steps green)",
+  "defect_class": "OPERATIONAL / CONTROL-PLANE (factory-wide requirement 20): free-usage quota exhaustion on a dispatch-selected model. NOT an audit verdict, NOT a product defect, NOT a human-gate problem, NOT a producer defect.",
+  "gate_file_authored": false,
+  "github_state_written": false
+ },
+ "audit_leg_census": {
+  "artifact": "results/evaluation/orchestration/50302597722_audit_leg_census.json",
+  "n_audit_legs": 3,
+  "n_selection_rule_reproductions": 3,
+  "n_terminated_on_quota_without_retry": 3,
+  "distinct_quota_models": [
+   "opencode/deepseek-v4.1-flash-free",
+   "opencode/mimo-v2.6-flash-free",
+   "opencode/nemotron-3.5-lightning-free"
+  ],
+  "predictions": {
+   "audit_job": {
+    "slot": "50302597722",
+    "slot_rule": "the audit step exports LANE only, so the wrapper falls back to GITHUB_RUN_ID",
+    "slot_sha256_prefix8": "6cd5062b",
+    "pool_size_assumed": 4,
+    "predicted_index": 3,
+    "predicted_model": "opencode/deepseek-v4.1-flash-free",
+    "falsifiable_after_this_run_by": "the LEX_MODEL_POOL line of run 50302597722's audit job log",
+    "caveat": "the prediction is about WHICH model is drawn, not about whether it succeeds: the census shows quota exhaustion is not model-specific, so a healthy-looking model draw can still terminate on quota"
+   },
+   "team_job": {
+    "slot": "core:evaluation:v68:50302597722",
+    "slot_rule": "core-lane.yml exports LEX_MODEL_SLOT=core:<lane>:v<dirv>:<run_id> for the lane job",
+    "slot_sha256_prefix8": "2b0fb870",
+    "predicted_index": 0,
+    "predicted_model": "opencode/mimo-v2.6-flash-free",
+    "observed_in_this_session": "mimo-v2.6-flash-free (agent-runtime self-report; attestation, not a committed byte, so tagged UNREPRODUCED-FROM-BYTES)"
+   }
+  },
+  "hardening_item_recorded_not_patched": true
+ },
+ "deliverables": {
+  "item_1_report_only_correction": "PRESERVED_BYTE_EXACT and re-verified; CORRECTION_NOT_CONFIRMED published verbatim; CC6/CC7 gap disclosed; falsifier NOT re-executed",
+  "item_2_conditional_re_measure": "NOT_YET_DISCRIMINATING (P1 true, P2 false, P3 false); no re-measure, no falsifier, no D2 probe, no 174k",
+  "item_3_standing_falsification_record": "untouched; PRODUCT_FALSIFIED on packet-of-record 39319405429",
+  "item_4_report_only_required_fixes": "not triggered this cycle",
+  "item_5_no_same_question_re_derivation": "honoured"
+ },
+ "workflow_validations_reproduced": {
+  "state_validation": "PASS pre and post (state_validation_50302597722_{pre,post}_state_pass.json); exit-69 predicate quoted from origin/main workflow",
+  "write_scope": "PASS (write_scope_50302597722_pre.json, write_scope_50302597722_final.json); exit-3 allow-list quoted from origin/main workflow"
+ },
+ "tests": {
+  "runner": "evaluation/no_pytest_runner.py (pytest ABSENT in producer image)",
+  "record": "results/evaluation/orchestration/50302597722_pytest_shim.json",
+  "n_files": 4,
+  "n_passed": 25,
+  "n_failed": 3,
+  "n_unsupported": 5,
+  "negative_results_preserved": [
+   "test_multilingual_counter_probe_validity.py::test_full_evaluation_proves_benchmark_invalidity FAIL: input pin drift before/after execution + control failure (successor-invalid; reproduced identically to run 50297161508)",
+   "test_mount_provenance_gate.py::test_check_provenance_on_the_committed_tree_does_not_re_derive FAIL (successor-invalid; reproduced identically)",
+   "test_audit_correction_verification.py::test_evidence_refs_exist FAIL (missing predecessor capture dir results/evaluation/orchestration/50277477502_github_api; reproduced identically)",
+   "test_audit_correction_verification.py::test_frozen_benchmark_tests_pass FAIL (No module named pytest; reproduced identically)",
+   "5 fixture-dependent cases UNSUPPORTED (never counted as passed)"
+  ],
+  "own_contract_test": "tests/evaluation/test_operational_resume_50302597722.py 9/9 PASS",
+  "predecessor_contract_test_not_re_executed": "tests/evaluation/test_operational_resume_50297161508.py pins proposed_run_id to its own run id; the additive state pass necessarily advances that key, so re-executing it would report a convention artefact rather than a defect. It is left byte-exact and unexecuted by this run."
+ },
+ "state": {
+  "additive": true,
+  "keys_before": 235,
+  "keys_after": 241,
+  "refs_before": 1165,
+  "refs_after": 1196,
+  "keys_removed": [],
+  "evidence_refs_removed": [],
+  "twins_byte_identical": true,
+  "sha_before": "7d2dfec59e22d271a8e671ab0cd538f3968ebfdf251c01f01f591730d58763cc",
+  "sha_after": "a66a8e6018a0a925ef4f46f4a282ffd4110306bebf60a5d74f6cc6636ed6cd7f",
+  "accepted_run_id_unchanged": true,
+  "cycle_status_unchanged": true,
+  "posture_unchanged_false": true
+ },
+ "checks": {
+  "freeze_pair_is_the_first_commit_after_the_resumed_snapshot": true,
+  "freeze_hypothesis_digest_matches": true,
+  "snapshot_preserved": true,
+  "snapshot_head_unchanged": true,
+  "diagnosis_established": true,
+  "diagnosis_promotion_absent": true,
+  "census_rule_reproduced_3_of_3": true,
+  "census_quota_on_every_leg": true,
+  "census_regex_reexecuted_no_match": true,
+  "slot_predictions_frozen_before_execution": true,
+  "state_validation_pre_and_post_pass": true,
+  "write_scope_pre_pass": true,
+  "item1_preserved_byte_exact": true,
+  "item1_companion_verdict_not_upgraded": true,
+  "item1_falsifier_not_reexecuted": true,
+  "item2_not_yet_discriminating": true,
+  "item2_no_reexecution_of_falsifier_probe_or_174k": true,
+  "reused_tests_pin_drift_failures_reproduced": true,
+  "own_contract_test_passes": true,
+  "frozen_bars_unchanged": true,
+  "item1_note_unchanged": true,
+  "item2_instrument_unchanged": true,
+  "reused_test_files_unchanged": true,
+  "state_additive_and_twins_identical": true,
+  "state_posture_fail_closed": true,
+  "no_gate_file_authored": true,
+  "no_github_state_written": true,
+  "no_credential_bytes_committed": true,
+  "no_174k_rerun": true,
+  "no_serve_verdict": true
+ },
+ "failed_checks": [],
+ "credential_scan": {
+  "token_shaped_matches": [],
+  "bare_marker_occurrences": [
+   {
+    "file": "logs_job_155141727753_team.txt",
+    "line": 3615,
+    "text": "2026-12-18T12:58:12.7779945Z      assert \"ghs_\" not in log.read_text(errors=\"replace\")",
+    "classification": "literal pattern text (scanner command or assertion source echoed in the job log), NOT a credential value"
+   },
+   {
+    "file": "logs_job_155141727753_team.txt",
+    "line": 4479,
+    "text": "2026-12-18T13:09:01.6317429Z \u001b[0m$ \u001b[0mcd /home/runner/work/LexMachina/LexMachina && echo \"--- credential leak scan ---\" && grep -rIl \"ghs_\\|gho_\\|github_pat_\" results/evaluation/50294918476_github_api results/evaluation/operational_resume_",
+    "classification": "literal pattern text (scanner command or assertion source echoed in the job log), NOT a credential value"
+   }
+  ],
+  "n_token_shaped_matches": 0,
+  "n_bare_marker_occurrences": 2
+ },
+ "verdict": "SNAPSHOT_50297161508_VERIFIED_AUDIT_READY",
+ "claim_ceiling": "Operational-resume verification of snapshot preservation, orchestration diagnosis, audit-leg census, workflow-validation reproduction, reused-test execution, v68 item-(1)/(2) deliverable status and additive state closure. No retrieval measurement, no frozen-bar result, no serve verdict, no packet admission, no human decision.",
+ "posture": {
+  "human_gate_ready": false,
+  "machine_gate_ready": false,
+  "packet_admitted": false,
+  "ready_for_owner_session": false,
+  "owner_decision_required": false
+ }
+}
