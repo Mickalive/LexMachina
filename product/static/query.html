@@ -37,6 +37,11 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
 #clusterList .clear-focus{width:100%;text-align:left;font-family:inherit;font-size:12px;margin:6px 0;padding:7px 9px;background:#fff;border:1px dashed #b8bfca;border-radius:8px;cursor:pointer}
 #toolbar{height:54px;background:#fff;border-bottom:1px solid #e2e5ea;display:flex;gap:7px;align-items:center;padding:9px 12px}
 #toolbar input{border:1px solid #d7dbe2;border-radius:7px;padding:7px;width:220px}#toolbar select{border:1px solid #d7dbe2;border-radius:7px;padding:7px}
+/* Counter-authority emphasis (QUERY_MAP_MVP §9 "toggle / emphasis for
+   counter-authorities"): a display-only toggle that dims the rest of the
+   retrieved context instead of hiding it, so contrary authority stands out on
+   the same map while every other decision stays visible and clickable. */
+#counterEmphasis[aria-pressed="true"]{background:#17191f;color:#fff;border-color:#17191f}
 /* Result count (QUERY_MAP_MVP §9).  The status line reports the bundle
    totals transiently, but a jurist who narrows the map with the filter
    controls must see how many of the query's decisions remain visible; a
@@ -166,6 +171,7 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
       <option value="outlier">Outliers</option>
     </select>
     <select id="langFilter"><option value="all">Toutes langues</option><option value="de">DE</option><option value="fr">FR</option><option value="it">IT</option><option value="und">Langue non déterminée</option></select>
+    <button id="counterEmphasis" type="button" aria-pressed="false" title="Atténuer les autres décisions sans les retirer de la carte">Accentuer les contre-autorités</button>
     <button id="fit">Ajuster</button>
     <button id="reset" title="Réinitialiser filtres, focus de cluster, sélection et zoom">Réinitialiser</button>
   </div>
@@ -214,6 +220,9 @@ let BUNDLE=null,PTS=[],RUN_ID=null,VIEW={scale:1,ox:0,oy:0};
    every new bundle because cluster ids are query-specific. */
 let FOCUS_CLUSTER=null,PRE_FOCUS_STATUS=null;
 const FOCUS_DIM_ALPHA=0.12;
+/* Counter-authority emphasis state (see setCounterEmphasis below).  Declared
+   here because the toolbar control is wired before the helper definitions. */
+let COUNTER_EMPHASIS=false,PRE_EMPHASIS_STATUS=null;
 /* Selected-decision relation trace (MVP §7: citation/relation edges available on
    selection).  Clicking a point selects it; the map then paints the citation /
    shared-authority edges incident to that decision, with the selected point
@@ -418,6 +427,7 @@ function resetView(){
     el.value=id==="filter"?"":"all";
   }
   FOCUS_CLUSTER=null;PRE_FOCUS_STATUS=null;
+  COUNTER_EMPHASIS=false;PRE_EMPHASIS_STATUS=null;syncCounterEmphasisButton();
   SELECTED_ID=null;KB_ID=null;PRE_KB_STATUS=null;HOVER_ID=null;HOVER_ANCHOR=null;
   const panel=document.getElementById("detail");
   if(panel){panel.style.display="none";panel.innerHTML=""}
@@ -428,6 +438,9 @@ function resetView(){
 }
 window.addEventListener("resize",fit);document.getElementById("fit").onclick=fit;
 document.getElementById("reset").onclick=resetView;
+const counterEmphasisBtn=document.getElementById("counterEmphasis");
+if(counterEmphasisBtn)counterEmphasisBtn.addEventListener("click",toggleCounterEmphasis);
+syncCounterEmphasisButton();
 ["filter","counterFilter","langFilter"].forEach(id=>document.getElementById(id).addEventListener(id==="filter"?"input":"change",draw));
 
 function screenPos(p){
@@ -445,6 +458,37 @@ function focusDimmed(d){
   if(!focusActive())return false;
   const c=Number(d&&d.cluster_id);return !Number.isFinite(c)||c!==FOCUS_CLUSTER;
 }
+/* Counter-authority emphasis (QUERY_MAP_MVP §9 "toggle / emphasis for
+   counter-authorities").  The counterFilter select HIDES context; this toggle
+   DIMS the non-counter points instead, so counter-authorities stand out on
+   the same map while the rest of the retrieved pool stays visible and
+   clickable.  DISPLAY state only: PTS, geometry, cluster ids, ranks, counts
+   and the bundle are never changed.  Default off; cleared by resetView() and
+   on every new bundle. */
+function counterEmphasisActive(){return COUNTER_EMPHASIS}
+function emphasisDimmed(d){return counterEmphasisActive()&&!isCounter(d)}
+function syncCounterEmphasisButton(){
+  const btn=document.getElementById("counterEmphasis");
+  if(!btn)return;
+  btn.setAttribute("aria-pressed",COUNTER_EMPHASIS?"true":"false");
+  btn.textContent=COUNTER_EMPHASIS?"Contre-autorités accentuées":"Accentuer les contre-autorités";
+}
+function setCounterEmphasis(on){
+  const next=!!on;
+  if(next===COUNTER_EMPHASIS)return false;
+  if(next)PRE_EMPHASIS_STATUS={...LAST_STATUS};
+  COUNTER_EMPHASIS=next;
+  syncCounterEmphasisButton();
+  draw();
+  if(next){
+    status("Contre-autorités accentuées : les autres décisions restent visibles (atténuées)","carte");
+  }else{
+    if(PRE_EMPHASIS_STATUS){LAST_STATUS=PRE_EMPHASIS_STATUS;PRE_EMPHASIS_STATUS=null;restoreStatus()}
+    else status("Accentuation des contre-autorités retirée","carte");
+  }
+  return false;
+}
+function toggleCounterEmphasis(){return setCounterEmphasis(!COUNTER_EMPHASIS)}
 /* The edges a selection should paint: every bundle relation incident to
    SELECTED_ID whose BOTH endpoints survive the current filter (so an edge is
    never drawn to a point that is not on the map).  Pure and side-effect free so
@@ -560,7 +604,7 @@ function draw(){
   for(const p of PTS){
     const s={x:p._px,y:p._py};
     const r=p.counter_status==="cited"?7:5;
-    const isDim=focusDimmed(p);
+    const isDim=focusDimmed(p)||emphasisDimmed(p);
     ctx.globalAlpha=isDim?FOCUS_DIM_ALPHA:(p.is_outlier?.48:.88);
     ctx.beginPath();ctx.arc(s.x,s.y,r,0,Math.PI*2);
     ctx.fillStyle=colorFor(p.cluster_id);ctx.fill();
@@ -688,6 +732,7 @@ function renderBundle(b){
      bundle); otherwise clear and hide the stale panel. */
   const prevSel=SELECTED_ID,prevQuery=BUNDLE?.query;
   BUNDLE=b;FOCUS_CLUSTER=null;PRE_FOCUS_STATUS=null;SELECTED_ID=null;
+  COUNTER_EMPHASIS=false;PRE_EMPHASIS_STATUS=null;syncCounterEmphasisButton();
   KB_ID=null;PRE_KB_STATUS=null;HOVER_ID=null;HOVER_ANCHOR=null;
   renderAnswer();renderCounters();renderAdversarial();renderClusters();renderContentCoverage();renderRelationChannel();draw();
   const detail=document.getElementById("detail");

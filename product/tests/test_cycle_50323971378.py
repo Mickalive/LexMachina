@@ -202,7 +202,6 @@ def test_state_block_is_present_and_fail_closed():
     assert posture["packet_admitted"] is False
     assert posture["ready_for_owner_session"] is False
     assert posture["continue_recommended"] is True
-    assert state["current_cycle_run_id"] == EXEC
     assert int(state["current_cycle_run_id"]) >= 50323971378
     assert state["continue_recommended"] is True
     assert state["human_gate_ready"] is False

@@ -2166,6 +2166,52 @@ PROFILES: dict[str, dict[str, Any]] = {
                                          / "abstention_invariant"
                                          / "CYCLE_50209752502.json",
     },
+    "50333217024": {
+        # Operational resume of run 50328442359 (team ref c5a33eb1, 12-file
+        # committed delta over d7e5acc).  TEAM job succeeded end to end (lane
+        # cycle 1261 s, state validation, write scope and persist published
+        # c5a33eb1); independent audit failed after 16.0 s with exit code 1 and
+        # one generic annotation (.github line 43, empty raw_details); logs
+        # are HTTP 403 -> mechanism UNOBSERVED.  No audit ref, no gate, no
+        # accept commit -> UNADJUDICATED.  This cycle preserves the snapshot,
+        # adds the counter-authority emphasis toggle slice (QUERY_MAP_MVP §9)
+        # and makes the snapshot audit-ready under exec run 50333217024.
+        "resumed_run_id": "50328442359",
+        "predecessor_run_id": "50323971378",
+        "raw": ORCH / "CYCLE_50328442359_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50328442359_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50323971378.md",
+        "current_report": ROOT / "reports" / "product" / "CYCLE_50328442359.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "unobserved_audit_step",
+        "delta_kind": "committed",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "changed_files": 12,
+        "changed_paths_include": (
+            "product/tests/test_cycle_50328442359.py",
+            "reports/product/CYCLE_50323971378.md",
+            "results/product/audit_readiness/CYCLE_50328442359_audit_readiness.json",
+            "results/product/orchestration/CYCLE_50323971378_resume_diagnosis.json",
+            "state/product.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_50333217024.py",
+        "state_block": "cycle_50328442359_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50209752502.json",
+        "content_family_expected": {
+            "n_bundles": 58,
+            "n_decisions": 5800,
+            "n_verified": 76,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        "abstention_invariant_artifact": ROOT / "results" / "product"
+                                         / "abstention_invariant"
+                                         / "CYCLE_50209752502.json",
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -2237,6 +2283,10 @@ MVP_CORE_TESTS = (
     # map's result-set filter and rendered in the decision detail panel
     # (QUERY_MAP_MVP §9 "search within current result set" + detail panel).
     "product/tests/test_record_metadata.py",
+    # Cycle 50333217024: counter-authority emphasis toggle dims the rest of
+    # the retrieved map instead of hiding it (QUERY_MAP_MVP §9 "toggle /
+    # emphasis for counter-authorities").
+    "product/tests/test_counter_emphasis.py",
 )
 
 STATE_TIMEOUT_S = 180
