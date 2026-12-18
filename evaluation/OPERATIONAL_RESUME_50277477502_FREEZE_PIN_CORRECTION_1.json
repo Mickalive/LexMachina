@@ -1,0 +1,51 @@
+{
+ "schema": "lex-evaluation-freeze-pin-correction/1",
+ "lane": "evaluation",
+ "direction_version": 68,
+ "run_id": "50277477502",
+ "correction_id": 1,
+ "recorded_at_utc": "2026-12-18T11:08:00Z",
+ "why_this_is_additive": "The freeze record evaluation/OPERATIONAL_RESUME_50277477502_FREEZE_V1.json was committed BEFORE any claim-bearing execution and is NOT edited by this correction. Editing a committed freeze record after execution would be a post-hoc freeze modification; instead the defect is recorded here, next to it, and applied only as an explicit overlay in the verification re-run. The freeze record's own sha256 is re-stated below so an auditor can prove it did not change.",
+ "defect": {
+  "class": "FREEZE_PIN_PATH_TYPO",
+  "substantive_impact": "NONE",
+  "pin_name": "prior_diagnosis",
+  "recorded_path": "results/evaluation/operational_resume_50262386568/diagnosis_50269852695.json",
+  "recorded_path_exists": false,
+  "corrected_path": "results/evaluation/operational_resume_50262386568/diagnosis_50262386568.json",
+  "why_the_recording_was_wrong": "The predecessor instrument operational_resume_50269852695.py names its diagnosis output after the run it RESUMED (diagnosis_{resumed}.json = diagnosis_50262386568.json), while every other artifact in that directory is named after the run that wrote it (verification_50269852695.json, summary_50269852695.json). The freeze record followed the second convention for the diagnosis file only.",
+  "sha256_recorded_in_freeze": "105b64e3e1171e2bb2b06f7ecbc512ef0c206e5e630628946a7e99227b69872a",
+  "sha256_observed_at_corrected_path": "105b64e3e1171e2bb2b06f7ecbc512ef0c206e5e630628946a7e99227b69872a",
+  "sha256_equal": true,
+  "proof_that_no_outcome_was_shopped": "The sha256 recorded in the pre-execution freeze already equals the sha256 of the file at the corrected path, so applying this correction can only change the path label of one pin check, never its observed value and never any other check. No other pin, no hypothesis, no metric and no verdict depends on this path."
+ },
+ "freeze_record_integrity": {
+  "path": "evaluation/OPERATIONAL_RESUME_50277477502_FREEZE_V1.json",
+  "sha256_at_correction_time": "RECOMPUTED_AT_VERIFICATION",
+  "edited_by_this_correction": false
+ },
+ "hypothesis_record_integrity": {
+  "path": "evaluation/OPERATIONAL_RESUME_50277477502_HYPOTHESIS_V1.json",
+  "sha256": "78a943665e6dd04fa97357837ad873100ca0ba246da869fd987d63aac3c1fefd",
+  "edited_by_this_correction": false
+ },
+ "verification_records": {
+  "v1_before_correction": {
+   "path": "results/evaluation/operational_resume_50269852695/verification_50277477502_V1_26of27_FREEZE_PATH_TYPO.json",
+   "verdict": "SNAPSHOT_VERIFICATION_FAILED",
+   "pins": "26/27",
+   "preserved_byte_exact": true,
+   "note": "first, uncorrected observation; kept as the record of what the freeze literally pinned"
+  },
+  "v2_with_correction_overlay": {
+   "path": "results/evaluation/operational_resume_50269852695/verification_50277477502.json",
+   "expected_pins": "27/27"
+  }
+ },
+ "not_corrected_by_this_record": [
+  "No predecessor claim-bearing artifact is touched.",
+  "No frozen bar, rubric, threshold, predicate or verdict contract is touched.",
+  "The 15 other freeze pins, the two v68 ordered-work pins and the three frozen-protocol pins keep their recorded values unchanged.",
+  "This correction does not change any hypothesis, any success rule, or the lane deliverable status."
+ ]
+}

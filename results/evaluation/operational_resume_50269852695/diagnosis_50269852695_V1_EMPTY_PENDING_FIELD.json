@@ -1,0 +1,341 @@
+{
+ "schema": "lex-evaluation-operational-resume-diagnosis/1",
+ "run_id": "50277477502",
+ "generated_at_utc": "2026-12-18T11:05:27Z",
+ "direction_version": 68,
+ "failure_under_diagnosis": {
+  "run_id": "50269852695",
+  "run_name": "Core evaluation dirV68 repair0",
+  "run_conclusion": "failure",
+  "run_attempt": 1,
+  "head_branch": "main",
+  "created_at": "2026-12-18T09:49:13Z",
+  "updated_at": "2026-12-18T10:36:01Z",
+  "team_job": {
+   "id": 155049158115,
+   "conclusion": "failure",
+   "started_at": "2026-12-18T09:49:24Z",
+   "completed_at": "2026-12-18T10:35:29Z"
+  },
+  "failing_step": "Run lane cycle",
+  "failing_step_conclusion": "failure",
+  "failing_exit_code": 78,
+  "failing_signature": "LEX_WORK_QUANTUM_EXPIRED seconds=2700",
+  "quantum_expired_at": "2026-12-18T10:35:20.7527837Z ##",
+  "team_skipped_steps": [
+   "Validate active MVP producer state",
+   "Enforce lane write scope"
+  ],
+  "team_succeeded_steps": [
+   "Set up job",
+   "Run actions/checkout@v6",
+   "Validate lane and initialize working base",
+   "Mount accepted peer evidence",
+   "Install Ox/OpenCode",
+   "Clean generated junk",
+   "Persist team snapshot",
+   "Post Run actions/checkout@v6",
+   "Complete job"
+  ],
+  "persist_step_conclusion": "success",
+  "snapshot_published_head": "8be1a30fd7e88d41e7ee4659f83c8b73272e28f0",
+  "snapshot_push_anchor": {
+   "line_no": 5117,
+   "text": "2026-12-18T10:35:26.7592731Z  * [new branch]        HEAD -> cycle/core/evaluation/50269852695/team"
+  },
+  "audit_job": {
+   "id": 155074713419,
+   "conclusion": "skipped"
+  },
+  "audit_skipped": true,
+  "integrate_conclusion": "skipped",
+  "resilience_conclusion": "success",
+  "gate_file_exists": false,
+  "accept_commit_exists": false,
+  "not_a_verdict": "The run stopped inside the producer step. No independent audit ran, no gate exists and no accept commit exists; this is an orchestration stop, never an audit verdict about the lane's work."
+ },
+ "deliverable_completed_before_the_stop": {
+  "finding": "The quantum fired AFTER the producer had finished its deliverable, not while it was repairing a defect.",
+  "last_contract_test": {
+   "record": "results/evaluation/orchestration/50269852695_pytest_shim.json",
+   "record_verdict": "SHIM_PASS",
+   "n_passed": 12,
+   "n_failed": 0,
+   "log_anchor": {
+    "line_no": 4991,
+    "text": "2026-12-18T10:34:41.6490404Z verdict: SHIM_PASS (12 passed, 0 failed, 0 skipped, 0 unsupported)"
+   }
+  },
+  "last_nested_evidence_refs": {
+   "record": "results/evaluation/orchestration/50269852695_nested_evidence_refs.json",
+   "record_verdict": "ALL_RESOLVE",
+   "log_anchor": {
+    "line_no": 4995,
+    "text": "2026-12-18T10:34:41.6491869Z  \"verdict\": \"ALL_RESOLVE\","
+   }
+  },
+  "offline_workflow_validations": {
+   "state_validation": "results/evaluation/operational_resume_50262386568/state_validation_50269852695.json",
+   "state_validation_sha256": "30a4661fe500fa10ba4acf5b784ecc23c3438d914a9af525a378c7b1d7aae743",
+   "write_scope": "results/evaluation/operational_resume_50262386568/write_scope_50269852695.json",
+   "write_scope_sha256": "e0ab4e9913acca8f6b10536712c9e0f15298dcff4767e3ce413c4e6fda4a1857",
+   "log_anchor": {
+    "line_no": 4962,
+    "text": "2026-12-18T10:34:08.8725861Z   \"verdict\": \"PASS\","
+   }
+  },
+  "freeze_pin_sweep": {
+   "log_anchor": {
+    "line_no": 5040,
+    "text": "2026-12-18T10:35:12.8075546Z pins ok 15 bad 0"
+   },
+   "expected": "pins ok 15 bad 0"
+  },
+  "quantum_anchor": {
+   "line_no": 5044,
+   "text": "2026-12-18T10:35:20.7527837Z ##[warning]LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2533"
+  },
+  "conclusion": "Every completion signal (contract tests green, nested refs ALL_RESOLVE, both offline validations PASS, 15/15 freeze pins) precedes the terminal quantum warning in the same log, so the stop is a control-plane work-quantum ceiling, not a producer or test failure."
+ },
+ "validation_failure_recomputed_this_run": {
+  "class": "SKIPPED_WORKFLOW_VALIDATIONS + stale self-describing metadata (no contract-test failure at the stop)",
+  "skipped_steps_reproduced_offline": [
+   "Validate active MVP producer state",
+   "Enforce lane write scope"
+  ],
+  "stale_metadata": {
+   "stamp": "operational_resume_50269852695",
+   "field": "evidence_refs_pending_self_write",
+   "recorded_value": [],
+   "recomputed": [],
+   "verdict": "STALE_BUT_RESOLVES",
+   "why": "The field was never cleared after the refs landed, so it reads as three missing references although all three are present in evidence_refs and resolve on disk. Reported, not silently edited."
+  },
+  "prior_negative_results_preserved": [
+   "results/evaluation/orchestration/50269852695_pytest_shim.json (SHIM_PASS 12/0, final)",
+   "results/evaluation/orchestration/50269852695_pytest_shim_attempt1_FAIL_50269852695_pin_iteration.json",
+   "results/evaluation/orchestration/50269852695_pytest_shim_attempt3_FAIL_poststate_successor_invalid_pin.json",
+   "results/evaluation/orchestration/50269852695_pytest_shim_attempt4_FAIL_state_pass_field_missing_in_pass1.json"
+  ]
+ },
+ "predecessor_artifacts_byte_exact_recomputed_this_run": [
+  {
+   "name": "prior_freeze_record",
+   "path": "evaluation/OPERATIONAL_RESUME_50269852695_FREEZE_V1.json",
+   "frozen_sha256": "04185fccab52c3454140734ae1eef505fdd518e295b3ca00fcf1d2e89259129c",
+   "observed_sha256": "04185fccab52c3454140734ae1eef505fdd518e295b3ca00fcf1d2e89259129c",
+   "byte_exact": true
+  },
+  {
+   "name": "prior_hypothesis",
+   "path": "evaluation/OPERATIONAL_RESUME_50269852695_HYPOTHESIS_V1.json",
+   "frozen_sha256": "d021df4986eec7fd9dfb6b81b8a92dd469ccf1e6d309c8e2dd2a383b9b007952",
+   "observed_sha256": "d021df4986eec7fd9dfb6b81b8a92dd469ccf1e6d309c8e2dd2a383b9b007952",
+   "byte_exact": true
+  },
+  {
+   "name": "prior_audit_ready_report",
+   "path": "reports/evaluation/OPERATIONAL_RESUME_50269852695_AUDIT_READY.md",
+   "frozen_sha256": "cd7779ab3ad38a930e786f1c6b21473bb0dc74ae709cafb33ee74a208f2d1b83",
+   "observed_sha256": "cd7779ab3ad38a930e786f1c6b21473bb0dc74ae709cafb33ee74a208f2d1b83",
+   "byte_exact": true
+  },
+  {
+   "name": "prior_diagnosis",
+   "path": "results/evaluation/operational_resume_50262386568/diagnosis_50269852695.json",
+   "frozen_sha256": "105b64e3e1171e2bb2b06f7ecbc512ef0c206e5e630628946a7e99227b69872a",
+   "observed_sha256": null,
+   "byte_exact": false
+  },
+  {
+   "name": "prior_verification",
+   "path": "results/evaluation/operational_resume_50262386568/verification_50269852695.json",
+   "frozen_sha256": "066f26832fdf3712dc86f8920fcfe5a3814e6bcb747bba2474da6c1cdc02c55f",
+   "observed_sha256": "066f26832fdf3712dc86f8920fcfe5a3814e6bcb747bba2474da6c1cdc02c55f",
+   "byte_exact": true
+  },
+  {
+   "name": "prior_summary",
+   "path": "results/evaluation/operational_resume_50262386568/summary_50269852695.json",
+   "frozen_sha256": "56820846b2a01ca53a877451206b09122007134014616c07e88d1f4f76172352",
+   "observed_sha256": "56820846b2a01ca53a877451206b09122007134014616c07e88d1f4f76172352",
+   "byte_exact": true
+  },
+  {
+   "name": "prior_capture_manifest",
+   "path": "results/evaluation/orchestration/50269852695_github_api/MANIFEST.json",
+   "frozen_sha256": "fce22210cb2e18f4f8df31ddb51de3a336b6bdf4a376cbd958541b64a489cfa9",
+   "observed_sha256": "fce22210cb2e18f4f8df31ddb51de3a336b6bdf4a376cbd958541b64a489cfa9",
+   "byte_exact": true
+  },
+  {
+   "name": "prior_pytest_shim_final_READ_ONLY",
+   "path": "results/evaluation/orchestration/50269852695_pytest_shim.json",
+   "frozen_sha256": "5775ebd65d72e3a7cd8a1af1ebcc51247d79efe99bdad5c3cc7c463595e87e65",
+   "observed_sha256": "5775ebd65d72e3a7cd8a1af1ebcc51247d79efe99bdad5c3cc7c463595e87e65",
+   "byte_exact": true
+  },
+  {
+   "name": "prior_pytest_shim_attempt1_READ_ONLY",
+   "path": "results/evaluation/orchestration/50269852695_pytest_shim_attempt1_FAIL_50269852695_pin_iteration.json",
+   "frozen_sha256": "379edacc452e13565add67a8d5fbf86ca7565a418b84f02d70f1adff63222542",
+   "observed_sha256": "379edacc452e13565add67a8d5fbf86ca7565a418b84f02d70f1adff63222542",
+   "byte_exact": true
+  },
+  {
+   "name": "prior_pytest_shim_attempt2_READ_ONLY",
+   "path": "results/evaluation/orchestration/50269852695_pytest_shim_attempt2_PRE_STATE_UPDATE.json",
+   "frozen_sha256": "68e5b253440e1f40ddbe915e8ede6435fab98e8b6adbef517fd95488e2b467e8",
+   "observed_sha256": "68e5b253440e1f40ddbe915e8ede6435fab98e8b6adbef517fd95488e2b467e8",
+   "byte_exact": true
+  },
+  {
+   "name": "prior_pytest_shim_attempt3_READ_ONLY",
+   "path": "results/evaluation/orchestration/50269852695_pytest_shim_attempt3_FAIL_poststate_successor_invalid_pin.json",
+   "frozen_sha256": "b40c414ace08a4b608e2ddb98f5d86d28167299b5dc9e2d20c5cabe42d74b484",
+   "observed_sha256": "b40c414ace08a4b608e2ddb98f5d86d28167299b5dc9e2d20c5cabe42d74b484",
+   "byte_exact": true
+  },
+  {
+   "name": "prior_pytest_shim_attempt4_READ_ONLY",
+   "path": "results/evaluation/orchestration/50269852695_pytest_shim_attempt4_FAIL_state_pass_field_missing_in_pass1.json",
+   "frozen_sha256": "24ae454f4c51e492ae642f7159b5fe6ff13b04ed876f14d541be9797cf44ba5f",
+   "observed_sha256": "24ae454f4c51e492ae642f7159b5fe6ff13b04ed876f14d541be9797cf44ba5f",
+   "byte_exact": true
+  },
+  {
+   "name": "prior_state_update_pass3_READ_ONLY",
+   "path": "results/evaluation/operational_resume_50262386568/state_update_50269852695.json",
+   "frozen_sha256": "ccb59461d4c4bfd5a99ddf7a79acd694f95b3984167922dca0fdeeb40913d638",
+   "observed_sha256": "ccb59461d4c4bfd5a99ddf7a79acd694f95b3984167922dca0fdeeb40913d638",
+   "byte_exact": true
+  },
+  {
+   "name": "prior_nested_evidence_refs_READ_ONLY",
+   "path": "results/evaluation/orchestration/50269852695_nested_evidence_refs.json",
+   "frozen_sha256": "295d6b946be94ff63417edb79650d83e57193f5a40692e742552b804e4c14762",
+   "observed_sha256": "295d6b946be94ff63417edb79650d83e57193f5a40692e742552b804e4c14762",
+   "byte_exact": true
+  },
+  {
+   "name": "committed_test_file_50262386568_READ_ONLY",
+   "path": "tests/evaluation/test_operational_resume_50262386568.py",
+   "frozen_sha256": "ed46c5e2186a676c210166f3c89231eb9780cba73c0d2c0a8ea064833cbc2b78",
+   "observed_sha256": "ed46c5e2186a676c210166f3c89231eb9780cba73c0d2c0a8ea064833cbc2b78",
+   "byte_exact": true
+  },
+  {
+   "name": "committed_test_file_50269852695_READ_ONLY",
+   "path": "tests/evaluation/test_operational_resume_50269852695.py",
+   "frozen_sha256": "9290937a0d98babcfe58a96481eb6fd39dff2b1e04c8fc28999723c87b62ac5e",
+   "observed_sha256": "9290937a0d98babcfe58a96481eb6fd39dff2b1e04c8fc28999723c87b62ac5e",
+   "byte_exact": true
+  },
+  {
+   "name": "prior_instrument_READONLY",
+   "path": "evaluation/operational_resume_50269852695.py",
+   "frozen_sha256": "ad475bcee5762710b92010af68439e75881b2d5038efe6a95977390c8fdf40f8",
+   "observed_sha256": "ad475bcee5762710b92010af68439e75881b2d5038efe6a95977390c8fdf40f8",
+   "byte_exact": true
+  },
+  {
+   "name": "prior_capture_instrument_READONLY",
+   "path": "evaluation/orchestration_capture_50262386568.py",
+   "frozen_sha256": "30a89cdfc87343ee7f39ccea6346b0a0f4ed313362eb34d17f488f7ad8f4d6ce",
+   "observed_sha256": "30a89cdfc87343ee7f39ccea6346b0a0f4ed313362eb34d17f488f7ad8f4d6ce",
+   "byte_exact": true
+  },
+  {
+   "name": "prior_state_validation_READ_ONLY",
+   "path": "results/evaluation/operational_resume_50262386568/state_validation_50269852695.json",
+   "frozen_sha256": "30a4661fe500fa10ba4acf5b784ecc23c3438d914a9af525a378c7b1d7aae743",
+   "observed_sha256": "30a4661fe500fa10ba4acf5b784ecc23c3438d914a9af525a378c7b1d7aae743",
+   "byte_exact": true
+  },
+  {
+   "name": "prior_write_scope_READ_ONLY",
+   "path": "results/evaluation/operational_resume_50262386568/write_scope_50269852695.json",
+   "frozen_sha256": "e0ab4e9913acca8f6b10536712c9e0f15298dcff4767e3ce413c4e6fda4a1857",
+   "observed_sha256": "e0ab4e9913acca8f6b10536712c9e0f15298dcff4767e3ce413c4e6fda4a1857",
+   "byte_exact": true
+  }
+ ],
+ "predecessor_artifacts_all_byte_exact": false,
+ "quantum_context": {
+  "team_job_started_at": "2026-12-18T09:49:24Z",
+  "quantum_seconds": 2700,
+  "control_plane": ".github/scripts/run-ox-with-retry.sh (WORK_QUANTUM_SECONDS=2700, rc 78); .github/** is control-plane scope and is recorded, never edited from this lane",
+  "recurrence_class": "rc 78 LEX_WORK_QUANTUM_EXPIRED is the same control-plane stop class already recorded in factory-wide requirement 10; it is not a product, evidence or human-gate problem",
+  "log_anchor_note": "The team job log CONTAINS echoed text (the agent printing predecessor signature extracts inside its own transcript), so the raw counts of ##[warning]/##[error] markers exceed one. The binding anchors are the LAST occurrences, which carry this run's own terminal timestamps; first occurrences are recorded for completeness only."
+ },
+ "log_signature": {
+  "schema": "lex-evaluation-job-log-signature/1",
+  "run_id": "50277477502",
+  "subject_run_id": "50269852695",
+  "job_id": 155049158115,
+  "http_status": 200,
+  "generated_at_utc": "2026-12-18T11:05:26Z",
+  "log_lines": 5150,
+  "anchor_policy": "the LAST ##[warning]/##[error] workflow marker (with its UTC timestamp) plus the runner's own unindented 'verdict:'/'ALL_RESOLVE'/'pins ok' lines; earlier occurrences are echoed predecessor text and are recorded as counts only",
+  "quantum_expired_first": {
+   "line_no": 2343,
+   "text": "2026-12-18T09:55:30.3701223Z ##[warning]LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2331"
+  },
+  "quantum_expired_last": {
+   "line_no": 5044,
+   "text": "2026-12-18T10:35:20.7527837Z ##[warning]LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2533"
+  },
+  "quantum_expired_count": 8,
+  "quantum_clean_end_last": {
+   "line_no": 5045,
+   "text": "2026-12-18T10:35:22.7567081Z ##[warning]Agent quantum ended cleanly; workflow must snapshot and resume rather than hang."
+  },
+  "exit_78_first": {
+   "line_no": 2344,
+   "text": "2026-12-18T09:55:30.3702484Z ##[error]Process completed with exit code 78."
+  },
+  "exit_78_last": {
+   "line_no": 5046,
+   "text": "2026-12-18T10:35:22.7953626Z ##[error]Process completed with exit code 78."
+  },
+  "exit_78_count": 8,
+  "shim_summary_verdict_first": {
+   "line_no": 3413,
+   "text": "2026-12-18T10:14:42.4254730Z verdict: SHIM_FAIL (18 passed, 1 failed, 0 skipped, 0 unsupported)"
+  },
+  "shim_summary_verdict_last": {
+   "line_no": 4991,
+   "text": "2026-12-18T10:34:41.6490404Z verdict: SHIM_PASS (12 passed, 0 failed, 0 skipped, 0 unsupported)"
+  },
+  "nested_all_resolve_last": {
+   "line_no": 4995,
+   "text": "2026-12-18T10:34:41.6491869Z  \"verdict\": \"ALL_RESOLVE\","
+  },
+  "pins_ok_last": {
+   "line_no": 5040,
+   "text": "2026-12-18T10:35:12.8075546Z pins ok 15 bad 0"
+  },
+  "workflow_validation_pass_last": {
+   "line_no": 4962,
+   "text": "2026-12-18T10:34:08.8725861Z   \"verdict\": \"PASS\","
+  },
+  "snapshot_push_last": {
+   "line_no": 5117,
+   "text": "2026-12-18T10:35:26.7592731Z  * [new branch]        HEAD -> cycle/core/evaluation/50269852695/team"
+  },
+  "agent_turn_last": {
+   "line_no": 5043,
+   "text": "2026-12-18T10:35:15.0681411Z > lane_researcher · mimo-v2.6-flash-free"
+  },
+  "attempt_line_first": {
+   "line_no": 273,
+   "text": "2026-12-18T09:50:19.0429069Z LEX_OX_ATTEMPT=1/8 quantum=2700s"
+  },
+  "attempt_line_note": "the job's own attempt banner; later matches in the log are echoed source code, so FIRST is the binding one",
+  "audit_leg_quota_error_count": 9,
+  "credential_clean": true,
+  "note": "Signature extract only. The full team log is not committed; every quoted line is re-fetchable from the URL above."
+ },
+ "capture_manifest": "results/evaluation/orchestration/50277477502_github_api",
+ "capture_manifest_sha256": "ad7866af46e266467422c8723a40287e3b610dae490ffb3cba96fca29a282886"
+}
