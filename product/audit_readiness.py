@@ -1038,7 +1038,65 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
-    "50207346275": {"alias_of": "50203914755"},
+    "50207346275": {
+        # Operational resume of persisted producer snapshot 50207346275
+        # (team job SUCCESS, snapshot ff33524d = commit "product cycle
+        # 50207346275 repair 0" carrying the 50203914755 operational-resume
+        # package over predecessor 68344cbb, 6 files).  The independent-audit
+        # agent step failed after 16.0 s with exit code 1 and only the generic
+        # annotation "Process completed with exit code 1."; gate reader and
+        # audit-persist steps were skipped, no audit ref exists, integrate was
+        # skipped, and the run is UNADJUDICATED.  CI job logs remain unread
+        # (endpoint 403): the mechanism is UNOBSERVED, while the wrapper exit
+        # path, the slot model each job hashed and the 16.0 s duration match
+        # were COMPUTED from committed bytes against the committed local
+        # reproduction (INFERENCE_SUPPORTED_BY_LOCAL_REPRODUCTION).  The
+        # durable delta is the committed 6-file 50203914755 resume package;
+        # no frozen artifact or bundle byte was changed.  The re-verification
+        # this resume adds is the fresh content-family probe and population
+        # abstention/content invariant scan captured by executing run
+        # 50209752502 (zero regenerated-path violations; disclosed pre-filter
+        # residue kept), and the executing run resolves here via the alias
+        # below.
+        "resumed_run_id": "50207346275",
+        "predecessor_run_id": "50203914755",
+        "raw": ORCH / "CYCLE_50207346275_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50207346275_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50203914755.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_50207346275.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "signature_audit_step",
+        "delta_kind": "committed",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "changed_files": 6,
+        "changed_paths_include": (
+            "product/audit_readiness.py",
+            "product/tests/test_cycle_50203914755.py",
+            "reports/product/CYCLE_50203914755.md",
+            "state/product.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_50207346275.py",
+        "state_block": "cycle_50207346275_operational_resume",
+        "audit_step_signature": ORCH
+            / "CYCLE_50207346275_audit_step_signature.json",
+        "abstention_invariant_artifact": ROOT / "results" / "product"
+                                         / "abstention_invariant"
+                                         / "CYCLE_50209752502.json",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50209752502.json",
+        "content_family_expected": {
+            "n_bundles": 58,
+            "n_decisions": 5800,
+            "n_verified": 76,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
+    "50209752502": {"alias_of": "50207346275"},
 }
 
 # Active profile; empty means "the module constants above" (the original

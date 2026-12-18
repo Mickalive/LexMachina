@@ -135,9 +135,18 @@ def test_profile_registered_and_fail_closed():
     assert profile["content_family"].name == "CYCLE_50155721607.json"
     assert (ROOT / profile["cycle_test"]).is_file()
     assert (ROOT / profile["current_report"]).is_file()
-    # alias
-    alias = ar.select_profile("50207346275")
-    assert alias["resumed_run_id"] == RUN_ID
+    # AMENDMENT (product cycle 50209752502): the 50207346275 alias this
+    # snapshot registered was promoted to its own profile when the next
+    # resume diagnosed 50207346275's audit-step failure.  The promotion must
+    # still point back at this run as its predecessor; if the alias still
+    # exists it must resolve to this profile as before.
+    nxt = ar.PROFILES.get("50207346275") or {}
+    if "alias_of" in nxt:
+        alias = ar.select_profile("50207346275")
+        assert alias["resumed_run_id"] == RUN_ID
+    else:
+        assert nxt.get("resumed_run_id") == "50207346275"
+        assert nxt.get("predecessor_run_id") == RUN_ID
     # fail-closed for unknown run
     try:
         ar.select_profile("99999999999")
