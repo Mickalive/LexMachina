@@ -2124,6 +2124,48 @@ PROFILES: dict[str, dict[str, Any]] = {
                                          / "abstention_invariant"
                                          / "CYCLE_50209752502.json",
     },
+    "50328442359": {
+        # Operational resume of run 50323971378 (team ref d7e5acc, 19-file
+        # committed delta over 2245897b).  TEAM job succeeded end to end;
+        # independent audit failed after 16.0 s with exit code 1 and one
+        # generic annotation (.github line 73, empty raw_details); logs are
+        # HTTP 403 -> mechanism UNOBSERVED.  No audit ref, no gate, no accept
+        # commit -> UNADJUDICATED.  This profile makes the snapshot audit-ready
+        # under exec run 50328442359; posture stays fail-closed.
+        "resumed_run_id": "50323971378",
+        "predecessor_run_id": "50319869023",
+        "raw": ORCH / "CYCLE_50323971378_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50323971378_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50319869023.md",
+        "current_report": ROOT / "reports" / "product" / "CYCLE_50323971378.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "unobserved_audit_step",
+        "delta_kind": "committed",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "changed_files": 19,
+        "changed_paths_include": (
+            "product/record_metadata_probe.js",
+            "product/tests/test_record_metadata.py",
+            "reports/product/CYCLE_50319869023.md",
+        ),
+        "cycle_test": "product/tests/test_cycle_50328442359.py",
+        "state_block": "cycle_50323971378_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50209752502.json",
+        "content_family_expected": {
+            "n_bundles": 58,
+            "n_decisions": 5800,
+            "n_verified": 76,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        "abstention_invariant_artifact": ROOT / "results" / "product"
+                                         / "abstention_invariant"
+                                         / "CYCLE_50209752502.json",
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
