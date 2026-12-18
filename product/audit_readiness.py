@@ -1741,6 +1741,55 @@ PROFILES: dict[str, dict[str, Any]] = {
                                          / "CYCLE_50209752502.json",
     },
     "50268474329": {"alias_of": "50260874387"},
+    "50296614392": {
+        # Operational resume of run 50296614392 (executing run 50296963192).
+        # Ref evidence only (no authenticated GH job logs/annotations): both
+        # cycle/core/product/50296614392/team and /team-attempt-1 point at
+        # 5e2e289f ("product cycle 50294048746 repair 0"), a 6-file committed
+        # delta over 1799bf27 that contains the 50292431522 operational-resume
+        # package (diagnosis + 2 passing vertical-slice artifacts + cycle test
+        # + report + state block). No audit ref, no gate file in any ref, no
+        # accept commit on origin/lab/product: UNADJUDICATED. The team
+        # snapshot was persisted, so the producer's committed work is the
+        # deliverable; CI-side failure mechanism is UNOBSERVED (no logs).
+        # This resume preserves that package, records ref-evidence diagnosis,
+        # and re-verifies the canonical vertical slice.
+        "resumed_run_id": "50296614392",
+        "predecessor_run_id": "50292431522",
+        "raw": ORCH / "CYCLE_50296614392_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50296614392_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50292431522.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_50296614392.md",
+        "classification": "TEAM_SNAPSHOT_PERSISTED_NO_AUDIT_NO_GATE",
+        "mechanism_kind": "unobserved_no_gate",
+        "delta_kind": "committed",
+        "failed_job": "unknown",
+        "quantum_seconds": None,
+        "exit_code": None,
+        "changed_files": 6,
+        "changed_paths_include": (
+            "results/product/orchestration/CYCLE_50292431522_resume_diagnosis.json",
+            "results/product/vertical_slice/CYCLE_50294048746_vertical_slice_e2e.json",
+            "state/product.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_50296614392.py",
+        "state_block": "cycle_50296614392_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50209752502.json",
+        "content_family_expected": {
+            "n_bundles": 58,
+            "n_decisions": 5800,
+            "n_verified": 76,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        "abstention_invariant_artifact": ROOT / "results" / "product"
+                                         / "abstention_invariant"
+                                         / "CYCLE_50209752502.json",
+    },
+    "50296963192": {"alias_of": "50296614392"},
 }
 
 # Active profile; empty means "the module constants above" (the original
