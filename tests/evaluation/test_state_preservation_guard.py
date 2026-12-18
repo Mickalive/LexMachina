@@ -160,13 +160,20 @@ def test_root_and_lane_state_carry_the_same_run_identity():
     root, lane = _root(), _lane()
     for field in ("accepted_run_id", "direction_version", "github_run"):
         assert root[field] == lane[field], field
-    assert root["accepted_run_id"] == 40159747851
-    # cycle 40258497460 (v68 post-repair family CA falsifier) advances the
-    # proposed/pending run identity; every prior identity is preserved verbatim
-    # at proposed_run_id_previous_40246705199,
+    # accepted_run_id advances ONLY when both halves of requirement 4 hold.
+    # It was advanced to 40258497460 (gate PASS in-tree + accept commit 64208e15
+    # ancestor of lab head) and has not advanced since; this resume re-read both
+    # halves and recorded a reasoned non-advance (see operational_resume_50206893193).
+    assert root["accepted_run_id"] == 40258497460
+    # cycle 40258497460 (v68 post-repair family CA falsifier) advanced the
+    # proposed/pending run identity at that time; every prior identity is
+    # preserved verbatim at proposed_run_id_previous_40246705199,
     # proposed_run_id_previous_40237863325 and github_run_advance_40246705199.
-    assert root["github_run"] == "40258497460"
-    assert root["proposed_run_id"] == 40258497460
+    # Subsequent operational resumes advance github_run/proposed_run_id/resumed_run_id
+    # additively while preserving those records; the current resume is 50206893193.
+    assert root["github_run"] == 50206893193
+    assert root["proposed_run_id"] == 50206893193
+    assert root["resumed_run_id"] == 50201474292
     assert root["proposed_run_id_previous_40246705199"] == 40246705199
     assert root["proposed_run_id_previous_40237863325"] == 40237863325
     assert root["audit_status"] == "PENDING_INDEPENDENT_AUDIT"
@@ -181,6 +188,15 @@ def test_root_and_lane_state_carry_the_same_run_identity():
     for ref in blk["committed_artifacts"]:
         assert ref in root["evidence_refs"], ref
         assert (REPO / ref).is_file(), ref
+    # the 40258497460 acceptance is preserved (both-halves evidence stays referenced)
+    assert "results/audit/evaluation/CYCLE_40258497460_GATE.json" in root["evidence_refs"]
+    gate = json.loads((REPO / "results/audit/evaluation/CYCLE_40258497460_GATE.json").read_text())
+    assert gate["gate"] == "PASS" and gate["safe_to_integrate"] is True
+    # current resume records are present and internally consistent
+    resume = root.get("operational_resume_50206893193") or {}
+    assert resume.get("resumed_snapshot_run_id") == 50201474292
+    assert resume.get("accepted_as_evidence") is False
+    assert resume.get("pending_independent_audit") is True
 
 
 def test_every_evidence_ref_resolves_in_the_worktree():
