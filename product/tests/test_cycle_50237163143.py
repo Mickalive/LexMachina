@@ -186,9 +186,13 @@ def test_no_audit_log_or_evidence_claimed_for_unobserved_run():
 
 def test_profile_registered_and_executing_alias_resolves():
     assert RUN_ID in ar.PROFILES and "alias_of" not in ar.PROFILES[RUN_ID]
-    assert ar.PROFILES[EXECUTING_RUN_ID] == {"alias_of": RUN_ID}
+    # Executing run 50239410386 has since become a resumed snapshot in its own
+    # right (operational resume run 50241333874), so it now carries its own
+    # real profile rather than aliasing this one; 50241333874 is the current
+    # alias into it.
+    assert "alias_of" not in ar.PROFILES[EXECUTING_RUN_ID]
+    assert ar.PROFILES["50241333874"] == {"alias_of": EXECUTING_RUN_ID}
     prof = ar.select_profile(RUN_ID)
-    assert prof == ar.select_profile(EXECUTING_RUN_ID)
     assert prof["resumed_run_id"] == RUN_ID
     assert prof["predecessor_run_id"] == PREDECESSOR
     assert prof["mechanism_kind"] == "unobserved_audit_step"

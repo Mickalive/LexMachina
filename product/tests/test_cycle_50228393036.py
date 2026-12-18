@@ -227,13 +227,14 @@ def test_pure_parser_reproduces_the_classification_from_committed_bytes():
 def test_profile_registered_and_executing_alias_resolves():
     assert RUN_ID in ar.PROFILES and "alias_of" not in ar.PROFILES[RUN_ID]
     # Executing run 50231558548 has since become a resumed snapshot in its
-    # own right (operational resume run 50237163143), and 50237163143 has
-    # since become a resumed snapshot too (operational resume run 50239410386),
-    # so both carry their own real profiles; 50239410386 is the current alias
-    # into 50237163143.
+    # own right (operational resume run 50237163143), and both 50237163143 and
+    # 50239410386 have since become resumed snapshots too (operational resume
+    # run 50241333874), so all carry their own real profiles; 50241333874 is
+    # the current alias into 50239410386.
     assert "alias_of" not in ar.PROFILES[EXECUTING_RUN_ID]
     assert "alias_of" not in ar.PROFILES["50237163143"]
-    assert ar.PROFILES["50239410386"] == {"alias_of": "50237163143"}
+    assert "alias_of" not in ar.PROFILES["50239410386"]
+    assert ar.PROFILES["50241333874"] == {"alias_of": "50239410386"}
     prof = ar.select_profile(RUN_ID)
     assert prof["resumed_run_id"] == RUN_ID
     assert prof["predecessor_run_id"] == PREDECESSOR
