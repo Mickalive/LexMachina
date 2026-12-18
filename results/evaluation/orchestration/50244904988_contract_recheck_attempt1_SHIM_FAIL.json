@@ -1,0 +1,95 @@
+{
+ "schema": "lex-evaluation-no-pytest-runner/1",
+ "run_id": "50244904988",
+ "generated_at_utc": "2026-12-18T07:22:23Z",
+ "python": "3.14.4",
+ "pytest_available": false,
+ "supported_constructs": [
+  "plain test function with no parameters",
+  "pytest.mark.skipif(condition, reason=...)",
+  "pytest.raises",
+  "module-level `from evaluation import ... as ...`"
+ ],
+ "verdict": "SHIM_FAIL",
+ "n_files": 1,
+ "n_passed": 12,
+ "n_failed": 1,
+ "n_skipped": 0,
+ "n_unsupported": 0,
+ "n_absent": 0,
+ "results": [
+  {
+   "test_file": "tests/evaluation/test_operational_resume_50244904988.py",
+   "test_file_sha256": "82e5c85aefa6108918fbbc2c65b01b8815fe43e42a184da601702b01b077296a",
+   "status": "FAIL",
+   "n_passed": 12,
+   "n_failed": 2,
+   "n_skipped": 0,
+   "n_unsupported": 0,
+   "cases": [
+    {
+     "test": "test_capture_manifest_and_no_credential_material",
+     "status": "PASS"
+    },
+    {
+     "test": "test_integrity_gates_and_nested_refs_pass",
+     "status": "PASS"
+    },
+    {
+     "test": "test_no_claim_bearing_artifact_mutated_in_tracked_tree",
+     "status": "PASS"
+    },
+    {
+     "test": "test_no_gate_no_serve_no_posture_change",
+     "status": "FAIL",
+     "error": "AssertionError: ",
+     "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/LexMachina/LexMachina/evaluation/no_pytest_runner.py\", line 142, in run_file\n    fn()\n    ~~^^\n  File \"/home/runner/work/LexMachina/LexMachina/tests/evaluation/test_operational_resume_50244904988.py\", line 419, in test_no_gate_no_serve_no_posture_change\n    assert (REPO / f\"reports/evaluation/OPERATIONAL_RESUME_{RESUMED}_AUDIT_READY.md\").is_file()\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\nAssertionError\n"
+    },
+    {
+     "test": "test_orchestration_failure_root_cause_is_log_proven",
+     "status": "PASS"
+    },
+    {
+     "test": "test_own_recheck_record_present_and_passes",
+     "status": "FAIL",
+     "error": "FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/LexMachina/LexMachina/results/evaluation/orchestration/50244904988_contract_recheck.json'",
+     "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/LexMachina/LexMachina/evaluation/no_pytest_runner.py\", line 142, in run_file\n    fn()\n    ~~^^\n  File \"/home/runner/work/LexMachina/LexMachina/tests/evaluation/test_operational_resume_50244904988.py\", line 439, in test_own_recheck_record_present_and_passes\n    r = _load(f\"results/evaluation/orchestration/{RUN}_contract_recheck.json\")\n  File \"/home/runner/work/LexMachina/LexMachina/tests/evaluation/test_operational_resume_50244904988.py\", line 44, in _load\n    return json.loads((REPO / rel).read_text(encoding=\"utf-8\"))\n                      ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/pathlib/__init__.py\", line 788, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:\n         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/pathlib/__init__.py\", line 772, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/LexMachina/LexMachina/results/evaluation/orchestration/50244904988_contract_recheck.json'\n"
+    },
+    {
+     "test": "test_predecessor_contract_suite_reexecuted_unchanged",
+     "status": "PASS"
+    },
+    {
+     "test": "test_predecessor_pack_preserved_byte_identically",
+     "status": "PASS"
+    },
+    {
+     "test": "test_state_twins_additive_stamp_and_prior_preserved",
+     "status": "PASS"
+    },
+    {
+     "test": "test_state_update_record_consistent",
+     "status": "PASS"
+    },
+    {
+     "test": "test_v68_item1_correction_preserved_not_rederived",
+     "status": "PASS"
+    },
+    {
+     "test": "test_v68_item2_carried_forward_not_yet_discriminating",
+     "status": "PASS"
+    },
+    {
+     "test": "test_verification_records_present_and_pass",
+     "status": "PASS"
+    },
+    {
+     "test": "test_write_scope_pre_pass",
+     "status": "PASS"
+    }
+   ]
+  }
+ ],
+ "what_this_is_not": "NOT pytest. This runner does not discover, collect, fixture-inject, xfail or report the way pytest does. A case needing a fixture, a parametrisation or a construct outside supported_constructs is reported UNSUPPORTED and counted as NOT-RUN, never as passed, so the counts here are an UPPER BOUND on what pytest would execute. A SHIM_PASS does NOT withdraw the standing disclosure that the lane's pytest scope is unexecuted in the producer image and that the snapshot-audit READY verdict is conditional on that absence.",
+ "why_it_exists": "An unexecuted test file is an unverified claim. This converts the lane's pytest-style tests into a measurement in an image where pytest is absent, without pretending the absence is fixed."
+}

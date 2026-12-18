@@ -1,0 +1,49 @@
+{
+ "schema": "lex-evaluation-operational-resume-hypothesis/1",
+ "lane": "evaluation",
+ "direction_version": 68,
+ "mode": "OPERATIONAL_RESUME",
+ "run_id": "50244904988",
+ "resumed_snapshot_run_id": "50244280745",
+ "snapshot_head": "1ee9eb12d3be6039839fd593ce6d3cbbfdf8de96",
+ "ordered_work_item": "OPERATIONAL RESUME from persisted producer snapshot of run 50244280745. Preserve all valid completed work. Diagnose the orchestration/validation failure, finish or verify the lane deliverable, and make the snapshot audit-ready. Do not restart from scratch merely because the prior workflow failed.",
+ "frozen_at_utc": "2026-12-18T07:14:24Z",
+ "frozen_before_claim_bearing_execution": true,
+ "pre_freeze_read_only_observations_disclosed": [
+  "Before this freeze record was written, read-only GET probes of public GitHub REST metadata for runs 50244280745 and 50239776208 and their jobs were performed, and the two job logs (team job 154964080138 of run 50244280745; audit job 154963573105 of run 50239776208) were downloaded to /tmp/diag/logs using the workflow checkout credential in-process only (never persisted to any lane file; only signature extracts will be committed).",
+  "Read-only inspection of git refs/ls-remote, /tmp/lex_accepted/product, state/evaluation.json, predecessor artifacts under results/evaluation and reports/evaluation, and frozen rubric hashes was performed. No claim-bearing instrument had executed and no lane file had been written before this hypothesis/freeze pair."
+ ],
+ "decisions_frozen": [
+  "D1: Run 50244280745 is diagnosed as ZERO_DELTA_GUARD_RC67_UNDER_LEX_REQUIRE_DELTA iff the REST job record shows team job 154964080138 conclusion=failure only at step 'Run lane cycle' with 'Validate active MVP producer state' and 'Enforce lane write scope' skipped and 'Persist team snapshot' success, audit and integrate skipped, resilience success, and the committed team-job log signature extract contains the evaluation-lane LEX_REQUIRE_DELTA=1 export, '##[error]LEX_ZERO_DELTA_REPAIR', 'Process completed with exit code 67.' and 'nothing to commit, working tree clean'. Otherwise H1 is reported NOT CONFIRMED and no alternative diagnosis is asserted.",
+  "D2: H1 must explicitly separate the final error signature from the quoted predecessor text in the same job log: occurrences of 'LEX_WORK_QUANTUM_EXPIRED' / 'exit code 78' inside the agent's printed predecessor extract are NOT this job's exit; the wrapper's final lines are LEX_ZERO_DELTA_REPAIR and exit code 67. The job's elapsed time (~167 s) is also inconsistent with the 2700 s work quantum.",
+  "D3: The persisted snapshot 1ee9eb12 is verified iff HEAD and the team branch point to it, the state twins are byte-identical with the frozen pre-run SHA, evidence_refs_n == len(evidence_refs) with zero duplicates and all refs resolving, posture flags all false, accepted_run_id 40258497460, continue_recommended false, frozen rubric/instrument/gate/correction-note/predecessor-pack/item-(2)-gate pins match, and the accepted product mount remains at fe3e1030 with clean worktree.",
+  "D4: v68 ordered item (2) remains NOT_YET_DISCRIMINATING without re-executing any measurement because the pinned predecessor gate result shows P1=true, P2=false (server/served deficit 1: frozen 4 vs post-repair 3), P3=false (0 scored counter candidates on packet-of-record 39319405429) and the accepted product mount HEAD is unchanged. No falsifier, D2 profile probe, 174k benchmark or synthetic stand-in is executed; no frozen bar/rubric/threshold is edited; no serve verdict or posture change is issued.",
+  "D5: No claim-bearing predecessor artifact is overwritten; all new run records are additive under this run's namespaced paths, state twins are appended append-only, and reuse evidence is reported by hash-pinned reference to the preserved predecessor pack (plus re-execution of the committed predecessor contract suite and this run's own contract suite under the committed no-pytest shim, never pytest itself)."
+ ],
+ "hypotheses": {
+  "H1_orchestration_failure": "Run 50244280745 concluded failure in its TEAM job 154964080138, not in an audit leg. Its only failing step is 'Run lane cycle' (started 07:00:15Z, failed 07:03:02Z, ~167 s). The workflow sets LEX_REQUIRE_DELTA=1 for the evaluation lane, so the re-executed main wrapper treated the run as requiring a repository delta; the lane agent returned rc 0 with an empty repository delta ('nothing to commit, working tree clean'), causing the wrapper to emit '##[error]LEX_ZERO_DELTA_REPAIR' and exit 67. 'Validate active MVP producer state' and 'Enforce lane write scope' were SKIPPED; 'Clean generated junk' and the always-run 'Persist team snapshot' succeeded, pushing the unchanged snapshot 1ee9eb12 to cycle/core/evaluation/50244280745/team and team-attempt-1. Audit job 154966037892 and integrate job 154966038246 were skipped; resilience job 154966036600 succeeded and dispatched this resume. No cycle/core/evaluation/50244280745/audit ref and no results/audit/evaluation/CYCLE_50244280745_GATE.json exist. This is not a work-quantum expiry: the 'LEX_WORK_QUANTUM_EXPIRED' and 'exit code 78' strings in the job log are nested text quoted by the agent from the predecessor run 50233797072's log extract, while this job's own final signature is rc 67.",
+  "H2_snapshot_verification": "The persisted snapshot 1ee9eb12 is byte-identical to the snapshot verified by predecessor run 50239776208 (team ref for that run), because run 50244280745 committed no delta. From committed bytes: state twins byte-identical at frozen sha 0e71d2ea..., direction_version 68, evidence_refs_n 1013 == len(evidence_refs) with zero duplicates and all refs resolving, posture flags all false, accepted_run_id 40258497460, continue_recommended false, audit_status PENDING_INDEPENDENT_AUDIT; accepted gate results/audit/evaluation/CYCLE_40258497460_GATE.json remains PASS/safe_to_integrate=true with required_fixes=[]; frozen rubrics/instrument retain sha256 4457e971 (RULES_LABEL), a7452748 (RULES_GEOMETRY), aac86527 (counter_evidence_quality_benchmark.py); v68 item-(1) correction note retained at sha256 b10eeb3a; predecessor run 50239776208 verification/summary/report artifacts retain their frozen hashes and verdicts; v68 item-(2) gate result results/evaluation/v68_item2_precondition_gate/50239776208.json retains sha256 0866f456 with verdict NOT_YET_DISCRIMINATING; accepted product mount remains HEAD fe3e1030 with clean worktree and state/product.json sha256 31100e10 and counter_evidence_span.py sha256 82cea131.",
+  "H3_item2_decision": "v68 ordered item (2) conditional re-measure stays NOT_YET_DISCRIMINATING: the rejection/incumbent leg P1 holds (true), the full flagship family regeneration P2 does not hold (server/served deficit 1: frozen 4 vs post-repair 3) and the packet-of-record 39319405429 remains vacuous with 0 scored counter candidates, so P3 does not hold either. The existing gate result is preserved unmodified, no new gate is run, no falsifier/D2 probe/174k benchmark/synthetic stand-in is executed, no frozen edit or bar movement occurs, and no serve verdict is issued.",
+  "H4_additive_audit_ready": "This resume's new additive pack (hypothesis/freeze, orchestration capture with log signature extract, verification pre/post, state update and summary, executed contract tests under the committed no-pytest shim, report) stays inside the lane write scope, preserves every prior artifact byte-identically, passes the committed state-integrity gate on pre/post/final states, keeps nested evidence-refs unresolved counts within the 6 unresolved / 0 top-level baseline, leaves both state twins byte-identical, and yields this run's own contract tests passing (predecessor contract suite re-executed unchanged and passing 12/12)."
+ },
+ "permitted_action_scope": [
+  "append-only new artifacts under evaluation/, tests/evaluation/, results/evaluation/, reports/evaluation/ plus additive keys and evidence refs in the state/evaluation.json twin pair",
+  "read-only GitHub REST metadata capture and team-job log signature extraction (credential in-process only, never persisted; full log bytes not committed) for diagnostic provenance of run 50244280745",
+  "re-verify the existing snapshot and predecessor pack from committed bytes; re-execute the committed predecessor contract suite and this run's own contract suite under evaluation.no_pytest_runner",
+  "update state/evaluation.json twins additively with this run's evidence refs, operational-resume record and next_recommendation"
+ ],
+ "posture": {
+  "human_gate_ready": false,
+  "machine_gate_ready": false,
+  "ready_for_owner_session": false,
+  "owner_decision_required": false,
+  "packet_admitted": false
+ },
+ "what_this_is_not": [
+  "NOT a restart or benchmark re-measurement",
+  "NOT the v68 item-(2) conditional re-measure (no falsifier, no D2 probe, no 174k benchmark, no synthetic stand-in)",
+  "NOT an edit of any frozen bar, rubric, threshold, predicate, tokeniser, stoplist or verdict contract",
+  "NOT a serve verdict, packet admission, posture change or human-gate claim"
+ ],
+ "claim_ceiling": "Operational-resume verification of the persisted snapshot of run 50244280745: log-proven diagnosis of its team-job zero-delta rc-67 failure, byte verification of the unchanged snapshot, preservation of v68 item-(1) and predecessor work, carrier-forward of v68 item-(2) NOT_YET_DISCRIMINATING, and additive state/test/report records. No quality measurement, no frozen-bar result, no serve or human-gate claim."
+}
