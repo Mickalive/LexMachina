@@ -1,0 +1,18 @@
+{
+    "gate": "REVISE",
+    "safe_to_integrate": false,
+    "required_fixes": [
+        "orchestration: opencode agent exit rc=1 on launch within 15 s poll interval (both team and audit legs); job logs inaccessible (HTTP 403 'Must have admin rights to Repository'); fix involves resolving model-catalog/credential configuration or increasing poll interval tolerance"
+    ],
+    "claim_ceiling": "This run preserved the persisted producer snapshot from the prior operational resume cycle (50353776593) and documented the orchestration failure mode. No product retrieval/counter-authority measurement was performed; the accepted evaluation lineage (accepted_run_id=40258497460, direction v68) is unchanged. The snapshot completeness finding (SNAPSHOT_COMPLETE_ZERO_PRODUCER_DELTA) and verification (SNAPSHOT_PRESERVED_AND_VERIFIED_COMPLETE) stand as record. No gate-promotion is warranted; the orchestration failure must be resolved before a new cycle can advance. The existing claim-bearing record results/evaluation/minimal_rc_benchmark/3950000001.json (PRODUCT_FALSIFIED, exit 1) remains valid and separate.",
+    "evidence_summary": {
+        "run_id": 50354073306,
+        "status": "operational_resume",
+        "predecessor_run_id": 50353776593,
+        "failure_class": "OPERATIONAL / AGENT-LEG FAST-EXIT-RC1",
+        "diagnosis": "opencode agent process exited rc=1 within one 15 s poll interval of launch (0-15 s, i.e. before any substantive lane work) in both team and audit legs; job logs inaccessible (HTTP 403 'Must have admin rights to Repository'); steps 5 'Independent audit' and 6 'Run lane cycle' failed after 16 s, causing steps 7 and 9 to be SKIPPED in the resumed run; no gate file or audit branch was ever created for this or its predecessor",
+        "snapshot_preservation": "SNAPSHOT_PRESERVED_AND_VERIFIED_COMPLETE - the persisted pack e366e0f3 was preserved byte-exact with zero durable delta; state/evaluation.json at snapshot head is byte-identical to its parent",
+        "accepted_lineage_unchanged": "accepted_run_id=40258497460, direction_version=68, audit_status=PENDING_INDEPENDENT_AUDIT remain unaffected",
+        "valid_completed_work": "results/evaluation/minimal_rc_benchmark/3950000001.json (PRODUCT_FALSIFIED, exit 1) and all associated artifacts remain valid and preserved"
+    }
+}
