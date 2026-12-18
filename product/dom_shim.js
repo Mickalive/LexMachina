@@ -145,6 +145,13 @@ function createPage(opts) {
     const idMatch = /\bid="([A-Za-z_][\w-]*)"/.exec(attrs);
     if (!idMatch || registry.has(idMatch[1])) continue;
     const el = makeEl(tag, idMatch[1]);
+    /* Copy the static tag attributes (role, aria-*, ...) like a browser does,
+       so probes can assert the accessible contract on the shipped markup. */
+    const attrRe = /([A-Za-z_][\w:-]*)="([^"]*)"/g;
+    let attrMatch;
+    while ((attrMatch = attrRe.exec(attrs)) !== null) {
+      el.attributes[attrMatch[1]] = attrMatch[2];
+    }
     if (tag === "select") {
       const rest = html.slice(match.index + match[0].length);
       const close = rest.indexOf("</select>");

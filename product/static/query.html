@@ -37,6 +37,12 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
 #clusterList .clear-focus{width:100%;text-align:left;font-family:inherit;font-size:12px;margin:6px 0;padding:7px 9px;background:#fff;border:1px dashed #b8bfca;border-radius:8px;cursor:pointer}
 #toolbar{height:54px;background:#fff;border-bottom:1px solid #e2e5ea;display:flex;gap:7px;align-items:center;padding:9px 12px}
 #toolbar input{border:1px solid #d7dbe2;border-radius:7px;padding:7px;width:220px}#toolbar select{border:1px solid #d7dbe2;border-radius:7px;padding:7px}
+/* Result count (QUERY_MAP_MVP §9).  The status line reports the bundle
+   totals transiently, but a jurist who narrows the map with the filter
+   controls must see how many of the query's decisions remain visible; a
+   zero-match filter must name itself instead of showing a silent blank canvas. */
+#resultCount{position:absolute;left:12px;top:12px;z-index:5;background:rgba(255,255,255,.92);border:1px solid #e2e5ea;border-radius:8px;padding:5px 9px;font-size:11.5px;color:#3d4450;pointer-events:none}
+#resultCount:empty{display:none}
 #mapWrap{position:relative;flex:1;min-height:0}canvas{width:100%;height:100%;display:block;background:#fafbfc}
 /* host sizing for the accepted baseline list view (the harness styles it as a
    scrolling pane; inside this flex column it must claim the same row as #mapWrap) */
@@ -164,6 +170,11 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
     <button id="reset" title="Réinitialiser filtres, focus de cluster, sélection et zoom">Réinitialiser</button>
   </div>
   <div id="mapWrap">
+    <!-- Persistent result count + empty-filter disclosure for the CURRENT
+         displayed pool (QUERY_MAP_MVP §9 "result count" and "search within
+         current result set").  aria-live=polite announces count changes
+         without stealing keyboard focus from the filter input. -->
+    <div id="resultCount" role="status" aria-live="polite"></div>
     <!-- tabindex makes the map itself a keyboard stop: the same detail/tooltip
          affordances a mouse user reaches by hover/click must be reachable with
          arrows + Enter (FAST-MVP accessibility path). -->
@@ -307,6 +318,28 @@ function filtered(){
     if(cf==="outlier"&&!d.is_outlier)return false;
     return true;
   });
+}
+
+function filterActive(){
+  return !!document.getElementById("filter").value.trim()
+    || document.getElementById("counterFilter").value!=="all"
+    || document.getElementById("langFilter").value!=="all";
+}
+/* What the map currently shows, stated where the map is.  Derived only from
+   the bundle already loaded and the display filters; it never re-fetches,
+   re-ranks or mutates a decision.  A zero-match filter is named explicitly so
+   an empty canvas can never be mistaken for a failed retrieval. */
+function renderResultCount(shown,total){
+  const el=document.getElementById("resultCount");if(!el)return;
+  if(!total){el.textContent="";return}
+  const noun="décision"+(total>1?"s":"");
+  if(!shown){
+    el.textContent="0 / "+total+" "+noun+" — aucun résultat pour ce filtre";
+  }else if(shown<total||filterActive()){
+    el.textContent=shown+" / "+total+" "+noun+" affichée"+(shown>1?"s":"")+" (filtre actif)";
+  }else{
+    el.textContent=total+" "+noun+" sur la carte";
+  }
 }
 
 function fit(){
@@ -522,6 +555,7 @@ function draw(){
     ctx.globalAlpha=1;
   }
   paintTooltip();
+  renderResultCount(PTS.length,(BUNDLE?.decisions||[]).length);
 }
 cv.onclick=e=>{
   const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;

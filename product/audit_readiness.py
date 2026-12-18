@@ -1839,6 +1839,63 @@ PROFILES: dict[str, dict[str, Any]] = {
                                          / "CYCLE_50209752502.json",
     },
     "50299704004": {"alias_of": "50296963192"},
+    "50304170537": {
+        # Operational resume of persisted producer snapshot 50304170537 (team
+        # ref d7088193, "product cycle 50299704004 repair 0"), whose public
+        # run/jobs snapshot (unauthenticated REST API HTTP 200) shows the team
+        # job's "Run lane cycle" step failing in 16 s with only the generic
+        # annotation "Process completed with exit code 1."; no quantum,
+        # model-health, zero-delta or scope marker was published, job logs are
+        # HTTP 403, so the CI mechanism stays UNOBSERVED. "Validate active MVP
+        # producer state" and "Enforce lane write scope" were skipped and
+        # audit/integrate were skipped; if:always() persist still published
+        # d7088193, the 13-file committed delta over predecessor 6c42bf58 (run
+        # 50296963192's team snapshot) carrying the 50296963192
+        # operational-resume package (exec 50299704004): reset-view control +
+        # probe + test, audit-readiness dossier, vertical-slice/adapter/reset
+        # artifacts, cycle test, report and state block. No audit ref, no gate
+        # file in any ref, no accept commit -> UNADJUDICATED. Run 50304170537
+        # itself added zero bytes; this resume preserves the 13-file delta and
+        # re-verifies the slice.
+        "resumed_run_id": "50304170537",
+        "predecessor_run_id": "50296963192",
+        "raw": ORCH / "CYCLE_50304170537_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50304170537_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50296963192.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_50304170537.md",
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "unobserved_team_step",
+        "delta_kind": "committed",
+        "failed_job": "team",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "changed_files": 13,
+        "changed_paths_include": (
+            "product/reset_view_probe.js",
+            "product/static/query.html",
+            "reports/product/CYCLE_50296963192.md",
+            "results/product/orchestration/CYCLE_50296963192_resume_diagnosis.json",
+            "results/product/vertical_slice/CYCLE_50299704004_vertical_slice_e2e.json",
+            "state/product.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_50304170537.py",
+        "state_block": "cycle_50304170537_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50209752502.json",
+        "content_family_expected": {
+            "n_bundles": 58,
+            "n_decisions": 5800,
+            "n_verified": 76,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        "abstention_invariant_artifact": ROOT / "results" / "product"
+                                         / "abstention_invariant"
+                                         / "CYCLE_50209752502.json",
+    },
+    "50304599037": {"alias_of": "50304170537"},
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -1899,6 +1956,9 @@ MVP_CORE_TESTS = (
     # Cycle 50285904403: the one-shot /api/query/run entry point left those
     # adapter routes cold; pin the _remember seed fix and its socket checker.
     "product/tests/test_query_run_adapter_seed.py",
+    # Cycle 50304599037: persistent result count + named empty-filter state on
+    # the shipped query map (QUERY_MAP_MVP §9).
+    "product/tests/test_result_count.py",
 )
 
 STATE_TIMEOUT_S = 180
@@ -2663,6 +2723,15 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                    "wrapper non-retryable fall-through, no work quantum "
                    "reached, no gate written), producer job green with a "
                    "committed durable delta, run unadjudicated")
+    elif mechanism_kind == "unobserved_team_step":
+        delta_half = ("durable delta present" if delta_kind != "zero" else
+                      "zero durable delta")
+        summary = (f"Resumed run {resumed_id}: team lane-cycle step "
+                   f"('Run lane cycle') failed with exit "
+                   f"{p('exit_code', 1)} and no observable mechanism "
+                   "(generic annotation only, logs 403, no quantum/"
+                   "model-health marker - UNOBSERVED, no cause invented), "
+                   f"{delta_half}, run unadjudicated")
     elif mechanism_kind == "unobserved_no_gate":
         summary = (f"Resumed run {resumed_id}: no audit ref/gate/accept commit "
                    "observable (jobs/annotations/logs API unavailable, 403); "
@@ -3360,6 +3429,34 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
             + ([str(ev_path.relative_to(ROOT))] if ev_path.is_file() else [])
             + ([str(log_path.relative_to(ROOT))]
                if log_path.is_file() else []))
+    elif mechanism_kind == "unobserved_team_step":
+        mech = (resumed.get("orchestration") or {}).get("mechanism") or {}
+        team = (resumed.get("orchestration") or {}).get("team") or {}
+        delta = resumed.get("durable_delta") or {}
+        snap = resumed.get("observed_snapshot") or {}
+        dur = team.get("failed_step_seconds")
+        head = str(snap.get("snapshot_head") or "")
+        c1_claim = (
+            f"Run {resumed_id}'s producer team job failed at step "
+            f"'Run lane cycle' after {dur} s with exit code "
+            f"{p('exit_code', 1)} and only the generic public check-run "
+            "annotation 'Process completed with exit code 1.'; the "
+            "producer-state validation and write-scope steps were skipped, "
+            "so the mechanism is UNOBSERVED (job logs HTTP "
+            f"{mech.get('logs_endpoint_status', 403)} requiring admin "
+            "rights; no work-quantum, model-health, zero-delta or scope "
+            "marker was published, and no provider/auth/timeout/quota cause "
+            f"is claimed). The always-run persist step published "
+            f"{head[:9] or 'the predecessor HEAD'} as the team ref: "
+            f"a committed {delta.get('changed_files')}-file delta authored "
+            "by executing run 50299704004 and carrying the 50296963192 "
+            f"operational-resume package; run {resumed_id} itself added "
+            "zero bytes. Audit and integrate were "
+            "skipped; no audit ref, no gate file in any ref and no accept "
+            "commit exist, so the run is UNADJUDICATED.")
+        c1_artifacts = (
+            ([str(raw.relative_to(ROOT))] if raw is not None else [])
+            + [str(resume_diag.relative_to(ROOT))])
     else:
         c1_claim = (
             "No public run/jobs snapshot for run "
