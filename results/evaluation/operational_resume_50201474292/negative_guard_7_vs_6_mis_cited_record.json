@@ -1,0 +1,17 @@
+{
+  "schema": "lex-evaluation-negative-result/1",
+  "lane": "evaluation",
+  "direction_version": 68,
+  "run_id": "50206893193",
+  "title": "Guard 7/6: a mis-cited record path in this run's own state block was caught by the nested-refs guard and fixed",
+  "observed": "The first post-state-update run of evaluation.nested_evidence_refs_guard reported n_unresolved=7 against the predecessor baseline of 6 and top_level_unresolved=0. The 7th entry was $.operational_resume_50206893193.test_execution.negative_results_preserved[1].record -> results/evaluation/orchestration/50206893193_pytest_shim_predecessor_50196463343.json.",
+  "root_cause": "This run's state updater cited a record filename that does not exist; the shim actually wrote results/evaluation/orchestration/50206893193_pytest_shim_test_operational_resume_50196463343.json. A self-inflicted cited-but-missing path, i.e. exactly the defect class O6 exists to detect.",
+  "evidence_of_the_failure": [
+    "results/evaluation/operational_resume_50201474292/verification_post_update_recheck.json (attempt 1: H2 all_pass=false with nested_refs_guard_not_worse=false, H3 all_pass=false with the replay-record side effect, failed_hypotheses=[H2,H3])",
+    "results/evaluation/operational_resume_50201474292/side_effect_incident_replay_record_restored.json (the separate, concurrent side effect caught by the same pass)"
+  ],
+  "remediation": "evaluation/state_update_50206893193.py corrected to cite the real filename (and its detail text corrected: the 50196463343 pin was ALREADY red at snapshot e63f5d0f, measured pre-update at 7 passed / 1 failed, not turned red by this run's stamp advance); state re-written; guard re-run -> n_unresolved=6, n_top_level_unresolved=0, exactly the predecessor baseline.",
+  "preserved": "The failing verification record is kept under its own name and never overwritten by deletion; this note exists so the 7->6 transition is auditable even though the guard's own rolling record file was re-run in place.",
+  "frozen_inputs_touched": false,
+  "tests_edited": false
+}

@@ -1,0 +1,691 @@
+{
+ "schema": "lex-evaluation-operational-resume/1",
+ "run_id": "50206893193",
+ "resumed_run_id": "50201474292",
+ "mode": "OPERATIONAL_RESUME",
+ "post_update": false,
+ "generated_at_utc": "2026-12-18T02:34:59Z",
+ "snapshot_head": "e63f5d0f17c1acd7086cda1ac2b8c23e4f2e33b9",
+ "verdict": "SNAPSHOT_50201474292_VERIFIED_AUDIT_READY",
+ "exit_code": 0,
+ "failed_hypotheses": [],
+ "failed_controls": [],
+ "H1_orchestration_root_cause": {
+  "all_pass": true,
+  "checks": {
+   "run_conclusion_failure": true,
+   "team_success": true,
+   "team_no_failed_steps": true,
+   "team_scope_guard_step_present_and_green": true,
+   "team_persist_step_green": true,
+   "team_zero_annotations": true,
+   "audit_failed_only_independent_audit": true,
+   "audit_gate_and_persist_steps_skipped": true,
+   "audit_annotation_exit_1": true,
+   "audit_log_free_usage_limit": true,
+   "audit_log_rc1_non_transient": true,
+   "audit_log_model_selected": true,
+   "audit_log_attempt_1_of_8": true,
+   "integrate_skipped": true,
+   "resilience_success": true,
+   "no_audit_ref_exists": true,
+   "no_gate_file_in_tree_or_history": true,
+   "scope_guard_did_not_fail_this_time": true
+  },
+  "run": {
+   "id": 50201474292,
+   "conclusion": "failure",
+   "head_sha": "8d31467a7cc87393fb7bec746d87e30c3af95ff6",
+   "run_attempt": 1,
+   "created_at": "2026-12-18T01:29:00Z",
+   "updated_at": "2026-12-18T02:08:13Z"
+  },
+  "job_summary": {
+   "team": "success",
+   "audit": "failure",
+   "resilience": "success",
+   "integrate": "skipped"
+  },
+  "team_job": {
+   "id": 154823657648,
+   "failed_steps": [],
+   "annotations": []
+  },
+  "audit_job": {
+   "id": 154840767345,
+   "failed_steps": [
+    "Independent audit"
+   ],
+   "skipped_steps": [
+    "Enforce audit scope and read gate",
+    "Persist audit snapshot"
+   ],
+   "annotations": [
+    {
+     "path": ".github",
+     "blob_href": "https://github.com/Mickalive/LexMachina/blob/8d31467a7cc87393fb7bec746d87e30c3af95ff6/.github",
+     "start_line": 72,
+     "start_column": null,
+     "end_line": 72,
+     "end_column": null,
+     "annotation_level": "failure",
+     "title": "",
+     "message": "Process completed with exit code 1.",
+     "raw_details": ""
+    }
+   ],
+   "duration_seconds": 63.0,
+   "started_at": "2026-12-18T02:06:56Z",
+   "completed_at": "2026-12-18T02:07:59Z"
+  },
+  "exact_production_error": {
+   "source": "results/evaluation/orchestration/50206893193_github_api/job_logs_audit_154840767345.txt (HTTP 200, authenticated capture)",
+   "error_line": "Error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+   "classification_line": "OpenCode failed without transient/auth signature (rc=1)",
+   "model": "opencode/mimo-v2.6-flash-free (pool slot 50201474292, requested opencode/x-preview-f-free, index 0)",
+   "attempt": "1/8 (the retry script treats rc=1 without a transient/auth signature as final)",
+   "improvement_over_predecessor_packs": "predecessor packs could only record 'mode-C bare exit 1, job logs HTTP 403 unauthenticated'; the logs ARE fetchable with the workflow token, so the exact production error is now read from bytes rather than inferred"
+  },
+  "root_cause": "provider free-usage quota on the audit leg: the independent auditor session was killed by 'Free usage limit reached' after two tool calls, 63 s into the audit job, before any gate could be written; the producer leg of the same run was fully green (scope guard SCOPE_CHECK_PASS, snapshot persisted as e63f5d0f17c1acd7086cda1ac2b8c23e4f2e33b9)",
+  "classification": "ORCHESTRATION/PROVIDER-QUOTA (factory-wide requirement 20): not an audit verdict, not a product defect, not a benchmark defect, not a human-gate problem",
+  "distinct_from_predecessor_failure": "run 50200808488 failed its OWN team job at 'Enforce lane write scope' (exit 3, producer-authored auditor-namespace files); run 50201474292 passed that guard and died one leg later on provider quota - two different failure classes in the same chain",
+  "requirement_4_status_for_50201474292": "NOT ACCEPTED: no audit-branch gate and no accept commit exist; the snapshot is evidence-of-work, never accepted evidence"
+ },
+ "H2_snapshot_deliverable_verifies": {
+  "all_pass": true,
+  "checks": {
+   "all_pins_match": true,
+   "reproduction_equals_committed_record": true,
+   "predecessor_verdicts_exit_0": true,
+   "state_integrity_gate_green": true,
+   "nested_refs_guard_not_worse": true,
+   "state_claims_recompute": true,
+   "test_execution_summary_present": true,
+   "prior_report_present": true
+  },
+  "pins": {
+   "prior_report_sha256": {
+    "expected": "3d6ed24c991397aa645b399163c3ac74fe118a7a63cb55153ce594b059c7062c",
+    "got": "3d6ed24c991397aa645b399163c3ac74fe118a7a63cb55153ce594b059c7062c",
+    "match": true,
+    "path": "reports/evaluation/OPERATIONAL_RESUME_50200808488_AUDIT_READY.md"
+   },
+   "prior_verification_sha256": {
+    "expected": "77b6a1564227eee38be1c97cf8319e21abff18ad847000233989a0efc19fbc5f",
+    "got": "77b6a1564227eee38be1c97cf8319e21abff18ad847000233989a0efc19fbc5f",
+    "match": true,
+    "path": "results/evaluation/operational_resume_50200808488/verification_post_update_recheck.json"
+   },
+   "prior_verification_initial_sha256": {
+    "expected": "2ed1cb57560e4533bcaddd553aa4823aa06a2d3382d0dee5e6de54e0745d0be9",
+    "got": "2ed1cb57560e4533bcaddd553aa4823aa06a2d3382d0dee5e6de54e0745d0be9",
+    "match": true,
+    "path": "results/evaluation/operational_resume_50200808488/verification.json"
+   },
+   "prior_hypothesis_sha256": {
+    "expected": "29ef78d7e69ebbfab5e5801df2730107a5b9ed7bfb057dfe3e8d0a5aa19865b8",
+    "got": "29ef78d7e69ebbfab5e5801df2730107a5b9ed7bfb057dfe3e8d0a5aa19865b8",
+    "match": true,
+    "path": "evaluation/OPERATIONAL_RESUME_50201474292_HYPOTHESIS_V1.json"
+   },
+   "prior_instrument_sha256": {
+    "expected": "7fc85a44bcae240b2c71137dfe3f6eafa0e0508dfbb8b733f22b9bc0c5b97c5a",
+    "got": "7fc85a44bcae240b2c71137dfe3f6eafa0e0508dfbb8b733f22b9bc0c5b97c5a",
+    "match": true,
+    "path": "evaluation/operational_resume_50201474292.py"
+   },
+   "prior_state_update_sha256": {
+    "expected": "69d8cb7cabab247ec4bcaa0e618af2fbea40616beb05e6af46663bbec72a31c6",
+    "got": "69d8cb7cabab247ec4bcaa0e618af2fbea40616beb05e6af46663bbec72a31c6",
+    "match": true,
+    "path": "evaluation/state_update_50201474292.py"
+   },
+   "benchmark_record_sha256": {
+    "expected": "4fd3022612765f69825e4c5895cac29b1cf7f7a52e659b36d33b648052fd650f",
+    "got": "4fd3022612765f69825e4c5895cac29b1cf7f7a52e659b36d33b648052fd650f",
+    "match": true,
+    "path": "results/evaluation/retrieval_counter_authority_benchmark/test_50200808488.json"
+   },
+   "reproduction_record_sha256": {
+    "expected": "10239ebee6d8a605640c44d65ba0822f9499a3f7c53e7e87191e03008427bccd",
+    "got": "10239ebee6d8a605640c44d65ba0822f9499a3f7c53e7e87191e03008427bccd",
+    "match": true,
+    "path": "results/evaluation/operational_resume_50200808488/reproduced_benchmark/resume_50201474292.json"
+   },
+   "benchmark_report_sha256": {
+    "expected": "fe6fc313f92b3e9e5a991e5a82d2645d28cbdc01e39582e0b50f2349530048d1",
+    "got": "fe6fc313f92b3e9e5a991e5a82d2645d28cbdc01e39582e0b50f2349530048d1",
+    "match": true,
+    "path": "reports/evaluation/RETRIEVAL_CA_BENCHMARK_test_50200808488.md"
+   },
+   "correction_note_sha256": {
+    "expected": "b10eeb3a720cd6352fbc7eabbf8d3430989b52d90193d0f948e69908ef5dc48d",
+    "got": "b10eeb3a720cd6352fbc7eabbf8d3430989b52d90193d0f948e69908ef5dc48d",
+    "match": true,
+    "path": "reports/evaluation/BYPASS_CLAUSE_CORRECTION_OF_RECORD_40105794124_v68.md"
+   },
+   "falsifier_40105794124_sha256": {
+    "expected": "fd25345b02da6658edbd5ed8722c69c9b3c7dbbc22e7856740cfdd421c5c4592",
+    "got": "fd25345b02da6658edbd5ed8722c69c9b3c7dbbc22e7856740cfdd421c5c4592",
+    "match": true,
+    "path": "results/evaluation/fast_mvp_current_head_ca_falsifier/40105794124.json"
+   },
+   "producer_authored_gate_sha256": {
+    "expected": "aee32921de5820bc8f965ff28447bc33de4125e3cceff291edfeed69540a80ea",
+    "got": "aee32921de5820bc8f965ff28447bc33de4125e3cceff291edfeed69540a80ea",
+    "match": true,
+    "path": "results/audit/evaluation/CYCLE_50200808488_GATE.json"
+   },
+   "producer_authored_audit_report_sha256": {
+    "expected": "d8e3b29c0fb25f696714acf5589c1292c1bfe15cd52ca220632db3c9841ca668",
+    "got": "d8e3b29c0fb25f696714acf5589c1292c1bfe15cd52ca220632db3c9841ca668",
+    "match": true,
+    "path": "reports/audit/evaluation/CYCLE_50200808488.md"
+   },
+   "capture_manifest_sha256": {
+    "expected": "829f996314d866229bbd0853e04533f9399f01340d48bc0b0fff5d90f0e00e0f",
+    "got": "829f996314d866229bbd0853e04533f9399f01340d48bc0b0fff5d90f0e00e0f",
+    "match": true,
+    "path": "results/evaluation/orchestration/50206893193_github_api/MANIFEST.json"
+   },
+   "frozen_rules_label_sha256": {
+    "expected": "4457e971df3dc5d10af2a727aa675afc15a15564c18eed4cede0af5eb41b4608",
+    "got": "4457e971df3dc5d10af2a727aa675afc15a15564c18eed4cede0af5eb41b4608",
+    "match": true,
+    "path": "evaluation/frozen_bars/RULES_LABEL.json"
+   },
+   "frozen_rules_geometry_sha256": {
+    "expected": "a7452748d40c511a14a1c7848ece5fe7f8f8901cc30f45a66918c89eb593a633",
+    "got": "a7452748d40c511a14a1c7848ece5fe7f8f8901cc30f45a66918c89eb593a633",
+    "match": true,
+    "path": "evaluation/frozen_bars/RULES_GEOMETRY.json"
+   }
+  },
+  "reproduction_equality": {
+   "top_level": {
+    "verdict": {
+     "committed": "BENCHMARK_VALID_NO_FALSIFICATION",
+     "reproduced": "BENCHMARK_VALID_NO_FALSIFICATION",
+     "equal": true
+    },
+    "exit_code": {
+     "committed": 0,
+     "reproduced": 0,
+     "equal": true
+    },
+    "falsification_proven": {
+     "committed": true,
+     "reproduced": true,
+     "equal": true
+    },
+    "direction_version": {
+     "committed": 68,
+     "reproduced": 68,
+     "equal": true
+    },
+    "served_packet_dir": {
+     "committed": "/tmp/lex_accepted/product/results/product/gate_packet/38839347028/questions",
+     "reproduced": "/tmp/lex_accepted/product/results/product/gate_packet/38839347028/questions",
+     "equal": true
+    },
+    "served_bundle_sha256": {
+     "committed": {
+      "de-kapitalverletzung": "2441ff2b16722afcd22dca9ad39eafcbeb079b2dfc367d763fbe53fce1356f9c",
+      "fr-bail-entretien": "6c5ea31d4b9af4abfa39e9f8025cfa3d34279ff1f04d0f643e571e27b23a2618",
+      "it-responsabilita-medica": "76e7f7ad998f3878e7b08635663e2d594a7a77bdaeb33bcf5fa52d0af00b7aff"
+     },
+     "reproduced": {
+      "de-kapitalverletzung": "2441ff2b16722afcd22dca9ad39eafcbeb079b2dfc367d763fbe53fce1356f9c",
+      "fr-bail-entretien": "6c5ea31d4b9af4abfa39e9f8025cfa3d34279ff1f04d0f643e571e27b23a2618",
+      "it-responsabilita-medica": "76e7f7ad998f3878e7b08635663e2d594a7a77bdaeb33bcf5fa52d0af00b7aff"
+     },
+     "equal": true
+    },
+    "reason": {
+     "committed": "served packet passes regression and both deliberately regressed inputs make the gates fail \u2014 the benchmark can falsify",
+     "reproduced": "served packet passes regression and both deliberately regressed inputs make the gates fail \u2014 the benchmark can falsify",
+     "equal": true
+    }
+   },
+   "leg_fields": {
+    "served_baseline.exit_code": {
+     "committed": 0,
+     "reproduced": 0,
+     "equal": true
+    },
+    "served_baseline.verdict": {
+     "committed": "PASS_NO_REGRESSION",
+     "reproduced": "PASS_NO_REGRESSION",
+     "equal": true
+    },
+    "served_baseline.expected_exit_code": {
+     "committed": 0,
+     "reproduced": 0,
+     "equal": true
+    },
+    "served_baseline.exit_code_matches_expectation": {
+     "committed": true,
+     "reproduced": true,
+     "equal": true
+    },
+    "served_baseline.negative_controls_all_proven": {
+     "committed": true,
+     "reproduced": true,
+     "equal": true
+    },
+    "served_baseline.label": {
+     "committed": {
+      "n_scored": 65,
+      "n_supported": 5,
+      "support_rate": 0.07692307692307693,
+      "classes": {
+       "OFF-DOMAIN": 38,
+       "UNBACKED": 22,
+       "SUPPORTED": 5
+      },
+      "regression_verdict": "PASS_NO_REGRESSION",
+      "gate_blocks_build": false,
+      "absolute_status": "LABEL_UNSOUND"
+     },
+     "reproduced": {
+      "n_scored": 65,
+      "n_supported": 5,
+      "support_rate": 0.07692307692307693,
+      "classes": {
+       "OFF-DOMAIN": 38,
+       "UNBACKED": 22,
+       "SUPPORTED": 5
+      },
+      "regression_verdict": "PASS_NO_REGRESSION",
+      "gate_blocks_build": false,
+      "absolute_status": "LABEL_UNSOUND"
+     },
+     "equal": true
+    },
+    "served_baseline.geometry": {
+     "committed": {
+      "per_bundle_counts": {
+       "de-kapitalverletzung": 6,
+       "fr-bail-entretien": 5,
+       "it-responsabilita-medica": 5
+      },
+      "regression_verdict": "PASS_NO_REGRESSION",
+      "regressed_qids": [],
+      "gate_blocks_build": false,
+      "absolute_status": "GEOMETRY_UNSOUND",
+      "n_bundles_pass_all_11": 0
+     },
+     "reproduced": {
+      "per_bundle_counts": {
+       "de-kapitalverletzung": 6,
+       "fr-bail-entretien": 5,
+       "it-responsabilita-medica": 5
+      },
+      "regression_verdict": "PASS_NO_REGRESSION",
+      "regressed_qids": [],
+      "gate_blocks_build": false,
+      "absolute_status": "GEOMETRY_UNSOUND",
+      "n_bundles_pass_all_11": 0
+     },
+     "equal": true
+    },
+    "geometry_falsification_hostile.exit_code": {
+     "committed": 1,
+     "reproduced": 1,
+     "equal": true
+    },
+    "geometry_falsification_hostile.verdict": {
+     "committed": "FAIL_REGRESSION",
+     "reproduced": "FAIL_REGRESSION",
+     "equal": true
+    },
+    "geometry_falsification_hostile.expected_exit_code": {
+     "committed": 1,
+     "reproduced": 1,
+     "equal": true
+    },
+    "geometry_falsification_hostile.exit_code_matches_expectation": {
+     "committed": true,
+     "reproduced": true,
+     "equal": true
+    },
+    "geometry_falsification_hostile.negative_controls_all_proven": {
+     "committed": true,
+     "reproduced": true,
+     "equal": true
+    },
+    "geometry_falsification_hostile.label": {
+     "committed": {
+      "n_scored": 65,
+      "n_supported": 5,
+      "support_rate": 0.07692307692307693,
+      "classes": {
+       "OFF-DOMAIN": 38,
+       "UNBACKED": 22,
+       "SUPPORTED": 5
+      },
+      "regression_verdict": "PASS_NO_REGRESSION",
+      "gate_blocks_build": false,
+      "absolute_status": "LABEL_UNSOUND"
+     },
+     "reproduced": {
+      "n_scored": 65,
+      "n_supported": 5,
+      "support_rate": 0.07692307692307693,
+      "classes": {
+       "OFF-DOMAIN": 38,
+       "UNBACKED": 22,
+       "SUPPORTED": 5
+      },
+      "regression_verdict": "PASS_NO_REGRESSION",
+      "gate_blocks_build": false,
+      "absolute_status": "LABEL_UNSOUND"
+     },
+     "equal": true
+    },
+    "geometry_falsification_hostile.geometry": {
+     "committed": {
+      "per_bundle_counts": {
+       "de-kapitalverletzung": 4,
+       "fr-bail-entretien": 4,
+       "it-responsabilita-medica": 5
+      },
+      "regression_verdict": "FAIL_REGRESSION",
+      "regressed_qids": [
+       "de-kapitalverletzung",
+       "fr-bail-entretien"
+      ],
+      "gate_blocks_build": true,
+      "absolute_status": "GEOMETRY_UNSOUND",
+      "n_bundles_pass_all_11": 0
+     },
+     "reproduced": {
+      "per_bundle_counts": {
+       "de-kapitalverletzung": 4,
+       "fr-bail-entretien": 4,
+       "it-responsabilita-medica": 5
+      },
+      "regression_verdict": "FAIL_REGRESSION",
+      "regressed_qids": [
+       "de-kapitalverletzung",
+       "fr-bail-entretien"
+      ],
+      "gate_blocks_build": true,
+      "absolute_status": "GEOMETRY_UNSOUND",
+      "n_bundles_pass_all_11": 0
+     },
+     "equal": true
+    },
+    "label_falsification_blanked_evidence.exit_code": {
+     "committed": 1,
+     "reproduced": 1,
+     "equal": true
+    },
+    "label_falsification_blanked_evidence.verdict": {
+     "committed": "FAIL_REGRESSION",
+     "reproduced": "FAIL_REGRESSION",
+     "equal": true
+    },
+    "label_falsification_blanked_evidence.expected_exit_code": {
+     "committed": 1,
+     "reproduced": 1,
+     "equal": true
+    },
+    "label_falsification_blanked_evidence.exit_code_matches_expectation": {
+     "committed": true,
+     "reproduced": true,
+     "equal": true
+    },
+    "label_falsification_blanked_evidence.negative_controls_all_proven": {
+     "committed": true,
+     "reproduced": true,
+     "equal": true
+    },
+    "label_falsification_blanked_evidence.label": {
+     "committed": {
+      "n_scored": 65,
+      "n_supported": 0,
+      "support_rate": 0.0,
+      "classes": {
+       "UNBACKED": 65
+      },
+      "regression_verdict": "FAIL_REGRESSION",
+      "gate_blocks_build": true,
+      "absolute_status": "LABEL_UNSOUND"
+     },
+     "reproduced": {
+      "n_scored": 65,
+      "n_supported": 0,
+      "support_rate": 0.0,
+      "classes": {
+       "UNBACKED": 65
+      },
+      "regression_verdict": "FAIL_REGRESSION",
+      "gate_blocks_build": true,
+      "absolute_status": "LABEL_UNSOUND"
+     },
+     "equal": true
+    },
+    "label_falsification_blanked_evidence.geometry": {
+     "committed": {
+      "per_bundle_counts": {
+       "de-kapitalverletzung": 6,
+       "fr-bail-entretien": 5,
+       "it-responsabilita-medica": 5
+      },
+      "regression_verdict": "PASS_NO_REGRESSION",
+      "regressed_qids": [],
+      "gate_blocks_build": false,
+      "absolute_status": "GEOMETRY_UNSOUND",
+      "n_bundles_pass_all_11": 0
+     },
+     "reproduced": {
+      "per_bundle_counts": {
+       "de-kapitalverletzung": 6,
+       "fr-bail-entretien": 5,
+       "it-responsabilita-medica": 5
+      },
+      "regression_verdict": "PASS_NO_REGRESSION",
+      "regressed_qids": [],
+      "gate_blocks_build": false,
+      "absolute_status": "GEOMETRY_UNSOUND",
+      "n_bundles_pass_all_11": 0
+     },
+     "equal": true
+    }
+   },
+   "classification": "OPERATIONAL_VERIFICATION_REPRODUCTION re-derived from committed bytes only; the frozen bench itself is NOT re-executed (direction v68 item 5)"
+  },
+  "predecessor_verdicts": {
+   "initial": {
+    "verdict": "SNAPSHOT_50200808488_VERIFIED_AUDIT_READY",
+    "exit_code": 0,
+    "failed_hypotheses": []
+   },
+   "post_update": {
+    "verdict": "SNAPSHOT_50200808488_VERIFIED_AUDIT_READY",
+    "exit_code": 0,
+    "failed_hypotheses": []
+   }
+  },
+  "fresh_gate_recheck": {
+   "exit_code": 0,
+   "record": "results/evaluation/operational_resume_50201474292/state_integrity_gate_recheck.json",
+   "verdict": "ALL_CHECKS_PASS",
+   "failed": null
+  },
+  "fresh_nested_guard_recheck": {
+   "exit_code": 1,
+   "record": "results/evaluation/operational_resume_50201474292/50206893193_nested_evidence_refs.json",
+   "n_unresolved": 6,
+   "n_top_level_unresolved": 0,
+   "prior_n_unresolved": 6,
+   "stderr_tail": ""
+  },
+  "state_claims_recomputed": {
+   "snapshot_evidence_refs_n_equals_len": true,
+   "snapshot_evidence_refs_n_value": 764,
+   "snapshot_twins_byte_identical": true,
+   "snapshot_stamped_its_own_run": true,
+   "snapshot_resumed_50200808488": true,
+   "snapshot_direction_version_68": true,
+   "snapshot_cycle_status_complete": true,
+   "snapshot_audit_pending": true,
+   "snapshot_posture_all_false": true
+  },
+  "prior_report_sha256": "3d6ed24c991397aa645b399163c3ac74fe118a7a63cb55153ce594b059c7062c"
+ },
+ "H3_preserved_completed_work": {
+  "all_pass": true,
+  "checks": {
+   "no_snapshot_file_modified_deleted_or_renamed": true,
+   "no_out_of_scope_file_added": true,
+   "snapshot_files_all_present": true,
+   "lab_evaluation_head_unchanged": true,
+   "snapshot_head_is_ancestor_of_head": true,
+   "untracked_files_are_this_runs_outputs_only": true
+  },
+  "tracked_files_differing_from_snapshot": [
+   "evaluation/OPERATIONAL_RESUME_50206893193_FREEZE_V1.json",
+   "evaluation/OPERATIONAL_RESUME_50206893193_HYPOTHESIS_V1.json",
+   "evaluation/operational_resume_50206893193.py",
+   "evaluation/orchestration_capture_50206893193.py",
+   "results/evaluation/orchestration/50206893193_github_api/MANIFEST.json",
+   "results/evaluation/orchestration/50206893193_github_api/annotations_audit_154840767345.json",
+   "results/evaluation/orchestration/50206893193_github_api/annotations_team_154823657648.json",
+   "results/evaluation/orchestration/50206893193_github_api/job_logs_audit_154840767345.txt",
+   "results/evaluation/orchestration/50206893193_github_api/job_logs_team_154823657648.txt",
+   "results/evaluation/orchestration/50206893193_github_api/jobs_50201474292.json",
+   "results/evaluation/orchestration/50206893193_github_api/jobs_50206893193_self_inprogress.json",
+   "results/evaluation/orchestration/50206893193_github_api/rate_limit.json",
+   "results/evaluation/orchestration/50206893193_github_api/run_50201474292.json",
+   "results/evaluation/orchestration/50206893193_github_api/run_50206893193_self.json",
+   "tests/evaluation/test_operational_resume_50206893193.py"
+  ],
+  "modified_or_deleted_snapshot_files": [],
+  "added_by_this_run": [
+   "evaluation/OPERATIONAL_RESUME_50206893193_FREEZE_V1.json",
+   "evaluation/OPERATIONAL_RESUME_50206893193_HYPOTHESIS_V1.json",
+   "evaluation/operational_resume_50206893193.py",
+   "evaluation/orchestration_capture_50206893193.py",
+   "results/evaluation/orchestration/50206893193_github_api/MANIFEST.json",
+   "results/evaluation/orchestration/50206893193_github_api/annotations_audit_154840767345.json",
+   "results/evaluation/orchestration/50206893193_github_api/annotations_team_154823657648.json",
+   "results/evaluation/orchestration/50206893193_github_api/job_logs_audit_154840767345.txt",
+   "results/evaluation/orchestration/50206893193_github_api/job_logs_team_154823657648.txt",
+   "results/evaluation/orchestration/50206893193_github_api/jobs_50201474292.json",
+   "results/evaluation/orchestration/50206893193_github_api/jobs_50206893193_self_inprogress.json",
+   "results/evaluation/orchestration/50206893193_github_api/rate_limit.json",
+   "results/evaluation/orchestration/50206893193_github_api/run_50201474292.json",
+   "results/evaluation/orchestration/50206893193_github_api/run_50206893193_self.json",
+   "tests/evaluation/test_operational_resume_50206893193.py"
+  ],
+  "out_of_scope_added": [],
+  "illegal_tracked_changes": [],
+  "snapshot_file_count": 52,
+  "missing_snapshot_files": [],
+  "untracked_count": 9,
+  "untracked_in_scope_count": 9,
+  "disposition": "PRESERVED_IN_PLACE: no snapshot artifact is modified, deleted or rewritten; only the two sanctioned state copies advance"
+ },
+ "H4_item2_precondition_current_mount": {
+  "all_pass": true,
+  "skipped": false,
+  "reported_only": true,
+  "exit_code": 2,
+  "record": "results/evaluation/v68_item2_precondition_gate/50206893193.json",
+  "gate_verdict": "INTEGRITY_FAILURE",
+  "failed_controls": [
+   "C1_frozen_family_pins_match"
+  ],
+  "preconditions": {
+   "P1_rejection_incumbent_leg_landed": true,
+   "P2_full_flagship_family_regenerated": false,
+   "P3_packet_of_record_non_vacuous": false
+  },
+  "frozen_rule": "EXECUTE_ITEM2 iff P1 AND P2 AND P3",
+  "disposition": "NOT_YET_DISCRIMINATING",
+  "gating": "reported-only; the conditional re-measure is NOT executed while the precondition is unmet; no synthetic stand-in"
+ },
+ "O5_orchestration_chain_reported_only": {
+  "all_pass": false,
+  "checks": {
+   "manifest_written_for_this_run": true,
+   "all_captures_http_200": true,
+   "predecessor_manifest_reused": true,
+   "chain_50198420080_audit_leg_failed_at_independent_audit": true,
+   "chain_50201474292_audit_leg_failed_at_independent_audit": true,
+   "no_gate_of_record_for_any_chain_run": false
+  },
+  "chain": {
+   "50198420080": {
+    "team": "success",
+    "audit_failed_steps": [
+     "Independent audit"
+    ],
+    "integrate": "skipped",
+    "signature": "mode-C bare exit-1 at Independent audit; logs 403 in that pack"
+   },
+   "50200808488": {
+    "team": "failure at Enforce lane write scope (exit 3)",
+    "audit": "skipped",
+    "integrate": "skipped",
+    "resilience": "success",
+    "class": "producer write-scope violation"
+   },
+   "50201474292": {
+    "team": "success (scope guard PASS, snapshot e63f5d0f)",
+    "audit": "failure at Independent audit (free usage limit, rc=1)",
+    "integrate": "skipped",
+    "resilience": "success",
+    "class": "provider quota (requirement 20)"
+   },
+   "50206893193": {
+    "self_jobs_at_capture_time": {
+     "team": "in_progress"
+    },
+    "role": "operational resume of 50201474292"
+   }
+  },
+  "requirement_4_status": "NONE of 50198420080 / 50200808488 / 50201474292 is accepted evidence: for each, no audit-branch gate exists and no 'accept evaluation cycle <run_id>' commit exists"
+ },
+ "O6_claim_corrections": {
+  "all_pass": false,
+  "checks": {
+   "no_unexpected_missing_cited_path": false,
+   "documented_absent_paths_still_absent": true,
+   "snapshot_state_twins_identical": true,
+   "snapshot_state_evidence_refs_internally_consistent": true,
+   "working_state_twins_identical_pre_update": true
+  },
+  "cited_paths_checked": 37,
+  "unexpected_missing": [
+   "evaluation/50200808488/audit",
+   "evaluation/50200808488/team",
+   "state/product.json"
+  ],
+  "documented_absent": {
+   "reports/evaluation/RETRIEVAL_CA_BENCHMARK_50200808488.md": {
+    "exists": false,
+    "expectation": "documented-absent (correction of record)"
+   },
+   "results/evaluation/retrieval_counter_authority_benchmark/50200808488.json": {
+    "exists": false,
+    "expectation": "documented-absent (correction of record)"
+   }
+  },
+  "correction": "the predecessor pack introduced no NEW miscited repository path; the only citations that do not resolve are the two paths its \u00a75 documents as absent on purpose (the correction of the producer-authored audit report of 50200808488). Originals untouched."
+ },
+ "controls": {
+  "frozen_rules_label_unchanged": true,
+  "frozen_rules_geometry_unchanged": true,
+  "freeze_file_present": true,
+  "hypothesis_present": true,
+  "no_frozen_file_written_by_this_instrument": true,
+  "snapshot_head_unchanged": true
+ },
+ "item2_status": "NOT_YET_DISCRIMINATING",
+ "audit_status_of_this_run": "PENDING_INDEPENDENT_AUDIT",
+ "accepted_as_evidence": false,
+ "claim_ceiling": "Operational-verification pack for the snapshot of run 50201474292: it proves the provider-quota root cause of that run's audit leg, that the snapshot's completed work still verifies from committed bytes, and that no snapshot artifact was altered. It is NOT new benchmark evidence, scores no frozen bar, issues no serve verdict and never satisfies requirement 4."
+}

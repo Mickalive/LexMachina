@@ -1,0 +1,29 @@
+{
+  "schema": "lex-evaluation-side-effect-incident/1",
+  "lane": "evaluation",
+  "direction_version": 68,
+  "run_id": "50206893193",
+  "resumed_snapshot_run_id": "50201474292",
+  "detected_at_stage": "post-update verification pass (H3 preservation invariant)",
+  "file": "results/evaluation/operational_resume_50189253107/replay_50185398798_verification.json",
+  "kind": "NEIGHBOUR_TEST_SWEEP_REEXECUTED_A_PRIOR_RUN_INSTRUMENT_AS_A_LIVE_IMPORT",
+  "cause": "Executing tests/evaluation/test_operational_resume_50189253107.py through evaluation/no_pytest_runner.py imports the module, whose module-level code re-runs run 50189253107's verification instrument against the live worktree; that instrument rewrites its own committed replay record.",
+  "observed_diff_vs_snapshot_e63f5d0f": {
+    "changed_paths_count": 1,
+    "summary": "1 file changed, 6 insertions(+), 10 deletions(-)",
+    "field_changes": [
+      "H1_snapshot_git_facts.ref_sources.lab_evaluation: 'local' -> 'captured_remote_refs'",
+      "H1_snapshot_git_facts.diff_paths_observed: entry '/H1_snapshot_git_facts/ref_sources/lab_evaluation' removed"
+    ]
+  },
+  "detection": "git diff --name-status e63f5d0f after the neighbour sweep listed 3 modified paths (the two sanctioned state files plus this one) instead of 2",
+  "remediation": "git checkout e63f5d0f -- results/evaluation/operational_resume_50189253107/replay_50185398798_verification.json",
+  "restored_sha256": "b2ec99936e731deee1773b433010bcc99847ad36f53e416adf4265868fcdbe21",
+  "snapshot_blob_sha256": "b2ec99936e731deee1773b433010bcc99847ad36f53e416adf4265868fcdbe21",
+  "byte_identical_after_restore": true,
+  "bytes_lost": false,
+  "edited_frozen_or_claim_bearing_files": false,
+  "prior_occurrence": "the identical incident was recorded and remediated the same way by run 50201474292 (record results/evaluation/operational_resume_50200808488/side_effect_incident_replay_record_restored.json, same restored sha256) - this is a REPEAT, not a new class",
+  "prevention": "the neighbour sweep is NOT re-run after restoration; test_operational_resume_50189253107.py is executed exactly once per run and its record is preserved as a negative result rather than re-executed",
+  "preserved_negative_result": "results/evaluation/orchestration/50206893193_pytest_shim_test_operational_resume_50189253107.json (SHIM_FAIL, 10 passed, 1 failed, pre-existing control-plane drift)"
+}

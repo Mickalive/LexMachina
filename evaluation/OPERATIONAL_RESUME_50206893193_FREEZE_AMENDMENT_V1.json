@@ -1,0 +1,40 @@
+{
+  "schema": "lex-evaluation-operational-resume-freeze-amendment/1",
+  "lane": "evaluation",
+  "direction_version": 68,
+  "run_id": "50206893193",
+  "resumed_snapshot_run_id": "50201474292",
+  "amendment_kind": "INSTRUMENT_IMPLEMENTATION_CORRECTED_AFTER_FIRST_EXECUTION",
+  "freeze_sha256_before_amendment": "58bb67c92f4b013afa1b7c444f255408fed0ca076fb6ecbd3cbd3197ced6c467",
+  "freeze_path": "evaluation/OPERATIONAL_RESUME_50206893193_FREEZE_V1.json",
+  "freeze_file_edited": false,
+  "superseded_instrument_sha256": "c7c7c35ca1a708435f9e896885e86395e4933919da6abdeae8302a2e99eb62ce",
+  "instrument_sha256_amended": "6913dd0c1ebb9b2a3267f6c2a415e7ae3b97cad5a00805f7ef06ce3bf2a5058b",
+  "superseded_test_sha256": "57eadaf38f0b659733662113492c9f1aa83041d6750cdbb23c6b6329c709f481",
+  "test_sha256_amended": "00eeabc7af909613b06d6aba38e2ae23bda686d057079dc8dded298fcd6c9781",
+  "hypothesis_sha256_unchanged": "0f5d0e33624f8e1c0174fec2f844eae23fd6da9564a7625082d007a7d88dbbfa",
+  "capture_manifest_sha256_unchanged": "829f996314d866229bbd0853e04533f9399f01340d48bc0b0fff5d90f0e00e0f",
+  "assertions_added": 4,
+  "assertions_removed": 0,
+  "what_broke": "TWO harness defects of this run's own instrument, both discovered by execution and both confined to reported-only/preservation bookkeeping; no hypothesis claim, no frozen input and no success rule changed. (1) FIRST EXECUTION (record preserved at results/evaluation/operational_resume_50201474292/verification_attempt1_h3_scope_bug.json): verdict INTEGRITY_FAILURE, exit 2, failed_hypotheses=['H3']. Cause: H3 compared `git diff --name-only <snapshot>` against a two-entry allow-list, which cannot distinguish snapshot artifacts EDITED/DELETED by this run from files this run legitimately ADDED after its own freeze-first commit; because the freeze-first convention commits hypothesis/freeze/instrument/captures before execution, those in-scope additions necessarily appear in the diff and were misclassified as preservation violations. (2) SECOND EXECUTION (record preserved at results/evaluation/operational_resume_50201474292/verification_attempt2_o6_extractor_false_positive.json): verdict PASS with O5 and O6 reporting all_pass=false. O5's check 'no_gate_of_record_for_any_chain_run' used gate-FILE existence, which is true for run 50200808488 because that run carries a PRODUCER-AUTHORED gate file with no audit branch - conflating a self-check proposal with requirement-4 half I. O6's path extractor over-matched three non-path tokens in the predecessor report: the git-ref shorthands `refs/heads/cycle/core/evaluation/50200808488/{audit,team}` and the product-mount pin name `mount:state/product.json`.",
+  "what_the_amendment_changes": "(1) H3 now parses `git diff --name-status` and splits the delta into added vs modified/deleted/renamed: modified/deleted/renamed paths must still be exactly the two sanctioned state files (UNCHANGED, never relaxed), while ADDED paths must additionally sit inside the lane write scope (transcribed from origin/main core-lane.yml). This ADDS the assertion 'no out-of-scope file added'. (2) O5 now tests requirement-4 half I as audit-branch ref AND gate file (`_gate_of_record`), and ADDS a disclosed check that the 50200808488 producer-authored gate file exists while its audit ref does not. (3) O6 now classifies every excluded token with a reason instead of silently dropping it, and ADDS the excluded-token map to its record. Assertions removed: 0 - every previously passing check still runs.",
+  "why_this_is_not_a_benchmark_weakening": "No frozen bar, rubric, threshold, predicate, verdict contract or success rule changes: the hypothesis's success_rule_frozen is byte-identical, RULES_LABEL.json (4457e971...) and RULES_GEOMETRY.json (a7452748...) are untouched, and the pass/fail verdict structure (H1+H2+H3 must all pass) is unchanged. Both corrections make the pack STRICTER or more precise (an added-scope assertion and a correct requirement-4 definition), never looser. This is a harness defect fix of the same class as the predecessor pack's disclosed freeze amendment, recorded before the corrected re-execution.",
+  "first_execution": {
+    "record": "results/evaluation/operational_resume_50201474292/verification_attempt1_h3_scope_bug.json",
+    "exit_code": 2,
+    "failed_hypotheses": ["H3"],
+    "preserved_not_deleted": true
+  },
+  "second_execution": {
+    "record": "results/evaluation/operational_resume_50201474292/verification_attempt2_o6_extractor_false_positive.json",
+    "exit_code": 0,
+    "failed_hypotheses": [],
+    "reported_only_flags_false": ["O5_orchestration_chain_reported_only",
+                                  "O6_claim_corrections"],
+    "preserved_not_deleted": true
+  },
+  "frozen_inputs_unchanged": {
+    "RULES_LABEL.json": "4457e971df3dc5d10af2a727aa675afc15a15564c18eed4cede0af5eb41b4608",
+    "RULES_GEOMETRY.json": "a7452748d40c511a14a1c7848ece5fe7f8f8901cc30f45a66918c89eb593a633"
+  }
+}

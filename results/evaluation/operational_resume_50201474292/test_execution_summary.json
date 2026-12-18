@@ -1,0 +1,98 @@
+{
+  "schema": "lex-evaluation-test-execution-summary/1",
+  "lane": "evaluation",
+  "direction_version": 68,
+  "run_id": "50206893193",
+  "resumed_snapshot_run_id": "50201474292",
+  "pytest_available_in_image": false,
+  "runner": "evaluation/no_pytest_runner.py (documented pytest shim; UNSUPPORTED constructs are counted NOT-RUN, never passed; the verdict line is an upper bound, not pytest's)",
+  "execution_order": "neighbour suites first (against snapshot-derived state, run stamps still 50201474292), then the sanctioned state update, then this pack's contract test against the stamped state. This makes every neighbour failure attributable to the snapshot or to a pre-existing pin, not to this run's stamp advance.",
+  "suites": [
+    {
+      "file": "tests/evaluation/test_operational_resume_50206893193.py",
+      "record": "results/evaluation/orchestration/50206893193_pytest_shim.json",
+      "verdict": "SHIM_PASS",
+      "executed": true,
+      "passed": 10,
+      "failed": 0,
+      "unsupported_not_run": 0,
+      "note": "first run was SHIM_FAIL 9/10 because the contract test required the literal token PROVIDER in the audit-ready report; the REPORT was amended to name the class PROVIDER QUOTA / ORCHESTRATION (a report correction, never a test weakening - no assertion was removed or relaxed)"
+    },
+    {
+      "file": "tests/evaluation/test_nested_evidence_refs_guard.py",
+      "record": "results/evaluation/orchestration/50206893193_pytest_shim_test_nested_evidence_refs_guard.json",
+      "verdict": "SHIM_PASS",
+      "passed": 2,
+      "failed": 0,
+      "unsupported_not_run": 2
+    },
+    {
+      "file": "tests/evaluation/test_state_integrity_gate.py",
+      "record": "results/evaluation/orchestration/50206893193_pytest_shim_test_state_integrity_gate.json",
+      "verdict": "SHIM_PASS",
+      "passed": 2,
+      "failed": 0,
+      "unsupported_not_run": 10
+    },
+    {
+      "file": "tests/evaluation/test_benchmark_retrieval_counter_authority.py",
+      "record": "results/evaluation/orchestration/50206893193_pytest_shim_test_benchmark_retrieval_counter_authority.json",
+      "verdict": "SHIM_PASS",
+      "passed": 5,
+      "failed": 0,
+      "unsupported_not_run": 1
+    },
+    {
+      "file": "tests/evaluation/test_state_preservation_guard.py",
+      "record": "results/evaluation/orchestration/50206893193_pytest_shim_test_state_preservation_guard.json",
+      "verdict": "SHIM_FAIL",
+      "passed": 5,
+      "failed": 1,
+      "failing_test": "test_root_and_lane_state_carry_the_same_run_identity",
+      "status": "PRE_EXISTING_FAILURE_NOT_CAUSED_BY_THIS_RUN",
+      "detail": "hard-pins accepted_run_id to 40159747851 and github_run to the STRING '40258497460'; both already false on snapshot e63f5d0f (40258497460 int / 50201474292 int). The other 5 tests pass, including the accepted-base key/ref preservation checks. NOT edited - weakening a frozen contract test to make it pass is forbidden."
+    },
+    {
+      "file": "tests/evaluation/test_operational_resume_50196463343.py",
+      "record": "results/evaluation/orchestration/50206893193_pytest_shim_test_operational_resume_50196463343.json",
+      "verdict": "SHIM_FAIL",
+      "passed": 7,
+      "failed": 1,
+      "failing_test": "test_state_files_synced_and_integrity_gate_passes",
+      "status": "PRE_EXISTING_AT_SNAPSHOT_STALE_RUN_IDENTITY_PIN",
+      "detail": "pins proposed_run_id/github_run to 50198420080 and resumed_run_id to 50196463343; ALREADY RED on snapshot e63f5d0f (stamped 50201474292) before this run's stamp advance - measured pre-update at 7 passed / 1 failed. The other 7 assertions pass. NOT edited - rewriting another run's claim-bearing test is forbidden."
+    },
+    {
+      "file": "tests/evaluation/test_operational_resume_40094203248.py",
+      "record": "results/evaluation/orchestration/50206893193_pytest_shim_test_operational_resume_40094203248.json",
+      "verdict": "SHIM_FAIL",
+      "passed": 4,
+      "failed": 1,
+      "failing_test": "test_state_run_identity_and_posture",
+      "status": "PRE_EXISTING_FAILURE_NOT_CAUSED_BY_THIS_RUN",
+      "detail": "requires state key run_identity_history (absent from the current lineage), direction_version==67 and accepted_run_id=='40084716045'; all three already false on snapshot e63f5d0f."
+    },
+    {
+      "file": "tests/evaluation/test_operational_resume_50189253107.py",
+      "record": "results/evaluation/orchestration/50206893193_pytest_shim_test_operational_resume_50189253107.json",
+      "verdict": "SHIM_FAIL",
+      "passed": 10,
+      "failed": 1,
+      "failing_test": "test_failure_mode_diagnostics_and_local_candidate_only",
+      "status": "PRE_EXISTING_CONTROL_PLANE_DRIFT_NOT_CAUSED_BY_THIS_RUN",
+      "detail": "the 3 false checks read only origin/main:.github/workflows/core-lane.yml and a pinned diagnostic record and never read state/evaluation.json, so this run's state update cannot affect them. SIDE EFFECT OF THIS SWEEP: importing this module re-executed run 50189253107's instrument, which rewrote its committed replay record; detected by H3, restored byte-for-byte from e63f5d0f, recorded at results/evaluation/operational_resume_50201474292/side_effect_incident_replay_record_restored.json (repeat of the identical incident recorded by run 50201474292). The suite is NOT re-run after restoration."
+    }
+  ],
+  "totals": {
+    "suites_run": 8,
+    "shim_pass": 4,
+    "shim_fail": 4,
+    "failing_tests_total": 4,
+    "failing_tests_new_this_run": 0,
+    "tests_edited": 0,
+    "tests_skipped_or_deleted": 0
+  },
+  "negative_results_preserved": true,
+  "failing_tests_edited": false,
+  "tests_skipped_or_deleted": false
+}

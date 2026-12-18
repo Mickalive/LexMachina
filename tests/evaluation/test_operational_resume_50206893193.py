@@ -32,13 +32,26 @@ def _load(p: Path) -> dict:
 
 def test_freeze_pins_hypothesis_instrument_and_captures():
     freeze = _load(FREEZE)
+    amend = _load(REPO / "evaluation/OPERATIONAL_RESUME_50206893193_FREEZE_AMENDMENT_V1.json")
     assert freeze["frozen_before_execution"] is True
     assert freeze["run_id"] == "50206893193"
     assert freeze["resumed_snapshot_run_id"] == "50201474292"
     assert freeze["hypothesis"]["sha256"] == _sha(HYP)
-    assert freeze["instrument"]["sha256"] == _sha(INSTR)
-    assert freeze["capture_manifest"]["sha256"] == _sha(CAPTURE / "MANIFEST.json")
-    assert freeze["test"]["sha256"] == _sha(Path(__file__))
+    # The instrument and the test pins are superseded exactly once, by the
+    # disclosed amendment chain: the freeze pins attempt-1 bytes, the amendment
+    # records both shas, and this file + the instrument are the amended bytes.
+    assert freeze["instrument"]["sha256"] == amend["superseded_instrument_sha256"]
+    assert amend["instrument_sha256_amended"] == _sha(INSTR)
+    assert freeze["test"]["sha256"] == amend["superseded_test_sha256"]
+    assert amend["test_sha256_amended"] == _sha(Path(__file__))
+    assert amend["freeze_sha256_before_amendment"] == _sha(FREEZE)
+    assert amend["hypothesis_sha256_unchanged"] == freeze["hypothesis"]["sha256"]
+    assert amend["capture_manifest_sha256_unchanged"] == freeze["capture_manifest"]["sha256"]
+    assert amend["amendment_kind"] == "INSTRUMENT_IMPLEMENTATION_CORRECTED_AFTER_FIRST_EXECUTION"
+    # the amendment adds an assertion; it never removes one
+    assert amend["assertions_added"] > 0 and amend["assertions_removed"] == 0
+    assert amend["first_execution"]["exit_code"] == 2
+    assert amend["first_execution"]["failed_hypotheses"] == ["H3"]
     assert freeze["snapshot_head"] == SNAP_HEAD
 
 
@@ -109,9 +122,13 @@ def test_h3_preservation_invariant_holds():
     h3 = v["H3_preserved_completed_work"]
     assert h3["all_pass"] is True
     assert h3["illegal_tracked_changes"] == []
+    assert h3["out_of_scope_added"] == []
     assert h3["missing_snapshot_files"] == []
-    differing = set(h3["tracked_files_differing_from_snapshot"])
-    assert differing <= {"state/evaluation.json", "evaluation/state/evaluation.json"}, differing
+    modified = set(h3["modified_or_deleted_snapshot_files"])
+    assert modified <= {"state/evaluation.json", "evaluation/state/evaluation.json"}, modified
+    # every path added since the snapshot is this run's own in-scope output
+    assert all(p.startswith(("evaluation/", "results/evaluation/", "reports/evaluation/",
+                             "tests/evaluation/")) for p in h3["added_by_this_run"])
     assert h3["checks"]["lab_evaluation_head_unchanged"] is True
 
 

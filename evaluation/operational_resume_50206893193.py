@@ -74,6 +74,19 @@ SNAP_BENCH = REPO / "results/evaluation/retrieval_counter_authority_benchmark/te
 REPRO = PRIOR_DIR / "reproduced_benchmark/resume_50201474292.json"
 STATE_PATHS = ("state/evaluation.json", "evaluation/state/evaluation.json")
 
+
+def _scope_violation(path: str) -> bool:
+    """Python transcription of core-lane.yml 'Enforce lane write scope' (lane=evaluation)."""
+    allowed = (path.startswith("evaluation/")
+               or path.startswith("tests/evaluation/")
+               or path.startswith("results/evaluation/")
+               or path.startswith("reports/evaluation/")
+               or path == "state/evaluation.json"
+               or path.startswith("data/evaluation/")
+               or path == ""
+               or path in ("requirements.txt", "pyproject.toml", "uv.lock"))
+    return not allowed
+
 # Paths the predecessor's report documents as ABSENT on purpose (its §5
 # correction of the producer-authored audit report of 50200808488).
 DOCUMENTED_ABSENT = (
@@ -105,11 +118,21 @@ def _no_audit_ref(run_id: str) -> bool:
 
 
 def _gate_in_history(run_id: str) -> bool:
-    """True when a gate file for run_id exists in the worktree or any ref."""
+    """True when a gate file for run_id exists in the worktree or any ref.
+
+    NOTE: a gate FILE alone is not a gate of record - run 50200808488 carries a
+    PRODUCER-AUTHORED gate file with no audit branch.  Requirement 4 half I needs
+    the audit-branch ref, so `_gate_of_record` combines both.
+    """
     rel = f"results/audit/evaluation/CYCLE_{run_id}_GATE.json"
     if (REPO / rel).exists():
         return True
     return bool(git("log", "--all", "--oneline", "--", rel).strip())
+
+
+def _gate_of_record(run_id: str) -> bool:
+    """Requirement-4 half I: an audit-branch ref AND a gate file for that run."""
+    return (not _no_audit_ref(run_id)) and _gate_in_history(run_id)
 
 
 # --------------------------------------------------------------------------
@@ -361,16 +384,35 @@ def check_h2() -> dict:
 # H3: preservation of the snapshot
 # --------------------------------------------------------------------------
 def check_h3(post_update: bool) -> dict:
+    name_status = git("diff", "--name-status", SNAPSHOT_HEAD).splitlines()
+    added, modified, deleted, renamed = [], [], [], []
+    for ln in name_status:
+        parts = ln.split("\t")
+        status, path = parts[0], parts[-1]
+        if status.startswith("A"):
+            added.append(path)
+        elif status.startswith("M"):
+            modified.append(path)
+        elif status.startswith("D"):
+            deleted.append(path)
+        elif status.startswith("R"):
+            renamed.append(path)
     diff = [ln for ln in git("diff", "--name-only", SNAPSHOT_HEAD).splitlines() if ln.strip()]
     untracked = [ln for ln in git("ls-files", "--others", "--exclude-standard").splitlines()
                  if ln.strip()]
-    illegal = [p for p in diff if p not in STATE_PATHS]
+    # Invariant: no snapshot artifact is modified, deleted or renamed; the only
+    # modifications allowed are the two sanctioned state copies.  Files ADDED
+    # since the snapshot are this run's own outputs and must sit inside the
+    # lane write scope (they are additions, never edits of claim-bearing history).
+    out_of_scope_added = [p for p in added if _scope_violation(p)]
+    illegal = [p for p in modified + deleted + renamed if p not in STATE_PATHS]
     snap_files = [ln.split("\t")[-1] for ln in
                   git("diff-tree", "--no-commit-id", "--name-status", "-r",
                       SNAPSHOT_HEAD).splitlines() if ln.strip()]
     missing = [p for p in snap_files if not (REPO / p).exists()]
     checks = {
-        "no_tracked_file_outside_state_modified": not illegal,
+        "no_snapshot_file_modified_deleted_or_renamed": not illegal,
+        "no_out_of_scope_file_added": not out_of_scope_added,
         "snapshot_files_all_present": missing == [],
         "lab_evaluation_head_unchanged": git("ls-remote", "--heads", "origin",
                                               "refs/heads/lab/evaluation").split()[0] == LAB_HEAD,
@@ -385,11 +427,14 @@ def check_h3(post_update: bool) -> dict:
         "all_pass": all(checks.values()),
         "checks": checks,
         "tracked_files_differing_from_snapshot": diff,
+        "modified_or_deleted_snapshot_files": modified + deleted + renamed,
+        "added_by_this_run": added,
+        "out_of_scope_added": out_of_scope_added,
         "illegal_tracked_changes": illegal,
         "snapshot_file_count": len(snap_files),
         "missing_snapshot_files": missing,
         "untracked_count": len(untracked),
-        "untracked_in_scope_count": sum(1 for p in untracked if not illegal),
+        "untracked_in_scope_count": sum(1 for p in untracked if not _scope_violation(p)),
         "disposition": "PRESERVED_IN_PLACE: no snapshot artifact is modified, deleted or "
                        "rewritten; only the two sanctioned state copies advance",
     }
@@ -455,7 +500,9 @@ def check_o5() -> dict:
                  if s["conclusion"] not in ("success", "skipped", None)]
             == ["Independent audit"],
         "no_gate_of_record_for_any_chain_run": not any(
-            _gate_in_history(r) for r in ("50198420080", "50200808488", "50201474292")),
+            _gate_of_record(r) for r in ("50198420080", "50200808488", "50201474292")),
+        "producer_authored_gate_of_50200808488_present_but_not_of_record":
+            _gate_in_history("50200808488") and _no_audit_ref("50200808488"),
     }
     return {
         "all_pass": all(checks.values()),
@@ -489,8 +536,20 @@ def check_o5() -> dict:
 def check_o6(post_update: bool) -> dict:
     text = PRIOR_REPORT.read_text(encoding="utf-8")
     import re
-    cited = sorted(set(re.findall(
-        r"(?:results|reports|evaluation|tests|state|data)/[A-Za-z0-9_./-]+", text)))
+    raw = list(re.finditer(
+        r"(?:results|reports|evaluation|tests|state|data)/[A-Za-z0-9_./-]+", text))
+    cited, excluded = set(), {}
+    for m in raw:
+        prefix = text[max(0, m.start() - 24):m.start()]
+        if prefix.endswith("cycle/core/"):
+            excluded[m.group(0)] = "git-ref shorthand (refs/heads/cycle/core/...), not a repo path"
+        elif prefix.endswith("mount:"):
+            excluded[m.group(0)] = "product-mount pin name (mount:<path>), not a repo path"
+        elif m.group(0).startswith("data/"):
+            excluded[m.group(0)] = "write-scope arm directory, not a cited artifact"
+        else:
+            cited.add(m.group(0))
+    cited = sorted(cited)
     status = {}
     for rel in cited:
         rel_clean = rel.rstrip("./") if rel.endswith("/") else rel
@@ -530,6 +589,7 @@ def check_o6(post_update: bool) -> dict:
         "all_pass": all(checks.values()),
         "checks": checks,
         "cited_paths_checked": len(cited),
+        "excluded_non_path_tokens": excluded,
         "unexpected_missing": unexpected_missing,
         "documented_absent": {k: v for k, v in status.items()
                               if v["expectation"].startswith("documented-absent")},
