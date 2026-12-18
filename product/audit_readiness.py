@@ -996,6 +996,49 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+
+    "50203914755": {
+        "resumed_run_id": "50203914755",
+        "predecessor_run_id": "50200162149",
+        "raw": ORCH / "CYCLE_50203914755_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50203914755_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50200162149.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_50203914755.md",
+        "classification": "NO_GATE_NO_AUDIT_REF_UNOBSERVED",
+        # Observable facts (git refs + committed tree only): team snapshot ref
+        # origin/cycle/core/product/50203914755/team exists at 68344cbb
+        # ("product cycle 50203914755 repair 0"), carrying the 50200162149
+        # operational-resume package (6 files over 6ee1f0f8). No
+        # origin/cycle/core/product/50203914755/audit ref exists, no
+        # results/audit/product/CYCLE_50203914755_GATE.json exists in any ref,
+        # and no accept commit exists on origin/lab/product. GitHub jobs API /
+        # annotations / logs are unavailable from this environment (403/rate
+        # limit), so failing step/mechanism are UNOBSERVED - not a product or
+        # evidence defect. Preserved delta is the 50200162149 resume package
+        # pointing at the audit-ready 50191816347 deliverable.
+        "mechanism_kind": "unobserved_no_gate",
+        "delta_kind": "committed",
+        "failed_job": None,
+        "quantum_seconds": None,
+        "exit_code": None,
+        "changed_files": 6,
+        "changed_paths_include": ("product/audit_readiness.py",
+                                  "reports/product/CYCLE_50200162149.md"),
+        "cycle_test": "product/tests/test_cycle_50203914755.py",
+        "state_block": "cycle_50203914755_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50155721607.json",
+        "content_family_expected": {
+            "n_bundles": 58,
+            "n_decisions": 5800,
+            "n_verified": 76,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
+    "50207346275": {"alias_of": "50203914755"},
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -1340,6 +1383,42 @@ def check_resumed_diagnosis() -> dict[str, Any]:
             problems.append("gate_file_written")
         if (orch.get("audit") or {}).get("conclusion") != "skipped":
             problems.append("audit_not_skipped")
+    elif mechanism_kind == "unobserved_no_gate":
+        # Ref-level no-gate diagnosis when jobs/annotations/logs are not
+        # observable from the execution environment (403/rate limit) but git
+        # refs and the committed tree are.  The snapshot ref exists, no audit
+        # ref exists, no gate file exists in any ref, and no accept commit
+        # exists.  The mechanism is UNOBSERVED (no cause invented) and the
+        # diagnosis is anchored on refs, not guessed CI step names.
+        mechanism = orch.get("mechanism") or {}
+        quantum_seconds = None
+        exit_code = p("exit_code")
+        if mechanism.get("status") != "UNOBSERVED":
+            problems.append("mechanism_status")
+        if mechanism.get("cause_observed") is not False:
+            problems.append("cause_observed")
+        if (orch.get("audit") or {}).get("gate_file_written") is not False:
+            problems.append("gate_file_written")
+        if (orch.get("audit") or {}).get("audit_ref_present") is not False:
+            problems.append("audit_ref_present")
+        if (orch.get("team") or {}).get("team_snapshot_present") is not True:
+            problems.append("team_snapshot_present")
+        if raw is not None and raw.is_file():
+            raw_doc = _load(raw)
+            if raw_doc.get("schema") != "product-run-ref-snapshot/1":
+                problems.append("raw_schema")
+            if str(raw_doc.get("run_id")) != str(resumed_id):
+                problems.append("raw_run_id")
+            if raw_doc.get("team_snapshot_ref_present") is not True:
+                problems.append("raw_team_ref_missing")
+            if raw_doc.get("audit_ref_present") is not False:
+                problems.append("raw_audit_ref_present")
+            if raw_doc.get("gate_file_in_any_ref") is not False:
+                problems.append("raw_gate_in_ref")
+            if raw_doc.get("accept_commit_on_lab_product") is not False:
+                problems.append("raw_accept_commit")
+        else:
+            problems.append("raw_snapshot_missing")
     elif mechanism_kind in ("unobserved_audit_step",
                             "reproduced_audit_step"):
         # Fifth real failure mode, observed on run 50155721607: the PRODUCER
@@ -1643,6 +1722,11 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                    "duration match were COMPUTED from committed bytes against "
                    "the committed local reproduction; durable delta present, "
                    "run unadjudicated")
+    elif mechanism_kind == "unobserved_no_gate":
+        summary = (f"Resumed run {resumed_id}: no audit ref/gate/accept commit "
+                   "observable (jobs/annotations/logs API unavailable, 403); "
+                   "team snapshot ref present, durable delta preserved, run "
+                   "unadjudicated (mechanism UNOBSERVED, not a product defect)")
     else:
         summary = (f"Resumed run {resumed_id}: raw run/jobs snapshot "
                    "unavailable (mechanism unobserved), team ref carries zero "
