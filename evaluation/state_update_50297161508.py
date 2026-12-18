@@ -122,7 +122,9 @@ def main() -> int:
               "ready_for_owner_session", "owner_decision_required"):
         assert d[f] is False, f
 
-    payload = json.dumps(d, indent=1, ensure_ascii=False) + "\n"
+    # indent=2 matches the snapshot's own formatting at b95f0e93 so the additive
+    # pass produces a minimal diff instead of a whole-file reformat.
+    payload = json.dumps(d, indent=2, ensure_ascii=False) + "\n"
     STATE.write_text(payload, encoding="utf-8")
     TWIN.write_text(payload, encoding="utf-8")
 
