@@ -1,0 +1,193 @@
+{
+  "schema": "product-resume-diagnosis/1",
+  "run_id": "50307924466",
+  "resumed_run_id": "50307924466",
+  "predecessor_run_id": "50304599037",
+  "executing_run_id": "50316305611",
+  "direction_version": 68,
+  "generated_at": "2026-12-18T14:44:59Z",
+  "observed_snapshot": {
+    "team_ref": "refs/heads/cycle/core/product/50307924466/team",
+    "team_ref_sha": "f58bdbdd80b624d67bf6bc2bdf9b89c0666553a0",
+    "team_attempt_ref": "refs/heads/cycle/core/product/50307924466/team-attempt-1",
+    "team_attempt_ref_sha": "f58bdbdd80b624d67bf6bc2bdf9b89c0666553a0",
+    "snapshot_head": "f58bdbdd80b624d67bf6bc2bdf9b89c0666553a0",
+    "snapshot_parent": "f330ff6f7c62d8f931cf390aca11daf1f95974bc",
+    "predecessor_head": "f330ff6f7c62d8f931cf390aca11daf1f95974bc",
+    "commit_message": "product cycle 50307924466 repair 0",
+    "commit_files": [
+      "product/audit_readiness.py",
+      "product/counter_evidence_reason_probe.js",
+      "product/static/query.html",
+      "product/tests/test_counter_evidence_reason.py",
+      "product/tests/test_cycle_50307924466.py",
+      "reports/product/CYCLE_50304599037.md",
+      "results/product/orchestration/CYCLE_50304599037_resume_diagnosis.json",
+      "results/product/orchestration/CYCLE_50304599037_run_jobs_raw.json",
+      "results/product/vertical_slice/CYCLE_50307924466_counter_evidence_reason.json",
+      "results/product/vertical_slice/CYCLE_50307924466_query_bundle_adapter.json",
+      "results/product/vertical_slice/CYCLE_50307924466_result_count.json",
+      "results/product/vertical_slice/CYCLE_50307924466_vertical_slice_e2e.json",
+      "state/product.json"
+    ],
+    "commit_file_count": 13
+  },
+  "orchestration": {
+    "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+    "run_conclusion": "failure",
+    "mechanism": {
+      "status": "OBSERVED_QUANTUM_EXPIRED",
+      "cause_observed": true,
+      "logs_available": false,
+      "logs_read": false,
+      "logs_endpoint_status": 403,
+      "logs_endpoint_note": "Job logs endpoint returns HTTP 403 \"Must have admin rights to Repository.\" unauthenticated; no job log body was read for this run. The mechanism is observed from the public check-run annotations, not inferred from logs.",
+      "annotations_available": true,
+      "annotation_messages": [
+        "LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2324",
+        "Agent quantum ended cleanly; workflow must snapshot and resume rather than hang.",
+        "Process completed with exit code 78."
+      ],
+      "quantum_expired": true,
+      "quantum_seconds": 2700,
+      "exit_code": 78,
+      "note": "The team job's 'Run lane cycle' step ran from 2026-12-18T13:46:53Z to 2026-12-18T14:31:58Z (2705.0 s) and failed with exit code 78 right after the workflow's own 2700 s work quantum expired. Public check-run annotations on .github lines 6838-6840 read 'LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2324', 'Agent quantum ended cleanly; workflow must snapshot and resume rather than hang.', 'Process completed with exit code 78.'. A fourth annotation returned by the API on line 530 was preserved verbatim in the raw snapshot; it quotes another cycle's log-evidence wording (pid=2338) and is NOT used for this run's mechanism claim. A control-plane work-budget expiry, not a product defect and not an audit verdict."
+    },
+    "team": {
+      "team_snapshot_present": true,
+      "team_attempt_present": true,
+      "team_job_conclusion": "failure",
+      "job_id": 155178456116,
+      "started_at": "2026-12-18T13:45:21Z",
+      "completed_at": "2026-12-18T14:32:05Z",
+      "failed_step": "Run lane cycle",
+      "failed_step_number": 6,
+      "failed_step_started_at": "2026-12-18T13:46:53Z",
+      "failed_step_completed_at": "2026-12-18T14:31:58Z",
+      "failed_step_seconds": 2705.0,
+      "lane_cycle_step_conclusion": "failure",
+      "validate_producer_state_step_conclusion": "skipped",
+      "write_scope_step_conclusion": "skipped",
+      "persist_snapshot_step_conclusion": "success",
+      "persist_snapshot_step_started_at": "2026-12-18T14:31:58Z",
+      "persist_snapshot_step_completed_at": "2026-12-18T14:32:02Z",
+      "team_snapshot_commit": "f58bdbdd80b624d67bf6bc2bdf9b89c0666553a0",
+      "steps": {
+        "1 Set up job": "success",
+        "2 Run actions/checkout@v6": "success",
+        "3 Validate lane and initialize working base": "success",
+        "4 Mount accepted peer evidence": "success",
+        "5 Install Ox/OpenCode": "success",
+        "6 Run lane cycle": "failure",
+        "7 Validate active MVP producer state": "skipped",
+        "8 Clean generated junk": "success",
+        "9 Enforce lane write scope": "skipped",
+        "10 Persist team snapshot": "success",
+        "20 Post Run actions/checkout@v6": "success",
+        "21 Complete job": "success"
+      }
+    },
+    "audit": {
+      "audit_job_conclusion": "skipped",
+      "job_id": 155207095197,
+      "failed_step": null,
+      "gate_file_written": false,
+      "audit_ref_present": false,
+      "accept_commit_observed": false,
+      "integrate_job_conclusion": "skipped",
+      "resilience_job_conclusion": "success",
+      "why_no_gate": "The team job failed, so the audit job is skipped by the workflow condition and the integrate job is skipped as well; no audit ref was published, no gate file exists in any ref and no accept commit exists."
+    },
+    "missing_artifact_of_cutoff": {
+      "path": "results/product/audit_readiness/CYCLE_50307924466_audit_readiness.json",
+      "claimed_by_snapshot": true,
+      "present_in_snapshot_f58bdbdd": false,
+      "why_missing": "The 50307924466 team lane-cycle step was cut off by the 2700 s work quantum at 14:31:58Z after the always-run persist step published the 13-file tree f58bdbdd; the dossier its report, state block and cycle test claimed had not been written yet.",
+      "completed_by_executing_run": "50316305611",
+      "generated_overall_status": "PASS"
+    },
+    "raw_snapshot": "results/product/orchestration/CYCLE_50307924466_run_jobs_raw.json"
+  },
+  "ref_evidence": {
+    "team_snapshot_present": true,
+    "team_attempt_present": true,
+    "audit_ref_present": false,
+    "gate_file_in_any_ref": false,
+    "accept_commit_on_lab_product": false,
+    "lab_product_head": "fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3",
+    "accepted_pointer_note": "lab/product tip is fe3e1030b (producer commit of cycle 48906470695); the last accept commit on lab/product is 7be4480ed (cycle 40284658455) which carries CYCLE_40284658455_GATE.json, so state's accepted pointer CYCLE_40284658455 satisfies both halves of requirement 4. The 5 newer producer commits (47617844948, 47627550928, 47963798138, 48791442480, 48906470695) have no cycle refs, no audit refs and no accept commits and are recorded as disclosure only; the pointer is NOT advanced."
+  },
+  "adjudication": {
+    "status": "UNADJUDICATED",
+    "accepted": false,
+    "audit_ref_exists": false,
+    "gate_file_exists": false,
+    "accept_commit_observed": false,
+    "gate_minted_by_this_resume": false,
+    "verdict_written_by_this_resume": false
+  },
+  "durable_delta": {
+    "classification": "COMMITTED_DELTA",
+    "changed_files": 13,
+    "changed_paths_sample": [
+      "product/audit_readiness.py",
+      "product/counter_evidence_reason_probe.js",
+      "product/static/query.html",
+      "product/tests/test_counter_evidence_reason.py",
+      "product/tests/test_cycle_50307924466.py",
+      "reports/product/CYCLE_50304599037.md",
+      "results/product/orchestration/CYCLE_50304599037_resume_diagnosis.json",
+      "results/product/orchestration/CYCLE_50304599037_run_jobs_raw.json",
+      "results/product/vertical_slice/CYCLE_50307924466_counter_evidence_reason.json",
+      "results/product/vertical_slice/CYCLE_50307924466_query_bundle_adapter.json",
+      "results/product/vertical_slice/CYCLE_50307924466_result_count.json",
+      "results/product/vertical_slice/CYCLE_50307924466_vertical_slice_e2e.json",
+      "state/product.json"
+    ],
+    "changed_paths": [
+      "product/audit_readiness.py",
+      "product/counter_evidence_reason_probe.js",
+      "product/static/query.html",
+      "product/tests/test_counter_evidence_reason.py",
+      "product/tests/test_cycle_50307924466.py",
+      "reports/product/CYCLE_50304599037.md",
+      "results/product/orchestration/CYCLE_50304599037_resume_diagnosis.json",
+      "results/product/orchestration/CYCLE_50304599037_run_jobs_raw.json",
+      "results/product/vertical_slice/CYCLE_50307924466_counter_evidence_reason.json",
+      "results/product/vertical_slice/CYCLE_50307924466_query_bundle_adapter.json",
+      "results/product/vertical_slice/CYCLE_50307924466_result_count.json",
+      "results/product/vertical_slice/CYCLE_50307924466_vertical_slice_e2e.json",
+      "state/product.json"
+    ],
+    "snapshot_head": "f58bdbdd80b624d67bf6bc2bdf9b89c0666553a0",
+    "predecessor_head": "f330ff6f7c62d8f931cf390aca11daf1f95974bc",
+    "meaning": "The persisted producer snapshot of run 50307924466 (f58bdbdd, 'product cycle 50307924466 repair 0') over its parent f330ff6f (run 50304599037's snapshot, 14 files): the runnable counter-evidence provenance disclosure (query.html verbatim reason code + gloss + bundle seam line, counter_evidence_reason_probe.js, test_counter_evidence_reason.py wired into MVP_CORE_TESTS), the 50304599037 operational-resume package (public run/jobs raw snapshot, resume diagnosis with the measured 8-run audit-step signature table, report, cycle test, profile 50307924466) and the 50307924466 verification artifacts. Valid work preserved byte-for-byte."
+  },
+  "this_cycle_delta": {
+    "classification": "COMMITTED_DELTA",
+    "kind": "COMPLETED_MISSING_AUDIT_DOSSIER_PLUS_50307924466_RESUME_PACKAGE",
+    "description": "Executing run 50316305611 resumed persisted snapshot f58bdbdd (cut off by the 2700 s work quantum before writing the CYCLE_50307924466_audit_readiness.json dossier its report/state/test claimed). This cycle adds that missing PASS dossier for 50307924466, the public run/jobs raw snapshot and resume diagnosis for 50307924466, the operational-resume report reports/product/CYCLE_50307924466.md, the cycle_50307924466_operational_resume state block, the audit-readiness profile for 50316305611, product/tests/test_cycle_50316305611.py, and re-verifies the runnable slice under run id 50316305611 (vertical_slice_e2e 28/28, query_bundle_adapter 26/26, result_count 11/11 invariants, counter_evidence_reason 9/9 invariants, 14-file MVP core 200 passed, dossier PASS). All 13 snapshot files are preserved unchanged; additions are additive.",
+    "files": [
+      "product/audit_readiness.py",
+      "product/tests/test_cycle_50316305611.py",
+      "reports/product/CYCLE_50307924466.md",
+      "results/product/audit_readiness/CYCLE_50307924466_audit_readiness.json",
+      "results/product/audit_readiness/CYCLE_50316305611_audit_readiness.json",
+      "results/product/orchestration/CYCLE_50307924466_resume_diagnosis.json",
+      "results/product/orchestration/CYCLE_50307924466_run_jobs_raw.json",
+      "results/product/vertical_slice/CYCLE_50316305611_counter_evidence_reason.json",
+      "results/product/vertical_slice/CYCLE_50316305611_query_bundle_adapter.json",
+      "results/product/vertical_slice/CYCLE_50316305611_result_count.json",
+      "results/product/vertical_slice/CYCLE_50316305611_vertical_slice_e2e.json",
+      "state/product.json"
+    ]
+  },
+  "posture": {
+    "human_gate_ready": false,
+    "machine_gate_ready": false,
+    "packet_admitted": false,
+    "ready_for_owner_session": false,
+    "continue_recommended": true
+  },
+  "claim_ceiling": "Public run/jobs/annotation orchestration diagnosis + offline cached fixture engineering verification only. Mechanism observed from the public check-run annotations (LEX_WORK_QUANTUM_EXPIRED seconds=2700, exit 78; logs endpoint HTTP 403 so no log body was read); no gate minted, no run accepted/rejected, no frozen bar scored, no serve verdict, no packet admission or posture change, no live OpenCaseLaw latency, answer-quality or legal-usefulness claim. Fail-closed posture unchanged: human_gate_ready=false, machine_gate_ready=false, packet_admitted=false, ready_for_owner_session=false; both DO-NOT-SERVE orders stand."
+}
