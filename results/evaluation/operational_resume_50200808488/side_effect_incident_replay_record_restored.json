@@ -1,0 +1,25 @@
+{
+ "schema": "lex-evaluation-side-effect-incident/1",
+ "lane": "evaluation",
+ "direction_version": 68,
+ "run_id": 50201474292,
+ "resumed_snapshot_run_id": 50200808488,
+ "detected_at_stage": "post-test-sweep tracked-file diff audit against snapshot d4ac6b83",
+ "what_happened": "The optional neighbour-test sweep executed tests/evaluation/test_operational_resume_50189253107.py, which RE-EXECUTES evaluation/operational_resume_50189253107.py as a live instrument (it imports the module and calls h1_snapshot_facts / o5_orchestration_evidence / o6_failure_mode_and_diagnostics). That instrument rewrites its own committed replay record, so results/evaluation/operational_resume_50189253107/replay_50185398798_verification.json (a TRACKED, claim-bearing file of the resumed snapshot) was overwritten in the working tree: 6 insertions / 10 deletions, changing ref_sources.lab_evaluation from 'local' to 'captured_remote_refs' and shrinking two replay_diff_paths lists.",
+ "why_it_matters": "AGENTS.md #5/#6 forbid overwriting claim-bearing outputs, and this run's own H3 rule allows only state/evaluation.json and evaluation/state/evaluation.json to differ from d4ac6b83. Left alone it would have failed H3 and shipped a modified snapshot artifact.",
+ "detection": "git diff --name-only d4ac6b83 run after the sweep listed three paths instead of two; the third was this file.",
+ "remediation": "git checkout d4ac6b83 -- results/evaluation/operational_resume_50189253107/replay_50185398798_verification.json (byte-for-byte restoration of the snapshot blob, not a deletion and not a rewrite).",
+ "restoration_proof": {
+  "worktree_sha256": "b2ec99936e731deee1773b433010bcc99847ad36f53e416adf4265868fcdbe21",
+  "snapshot_blob_sha256": "b2ec99936e731deee1773b433010bcc99847ad36f53e416adf4265868fcdbe21",
+  "git_diff_after": [
+   "evaluation/state/evaluation.json",
+   "state/evaluation.json"
+  ],
+  "git_status_after_for_that_path": "clean (empty)"
+ },
+ "reverification": "results/evaluation/operational_resume_50200808488/verification_post_update_recheck.json re-executed after restoration: H3_preserved_completed_work.all_pass=true, illegal_tracked_changes=[], verdict SNAPSHOT_50200808488_VERIFIED_AUDIT_READY.",
+ "root_cause_class": "SWEEP_SIDE_EFFECT: at least one lane contract test is not read-only - it re-runs a prior run's instrument, and that instrument writes a committed record. Any future test sweep over tests/evaluation/ must audit 'git diff <snapshot>' afterwards and restore any non-state tracked file.",
+ "action_taken": "RESTORED + RECORDED. No claim-bearing bytes were lost (the snapshot blob was always in git), nothing was deleted, and no test, instrument, rubric, threshold or bar was edited.",
+ "not_a_bar_or_product_claim": true
+}

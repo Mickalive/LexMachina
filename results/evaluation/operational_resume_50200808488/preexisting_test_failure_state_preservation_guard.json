@@ -1,0 +1,88 @@
+{
+ "schema": "lex-evaluation-preexisting-test-failure-probe/1",
+ "lane": "evaluation",
+ "run_id": 50201474292,
+ "direction_version": 68,
+ "test_file": "tests/evaluation/test_state_preservation_guard.py",
+ "test_file_sha256": "b760f7f51a3c3aa202d9d877e98a4e9eb6c34feabbb64d06bcc8c4a3e8d205b4",
+ "failing_test": "test_root_and_lane_state_carry_the_same_run_identity",
+ "question": "Is this failure caused by run 50201474292's state update, or does it pre-date it?",
+ "probe_states": [
+  {
+   "state": "snapshot d4ac6b83 (run 50200808488, BEFORE this run)",
+   "rows": [
+    {
+     "assertion": "root['accepted_run_id'] == lane['accepted_run_id'] (parity)",
+     "value": 40258497460
+    },
+    {
+     "assertion": "root['direction_version'] == lane['direction_version'] (parity)",
+     "value": 68
+    },
+    {
+     "assertion": "root['github_run'] == lane['github_run'] (parity)",
+     "value": 50198420080
+    },
+    {
+     "assertion": "root[\"accepted_run_id\"] == 40159747851",
+     "value": 40258497460,
+     "holds": false
+    },
+    {
+     "assertion": "root[\"github_run\"] == \"40258497460\"",
+     "value": 50198420080,
+     "holds": false
+    },
+    {
+     "assertion": "root[\"proposed_run_id\"] == 40258497460",
+     "value": 50198420080,
+     "holds": false
+    },
+    {
+     "assertion": "root[\"audit_status\"] == \"PENDING_INDEPENDENT_AUDIT\"",
+     "value": "PENDING_INDEPENDENT_AUDIT",
+     "holds": true
+    }
+   ]
+  },
+  {
+   "state": "state after run 50201474292 update (AFTER)",
+   "rows": [
+    {
+     "assertion": "root['accepted_run_id'] == lane['accepted_run_id'] (parity)",
+     "value": 40258497460
+    },
+    {
+     "assertion": "root['direction_version'] == lane['direction_version'] (parity)",
+     "value": 68
+    },
+    {
+     "assertion": "root['github_run'] == lane['github_run'] (parity)",
+     "value": 50201474292
+    },
+    {
+     "assertion": "root[\"accepted_run_id\"] == 40159747851",
+     "value": 40258497460,
+     "holds": false
+    },
+    {
+     "assertion": "root[\"github_run\"] == \"40258497460\"",
+     "value": 50201474292,
+     "holds": false
+    },
+    {
+     "assertion": "root[\"proposed_run_id\"] == 40258497460",
+     "value": 50201474292,
+     "holds": false
+    },
+    {
+     "assertion": "root[\"audit_status\"] == \"PENDING_INDEPENDENT_AUDIT\"",
+     "value": "PENDING_INDEPENDENT_AUDIT",
+     "holds": true
+    }
+   ]
+  }
+ ],
+ "conclusion": "PRE-EXISTING, not caused by this run. The test hard-pins accepted_run_id to 40159747851 and github_run to the STRING '40258497460'; the persisted snapshot of run 50200808488 already carried accepted_run_id=40258497460 (int) and github_run=50198420080 (int), so both assertions already failed before this run executed. This run changed github_run to 50201474292 (int), which still fails the same assertions for the same reason. The test file is NOT edited here (editing a frozen contract test to make it pass would be exactly the weakening AGENTS.md #6 forbids); the stale pin is recorded as a negative result for the lane/owner.",
+ "action_taken": "RECORDED ONLY. No test, rubric, threshold or bar edited."
+}

@@ -1,0 +1,47 @@
+{
+ "schema": "lex-evaluation-operational-resume-freeze/1",
+ "lane": "evaluation",
+ "run_id": "50201474292",
+ "resumed_snapshot_run_id": "50200808488",
+ "direction_version": 68,
+ "frozen_before_execution": true,
+ "frozen_at_utc": "2026-12-18T01:35:20Z",
+ "hypothesis": {
+  "path": "evaluation/OPERATIONAL_RESUME_50201474292_HYPOTHESIS_V1.json",
+  "sha256": "29ef78d7e69ebbfab5e5801df2730107a5b9ed7bfb057dfe3e8d0a5aa19865b8"
+ },
+ "instrument": {
+  "path": "evaluation/operational_resume_50201474292.py",
+  "sha256": "7fc85a44bcae240b2c71137dfe3f6eafa0e0508dfbb8b733f22b9bc0c5b97c5a"
+ },
+ "test": {
+  "path": "tests/evaluation/test_operational_resume_50201474292.py",
+  "sha256": "0403beeca5875189a872479670de67340f5e3c510e5318c92caf921ee14ccabb"
+ },
+ "orchestration_capture_manifest": {
+  "path": "results/evaluation/orchestration/50201474292_github_api/MANIFEST.json",
+  "sha256": "b840585329fb67d98882b6c73028e81936649cc0f23cdb3efdd4d6fa3de9dce5"
+ },
+ "decision_rules_FROZEN": {
+  "verdict_pass": "SNAPSHOT_50200808488_VERIFIED_AUDIT_READY when H1, H2 and H3 all report all_pass and no control reports holds=false",
+  "verdict_fail": "INTEGRITY_FAILURE with exit code 2 when any of H1, H2, H3 fails or any control is false",
+  "h4_never_gates": "H4 publishes the item-(2) disposition only",
+  "o5_o6_never_gate": "reported-only orchestration and claim-correction evidence; never affect the verdict or any product claim",
+  "h2_equality_scope": "verdict-bearing fields only (verdict, exit_code, falsification_proven, direction_version, served_packet_dir, served_bundle_sha256, reason, and per-leg exit_code/verdict/expected/controls/label/geometry payloads); generated_at_utc, elapsed_s, run_id and stderr are excluded and disclosed"
+ },
+ "calibration_disclosure": "Freeze written before the benchmark reproduction and before the first execution of the claim-bearing instrument. Before this freeze only descriptive work was done: reading persisted snapshot bytes, pinned public-API captures (themselves descriptive inputs), and the control-plane write-scope rule on origin/main. The reproduction of the accepted benchmark entry point is an OPERATIONAL verification of run 50200808488's own deliverable under direction v68 ordered item (5), never new evidence and never a frozen-bar result.",
+ "reproduction_command_FROZEN": "python3 -m evaluation.benchmark_retrieval_counter_authority --run-id resume_50201474292 --out-dir results/evaluation/operational_resume_50200808488/reproduced_benchmark --report-dir results/evaluation/operational_resume_50200808488/reproduced_benchmark",
+ "instrument_command_FROZEN": "python3 evaluation/operational_resume_50201474292.py --out results/evaluation/operational_resume_50200808488/verification.json  (then --post-update for verification_post_update_recheck.json)",
+ "precondition_gate_command_FROZEN": "python3 -m evaluation.v68_item2_precondition_gate --out results/evaluation/v68_item2_precondition_gate/50201474292.json",
+ "state_update_instrument": {
+  "path": "evaluation/state_update_50201474292.py",
+  "note": "written before execution; its sha256 is recorded in the verification record rather than pinned here because the state file contents it must copy are computed at run time"
+ },
+ "explicit_non_claims": [
+  "no frozen bar, rubric, threshold, predicate or verdict contract is edited",
+  "no FAST-MVP falsifier, d2 path-scope probe, D2 profile or correction instrument is re-executed",
+  "no universal-174k benchmark is run",
+  "accepted_run_id does not advance by this run; the run is PENDING_INDEPENDENT_AUDIT",
+  "posture flags remain false; no human decision is raised"
+ ]
+}

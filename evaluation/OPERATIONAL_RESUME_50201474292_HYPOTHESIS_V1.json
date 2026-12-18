@@ -1,0 +1,71 @@
+{
+  "schema": "lex-evaluation-operational-resume-hypothesis/1",
+  "lane": "evaluation",
+  "direction_version": 68,
+  "run_id": 50201474292,
+  "mode": "OPERATIONAL_RESUME",
+  "resumed_snapshot_run_id": 50200808488,
+  "frozen_before_execution": true,
+  "frozen_at_utc_note": "Written after reading only (a) the persisted snapshot bytes of run 50200808488, (b) pinned public-API captures of runs 50200808488/50198420080 written by evaluation/orchestration_capture_50201474292.py, and (c) the control-plane write-scope rule on origin/main. No reproduction, precondition gate or verification instrument had been executed for this run at freeze time. Captures are descriptive inputs pinned below, never outcomes of this instrument.",
+  "lane_question_ref": "state/factory_direction.json .lanes.evaluation.question (v68), ordered work items (1)-(5); this cycle is an OPERATIONAL RESUME, not a new same-question evidence cycle",
+  "why_this_cycle": "Run 50200808488 produced the FAST-MVP retrieval/counter-authority benchmark deliverable (test_50200808488 + three leg files + report) and persisted snapshot commit d4ac6b83, but its TEAM job failed at step 9 'Enforce lane write scope' with exit 3, so the audit job was skipped (needs.team.result == success is false), no audit branch or gate of record exists, integrate was skipped and resilience dispatched this resume. The snapshot therefore contains valid completed work that was never independently audited. This run preserves the snapshot, diagnoses the orchestration/validation failure to a reproducible root cause, verifies the deliverable is reproducible from committed bytes, repairs state bookkeeping additively, and republishes the snapshot as audit-ready. It does not restart the lane and does not open a new same-question evidence cycle.",
+  "hypotheses": {
+    "H1_write_scope_root_cause": {
+      "claim": "The failure of run 50200808488 is a producer-side lane-write-scope violation with exactly two offending paths. Replaying the control-plane rule of origin/main .github/workflows/core-lane.yml 'Enforce lane write scope' (case arms evaluation/*, tests/evaluation/*, results/evaluation/*, reports/evaluation/*, state/evaluation.json, data/evaluation/*, empty) over the file list that persist step 10 committed in d4ac6b83 yields exactly two out-of-scope paths: reports/audit/evaluation/CYCLE_50200808488.md and results/audit/evaluation/CYCLE_50200808488_GATE.json. The public-API captures independently show team job 154821413421 failing ONLY at step 9 with annotations 'Process completed with exit code 3.' (line 29) and 'lane crossed protected scope:' (line 25), audit job 154823555465 skipped, integrate skipped, resilience success, run conclusion failure on head 8d31467a. Both files were untracked at check time and enter the tree only in the subsequent always()-guarded persist step. This is NOT a benchmark defect, NOT an audit verdict and NOT a model/provider failure.",
+      "reads_from": "git diff-tree of d4ac6b83, origin/main core-lane.yml scope rule, pinned captures under results/evaluation/orchestration/50201474292_github_api/"
+    },
+    "H2_benchmark_deliverable_reproduces": {
+      "claim": "The retrieval/counter-authority benchmark deliverable of run 50200808488 is reproducible from committed bytes: re-executing the ACCEPTED entry point evaluation/benchmark_retrieval_counter_authority.py (which itself shells out to evaluation.frozen_bars.run_bar_gates) as a SCRATCH reproduction with --run-id resume_50201474292 --out-dir/--report-dir inside results/evaluation/operational_resume_50200808488/ reproduces every verdict-bearing field of committed record test_50200808488.json: combined verdict BENCHMARK_VALID_NO_FALSIFICATION, exit_code 0, falsification_proven true, leg1 served_baseline exit 0 PASS_NO_REGRESSION with label n_scored 65 / n_supported 5 / support_rate 0.07692307692307693 and geometry de 6 / fr 5 / it 5 and no regressed qids, leg2 geometry_falsification_hostile exit 1 FAIL_REGRESSION with geometry de 4 / fr 4 / it 5 and regressed_qids exactly ['de-kapitalverletzung','fr-bail-entretien'], leg3 label_falsification_blanked_evidence exit 1 FAIL_REGRESSION with n_scored 65 / n_supported 0 and classes {'UNBACKED': 65}. Elapsed time and generated timestamps are expected to differ and are excluded from the equality claim.",
+      "classification": "OPERATIONAL_VERIFICATION_REPRODUCTION only; per direction v68 ordered item (5) repeating the frozen bench is recorded as operational, never as new evidence, never as a bar result"
+    },
+    "H3_preserved_completed_work": {
+      "claim": "Every valid artifact of the 50200808488 snapshot is preserved byte-for-byte by this run: no snapshotted tracked file is modified or deleted, including the two producer-authored files that live under the auditor namespace results/audit/ and reports/audit/ (they are retained in place, disclosed as producer-authored, and never cited as an audit of record). Pins are listed in expected_pins.",
+      "explicit": "the two audit-namespace files are NOT deleted and NOT rewritten; their disposition is published as a new record under results/evaluation/ instead"
+    },
+    "H4_item2_precondition_current_mount": {
+      "claim": "Recomputing the frozen v68 item-(2) precondition triple on the CURRENT accepted product mount with evaluation.v68_item2_precondition_gate yields P1 true (rejection/incumbent leg landed), P2 false (full flagship family not regenerated on the frozen set relation), P3 false (packet-of-record carries no scored counter candidates), disposition NOT_YET_DISCRIMINATING, agreeing by value with the recorded prior packs. Skipped as NOT_MEASURED_MOUNT_ABSENT if the mount is absent; a skip is never a pass.",
+      "gating": "reported-only; never verdict-bearing; no conditional re-measure is executed because the precondition is unmet"
+    },
+    "O5_orchestration_chain_reported_only": {
+      "claim": "Chain facts from pinned captures: run 50198420080 (the direct predecessor) failed with team SUCCESS and audit failure ONLY at step 'Independent audit' (bare exit-1 annotation, mode-C signature, job logs HTTP 403); run 50200808488 failed with team failure at 'Enforce lane write scope' and audit/integrate SKIPPED, so no refs/heads/cycle/core/evaluation/50200808488/audit branch exists and no independent gate of record exists for 50200808488. Consequently results/audit/evaluation/CYCLE_50200808488_GATE.json is a PRODUCER-AUTHORED self-check proposal committed by lex-evaluation-team in d4ac6b83, not an audit, and it must never satisfy factory-wide requirement 4 (which needs an audit-branch gate PLUS an accept commit).",
+      "gating": "reported-only; never affects the verdict"
+    },
+    "O6_claim_corrections_in_snapshot": {
+      "claim": "Two claim defects inside the 50200808488 snapshot are corrected in NEW records (the originals are never overwritten): (a) reports/audit/evaluation/CYCLE_50200808488.md cites results/evaluation/retrieval_counter_authority_benchmark/50200808488.json and reports/evaluation/RETRIEVAL_CA_BENCHMARK_50200808488.md, neither of which exists in the worktree or in any git ref; the real artifacts are test_50200808488.json and RETRIEVAL_CA_BENCHMARK_test_50200808488.md; (b) both committed state files still stamp github_run/proposed_run_id 50198420080 while the snapshot persists commit d4ac6b83 for run 50200808488, and evidence_refs_n must be recomputed against the actual entry count after this run's append."
+    }
+  },
+  "success_rule_frozen": {
+    "verdict_pass": "SNAPSHOT_50200808488_VERIFIED_AUDIT_READY when H1, H2 and H3 all report all_pass and no control reports holds=false",
+    "verdict_fail": "INTEGRITY_FAILURE with exit code 2 when any of H1, H2, H3 fails or any control is false",
+    "h4_never_gates": "H4 publishes the item-(2) disposition only",
+    "o5_o6_never_gate": "reported-only orchestration and claim-correction evidence; never affect the verdict or any product claim"
+  },
+  "expected_pins": {
+    "snapshot_head": "d4ac6b83922f23a96fb9aa1cff50559eaf5bafe8",
+    "snapshot_team_ref": "origin/cycle/core/evaluation/50200808488/team",
+    "lab_evaluation_head_at_freeze": "84ad0cee2119a6f8f287efd4e1f76849000eead6",
+    "resumed_run_head_sha": "8d31467a7cc87393fb7bec746d87e30c3af95ff6",
+    "benchmark_record_sha256": "4fd3022612765f69825e4c5895cac29b1cf7f7a52e659b36d33b648052fd650f",
+    "benchmark_leg1_sha256": "cb9d2a9af96423ea4c8147cb1f208f5effeaa29222bcc394fdd81a82488e2816",
+    "benchmark_leg2_sha256": "cd060be6cc04780ef54fad5c7200a9275f75483a57931ff6dc52e6eb9121b428",
+    "benchmark_leg3_sha256": "d493969fda74e5ce50715f3047e136b18e2667a035e23faeac7a137fbc157ce6",
+    "benchmark_report_sha256": "fe6fc313f92b3e9e5a991e5a82d2645d28cbdc01e39582e0b50f2349530048d1",
+    "correction_note_sha256": "b10eeb3a720cd6352fbc7eabbf8d3430989b52d90193d0f948e69908ef5dc48d",
+    "falsifier_40105794124_sha256": "fd25345b02da6658edbd5ed8722c69c9b3c7dbbc22e7856740cfdd421c5c4592",
+    "producer_authored_gate_sha256": "aee32921de5820bc8f965ff28447bc33de4125e3cceff291edfeed69540a80ea",
+    "producer_authored_audit_report_sha256": "d8e3b29c0fb25f696714acf5589c1292c1bfe15cd52ca220632db3c9841ca668",
+    "orchestration_manifest": "results/evaluation/orchestration/50201474292_github_api/MANIFEST.json",
+    "frozen_rules_label_sha256": "4457e971df3dc5d10af2a727aa675afc15a15564c18eed4cede0af5eb41b4608",
+    "frozen_rules_geometry_sha256": "a7452748d40c511a14a1c7848ece5fe7f8f8901cc30f45a66918c89eb593a633"
+  },
+  "explicit_non_claims": [
+    "no frozen bar, rubric, threshold, predicate or verdict contract is read-as-edited, edited or moved",
+    "no FAST-MVP falsifier, d2 path-scope probe, D2 profile or correction instrument is re-executed",
+    "the benchmark reproduction is OPERATIONAL verification of the failed run's deliverable, not new evidence and not a frozen-bar result",
+    "no serve verdict is issued; no posture flag changes; no human decision is raised",
+    "the exact production error behind run 50198420080's audit-step exit 1 is not asserted: job logs are HTTP 403 unauthenticated",
+    "accepted_run_id does not advance in this run's own direction: this run is PENDING_INDEPENDENT_AUDIT and accepted_as_evidence=false until an audit-branch gate PASS and an accept commit exist",
+    "no universal-174k benchmark is run; no new same-question evidence cycle is opened; item-(2) stays NOT_YET_DISCRIMINATING"
+  ],
+  "control_plane_scope": ".github/** is control-plane scope: the write-scope rule, the always()-guarded persist that publishes out-of-scope files after a failed check, and the audit-leg bare exit 1 remain recorded, never edited from this lane."
+}
