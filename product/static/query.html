@@ -255,6 +255,59 @@ function isCounter(d){return d.counter_status&& !["none","cited","supporting-can
    flag) stays on the map for visibility, but it must never render as a
    confident counter — it renders as an explicitly marked unevidenced row. */
 function counterEvidenced(d){return isCounter(d)&&!!(d.counter_evidence||"").trim()&&d.counter_evidence_verified===true}
+/* Counter-evidence provenance (QUERY_MAP_MVP §6 / §9 "counter-authority status
+   + uncertainty/evidence").  The bundle already records WHY a row's counter
+   evidence was not kept — the span seam's per-row reason code
+   (``counter_evidence_unevidenced_reason``, else the selected=false
+   ``counter_evidence_span.reason_code``) and, at bundle level,
+   ``provenance.counter_evidence_span`` (candidates / selection / abstentions /
+   downgrades).  The panels printed only the state ("non étayée · conservée"),
+   so a jurist could see that the row was unevidenced but not the reason the
+   product itself gives for it.  Disclosure only: the code is copied verbatim
+   from the bundle and is never turned into a legal label. */
+function counterEvidenceReason(d){
+  if(!d)return"";
+  const direct=String(d.counter_evidence_unevidenced_reason||"").trim();
+  if(direct)return direct;
+  const span=d.counter_evidence_span;
+  if(span&&span.selected===false)return String(span.reason_code||"").trim();
+  return"";
+}
+/* French gloss for the reason codes the product itself emits.  Unknown codes
+   still render (verbatim code), so a new reason can never disappear silently. */
+function counterReasonGloss(code){
+  const M={
+    pivot_absent:"aucun pivot lexical dans le texte de la décision — le filtre de preuve s’est abstenu",
+    d1_empty_evidence:"preuve vide — filtre de contenu D1",
+    d2_letterhead_zone:"en-tête de cour — filtre de contenu D2",
+    d3_markup_residue:"résidu de balisage — filtre de contenu D3",
+    d4_language_marker_mismatch:"marqueur de langue incohérent — filtre de contenu D4",
+    off_topic_span:"phrase candidat hors sujet (garde de précision)",
+    no_emitting_span:"aucune phrase candidate émettrice",
+    existing_not_verbatim:"la preuve existante n’est pas une citation littérale du texte"
+  };
+  return M[code]||("filtre de preuve : "+code);
+}
+function spanSeamProv(){
+  const p=BUNDLE&&BUNDLE.provenance;
+  const sp=p&&p.counter_evidence_span;
+  return sp&&sp.applied?sp:null;
+}
+/* One line naming what the evidence filter actually did on THIS bundle. */
+function spanSeamLine(){
+  const sp=spanSeamProv();if(!sp)return"";
+  const bits=["filtre de preuve de contre-autorité appliqué"];
+  if(sp.n_candidates!=null)bits.push(sp.n_candidates+" candidat(s)");
+  if(sp.n_selected!=null)bits.push(sp.n_selected+" retenu(s)");
+  const down=sp.n_downgraded!=null?sp.n_downgraded:(sp.downgraded_ids||[]).length;
+  if(down)bits.push(down+" preuve(s) existante(s) dégradée(s)");
+  const abs=sp.n_abstained!=null?sp.n_abstained:(sp.abstained_ids||[]).length;
+  if(abs){
+    const reasons=Object.keys(sp.abstention_reasons||{});
+    bits.push(abs+" abstention(s)"+(reasons.length?" ("+reasons.join(", ")+")":""));
+  }
+  return bits.join(" · ");
+}
 /* Local inspectability of a map point.  The bundle writes content_state; older
    bundles are inferred from the same fields the server uses (never invented).
    A "pointer" is a real decision identity without local text: the source link
@@ -712,9 +765,15 @@ function counterHead(){
 function renderCounters(){
   const cs=(BUNDLE?.decisions||[]).filter(isCounter);
   const head=counterHead();
-  document.getElementById("counterList").innerHTML=(head?'<div class="muted" style="margin-bottom:6px">'+esc(head)+"</div>":"")+(cs.length?cs.slice(0,20).map(d=>
-    '<div class="card counter"><a href="#" data-id="'+esc(d.decision_id)+'">'+esc(d.decision_id)+'</a> <b>'+esc(d.counter_status)+'</b> '+rankPill(d)+(counterEvidenced(d)?'':' <span class="pill amber">non étayée · conservée pour visibilité</span>')+'<br>'+esc(d.counter_evidence||d.snippet).slice(0,260)+'</div>'
-  ).join(""):'<span class="muted">Aucune contre-autorité qualifiée à ce stade.</span>');
+  const seam=spanSeamLine();
+  document.getElementById("counterList").innerHTML=(head?'<div class="muted" style="margin-bottom:6px">'+esc(head)+"</div>":"")
+    +(seam?'<div class="muted" data-seam="1" style="margin-bottom:6px">'+esc(seam)+"</div>":"")
+    +(cs.length?cs.slice(0,20).map(d=>{
+    const reason=counterEvidenceReason(d);
+    return '<div class="card counter"><a href="#" data-id="'+esc(d.decision_id)+'">'+esc(d.decision_id)+'</a> <b>'+esc(d.counter_status)+'</b> '+rankPill(d)+(counterEvidenced(d)?'':' <span class="pill amber">non étayée · conservée pour visibilité</span>')
+      +(reason?' <span class="pill amber" data-reason="'+esc(reason)+'">motif : '+esc(reason)+"</span>":"")
+      +'<br>'+esc(d.counter_evidence||d.snippet).slice(0,260)+"</div>";
+  }).join(""):'<span class="muted">Aucune contre-autorité qualifiée à ce stade.</span>');
   document.querySelectorAll("#counterList a[data-id]").forEach(a=>a.onclick=e=>{e.preventDefault();showDetail(a.dataset.id)});
 }
 /* Independent adversarial pass, as DISCOVERY (cycle 39063665073).  Before this
@@ -876,7 +935,7 @@ function showDetail(id){
     (contentState(d)==="pointer"?'<p class="warn"><b>Référence seule :</b> aucun extrait local pour cette décision dans le corpus récupéré. Le lien « Ouvrir la source » ouvre la notice OpenCaseLaw.</p>':"")+
     '<p>'+esc(d.snippet||"")+'</p>'+
     (counterEvidenced(d)?'<p><b>Élément contraire :</b> '+esc(d.counter_evidence)+'</p>':"")+
-    (isCounter(d)&&!counterEvidenced(d)?'<p class="warn"><b>Contre-autorité non étayée :</b> aucune preuve textuelle à l’appui (incertitude '+esc(d.counter_uncertainty??"?")+'). Ligne conservée pour visibilité, sans valeur de classification.</p>':"")+
+    (isCounter(d)&&!counterEvidenced(d)?'<p class="warn"><b>Contre-autorité non étayée :</b> aucune preuve textuelle à l’appui (incertitude '+esc(d.counter_uncertainty??"?")+'). Ligne conservée pour visibilité, sans valeur de classification.'+(function(){const r=counterEvidenceReason(d);return r?' <b>Motif :</b> <code data-reason="'+esc(r)+'">'+esc(r)+"</code> — "+esc(counterReasonGloss(r))+"." :""})()+'</p>':"")+
     (isAdversarial(d)?'<p><b>Passe contradictoire indépendante :</b> trouvée par le canal '+
        esc(advChannels(d).map(advLabel).join(", "))+' ('+esc(advChannels(d).join(", "))+'). '+
        esc(advState(d).txt)+' — ce marqueur indique comment la décision a été retrouvée, pas son effet juridique.</p>':"")+

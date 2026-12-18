@@ -1896,6 +1896,66 @@ PROFILES: dict[str, dict[str, Any]] = {
                                          / "CYCLE_50209752502.json",
     },
     "50304599037": {"alias_of": "50304170537"},
+    "50307924466": {
+        # Operational resume of persisted producer snapshot 50304599037 (team
+        # ref f330ff6f, "product cycle 50304599037 repair 0"), whose public
+        # run/jobs snapshot (unauthenticated REST API HTTP 200) shows the TEAM
+        # job SUCCEEDING (all 10 steps green: lane cycle 947 s, state
+        # validation, write scope, persist published f330ff6f) and the audit
+        # job's "Independent audit" step failing after 17 s with only the
+        # generic annotation "Process completed with exit code 1." (raw_details
+        # empty); the gate reader and audit persist steps were skipped, so no
+        # audit ref, no gate file in any ref and no accept commit exist ->
+        # UNADJUDICATED. Job logs are HTTP 403, so the CI mechanism stays
+        # UNOBSERVED. Measured this cycle from the public API: the last 8
+        # completed main product runs all concluded failure; whenever the
+        # audit step ran (5 of 8) it failed in 16-17 s with the identical
+        # empty-raw_details annotation, a signature shared with run 50275528910
+        # whose READABLE log recorded AUDIT_AGENT_FREE_USAGE_LIMIT_REACHED
+        # (supporting comparison only, not asserted as this run's cause; the
+        # free-model pool was healthy at 13:46:18Z, ~2 min after the failure).
+        # The 14-file snapshot over d7088193 carries the 50304170537
+        # operational-resume package plus the result-count leg; this resume
+        # adds the counter-evidence provenance disclosure (query.html reason +
+        # seam line, probe, test wired into MVP_CORE_TESTS) and the 50304599037
+        # audit package.
+        "resumed_run_id": "50304599037",
+        "predecessor_run_id": "50304170537",
+        "raw": ORCH / "CYCLE_50304599037_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50304599037_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50304170537.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_50304599037.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "unobserved_audit_step",
+        "delta_kind": "committed",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "changed_files": 14,
+        "changed_paths_include": (
+            "product/result_count_probe.js",
+            "product/static/query.html",
+            "reports/product/CYCLE_50304170537.md",
+            "results/product/orchestration/CYCLE_50304170537_resume_diagnosis.json",
+            "state/product.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_50307924466.py",
+        "state_block": "cycle_50304599037_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50209752502.json",
+        "content_family_expected": {
+            "n_bundles": 58,
+            "n_decisions": 5800,
+            "n_verified": 76,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        "abstention_invariant_artifact": ROOT / "results" / "product"
+                                         / "abstention_invariant"
+                                         / "CYCLE_50209752502.json",
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -1959,6 +2019,10 @@ MVP_CORE_TESTS = (
     # Cycle 50304599037: persistent result count + named empty-filter state on
     # the shipped query map (QUERY_MAP_MVP §9).
     "product/tests/test_result_count.py",
+    # Cycle 50307924466: counter-evidence provenance disclosure — the page now
+    # prints the bundle's own reason for an unevidenced counter row and the
+    # seam's applied/candidates/selected/downgraded line (QUERY_MAP_MVP §6/§9).
+    "product/tests/test_counter_evidence_reason.py",
 )
 
 STATE_TIMEOUT_S = 180
