@@ -1,0 +1,437 @@
+{
+ "capture_integrity": {
+  "auth": "unauthenticated public GET only; no credential read, used or stored",
+  "github_state_written": false,
+  "http_200": 6,
+  "http_403": 1,
+  "manifest": "results/evaluation/orchestration/50337940969_github_api/MANIFEST.json",
+  "manifest_sha256": "11dcacef71ad230ced97ea5f79b31e2d2a56981e27a0fade246be4be47fe9bb7",
+  "n_entries": 7,
+  "token_shaped_matches": 0
+ },
+ "classification": {
+  "ESTABLISHED": [
+   "run 50332727115 status=completed conclusion=failure, run_attempt=1, created 2026-12-18T15:59:26Z updated 2026-12-18T16:26:30Z",
+   "team job 155264432520 conclusion=success 15:59:38Z-16:25:03Z with every step success, including step 6 Run lane cycle, step 7 state validation, step 9 write scope and step 10 persist (pushed 30d7cecd)",
+   "audit job 155281626167 conclusion=failure; step 5 Independent audit failure 2026-12-18T16:25:52Z-2026-12-18T16:26:08Z = 16 s; single annotation 'Process completed with exit code 1.'",
+   "audit steps 6 'Enforce audit scope and read gate' and 7 'Persist audit snapshot' skipped, so no gate JSON exists",
+   "integrate job 155282380406 skipped (needs audit success)",
+   "resilience job 155282378461 success 2026-12-18T16:26:18Z-2026-12-18T16:26:29Z; this resume run 50337940969 created 2026-12-18T16:26:25Z",
+   "no refs/heads/cycle/core/evaluation/50332727115/audit on origin and no 'accept evaluation cycle 50332727115' commit on any ref",
+   "audit job-log endpoint HTTP 403; no log line available"
+  ],
+  "INFERRED_NOT_ESTABLISHED": [
+   "the underlying cause of the audit step's exit 1 (provider/model chain, quota, or an auditor-side error) - the job log is inaccessible, so the step record and annotation are the whole of the evidence",
+   "that the auditor had begun reading the producer workspace before failing"
+  ]
+ },
+ "control_plane_pins": {
+  "workflow_matches_freeze_pin": true,
+  "workflow_raw_bytes_sha256": "2bd0f49f2eb877abf4a8e080f15586168d773b780c3a531bd9bb05995efed1e1",
+  "workflow_source": "origin/main:.github/workflows/core-lane.yml",
+  "wrapper_matches_freeze_pin": true,
+  "wrapper_raw_bytes_sha256": "bd3cae6b903893d63abae8d634f94f97df90830db8e1f1dd711181d54707829e",
+  "wrapper_source": "origin/main:.github/scripts/run-ox-with-retry.sh"
+ },
+ "defect_class": "OPERATIONAL / AUDIT-LEG-FAILURE (control-plane orchestration): the producer leg completed and persisted; the independent audit leg exited 1 before any gate artifact was written (factory-wide requirement 20 class, second consecutive fast audit-leg failure after run 50323914367)",
+ "direction_version": 68,
+ "failing_leg": {
+  "annotation_messages": [
+   "Process completed with exit code 1."
+  ],
+  "annotation_path": "dir=.github, start_line=37, level=failure (single annotation)",
+  "conclusion": "failure",
+  "exit_code": 1,
+  "failure_mechanism": "step 5 'Independent audit' runs bash .github/scripts/run-ox-with-retry.sh run --model $LEX_MODEL --agent independent_auditor (origin/main core-lane.yml sha 2bd0f49f2eb877ab...); the step exited 1 after 16 s with the single annotation 'Process completed with exit code 1.', so no gate JSON was written, step 6 (scope+jq gate read) and step 7 (push of the audit branch) were skipped, integrate was skipped and the run concluded failure. WHY it exited 1 (provider/model chain vs auditor-side error) is INFERRED, not established: the job-log endpoint returns HTTP 403 'Must have admin rights to Repository.'",
+  "gate_step": {
+   "completed_at": "2026-12-18T16:26:08Z",
+   "conclusion": "skipped",
+   "name": "Enforce audit scope and read gate",
+   "number": 6,
+   "started_at": "2026-12-18T16:26:08Z"
+  },
+  "job": "audit",
+  "job_id": 155281626167,
+  "job_log": {
+   "body": "{\"message\":\"Must have admin rights to Repository.\",\"documentation_url\":\"https://docs.github.com/rest/actions/workflow-jobs#download-job-logs-for-a-workflow-run\",\"status\":\"403\"}",
+   "http_status": 403,
+   "limitation": "no job log line is quoted; the step record, the single annotation and the absence of any gate artifact are the evidence",
+   "retrievable": false
+  },
+  "persist_step": {
+   "completed_at": "2026-12-18T16:26:08Z",
+   "conclusion": "skipped",
+   "name": "Persist audit snapshot",
+   "number": 7,
+   "started_at": "2026-12-18T16:26:08Z"
+  },
+  "second_consecutive_fast_audit_leg_failure": {
+   "pattern": "both failures are fast (60-68 s) failures at the same step before any gate artifact; the team leg succeeded in both runs",
+   "prior_audit_job": "155264257417",
+   "prior_note": "recorded by run 50332727115 as audit step-5 exit-1 in 68 s with logs HTTP 403; see results/evaluation/operational_resume_50332727115/diagnosis_50332727115.json (byte-exact)",
+   "prior_run": "50323914367",
+   "this_run_audit_step5_s": 16
+  },
+  "step": "Independent audit",
+  "step_completed_at": "2026-12-18T16:26:08Z",
+  "step_conclusion": "failure",
+  "step_duration_s": 16,
+  "step_number": 5,
+  "step_started_at": "2026-12-18T16:25:52Z",
+  "steps_skipped": [
+   "Enforce audit scope and read gate",
+   "Persist audit snapshot"
+  ]
+ },
+ "generated_at_utc": "2026-12-18T16:46:30Z",
+ "job_chain": {
+  "audit": {
+   "completed_at": "2026-12-18T16:26:10Z",
+   "conclusion": "failure",
+   "id": 155281626167,
+   "started_at": "2026-12-18T16:25:10Z"
+  },
+  "integrate": {
+   "conclusion": "skipped",
+   "id": 155282380406
+  },
+  "resilience": {
+   "completed_at": "2026-12-18T16:26:29Z",
+   "conclusion": "success",
+   "id": 155282378461,
+   "started_at": "2026-12-18T16:26:18Z"
+  },
+  "team": {
+   "conclusion": "success",
+   "id": 155264432520
+  }
+ },
+ "jobs": [
+  {
+   "completed_at": "2026-12-18T16:25:03Z",
+   "conclusion": "success",
+   "id": 155264432520,
+   "name": "team",
+   "started_at": "2026-12-18T15:59:38Z",
+   "status": "completed",
+   "steps": [
+    {
+     "completed_at": "2026-12-18T15:59:40Z",
+     "conclusion": "success",
+     "name": "Set up job",
+     "number": 1,
+     "started_at": "2026-12-18T15:59:39Z"
+    },
+    {
+     "completed_at": "2026-12-18T15:59:41Z",
+     "conclusion": "success",
+     "name": "Run actions/checkout@v6",
+     "number": 2,
+     "started_at": "2026-12-18T15:59:40Z"
+    },
+    {
+     "completed_at": "2026-12-18T16:00:20Z",
+     "conclusion": "success",
+     "name": "Validate lane and initialize working base",
+     "number": 3,
+     "started_at": "2026-12-18T15:59:41Z"
+    },
+    {
+     "completed_at": "2026-12-18T16:00:23Z",
+     "conclusion": "success",
+     "name": "Mount accepted peer evidence",
+     "number": 4,
+     "started_at": "2026-12-18T16:00:20Z"
+    },
+    {
+     "completed_at": "2026-12-18T16:00:26Z",
+     "conclusion": "success",
+     "name": "Install Ox/OpenCode",
+     "number": 5,
+     "started_at": "2026-12-18T16:00:23Z"
+    },
+    {
+     "completed_at": "2026-12-18T16:24:58Z",
+     "conclusion": "success",
+     "name": "Run lane cycle",
+     "number": 6,
+     "started_at": "2026-12-18T16:00:26Z"
+    },
+    {
+     "completed_at": "2026-12-18T16:24:58Z",
+     "conclusion": "success",
+     "name": "Validate active MVP producer state",
+     "number": 7,
+     "started_at": "2026-12-18T16:24:58Z"
+    },
+    {
+     "completed_at": "2026-12-18T16:24:58Z",
+     "conclusion": "success",
+     "name": "Clean generated junk",
+     "number": 8,
+     "started_at": "2026-12-18T16:24:58Z"
+    },
+    {
+     "completed_at": "2026-12-18T16:24:58Z",
+     "conclusion": "success",
+     "name": "Enforce lane write scope",
+     "number": 9,
+     "started_at": "2026-12-18T16:24:58Z"
+    },
+    {
+     "completed_at": "2026-12-18T16:25:02Z",
+     "conclusion": "success",
+     "name": "Persist team snapshot",
+     "number": 10,
+     "started_at": "2026-12-18T16:24:58Z"
+    },
+    {
+     "completed_at": "2026-12-18T16:25:02Z",
+     "conclusion": "success",
+     "name": "Post Run actions/checkout@v6",
+     "number": 20,
+     "started_at": "2026-12-18T16:25:02Z"
+    },
+    {
+     "completed_at": "2026-12-18T16:25:02Z",
+     "conclusion": "success",
+     "name": "Complete job",
+     "number": 21,
+     "started_at": "2026-12-18T16:25:02Z"
+    }
+   ]
+  },
+  {
+   "completed_at": "2026-12-18T16:26:10Z",
+   "conclusion": "failure",
+   "id": 155281626167,
+   "name": "audit",
+   "started_at": "2026-12-18T16:25:10Z",
+   "status": "completed",
+   "steps": [
+    {
+     "completed_at": "2026-12-18T16:25:11Z",
+     "conclusion": "success",
+     "name": "Set up job",
+     "number": 1,
+     "started_at": "2026-12-18T16:25:11Z"
+    },
+    {
+     "completed_at": "2026-12-18T16:25:13Z",
+     "conclusion": "success",
+     "name": "Run actions/checkout@v6",
+     "number": 2,
+     "started_at": "2026-12-18T16:25:11Z"
+    },
+    {
+     "completed_at": "2026-12-18T16:25:49Z",
+     "conclusion": "success",
+     "name": "Checkout accepted base and mount team",
+     "number": 3,
+     "started_at": "2026-12-18T16:25:13Z"
+    },
+    {
+     "completed_at": "2026-12-18T16:25:52Z",
+     "conclusion": "success",
+     "name": "Install Ox/OpenCode",
+     "number": 4,
+     "started_at": "2026-12-18T16:25:49Z"
+    },
+    {
+     "completed_at": "2026-12-18T16:26:08Z",
+     "conclusion": "failure",
+     "name": "Independent audit",
+     "number": 5,
+     "started_at": "2026-12-18T16:25:52Z"
+    },
+    {
+     "completed_at": "2026-12-18T16:26:08Z",
+     "conclusion": "skipped",
+     "name": "Enforce audit scope and read gate",
+     "number": 6,
+     "started_at": "2026-12-18T16:26:08Z"
+    },
+    {
+     "completed_at": "2026-12-18T16:26:08Z",
+     "conclusion": "skipped",
+     "name": "Persist audit snapshot",
+     "number": 7,
+     "started_at": "2026-12-18T16:26:08Z"
+    },
+    {
+     "completed_at": "2026-12-18T16:26:08Z",
+     "conclusion": "success",
+     "name": "Post Run actions/checkout@v6",
+     "number": 14,
+     "started_at": "2026-12-18T16:26:08Z"
+    },
+    {
+     "completed_at": "2026-12-18T16:26:08Z",
+     "conclusion": "success",
+     "name": "Complete job",
+     "number": 15,
+     "started_at": "2026-12-18T16:26:08Z"
+    }
+   ]
+  },
+  {
+   "completed_at": "2026-12-18T16:26:29Z",
+   "conclusion": "success",
+   "id": 155282378461,
+   "name": "resilience",
+   "started_at": "2026-12-18T16:26:18Z",
+   "status": "completed",
+   "steps": [
+    {
+     "completed_at": "2026-12-18T16:26:20Z",
+     "conclusion": "success",
+     "name": "Set up job",
+     "number": 1,
+     "started_at": "2026-12-18T16:26:19Z"
+    },
+    {
+     "completed_at": "2026-12-18T16:26:21Z",
+     "conclusion": "success",
+     "name": "Run actions/checkout@v6",
+     "number": 2,
+     "started_at": "2026-12-18T16:26:20Z"
+    },
+    {
+     "completed_at": "2026-12-18T16:26:27Z",
+     "conclusion": "success",
+     "name": "Recover failed chain and wake supervisor",
+     "number": 3,
+     "started_at": "2026-12-18T16:26:21Z"
+    },
+    {
+     "completed_at": "2026-12-18T16:26:27Z",
+     "conclusion": "success",
+     "name": "Post Run actions/checkout@v6",
+     "number": 6,
+     "started_at": "2026-12-18T16:26:27Z"
+    },
+    {
+     "completed_at": "2026-12-18T16:26:27Z",
+     "conclusion": "success",
+     "name": "Complete job",
+     "number": 7,
+     "started_at": "2026-12-18T16:26:27Z"
+    }
+   ]
+  },
+  {
+   "completed_at": "2026-12-18T16:26:10Z",
+   "conclusion": "skipped",
+   "id": 155282380406,
+   "name": "integrate",
+   "started_at": "2026-12-18T16:26:10Z",
+   "status": "completed",
+   "steps": []
+  }
+ ],
+ "lane": "evaluation",
+ "pre_freeze_captures_note": "All captures listed in MANIFEST.json were fetched via unauthenticated public GET BEFORE the run 50337940969 hypothesis/freeze was committed; no GitHub state was written and no credential was read or stored.",
+ "predecessor_run_id": "50323914367",
+ "producer_leg_status": {
+  "all_steps_success": true,
+  "completed_at": "2026-12-18T16:25:03Z",
+  "conclusion": "success",
+  "job": "team",
+  "job_id": 155264432520,
+  "persisted_branches": [
+   "cycle/core/evaluation/50332727115/team",
+   "cycle/core/evaluation/50332727115/team-attempt-1"
+  ],
+  "persisted_commit": "30d7cecd906c5fd9c53cfe1cdda0402cf3c20316",
+  "started_at": "2026-12-18T15:59:38Z",
+  "step10_persist": {
+   "completed_at": "2026-12-18T16:25:02Z",
+   "conclusion": "success",
+   "name": "Persist team snapshot",
+   "number": 10,
+   "started_at": "2026-12-18T16:24:58Z"
+  },
+  "step6_run_lane_cycle": {
+   "completed_at": "2026-12-18T16:24:58Z",
+   "conclusion": "success",
+   "name": "Run lane cycle",
+   "number": 6,
+   "started_at": "2026-12-18T16:00:26Z"
+  },
+  "step7_validate_state": {
+   "completed_at": "2026-12-18T16:24:58Z",
+   "conclusion": "success",
+   "name": "Validate active MVP producer state",
+   "number": 7,
+   "started_at": "2026-12-18T16:24:58Z"
+  },
+  "step9_write_scope": {
+   "completed_at": "2026-12-18T16:24:58Z",
+   "conclusion": "success",
+   "name": "Enforce lane write scope",
+   "number": 9,
+   "started_at": "2026-12-18T16:24:58Z"
+  },
+  "team_annotations": [],
+  "team_annotations_note": "HTTP 200 with an empty list: the team leg raised no annotation",
+  "workflow_validations_passed_in_failed_run": [
+   "Validate active MVP producer state (step 7, success)",
+   "Enforce lane write scope (step 9, success)"
+  ]
+ },
+ "promotion_checks": {
+  "accept_commits_for_resumed": [],
+  "audit_ref_present_for_resumed": false,
+  "conclusion": "run 50332727115 was never promoted and never rejected: no gate file, no audit branch, no accept commit; lab/evaluation is unchanged, so the accepted lineage in the lane question is untouched",
+  "gate_file_in_producer_tree": false,
+  "ls_remote": [
+   "84ad0cee2119a6f8f287efd4e1f76849000eead6\trefs/heads/lab/evaluation",
+   "fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3\trefs/heads/lab/product"
+  ],
+  "ls_remote_rc": 0,
+  "origin_lab_evaluation": "84ad0cee2119a6f8f287efd4e1f76849000eead6",
+  "origin_lab_product": "fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3"
+ },
+ "resume_provenance": {
+  "capture_disclosure": "the current run's own entries were captured while its team job was still in progress; they are never used as a completion claim",
+  "created_after_resilience_start": true,
+  "current_run": {
+   "conclusion": null,
+   "created_at": "2026-12-18T16:26:25Z",
+   "head_sha": "8e47f0ea4fcb1f69bc5790e9094cd3c903c2f404",
+   "id": 50337940969,
+   "status": "in_progress",
+   "updated_at": "2026-12-18T16:26:38Z"
+  },
+  "current_run_jobs": [
+   {
+    "conclusion": null,
+    "id": 155282605774,
+    "name": "team",
+    "started_at": "2026-12-18T16:26:38Z",
+    "status": "in_progress"
+   }
+  ],
+  "dispatched_as_operational_resume": true,
+  "resume_from_run_id": "50332727115"
+ },
+ "resumed_snapshot_head": "30d7cecd906c5fd9c53cfe1cdda0402cf3c20316",
+ "resumed_snapshot_run_id": "50332727115",
+ "resumed_snapshot_team_ref": "refs/heads/cycle/core/evaluation/50332727115/team",
+ "run_id": "50337940969",
+ "run_record": {
+  "conclusion": "failure",
+  "created_at": "2026-12-18T15:59:26Z",
+  "event": "workflow_dispatch",
+  "head_branch": "main",
+  "head_sha": "2f825fd6d36c9ce2bd9a47f6d096bf2ad0eedfe8",
+  "id": 50332727115,
+  "name": "Core evaluation dirV68 repair0",
+  "path": ".github/workflows/core-lane.yml",
+  "run_attempt": 1,
+  "status": "completed",
+  "updated_at": "2026-12-18T16:26:30Z"
+ },
+ "schema": "lex-evaluation-operational-resume-diagnosis/1",
+ "what_this_is_not": "NOT an audit verdict (no gate file exists, so no PASS/REVISE/BLOCKED was ever issued for run 50332727115), NOT a product defect, NOT a producer/validation defect (the team job passed state validation and write scope), NOT a frozen-bar result and NOT a human-gate problem."
+}
