@@ -1336,7 +1336,75 @@ PROFILES: dict[str, dict[str, Any]] = {
                                          / "abstention_invariant"
                                          / "CYCLE_50209752502.json",
     },
-    "50228393036": {"alias_of": "50226453430"},
+    "50228393036": {
+        # Operational resume of persisted producer snapshot 50228393036 (team
+        # ref and team-attempt-1 at 53035249, commit "product cycle 50228393036
+        # repair 0"), an 11-file delta over predecessor 50226453430's 7fe4f1f7:
+        # the bounded audit-readiness surfaces of that cycle (profile, report,
+        # state block, cycle test, dossier, raw/diagnosis/log-evidence and the
+        # committed team+audit job logs) plus state/product.json.  The TEAM job
+        # of run 50228393036 SUCCEEDED end to end (Run lane cycle 1197 s,
+        # Validate active MVP producer state, Enforce lane write scope and
+        # Persist team snapshot all green); the AUDIT job's "Independent audit"
+        # agent step then failed after 16.0 s with exit code 1, the gate reader
+        # and audit persist steps were skipped, no /audit ref exists, no
+        # CYCLE_50228393036_GATE.json exists in any ref and no accept commit
+        # exists on origin/lab/product (head fe3e1030): the run is
+        # UNADJUDICATED.  The job-logs endpoint answered HTTP 200 to the
+        # resuming run's persisted token, so the audit job log is committed and
+        # read: the OpenCode CLI printed "Free usage limit reached" on the
+        # pool-selected slot model (opencode/nemotron-3.5-lightning-free,
+        # requested opencode/x-preview-f-free, attempt 1/8) and the wrapper's
+        # own non-retryable fall-through emitted the single generic exit-1
+        # annotation.  mechanism_kind="observed_audit_log" therefore records an
+        # OBSERVED log-level cause (status OBSERVED_LOGS_AVAILABLE_NO_QUANTUM),
+        # not an inference; no work quantum, model-health gate or other
+        # provider/auth cause is asserted.  Executing run 50231558548 (alias
+        # below) preserved the 11-file delta byte-for-byte, added the
+        # audit-readiness surfaces for THIS run and re-verified the slice, the
+        # v68 rejection/incumbent leg and the abstention invariant from
+        # committed bytes.  No frozen artifact or bar was edited and no gate
+        # was minted.
+        "resumed_run_id": "50228393036",
+        "predecessor_run_id": "50226453430",
+        "raw": ORCH / "CYCLE_50228393036_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50228393036_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50226453430.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_50228393036.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed_audit_log",
+        "delta_kind": "committed",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "changed_files": 11,
+        "changed_paths_include": (
+            "results/product/audit_readiness/",
+            "results/product/orchestration/",
+            "state/product.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_50228393036.py",
+        "state_block": "cycle_50228393036_operational_resume",
+        "audit_job_log_evidence": ORCH
+            / "CYCLE_50228393036_audit_job_log_evidence.json",
+        "audit_job_log_classification": "AUDIT_AGENT_FREE_USAGE_LIMIT_REACHED",
+        "audit_job_log_model": "opencode/nemotron-3.5-lightning-free",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50209752502.json",
+        "content_family_expected": {
+            "n_bundles": 58,
+            "n_decisions": 5800,
+            "n_verified": 76,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        "abstention_invariant_artifact": ROOT / "results" / "product"
+                                         / "abstention_invariant"
+                                         / "CYCLE_50209752502.json",
+    },
+    "50231558548": {"alias_of": "50228393036"},
 }
 
 # Active profile; empty means "the module constants above" (the original

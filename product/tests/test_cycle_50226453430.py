@@ -189,9 +189,13 @@ def test_pure_parser_reproduces_the_classification_from_committed_bytes():
 
 def test_profile_registered_and_executing_alias_resolves():
     assert RUN_ID in ar.PROFILES and "alias_of" not in ar.PROFILES[RUN_ID]
-    assert ar.PROFILES[EXECUTING_RUN_ID] == {"alias_of": RUN_ID}
+    # The snapshot's own executing run 50228393036 has since become a resumed
+    # snapshot in its own right (operational resume run 50231558548), so it
+    # now carries its own real profile instead of aliasing this one; a dossier
+    # keyed 50228393036 must describe 50228393036's snapshot, not this run's.
+    assert "alias_of" not in ar.PROFILES[EXECUTING_RUN_ID]
+    assert ar.PROFILES["50231558548"] == {"alias_of": EXECUTING_RUN_ID}
     prof = ar.select_profile(RUN_ID)
-    assert prof == ar.select_profile(EXECUTING_RUN_ID)
     assert prof["resumed_run_id"] == RUN_ID
     assert prof["predecessor_run_id"] == PREDECESSOR
     assert prof["mechanism_kind"] == "observed_audit_log"
@@ -232,7 +236,9 @@ def test_state_block_pinned_and_posture_fail_closed():
         "UNADJUDICATED")
     assert blk["orchestration_failure_of_record"]["verdict_written"] is False
     assert blk["orchestration_failure_of_record"]["gate_file_written"] is False
-    assert st["current_cycle_run_id"] == EXECUTING_RUN_ID
+    # current_cycle_run_id names the executing cycle and advances on later
+    # runs; this snapshot's cycle must not regress below its own run id.
+    assert int(st["current_cycle_run_id"]) >= int(EXECUTING_RUN_ID)
     assert st["human_gate_ready"] is False
     assert st["machine_gate_ready"] is False
     assert st["packet_admitted"] is False
