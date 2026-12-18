@@ -1,0 +1,109 @@
+{
+ "assertions_weakened": false,
+ "claim_bearing_artifacts_edited": [],
+ "claim_ceiling": "test-only repair of four mis-keyed/mis-pathed assertions in this lane's own operational-resume contract suite; no measurement, bar, verdict or serve claim",
+ "direction_version": 68,
+ "generated_at_utc": "2026-12-18T06:43:36Z",
+ "lane": "evaluation",
+ "n_repairs": 5,
+ "no_benchmark_rerun": true,
+ "no_frozen_edit": true,
+ "no_network_calls": true,
+ "prior_recheck_preserved_unmodified": true,
+ "prior_recheck_record": "results/evaluation/orchestration/50233797072_contract_recheck.json",
+ "prior_recheck_sha256_after": "a39c328d5f7d733971b25429b2192147e68e0ed55436a7503ac65a40501be337",
+ "prior_recheck_sha256_before": "a39c328d5f7d733971b25429b2192147e68e0ed55436a7503ac65a40501be337",
+ "prior_recheck_verdict": "SHIM_FAIL",
+ "recheck": {
+  "cases_failed": 0,
+  "cases_passed": 12,
+  "n_cases": 12,
+  "n_failed": 0,
+  "n_passed": 12,
+  "n_skipped": 0,
+  "n_unsupported": 0,
+  "record": "results/evaluation/orchestration/50239776208_contract_recheck_50233797072_v2.json",
+  "returncode": 0,
+  "runlog": "results/evaluation/orchestration/50239776208_contract_recheck_50233797072_v2_runlog.json",
+  "runlog_sha256": "79fdb844af2ff8d14e1515dc375600a9ad036cff4254b7c2296643f455d6fae1",
+  "sha256": "9963f003aaae233169644295b3acf8c325b3027b5bba54da3ecba638e7a91a3c",
+  "verdict": "SHIM_PASS"
+ },
+ "repair_application_note": "All five patches are present in the worktree and byte-exact reconstruction from the committed snapshot proves the patch set is complete and minimal (snapshot_plus_repairs_reproduces_worktree). The draft record documents that R1-R4 were already present when the draft script ran and that R5 was applied then; both invocations are part of this same run 50239776208 session.",
+ "repairs": [
+  {
+   "id": "R1_nested_refs_key_names",
+   "new": "    refs = _load(\"state/evaluation.json\")[\"evidence_refs\"]\n    assert len(refs) == len(set(refs)), \"evidence_refs must not contain duplicates\"\n    for name in (f\"{RUN}_nested_evidence_refs.json\",\n                 f\"{RUN}_nested_evidence_refs_post_update.json\"):\n        n = _load(f\"{RUN_DIR}/{name}\")\n        assert n[\"n_top_level_unresolved\"] == 0, name\n        assert n[\"top_level_unresolved\"] == [], name\n        assert n[\"n_unresolved\"] <= 6, name\n        assert n[\"resolution_counts\"].get(\"UNRESOLVED\", 0) <= 6, name",
+   "old": "    for name in (f\"{RUN}_nested_evidence_refs.json\",\n                 f\"{RUN}_nested_evidence_refs_post_update.json\"):\n        n = _load(f\"{RUN_DIR}/{name}\")\n        assert n[\"top_level_unresolved_n\"] == 0, name\n        assert n[\"unresolved_n\"] <= 6, name\n        assert n[\"duplicates_n\"] == 0, name",
+   "test": "test_integrity_gates_and_write_scope_pass",
+   "why": "The committed guard record uses the key names n_top_level_unresolved / n_unresolved / top_level_unresolved; it has no key top_level_unresolved_n, unresolved_n or duplicates_n. Observed in both committed records (502397... nested_evidence_refs[,_post_update].json): n_top_level_unresolved=0, top_level_unresolved=[], n_unresolved=6, resolution_counts.UNRESOLVED=6. Duplicate-freedom is asserted from state/evaluation.json evidence_refs (0 duplicates), which is stronger than a missing field."
+  },
+  {
+   "id": "R2_predecessor_pack_directory",
+   "new": "    pred_dir = \"results/evaluation/operational_resume_50226896931\"\n    assert _sha(f\"{pred_dir}/summary_50229837146.json\") == \\\n        \"1a2d2dc6f83f15a643ddd9c050fe1f88d68294c00388f64eb991297645d5cbe7\"\n    assert _sha(f\"{pred_dir}/verification_post_update_50229837146.json\") == \\\n        \"11304d72cfe94f05b44a1dfa0f64a2d5467f4aef63fba78186f4541c29eb9a4a\"\n    pred = _load(f\"{pred_dir}/summary_50229837146.json\")",
+   "old": "    assert _sha(f\"{RUN_DIR}/summary_50229837146.json\") == \\\n        \"1a2d2dc6f83f15a643ddd9c050fe1f88d68294c00388f64eb991297645d5cbe7\"\n    assert _sha(f\"{RUN_DIR}/verification_post_update_50229837146.json\") == \\\n        \"11304d72cfe94f05b44a1dfa0f64a2d5467f4aef63fba78186f4541c29eb9a4a\"\n    pred = _load(f\"{RUN_DIR}/summary_50229837146.json\")",
+   "test": "test_predecessor_pack_preserved_byte_identical",
+   "why": "Each operational-resume run writes its own records into the directory of the run it RESUMED ({RUN_DIR} = operational_resume_50229837146). The PREDECESSOR pack (run 50229837146 resuming 50226896931) therefore lives in results/evaluation/operational_resume_50226896931/. Its summary sha256 1a2d2dc6... and post-update verification sha256 11304d72... match the test's own expected pins byte-for-byte, so only the directory was wrong."
+  },
+  {
+   "id": "R3_post_update_verification_filename",
+   "new": "        post = _load(f\"{RUN_DIR}/verification_{RUN}_post_update.json\")",
+   "old": "        post = _load(f\"{RUN_DIR}/verification_post_update_{RUN}.json\")",
+   "test": "test_verification_records_present_and_pass",
+   "why": "The committed post-update record is named verification_50233797072_post_update.json (same convention as every prior resume: verification_<run>_post_update.json), not verification_post_update_50233797072.json. The file exists and its verdict is SNAPSHOT_50229837146_VERIFIED_AUDIT_READY with exit_code 0."
+  },
+  {
+   "id": "R4_reused_test_comparison_semantics",
+   "new": "    assert d[\"prior_50229837146_per_file_all_match\"] is True\n    cmp = d[\"prior_50229837146_per_file_comparison\"]\n    assert isinstance(cmp, dict) and len(cmp) == 5, sorted(cmp)\n    assert all(v.get(\"match\") is True for v in cmp.values()), cmp\n    assert all(v.get(\"now\") == v.get(\"prior\") for v in cmp.values()), cmp",
+   "old": "    assert d[\"prior_50229837146_per_file_all_match\"] is True\n    assert d[\"prior_50229837146_per_file_comparison\"] == {}",
+   "test": "test_reused_test_tuples_match_predecessor",
+   "why": "prior_50229837146_per_file_comparison is a 5-entry dict of per-file comparisons (boilerplate_resistance_real, counter_channel_language_reach, disclosure_provenance_crosscheck, mount_provenance_gate, stand_ready_multilingual_probe) each carrying match=true and now==prior; it is not the empty dict. STRENGTHENED: every entry must have match=true and identical now/prior tuples."
+  },
+  {
+   "id": "R5_reused_test_failure_key_and_subobject",
+   "new": "    failed = [r[\"test_file\"] for r in d[\"multilingual_provenance\"][\"per_file\"]\n              if int(r.get(\"n_failed\") or 0) > 0]\n    assert \"tests/evaluation/test_mount_provenance_gate.py\" in failed\n    assert [r[\"test_file\"] for r in d[\"resume_contract\"][\"per_file\"]\n            if int(r.get(\"n_failed\") or 0) > 0], \"pre-existing resume-contract failures disclosed\"\n",
+   "old": "    failed = [r[\"file\"] for r in d[\"resume_contract\"][\"per_file\"]\n              if int(r.get(\"n_failed\") or 0) > 0]\n    assert \"tests/evaluation/test_mount_provenance_gate.py\" in failed",
+   "test": "test_reused_test_tuples_match_predecessor",
+   "why": "Unreached until R4 passed. Per-file entries of BOTH d['multilingual_provenance']['per_file'] and d['resume_contract']['per_file'] carry the key 'test_file' (never 'file'), and the standing pre-existing provenance-gate failure (tests/evaluation/test_mount_provenance_gate.py, 8 pass / 1 fail / 4 unsupported) is listed under multilingual_provenance.per_file, not under resume_contract.per_file. Both listed pre-existing failures are asserted."
+  }
+ ],
+ "repairs_already_present_before_this_invocation": [
+  "R1_nested_refs_key_names",
+  "R2_predecessor_pack_directory",
+  "R3_post_update_verification_filename",
+  "R5_reused_test_failure_key_and_subobject",
+  "R4_reused_test_comparison_semantics"
+ ],
+ "repairs_applied_this_invocation": [],
+ "run_id": "50239776208",
+ "schema": "lex-evaluation-test-only-contract-repair/2",
+ "snapshot_plus_repairs_reproduces_worktree": true,
+ "snapshot_source": "git show HEAD:tests/evaluation/test_operational_resume_50233797072.py",
+ "strengthened_assertions": [
+  "R1 evidence_refs duplicate-freedom read directly from state; R4 requires a 5-entry all-match comparison instead of an empty dict"
+ ],
+ "subject": "tests/evaluation/test_operational_resume_50233797072.py",
+ "supersedes_draft_record": {
+  "correction": "v2 preserves the draft bytes unmodified, computes target_sha256_at_snapshot from `git show HEAD:<target>` = 745dd7bb2b37acef485810f8e94e7ce01f6bb0495e110029846b17e60595e95d (matches freeze pin), and verifies that applying all five recorded patches to those committed snapshot bytes reproduces the repaired worktree bytes (fd0fda0db2ea19b1607a69bece6b9d766f120c41ec38c877d373651a1a5d2d18): True.",
+  "draft_recheck_record": "results/evaluation/orchestration/50239776208_contract_recheck_50233797072.json",
+  "draft_recheck_sha256": "34b97d34a4f27e0abde8df4838cbf629984354c5672d93f5d31583169e869fd9",
+  "draft_repairs_already_present_before_draft_invocation": [
+   "R1_nested_refs_key_names",
+   "R2_predecessor_pack_directory",
+   "R3_post_update_verification_filename",
+   "R4_reused_test_comparison_semantics"
+  ],
+  "draft_repairs_applied_in_draft_invocation": [
+   "R5_reused_test_failure_key_and_subobject"
+  ],
+  "path": "results/evaluation/orchestration/50239776208_contract_repair_record.json",
+  "preserved_unmodified": true,
+  "provenance_defect": "draft field target_sha256_at_snapshot recorded f26e6d657a8aee712f237b444de92938e8b6fe925383efb92687c9c6e43e3b3d, which is the worktree sha after R1-R4 had been applied earlier in this run's session, NOT the committed snapshot bytes (745dd7bb2b37acef485810f8e94e7ce01f6bb0495e110029846b17e60595e95d); the draft also recorded R5 as the only patch applied in its own invocation.",
+  "sha256": "bd17dac4c5f720e7b001a44fd2a440a9fade13041e5e1a288c6d58410a691176"
+ },
+ "target_changed": true,
+ "target_sha256_at_snapshot": "745dd7bb2b37acef485810f8e94e7ce01f6bb0495e110029846b17e60595e95d",
+ "target_sha256_before_this_invocation": "fd0fda0db2ea19b1607a69bece6b9d766f120c41ec38c877d373651a1a5d2d18",
+ "target_sha256_repaired": "fd0fda0db2ea19b1607a69bece6b9d766f120c41ec38c877d373651a1a5d2d18",
+ "test_only_repair": true
+}

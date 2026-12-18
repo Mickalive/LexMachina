@@ -1,0 +1,394 @@
+{
+ "audit_ready_report": {
+  "path": "reports/evaluation/OPERATIONAL_RESUME_50239776208_AUDIT_READY.md",
+  "sha256": "d98def77de7fed3ade0c875fcc1ee77daecfcc3a5527048d04e8739da96b723b"
+ },
+ "claim_ceiling": "Operational-resume verification of the persisted snapshot of run 50233797072: work-quantum-expiry team-job failure diagnosis from the captured job-log signature extract, snapshot byte integrity, v68 item-(1) preservation, test-only repair of this lane's own contract suite, suite reuse, and v68 item-(2) precondition reporting (v2 successor gate). No quality measurement, no frozen-bar result, no serve or human-gate claim.",
+ "contract_test_repair": {
+  "assertions_weakened": false,
+  "before_this_invocation_sha256": "fd0fda0db2ea19b1607a69bece6b9d766f120c41ec38c877d373651a1a5d2d18",
+  "claim_bearing_artifacts_edited": [],
+  "n_repairs": 5,
+  "prior_recheck": {
+   "preserved_unmodified": true,
+   "record": "results/evaluation/orchestration/50233797072_contract_recheck.json",
+   "sha256": "a39c328d5f7d733971b25429b2192147e68e0ed55436a7503ac65a40501be337",
+   "verdict": "SHIM_FAIL"
+  },
+  "recheck": {
+   "cases_failed": 0,
+   "cases_passed": 12,
+   "n_cases": 12,
+   "n_failed": 0,
+   "n_passed": 12,
+   "n_skipped": 0,
+   "n_unsupported": 0,
+   "record": "results/evaluation/orchestration/50239776208_contract_recheck_50233797072_v2.json",
+   "returncode": 0,
+   "runlog": "results/evaluation/orchestration/50239776208_contract_recheck_50233797072_v2_runlog.json",
+   "runlog_sha256": "79fdb844af2ff8d14e1515dc375600a9ad036cff4254b7c2296643f455d6fae1",
+   "sha256": "9963f003aaae233169644295b3acf8c325b3027b5bba54da3ecba638e7a91a3c",
+   "verdict": "SHIM_PASS"
+  },
+  "record": "results/evaluation/orchestration/50239776208_contract_repair_record_v2.json",
+  "record_sha256": "d75197387534e0f31dc3d65edfebe5701f70c9935861020198318283968fbc92",
+  "repaired_sha256": "fd0fda0db2ea19b1607a69bece6b9d766f120c41ec38c877d373651a1a5d2d18",
+  "repairs_applied_this_invocation": [],
+  "repairs_recorded": [
+   {
+    "id": "R1_nested_refs_key_names",
+    "new": "    refs = _load(\"state/evaluation.json\")[\"evidence_refs\"]\n    assert len(refs) == len(set(refs)), \"evidence_refs must not contain duplicates\"\n    for name in (f\"{RUN}_nested_evidence_refs.json\",\n                 f\"{RUN}_nested_evidence_refs_post_update.json\"):\n        n = _load(f\"{RUN_DIR}/{name}\")\n        assert n[\"n_top_level_unresolved\"] == 0, name\n        assert n[\"top_level_unresolved\"] == [], name\n        assert n[\"n_unresolved\"] <= 6, name\n        assert n[\"resolution_counts\"].get(\"UNRESOLVED\", 0) <= 6, name",
+    "old": "    for name in (f\"{RUN}_nested_evidence_refs.json\",\n                 f\"{RUN}_nested_evidence_refs_post_update.json\"):\n        n = _load(f\"{RUN_DIR}/{name}\")\n        assert n[\"top_level_unresolved_n\"] == 0, name\n        assert n[\"unresolved_n\"] <= 6, name\n        assert n[\"duplicates_n\"] == 0, name",
+    "test": "test_integrity_gates_and_write_scope_pass",
+    "why": "The committed guard record uses the key names n_top_level_unresolved / n_unresolved / top_level_unresolved; it has no key top_level_unresolved_n, unresolved_n or duplicates_n. Observed in both committed records (502397... nested_evidence_refs[,_post_update].json): n_top_level_unresolved=0, top_level_unresolved=[], n_unresolved=6, resolution_counts.UNRESOLVED=6. Duplicate-freedom is asserted from state/evaluation.json evidence_refs (0 duplicates), which is stronger than a missing field."
+   },
+   {
+    "id": "R2_predecessor_pack_directory",
+    "new": "    pred_dir = \"results/evaluation/operational_resume_50226896931\"\n    assert _sha(f\"{pred_dir}/summary_50229837146.json\") == \\\n        \"1a2d2dc6f83f15a643ddd9c050fe1f88d68294c00388f64eb991297645d5cbe7\"\n    assert _sha(f\"{pred_dir}/verification_post_update_50229837146.json\") == \\\n        \"11304d72cfe94f05b44a1dfa0f64a2d5467f4aef63fba78186f4541c29eb9a4a\"\n    pred = _load(f\"{pred_dir}/summary_50229837146.json\")",
+    "old": "    assert _sha(f\"{RUN_DIR}/summary_50229837146.json\") == \\\n        \"1a2d2dc6f83f15a643ddd9c050fe1f88d68294c00388f64eb991297645d5cbe7\"\n    assert _sha(f\"{RUN_DIR}/verification_post_update_50229837146.json\") == \\\n        \"11304d72cfe94f05b44a1dfa0f64a2d5467f4aef63fba78186f4541c29eb9a4a\"\n    pred = _load(f\"{RUN_DIR}/summary_50229837146.json\")",
+    "test": "test_predecessor_pack_preserved_byte_identical",
+    "why": "Each operational-resume run writes its own records into the directory of the run it RESUMED ({RUN_DIR} = operational_resume_50229837146). The PREDECESSOR pack (run 50229837146 resuming 50226896931) therefore lives in results/evaluation/operational_resume_50226896931/. Its summary sha256 1a2d2dc6... and post-update verification sha256 11304d72... match the test's own expected pins byte-for-byte, so only the directory was wrong."
+   },
+   {
+    "id": "R3_post_update_verification_filename",
+    "new": "        post = _load(f\"{RUN_DIR}/verification_{RUN}_post_update.json\")",
+    "old": "        post = _load(f\"{RUN_DIR}/verification_post_update_{RUN}.json\")",
+    "test": "test_verification_records_present_and_pass",
+    "why": "The committed post-update record is named verification_50233797072_post_update.json (same convention as every prior resume: verification_<run>_post_update.json), not verification_post_update_50233797072.json. The file exists and its verdict is SNAPSHOT_50229837146_VERIFIED_AUDIT_READY with exit_code 0."
+   },
+   {
+    "id": "R4_reused_test_comparison_semantics",
+    "new": "    assert d[\"prior_50229837146_per_file_all_match\"] is True\n    cmp = d[\"prior_50229837146_per_file_comparison\"]\n    assert isinstance(cmp, dict) and len(cmp) == 5, sorted(cmp)\n    assert all(v.get(\"match\") is True for v in cmp.values()), cmp\n    assert all(v.get(\"now\") == v.get(\"prior\") for v in cmp.values()), cmp",
+    "old": "    assert d[\"prior_50229837146_per_file_all_match\"] is True\n    assert d[\"prior_50229837146_per_file_comparison\"] == {}",
+    "test": "test_reused_test_tuples_match_predecessor",
+    "why": "prior_50229837146_per_file_comparison is a 5-entry dict of per-file comparisons (boilerplate_resistance_real, counter_channel_language_reach, disclosure_provenance_crosscheck, mount_provenance_gate, stand_ready_multilingual_probe) each carrying match=true and now==prior; it is not the empty dict. STRENGTHENED: every entry must have match=true and identical now/prior tuples."
+   },
+   {
+    "id": "R5_reused_test_failure_key_and_subobject",
+    "new": "    failed = [r[\"test_file\"] for r in d[\"multilingual_provenance\"][\"per_file\"]\n              if int(r.get(\"n_failed\") or 0) > 0]\n    assert \"tests/evaluation/test_mount_provenance_gate.py\" in failed\n    assert [r[\"test_file\"] for r in d[\"resume_contract\"][\"per_file\"]\n            if int(r.get(\"n_failed\") or 0) > 0], \"pre-existing resume-contract failures disclosed\"\n",
+    "old": "    failed = [r[\"file\"] for r in d[\"resume_contract\"][\"per_file\"]\n              if int(r.get(\"n_failed\") or 0) > 0]\n    assert \"tests/evaluation/test_mount_provenance_gate.py\" in failed",
+    "test": "test_reused_test_tuples_match_predecessor",
+    "why": "Unreached until R4 passed. Per-file entries of BOTH d['multilingual_provenance']['per_file'] and d['resume_contract']['per_file'] carry the key 'test_file' (never 'file'), and the standing pre-existing provenance-gate failure (tests/evaluation/test_mount_provenance_gate.py, 8 pass / 1 fail / 4 unsupported) is listed under multilingual_provenance.per_file, not under resume_contract.per_file. Both listed pre-existing failures are asserted."
+   }
+  ],
+  "snapshot_plus_repairs_reproduces_worktree": true,
+  "snapshot_sha256": "745dd7bb2b37acef485810f8e94e7ce01f6bb0495e110029846b17e60595e95d",
+  "subject": "tests/evaluation/test_operational_resume_50233797072.py",
+  "supersedes_draft_record": {
+   "correction": "v2 preserves the draft bytes unmodified, computes target_sha256_at_snapshot from `git show HEAD:<target>` = 745dd7bb2b37acef485810f8e94e7ce01f6bb0495e110029846b17e60595e95d (matches freeze pin), and verifies that applying all five recorded patches to those committed snapshot bytes reproduces the repaired worktree bytes (fd0fda0db2ea19b1607a69bece6b9d766f120c41ec38c877d373651a1a5d2d18): True.",
+   "draft_recheck_record": "results/evaluation/orchestration/50239776208_contract_recheck_50233797072.json",
+   "draft_recheck_sha256": "34b97d34a4f27e0abde8df4838cbf629984354c5672d93f5d31583169e869fd9",
+   "draft_repairs_already_present_before_draft_invocation": [
+    "R1_nested_refs_key_names",
+    "R2_predecessor_pack_directory",
+    "R3_post_update_verification_filename",
+    "R4_reused_test_comparison_semantics"
+   ],
+   "draft_repairs_applied_in_draft_invocation": [
+    "R5_reused_test_failure_key_and_subobject"
+   ],
+   "path": "results/evaluation/orchestration/50239776208_contract_repair_record.json",
+   "preserved_unmodified": true,
+   "provenance_defect": "draft field target_sha256_at_snapshot recorded f26e6d657a8aee712f237b444de92938e8b6fe925383efb92687c9c6e43e3b3d, which is the worktree sha after R1-R4 had been applied earlier in this run's session, NOT the committed snapshot bytes (745dd7bb2b37acef485810f8e94e7ce01f6bb0495e110029846b17e60595e95d); the draft also recorded R5 as the only patch applied in its own invocation.",
+   "sha256": "bd17dac4c5f720e7b001a44fd2a440a9fade13041e5e1a288c6d58410a691176"
+  },
+  "test_only_repair": true
+ },
+ "direction_version": 68,
+ "freeze": {
+  "frozen_before_claim_bearing_execution": true,
+  "path": "evaluation/OPERATIONAL_RESUME_50239776208_FREEZE_V1.json",
+  "sha256": "a4a09b0d960d025fcbd7b82dbe0ef04d72bf66995dea378cd1c15ed51352c894"
+ },
+ "generated_at_utc": "2026-12-18T06:54:16Z",
+ "hypothesis": {
+  "path": "evaluation/OPERATIONAL_RESUME_50239776208_HYPOTHESIS_V1.json",
+  "sha256": "5f6b95febc5fc25b0bc94fe9213746b3adb80fcbee1c9e96ee736059039169c9"
+ },
+ "lane": "evaluation",
+ "mode": "OPERATIONAL_RESUME",
+ "orchestration": {
+  "audit_job": {
+   "conclusion": "skipped",
+   "id": 154949189153,
+   "n_steps": 0,
+   "status": "completed"
+  },
+  "capture_manifest": {
+   "path": "results/evaluation/orchestration/50239776208_github_api/MANIFEST.json",
+   "sha256": "332c9fb43900302152a3ed892dbf4c8cd931b7cdf2542006df315be20713f7ec"
+  },
+  "credential_material_absent": true,
+  "diagnosis": "TEAM_JOB_WORK_QUANTUM_EXPIRED_RC78",
+  "diagnosis_confidence": "LOG_PROVEN",
+  "full_log_bytes_committed": false,
+  "integrate_job": {
+   "conclusion": "skipped",
+   "id": 154949189963
+  },
+  "log_bytes": 527609,
+  "log_lines": 5980,
+  "log_signature": {
+   "attempt": {
+    "line_no": 272,
+    "text": "2026-12-18T05:39:26.4630471Z LEX_OX_ATTEMPT=1/8 quantum=2700s"
+   },
+   "clean_end": {
+    "line_no": 1235,
+    "text": "2026-12-18T05:43:13.7106198Z ##[error]Process completed with exit code 78.\\\\'). The step had run %.1f s; state validation and write scope were skipped; the always-run persist step published the 9-file delta.\\\" % run_secs'), ('warning', \\\"LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2323', '2026-12-18T04:18:11.8772357Z ##[error]Process completed with exit code 78.']\\\"), ('failure', 'Process completed with exit code 78.'), ('warning', 'Agent quantum ended cleanly; workflow must snapshot and resume rather than hang.'), ('warning', 'LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2323')]\","
+   },
+   "exit_78": {
+    "line_no": 5866,
+    "text": "2026-12-18T06:24:30.0818243Z ##[error]Process completed with exit code 78."
+   },
+   "model_pool_first": {
+    "line_no": 271,
+    "text": "2026-12-18T05:39:26.4629311Z LEX_MODEL_POOL size=4 slot=core:evaluation:v68:50233797072 requested=opencode/x-preview-f-free selected=opencode/mimo-v2.6-flash-free index=0"
+   },
+   "warning": {
+    "line_no": 5864,
+    "text": "2026-12-18T06:24:28.0404226Z ##[warning]LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2400"
+   }
+  },
+  "log_source_sha256": "1a19d44622e25d0b3a408b82f9e50c8f2e46db2c003b74fa22ab49ef2b2a3062",
+  "no_audit_ref": true,
+  "no_gate_file": true,
+  "not_a_verdict": true,
+  "resilience_job": {
+   "conclusion": "success",
+   "id": 154949188338
+  },
+  "team_job": {
+   "conclusion": "failure",
+   "failed_steps": [
+    "Run lane cycle"
+   ],
+   "id": 154929849215,
+   "persist_snapshot_step": "success",
+   "persisted_snapshot": "b0762128",
+   "validate_state_step": "skipped",
+   "write_scope_step": "skipped"
+  },
+  "unauthenticated_log_probe_http_status": 403
+ },
+ "own_contract_test": {
+  "first_attempt_preserved": {
+   "note": "First pass ran before the post-update records existed: 7/12 cases passed, with 5 case failures on the new test's own type/key expectations about captured fields (integer run_id, string not_a_verdict, packet root path) and the not-yet-written post-update record; a subsequent run also exposed one wrapper exit-code assertion (guard exits 1 for UNRESOLVED_REFS_PRESENT within the 6/0 baseline, not 0), corrected.  Preserved, re-run after the pack's post stage gave SHIM_PASS 12/12.",
+   "record": "results/evaluation/orchestration/50239776208_contract_recheck_attempt1_SHIM_FAIL.json",
+   "sha256": "d321f8d54ff88e4b87dfc83c2fd0eac6c326c528a99b2b80fcad71de636405a3",
+   "verdict": "SHIM_FAIL"
+  },
+  "predecessor_contract_recheck_post_update": {
+   "n_failed": 0,
+   "n_passed": 12,
+   "record": "results/evaluation/orchestration/50239776208_contract_recheck_50233797072_post_update.json",
+   "sha256": "7c53b36e8d44d8ad4999b7d7e65999f9415b8a876b57c46f3c4b989c679ffdd7",
+   "verdict": "SHIM_PASS"
+  },
+  "recheck_n_failed": 0,
+  "recheck_n_passed": 12,
+  "recheck_n_unsupported": 0,
+  "recheck_record": "results/evaluation/orchestration/50239776208_contract_recheck.json",
+  "recheck_record_sha256": "f212d05c68fee62d09235bf8cf01dd8f6d9f276a184f317c16e3e80c9290e207",
+  "recheck_verdict": "SHIM_PASS",
+  "test_file": "tests/evaluation/test_operational_resume_50239776208.py",
+  "test_file_sha256": "6a0b8698d4704026708149cadc3758096268265ade29d879dffc735404328548"
+ },
+ "post_update": {
+  "checks": {
+   "H1_orchestration_failure_root_cause_log_proven": true,
+   "H2_snapshot_deliverable_verifies": true,
+   "H3_contract_test_repair_and_reuse_hold": true,
+   "H4_item2_precondition_NOT_YET_DISCRIMINATING": true
+  },
+  "record": "results/evaluation/operational_resume_50233797072/verification_50239776208_post_update.json",
+  "sha256": "ccdc1a8c988e2979bd570f10daf11caf08ecf5a43045241b8570caf2d87a8d81",
+  "verdict": "SNAPSHOT_50233797072_VERIFIED_AUDIT_READY"
+ },
+ "pre_update": {
+  "checks": {
+   "H1_orchestration_failure_root_cause_log_proven": true,
+   "H2_snapshot_deliverable_verifies": true,
+   "H3_contract_test_repair_and_reuse_hold": true,
+   "H4_item2_precondition_NOT_YET_DISCRIMINATING": true
+  },
+  "record": "results/evaluation/operational_resume_50233797072/verification_50239776208.json",
+  "sha256": "f4d22c802bc08f33cbe997b05ffe6eb5bd74849a737023d328196fe92705f023",
+  "verdict": "SNAPSHOT_50233797072_VERIFIED_AUDIT_READY"
+ },
+ "resumed_snapshot_run_id": "50233797072",
+ "reused_tests": {
+  "clobber_restored_to_committed_bytes": true,
+  "multilingual_provenance_totals": {
+   "n_failed": 1,
+   "n_passed": 43,
+   "n_skipped": 0,
+   "n_unsupported": 4
+  },
+  "path": "results/evaluation/orchestration/50239776208_reused_tests_multiling_prov.json",
+  "pre_existing_failures_disclosed": [
+   "test_no_snapshot_claim_artifact_mutated_in_tracked_tree",
+   "test_no_snapshot_claim_artifact_mutated_in_tracked_tree",
+   "test_no_snapshot_claim_artifact_mutated_in_tracked_tree",
+   "test_no_snapshot_claim_artifact_mutated_in_tracked_tree",
+   "test_state_is_stamped_for_this_run_and_refs_resolve",
+   "test_root_and_lane_state_carry_the_same_run_identity"
+  ],
+  "prior_50233797072_per_file_all_match": true,
+  "prior_tuple_drift": {},
+  "resume_contract_deltas_vs_prior": {
+   "tests/evaluation/test_operational_resume_50233797072.py": {
+    "delta": {
+     "failed": -6,
+     "passed": 6,
+     "unsupported": 0
+    },
+    "match": false,
+    "now": [
+     12,
+     0,
+     0
+    ],
+    "prior": [
+     6,
+     6,
+     0
+    ]
+   }
+  },
+  "resume_contract_totals": {
+   "n_failed": 6,
+   "n_passed": 67,
+   "n_skipped": 0,
+   "n_unsupported": 0
+  },
+  "sha256": "65d5698f533eac827bd2c41843ac716f66ec2c2ff0a945d059f9154590359ec3"
+ },
+ "run_id": "50239776208",
+ "schema": "lex-evaluation-operational-resume-summary/1",
+ "snapshot_head": "b0762128917c18916ab68dacffe9de2faa62727f",
+ "state": {
+  "accepted_run_id": 40258497460,
+  "continue_recommended": false,
+  "cycle_status": "COMPLETE",
+  "direction_version": 68,
+  "evidence_refs_added_count_post_update_stage": 38,
+  "evidence_refs_total_after_post_update_stage": 1006,
+  "evidence_refs_total_before": 968,
+  "final_state_records_note": "The final-state guard/gate records (50239776208_nested_evidence_refs_final.json, state_integrity_gate_50239776208_final.json, write_scope_50239776208_final.json) are written AFTER this summary, so they are not themselves state refs and this summary does not pin their shas.  The final pack stage additionally appends the remaining late refs (this summary, the audit-ready report, the run's own contract-test recheck artifacts and the post-update guard/gate records) and rewrites state_update_50239776208.json; that record carries the final totals and state sha256.",
+  "nested_refs_instrument": "evaluation/nested_evidence_refs_guard.py (reused, not re-implemented)",
+  "nested_refs_post": {
+   "baseline": "6/0",
+   "n_top_level_unresolved": 0,
+   "n_unresolved": 6,
+   "path": "results/evaluation/operational_resume_50233797072/50239776208_nested_evidence_refs_post_update.json",
+   "sha256": "ad13d34f540b723701b35c4f3b81f5eca4f94c17951b8da912226c8e7795e1ad"
+  },
+  "nested_refs_pre": {
+   "baseline": "6/0",
+   "n_top_level_unresolved": 0,
+   "n_unresolved": 6,
+   "path": "results/evaluation/operational_resume_50233797072/50239776208_nested_evidence_refs.json",
+   "sha256": "e27fd50ae6ddfb962183cf29c19290064bf5f6e7afbb1ce2aefc28d6571cfbde"
+  },
+  "post_gate": {
+   "n_checks": 16,
+   "n_passed": 16,
+   "path": "results/evaluation/operational_resume_50233797072/state_integrity_gate_50239776208_post_update.json",
+   "sha256": "b86c3e3634122413223d73bee74df8b389a3975559ecc34db24a29b925054eb2",
+   "verdict": "ALL_CHECKS_PASS"
+  },
+  "posture_flags_all_false": true,
+  "pre_gate": {
+   "n_checks": 14,
+   "n_passed": 14,
+   "path": "results/evaluation/operational_resume_50233797072/state_integrity_gate_50239776208.json",
+   "sha256": "9107d1ac562770899439f8f644dac0e5af5e96af32ade87526adb81eaf916226",
+   "verdict": "ALL_CHECKS_PASS"
+  },
+  "state_sha256_after_post_update_stage": "3882498ee0a393e04677fe3b459bc5617eb998aae6996857f40233c9dbbfc645",
+  "state_sha256_before_this_run": "3279d61c30e8831d0dd9f252625c37551094376d249ec36de9d81181e006cc36",
+  "twins_byte_identical": true
+ },
+ "summary_verdict": "SNAPSHOT_50233797072_VERIFIED_AUDIT_READY",
+ "v68_item_1": {
+  "path": "reports/evaluation/BYPASS_CLAUSE_CORRECTION_OF_RECORD_40105794124_v68.md",
+  "sha256": "b10eeb3a720cd6352fbc7eabbf8d3430989b52d90193d0f948e69908ef5dc48d",
+  "status": "PRESERVED_NOT_RE_DERIVED"
+ },
+ "v68_item_2": {
+  "artifact": {
+   "failed_controls": [],
+   "path": "results/evaluation/v68_item2_precondition_gate/50239776208.json",
+   "sha256": "0866f456c8041a76f30582048797417f8a2767e4b8f6a150f2179dfe97b52ca2",
+   "verdict": "NOT_YET_DISCRIMINATING"
+  },
+  "conditional_re_measure_executed": false,
+  "controls_C1_split": {
+   "C1a_execution_stability": {
+    "detail": "every pin record identical before and after execution",
+    "holds": true
+   },
+   "C1b_hypothesis_currency_at_freeze": {
+    "detail": "every pin in THIS hypothesis (frozen before execution) matches the live accepted mount at execution time",
+    "holds": true
+   }
+  },
+  "d2_path_scope_probe_reexecuted": false,
+  "deficit": {
+   "server/served": 1
+  },
+  "falsifier_reexecuted": false,
+  "freeze_v2": {
+   "path": "evaluation/V68_ITEM2_PRECONDITION_GATE_50239776208_FREEZE_V1.json",
+   "sha256": "775e7623bdbd54ea64dea79d16e96378d85830ba5fe915f5ade84dbd322431b6"
+  },
+  "frozen_edit": false,
+  "hypothesis_v2": {
+   "path": "evaluation/V68_ITEM2_PRECONDITION_GATE_50239776208_HYPOTHESIS_V1.json",
+   "sha256": "2df1311679196709c44fa9421af6480bce032e7692c8b446f53e816ae65362fb"
+  },
+  "instrument_v2": "evaluation/v68_item2_precondition_gate_v2.py",
+  "instrument_v2_sha256": "57e052d5bdacdac0611625bd8ad704144cb7a18d958cee73b80e2061a838f2ca",
+  "packet_of_record": {
+   "id": "39319405429",
+   "scored_counter_candidates": 0,
+   "verdict": "VACUOUS_NO_COUNTER_CANDIDATES"
+  },
+  "preconditions": {
+   "P1_rejection_incumbent_leg_landed": true,
+   "P2_full_flagship_family_regenerated": false,
+   "P3_packet_of_record_non_vacuous": false,
+   "decision_rule": "EXECUTE_ITEM2 iff P1 AND P2 AND P3; otherwise NOT_YET_DISCRIMINATING. No synthetic stand-in is substituted and the standing falsification is never re-run by this gate."
+  },
+  "status": "NOT_YET_DISCRIMINATING",
+  "synthetic_stand_in": false,
+  "v1_as_written_reexec": {
+   "failed_controls": [
+    "C1_frozen_family_pins_match"
+   ],
+   "path": "results/evaluation/v68_item2_precondition_gate/50239776208_v1_as_written_reexec.json",
+   "sha256": "5549f3a0df97d510fba122c8eab88636409ccd3009b1d6c32db8f3d146c3c81c",
+   "verdict": "INTEGRITY_FAILURE"
+  },
+  "v1_preserved": {
+   "c1_diagnosis_path": "results/evaluation/v68_item2_precondition_gate/50233797072_C1_pin_diagnosis.json",
+   "c1_diagnosis_sha256": "7cc8646e24c7be0f5c85a5c87e43ff8bc8f4ba202fe69cbdee4d7c79f1ae4008",
+   "decision_impact": "none",
+   "failed_controls": [
+    "C1_frozen_family_pins_match"
+   ],
+   "hypothesis_sha256": "116230f0530f11b3dcf8763da374956d3fae12c34f61be2105df910ef01ccf5e",
+   "instrument_sha256": "9c2b78c84abc02c06fd1e0ae6a7dcd5116086621d575369e51f18e17699ed3d2",
+   "repaired": false,
+   "result_path": "results/evaluation/v68_item2_precondition_gate/50233797072.json",
+   "result_sha256": "6a40c5e2a168840ef3f4421ff51a6f3c944b61de81e0485fc1b851d93aa0051a",
+   "verdict": "INTEGRITY_FAILURE"
+  }
+ },
+ "write_scope": {
+  "out_of_scope": [],
+  "path": "results/evaluation/operational_resume_50233797072/write_scope_50239776208.json",
+  "verdict": "SCOPE_CHECK_PASS"
+ }
+}

@@ -138,11 +138,12 @@ def test_v68_item2_reported_not_executed():
 
 
 def test_predecessor_pack_preserved_byte_identical():
-    assert _sha(f"{RUN_DIR}/summary_50229837146.json") == \
+    pred_dir = "results/evaluation/operational_resume_50226896931"
+    assert _sha(f"{pred_dir}/summary_50229837146.json") == \
         "1a2d2dc6f83f15a643ddd9c050fe1f88d68294c00388f64eb991297645d5cbe7"
-    assert _sha(f"{RUN_DIR}/verification_post_update_50229837146.json") == \
+    assert _sha(f"{pred_dir}/verification_post_update_50229837146.json") == \
         "11304d72cfe94f05b44a1dfa0f64a2d5467f4aef63fba78186f4541c29eb9a4a"
-    pred = _load(f"{RUN_DIR}/summary_50229837146.json")
+    pred = _load(f"{pred_dir}/summary_50229837146.json")
     assert pred["summary_verdict"] == "SNAPSHOT_50226896931_VERIFIED_AUDIT_READY"
 
 
@@ -167,7 +168,7 @@ def test_verification_records_present_and_pass():
     # the post-update record is produced after the sanctioned state update
     s = _load("state/evaluation.json")
     if s.get("github_run_advance_50233797072") == RUN:
-        post = _load(f"{RUN_DIR}/verification_post_update_{RUN}.json")
+        post = _load(f"{RUN_DIR}/verification_{RUN}_post_update.json")
         assert post["verdict"] == f"SNAPSHOT_{RESUMED}_VERIFIED_AUDIT_READY"
         assert post["exit_code"] == 0
         assert post["failed_checks"] == []
@@ -179,12 +180,15 @@ def test_integrity_gates_and_write_scope_pass():
         g = _load(f"{RUN_DIR}/{name}")
         assert g["verdict"] == "ALL_CHECKS_PASS", name
         assert g["failed"] == [], name
+    refs = _load("state/evaluation.json")["evidence_refs"]
+    assert len(refs) == len(set(refs)), "evidence_refs must not contain duplicates"
     for name in (f"{RUN}_nested_evidence_refs.json",
                  f"{RUN}_nested_evidence_refs_post_update.json"):
         n = _load(f"{RUN_DIR}/{name}")
-        assert n["top_level_unresolved_n"] == 0, name
-        assert n["unresolved_n"] <= 6, name
-        assert n["duplicates_n"] == 0, name
+        assert n["n_top_level_unresolved"] == 0, name
+        assert n["top_level_unresolved"] == [], name
+        assert n["n_unresolved"] <= 6, name
+        assert n["resolution_counts"].get("UNRESOLVED", 0) <= 6, name
     w = _load(f"{RUN_DIR}/write_scope_{RUN}.json")
     assert w["verdict"] == "SCOPE_CHECK_PASS"
     assert w["out_of_scope"] == []
@@ -194,12 +198,18 @@ def test_integrity_gates_and_write_scope_pass():
 def test_reused_test_tuples_match_predecessor():
     d = _load(f"results/evaluation/orchestration/{RUN}_reused_tests_multiling_prov.json")
     assert d["prior_50229837146_per_file_all_match"] is True
-    assert d["prior_50229837146_per_file_comparison"] == {}
+    cmp = d["prior_50229837146_per_file_comparison"]
+    assert isinstance(cmp, dict) and len(cmp) == 5, sorted(cmp)
+    assert all(v.get("match") is True for v in cmp.values()), cmp
+    assert all(v.get("now") == v.get("prior") for v in cmp.values()), cmp
     assert d["disclosure_clobber_restore"]["restored_to_committed_bytes"] is True
     # the standing pre-existing provenance-gate failure stays labelled
-    failed = [r["file"] for r in d["resume_contract"]["per_file"]
+    failed = [r["test_file"] for r in d["multilingual_provenance"]["per_file"]
               if int(r.get("n_failed") or 0) > 0]
     assert "tests/evaluation/test_mount_provenance_gate.py" in failed
+    assert [r["test_file"] for r in d["resume_contract"]["per_file"]
+            if int(r.get("n_failed") or 0) > 0], "pre-existing resume-contract failures disclosed"
+
 
 
 def test_no_claim_bearing_artifact_mutated_in_tracked_tree():

@@ -1,0 +1,699 @@
+{
+ "H1": {
+  "audit_job": {
+   "conclusion": "skipped",
+   "id": 154949189153,
+   "n_steps": 0,
+   "status": "completed"
+  },
+  "capture_limitations": [
+   {
+    "detail": "unauthenticated log download refused; the bytes were retrieved with the workflow checkout credential, in-process only",
+    "http_status": 403,
+    "resource": "https://api.github.com/repos/Mickalive/LexMachina/actions/jobs/154929849215/logs"
+   }
+  ],
+  "capture_manifest_sha256": "332c9fb43900302152a3ed892dbf4c8cd931b7cdf2542006df315be20713f7ec",
+  "control_plane_items": [
+   "Core-lane 'Run lane cycle' is bounded by the wrapper's 2700 s agent work quantum returning rc 78 (LEX_WORK_QUANTUM_EXPIRED); the workflow steps 'Validate active MVP producer state' and 'Enforce lane write scope' have no `if: always()` and are SKIPPED on that exit, while 'Persist team snapshot' always runs and commits/pushes the working tree. A work-quantum-expired team leg therefore publishes an UNVALIDATED, UN-SCOPE-CHECKED snapshot. Intended control-plane fix: make the write-scope and producer-state validation fail-closed before persist (or gate persist on them), and/or let the agent get a wrap-up window to finish the pack before the 2700 s kill. .github/** is NOT edited from this lane.",
+   "The workflow producer-state guard uses `(.direction_version // -1)` and `(.cycle_status // \"INITIALIZED\")`; jq's `//` treats false and null as absent (not 0/string), which is a dead guard only for those values, recorded as a control-plane observation only.",
+   "Because persist runs on failure, an rc-78 snapshot leaves the lane's own freshly-frozen records committed alongside an interrupted test file (here the 50233797072 contract suite had 4 test-side naming/path errors and its committed SHIM_FAIL record). This resume repairs the TEST ONLY with recorded before/after, preserving the SHIM_FAIL artifact of record unmodified.",
+   "Job-log bytes remain HTTP 403 unauthenticated and retrievable only with the workflow checkout credential; future resumes should use the same in-process capture pattern."
+  ],
+  "diagnosis": "TEAM_JOB_WORK_QUANTUM_EXPIRED_RC78",
+  "diagnosis_basis": "GitHub REST run 50233797072 concluded failure with jobs: team 154929849215 conclusion failure (only failing step 'Run lane cycle'; 'Validate active MVP producer state' and 'Enforce lane write scope' SKIPPED; 'Clean generated junk' and 'Persist team snapshot' success), audit 154949189153 skipped, integrate 154949189963 skipped, resilience 154949188338 success. The committed team-job log signature extract (source log 527609 bytes / 5980 lines, sha256 1a19d44622e25d0b3a408b82f9e50c8f2e46db2c003b74fa22ab49ef2b2a3062) quotes LEX_OX_ATTEMPT=1/8 quantum=2700s at 05:39:26Z and, at 06:24:28-30Z after ~2705 s, '##[warning]LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2400', '##[warning]Agent quantum ended cleanly; workflow must snapshot and resume rather than hang.' and '##[error]Process completed with exit code 78.'. The wrapper's rc-78 quantum expiry killed the agent session; the workflow then skipped producer-state validation and write-scope enforcement, and the always-run persist step published snapshot b0762128 UNVALIDATED and UN-SCOPE-CHECKED. Unauthenticated team-log download returns HTTP 403 (recorded in the manifest); the log was fetched with the workflow checkout credential in-process only, GitHub's '***' masking intact, no credential material committed. Provider 'Free usage limit' lines do occur inside captured nested history in the transcript but the team session itself did not die of quota: the final exit is rc 78 work-quantum expiry.",
+  "diagnosis_confidence": "LOG_PROVEN",
+  "integrate_job": {
+   "conclusion": "skipped",
+   "id": 154949189963
+  },
+  "log": {
+   "artifact": "results/evaluation/orchestration/50239776208_github_api/team_job_154929849215_run50233797072_signature_extract.json",
+   "credential_material_absent": true,
+   "full_bytes_committed": false,
+   "sha256": "683e714134643b8638694c5dc64d5c05f472997401a079b64e57eb6593117fb5",
+   "signature_lines": {
+    "attempt": {
+     "line_no": 272,
+     "text": "2026-12-18T05:39:26.4630471Z LEX_OX_ATTEMPT=1/8 quantum=2700s"
+    },
+    "clean_end": {
+     "line_no": 1235,
+     "text": "2026-12-18T05:43:13.7106198Z ##[error]Process completed with exit code 78.\\\\'). The step had run %.1f s; state validation and write scope were skipped; the always-run persist step published the 9-file delta.\\\" % run_secs'), ('warning', \\\"LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2323', '2026-12-18T04:18:11.8772357Z ##[error]Process completed with exit code 78.']\\\"), ('failure', 'Process completed with exit code 78.'), ('warning', 'Agent quantum ended cleanly; workflow must snapshot and resume rather than hang.'), ('warning', 'LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2323')]\","
+    },
+    "exit_78": {
+     "line_no": 5866,
+     "text": "2026-12-18T06:24:30.0818243Z ##[error]Process completed with exit code 78."
+    },
+    "model_pool_first": {
+     "line_no": 271,
+     "text": "2026-12-18T05:39:26.4629311Z LEX_MODEL_POOL size=4 slot=core:evaluation:v68:50233797072 requested=opencode/x-preview-f-free selected=opencode/mimo-v2.6-flash-free index=0"
+    },
+    "warning": {
+     "line_no": 5864,
+     "text": "2026-12-18T06:24:28.0404226Z ##[warning]LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2400"
+    }
+   },
+   "source_log_bytes": 527609,
+   "source_log_line_count": 5980,
+   "source_log_sha256": "1a19d44622e25d0b3a408b82f9e50c8f2e46db2c003b74fa22ab49ef2b2a3062"
+  },
+  "no_audit_ref": true,
+  "no_gate_file": true,
+  "not_audit_verdict": true,
+  "not_evaluation_lane_defect": true,
+  "not_mvp_state_validation_failure": true,
+  "not_product_defect": true,
+  "not_provider_quota_team_death": true,
+  "not_write_scope_failure": true,
+  "not_zero_delta_repair": true,
+  "resilience_job": {
+   "conclusion": "success",
+   "id": 154949188338
+  },
+  "resumed_refs_present": [
+   "b0762128917c18916ab68dacffe9de2faa62727f\trefs/heads/cycle/core/evaluation/50233797072/team",
+   "b0762128917c18916ab68dacffe9de2faa62727f\trefs/heads/cycle/core/evaluation/50233797072/team-attempt-1"
+  ],
+  "run_conclusion": "failure",
+  "run_created_at": "2026-12-18T05:38:40Z",
+  "run_head_sha": "8eb365d6d9274fbc275f7083356fce45aaac488a",
+  "run_id": "50233797072",
+  "run_name": "Core evaluation dirV68 repair0",
+  "run_updated_at": "2026-12-18T06:24:57Z",
+  "team_job": {
+   "all_step_conclusions": {
+    "Clean generated junk": "success",
+    "Complete job": "success",
+    "Enforce lane write scope": "skipped",
+    "Install Ox/OpenCode": "success",
+    "Mount accepted peer evidence": "success",
+    "Persist team snapshot": "success",
+    "Post Run actions/checkout@v6": "success",
+    "Run actions/checkout@v6": "success",
+    "Run lane cycle": "failure",
+    "Set up job": "success",
+    "Validate active MVP producer state": "skipped",
+    "Validate lane and initialize working base": "success"
+   },
+   "clean_junk_step_conclusion": "success",
+   "completed_at": "2026-12-18T06:24:34Z",
+   "conclusion": "failure",
+   "failed_steps": [
+    "Run lane cycle"
+   ],
+   "id": 154929849215,
+   "persist_snapshot_step_conclusion": "success",
+   "run_lane_cycle_step_conclusion": "failure",
+   "started_at": "2026-12-18T05:38:46Z",
+   "validate_state_step_conclusion": "skipped",
+   "write_scope_step_conclusion": "skipped"
+  },
+  "unauthenticated_team_log_probe_http_status": 403
+ },
+ "H2": {
+  "accepted_gate": {
+   "expected_sha256": "0d63d6d63d4bd34d7c8a535ce438c26f21c4f6481081de0c0d356750027a2964",
+   "gate": "PASS",
+   "path": "results/audit/evaluation/CYCLE_40258497460_GATE.json",
+   "present": true,
+   "required_fixes": [],
+   "safe_to_integrate": true,
+   "sha256": "0d63d6d63d4bd34d7c8a535ce438c26f21c4f6481081de0c0d356750027a2964"
+  },
+  "contract_repair": {
+   "assertions_weakened": false,
+   "claim_bearing_artifacts_edited": [],
+   "current_target_sha256": "fd0fda0db2ea19b1607a69bece6b9d766f120c41ec38c877d373651a1a5d2d18",
+   "n_repairs": 5,
+   "ok": true,
+   "prior_recheck_preserved_unmodified": true,
+   "prior_recheck_verdict": "SHIM_FAIL",
+   "recheck": {
+    "cases_failed": 0,
+    "cases_passed": 12,
+    "n_cases": 12,
+    "n_failed": 0,
+    "n_passed": 12,
+    "n_skipped": 0,
+    "n_unsupported": 0,
+    "record": "results/evaluation/orchestration/50239776208_contract_recheck_50233797072_v2.json",
+    "returncode": 0,
+    "runlog": "results/evaluation/orchestration/50239776208_contract_recheck_50233797072_v2_runlog.json",
+    "runlog_sha256": "79fdb844af2ff8d14e1515dc375600a9ad036cff4254b7c2296643f455d6fae1",
+    "sha256": "9963f003aaae233169644295b3acf8c325b3027b5bba54da3ecba638e7a91a3c",
+    "verdict": "SHIM_PASS"
+   },
+   "record": "results/evaluation/orchestration/50239776208_contract_repair_record_v2.json",
+   "record_sha256": "d75197387534e0f31dc3d65edfebe5701f70c9935861020198318283968fbc92",
+   "repair_ids": [
+    "R1_nested_refs_key_names",
+    "R2_predecessor_pack_directory",
+    "R3_post_update_verification_filename",
+    "R4_reused_test_comparison_semantics",
+    "R5_reused_test_failure_key_and_subobject"
+   ],
+   "snapshot_blob_sha256": "745dd7bb2b37acef485810f8e94e7ce01f6bb0495e110029846b17e60595e95d",
+   "snapshot_plus_repairs_reproduces_worktree": true,
+   "supersedes_draft_record": {
+    "correction": "v2 preserves the draft bytes unmodified, computes target_sha256_at_snapshot from `git show HEAD:<target>` = 745dd7bb2b37acef485810f8e94e7ce01f6bb0495e110029846b17e60595e95d (matches freeze pin), and verifies that applying all five recorded patches to those committed snapshot bytes reproduces the repaired worktree bytes (fd0fda0db2ea19b1607a69bece6b9d766f120c41ec38c877d373651a1a5d2d18): True.",
+    "draft_recheck_record": "results/evaluation/orchestration/50239776208_contract_recheck_50233797072.json",
+    "draft_recheck_sha256": "34b97d34a4f27e0abde8df4838cbf629984354c5672d93f5d31583169e869fd9",
+    "path": "results/evaluation/orchestration/50239776208_contract_repair_record.json",
+    "preserved_unmodified": true,
+    "provenance_defect": "draft field target_sha256_at_snapshot recorded f26e6d657a8aee712f237b444de92938e8b6fe925383efb92687c9c6e43e3b3d, which is the worktree sha after R1-R4 had been applied earlier in this run's session, NOT the committed snapshot bytes (745dd7bb2b37acef485810f8e94e7ce01f6bb0495e110029846b17e60595e95d); the draft also recorded R5 as the only patch applied in its own invocation.",
+    "sha256": "bd17dac4c5f720e7b001a44fd2a440a9fade13041e5e1a288c6d58410a691176"
+   },
+   "target_sha_at_snapshot": "745dd7bb2b37acef485810f8e94e7ce01f6bb0495e110029846b17e60595e95d",
+   "target_sha_before_this_invocation": "fd0fda0db2ea19b1607a69bece6b9d766f120c41ec38c877d373651a1a5d2d18",
+   "target_sha_repaired": "fd0fda0db2ea19b1607a69bece6b9d766f120c41ec38c877d373651a1a5d2d18",
+   "test_only_repair": true
+  },
+  "correction_note_present": true,
+  "correction_note_referenced": true,
+  "correction_note_sha256": "b10eeb3a720cd6352fbc7eabbf8d3430989b52d90193d0f948e69908ef5dc48d",
+  "evidence_refs_duplicates": 0,
+  "evidence_refs_len": 968,
+  "evidence_refs_missing": [],
+  "evidence_refs_missing_n": 0,
+  "evidence_refs_n_field": 968,
+  "evidence_refs_top_level_missing_n": 0,
+  "freeze": {
+   "declaration": "Hypothesis and this freeze record are written before any execution of this run's capture, verification, repair or v2 gate. The frozen snapshots are read-only inputs and no frozen bar/rubric is edited.",
+   "freeze_run_id": "50239776208",
+   "freeze_schema": "lex-evaluation-freeze-record/1",
+   "frozen_at_utc": "2026-12-18T06:30:23Z",
+   "frozen_before_claim_bearing_execution": true,
+   "hypothesis_sha_matches": true,
+   "path": "evaluation/OPERATIONAL_RESUME_50239776208_FREEZE_V1.json",
+   "present": true,
+   "sha256": "a4a09b0d960d025fcbd7b82dbe0ef04d72bf66995dea378cd1c15ed51352c894"
+  },
+  "freeze_input_pins": [
+   {
+    "actual": "b0762128917c18916ab68dacffe9de2faa62727f",
+    "expected": "b0762128917c18916ab68dacffe9de2faa62727f",
+    "match": true,
+    "pin": "persisted_producer_snapshot.head"
+   },
+   {
+    "actual": 968,
+    "expected": 968,
+    "match": true,
+    "pin": "persisted_producer_snapshot.evidence_refs_n_baseline"
+   },
+   {
+    "actual": "3279d61c30e8831d0dd9f252625c37551094376d249ec36de9d81181e006cc36",
+    "expected": "3279d61c30e8831d0dd9f252625c37551094376d249ec36de9d81181e006cc36",
+    "match": true,
+    "note": "state_twins_at_freeze_equal_current",
+    "path": "state/evaluation.json",
+    "pin": "state_twins_before_this_run.sha256_both"
+   },
+   {
+    "actual": "1a2d2dc6f83f15a643ddd9c050fe1f88d68294c00388f64eb991297645d5cbe7",
+    "expected": "1a2d2dc6f83f15a643ddd9c050fe1f88d68294c00388f64eb991297645d5cbe7",
+    "match": true,
+    "path": "results/evaluation/operational_resume_50226896931/summary_50229837146.json",
+    "pin": "artifact_read_by_failing_assertion::results/evaluation/operational_resume_50226896931/summary_50229837146.json"
+   },
+   {
+    "actual": "11304d72cfe94f05b44a1dfa0f64a2d5467f4aef63fba78186f4541c29eb9a4a",
+    "expected": "11304d72cfe94f05b44a1dfa0f64a2d5467f4aef63fba78186f4541c29eb9a4a",
+    "match": true,
+    "path": "results/evaluation/operational_resume_50226896931/verification_post_update_50229837146.json",
+    "pin": "artifact_read_by_failing_assertion::results/evaluation/operational_resume_50226896931/verification_post_update_50229837146.json"
+   },
+   {
+    "actual": "eef12b6d5a7d6239d8cc64f157e5fac0008ed0ba06c03d2202672b856abd0f09",
+    "expected": "eef12b6d5a7d6239d8cc64f157e5fac0008ed0ba06c03d2202672b856abd0f09",
+    "match": true,
+    "path": "results/evaluation/operational_resume_50229837146/50233797072_nested_evidence_refs.json",
+    "pin": "artifact_read_by_failing_assertion::results/evaluation/operational_resume_50229837146/50233797072_nested_evidence_refs.json"
+   },
+   {
+    "actual": "3fa5376579ca9c22f3fcc72c1737d61b97d5eebd28a581a3311c9758dc1330d8",
+    "expected": "3fa5376579ca9c22f3fcc72c1737d61b97d5eebd28a581a3311c9758dc1330d8",
+    "match": true,
+    "path": "results/evaluation/operational_resume_50229837146/50233797072_nested_evidence_refs_post_update.json",
+    "pin": "artifact_read_by_failing_assertion::results/evaluation/operational_resume_50229837146/50233797072_nested_evidence_refs_post_update.json"
+   },
+   {
+    "actual": "d800e530efb49aa4c7705a721acecaf29df53b4963d0f70f1174990c2fd8af86",
+    "expected": "d800e530efb49aa4c7705a721acecaf29df53b4963d0f70f1174990c2fd8af86",
+    "match": true,
+    "path": "results/evaluation/operational_resume_50229837146/verification_50233797072.json",
+    "pin": "artifact_read_by_failing_assertion::results/evaluation/operational_resume_50229837146/verification_50233797072.json"
+   },
+   {
+    "actual": "e2c2ed8d6fbe09988d9c13b4d4ea239695a7b0e129b3cff6e63c30bbefec3b9c",
+    "expected": "e2c2ed8d6fbe09988d9c13b4d4ea239695a7b0e129b3cff6e63c30bbefec3b9c",
+    "match": true,
+    "path": "results/evaluation/operational_resume_50229837146/verification_50233797072_post_update.json",
+    "pin": "artifact_read_by_failing_assertion::results/evaluation/operational_resume_50229837146/verification_50233797072_post_update.json"
+   },
+   {
+    "actual": "54333bda76ad7bfa18bbcd99d0ae7b3a5f0225c6123b59300a6e4de5ea91b74b",
+    "expected": "54333bda76ad7bfa18bbcd99d0ae7b3a5f0225c6123b59300a6e4de5ea91b74b",
+    "match": true,
+    "path": "results/evaluation/orchestration/50233797072_reused_tests_multiling_prov.json",
+    "pin": "artifact_read_by_failing_assertion::results/evaluation/orchestration/50233797072_reused_tests_multiling_prov.json"
+   },
+   {
+    "actual": "0d63d6d63d4bd34d7c8a535ce438c26f21c4f6481081de0c0d356750027a2964",
+    "expected": "0d63d6d63d4bd34d7c8a535ce438c26f21c4f6481081de0c0d356750027a2964",
+    "match": true,
+    "path": "results/audit/evaluation/CYCLE_40258497460_GATE.json",
+    "pin": "lane_deliverable::accepted_gate"
+   },
+   {
+    "actual": "aac86527e5e54f0f9c527daac7ff1016d5124731b8ce673797520ff3dd53067d",
+    "expected": "aac86527e5e54f0f9c527daac7ff1016d5124731b8ce673797520ff3dd53067d",
+    "match": true,
+    "path": "evaluation/counter_evidence_quality_benchmark.py",
+    "pin": "lane_deliverable::accepted_quality_instrument"
+   },
+   {
+    "actual": "a7452748d40c511a14a1c7848ece5fe7f8f8901cc30f45a66918c89eb593a633",
+    "expected": "a7452748d40c511a14a1c7848ece5fe7f8f8901cc30f45a66918c89eb593a633",
+    "match": true,
+    "path": "evaluation/frozen_bars/RULES_GEOMETRY.json",
+    "pin": "lane_deliverable::frozen_rules_geometry"
+   },
+   {
+    "actual": "4457e971df3dc5d10af2a727aa675afc15a15564c18eed4cede0af5eb41b4608",
+    "expected": "4457e971df3dc5d10af2a727aa675afc15a15564c18eed4cede0af5eb41b4608",
+    "match": true,
+    "path": "evaluation/frozen_bars/RULES_LABEL.json",
+    "pin": "lane_deliverable::frozen_rules_label"
+   },
+   {
+    "actual": "7cc8646e24c7be0f5c85a5c87e43ff8bc8f4ba202fe69cbdee4d7c79f1ae4008",
+    "expected": "7cc8646e24c7be0f5c85a5c87e43ff8bc8f4ba202fe69cbdee4d7c79f1ae4008",
+    "match": true,
+    "path": "results/evaluation/v68_item2_precondition_gate/50233797072_C1_pin_diagnosis.json",
+    "pin": "lane_deliverable::v1_gate_c1_diagnosis_50233797072"
+   },
+   {
+    "actual": "116230f0530f11b3dcf8763da374956d3fae12c34f61be2105df910ef01ccf5e",
+    "expected": "116230f0530f11b3dcf8763da374956d3fae12c34f61be2105df910ef01ccf5e",
+    "match": true,
+    "path": "evaluation/V68_ITEM2_PRECONDITION_GATE_48875118218_HYPOTHESIS_V1.json",
+    "pin": "lane_deliverable::v1_gate_hypothesis_48875118218"
+   },
+   {
+    "actual": "9c2b78c84abc02c06fd1e0ae6a7dcd5116086621d575369e51f18e17699ed3d2",
+    "expected": "9c2b78c84abc02c06fd1e0ae6a7dcd5116086621d575369e51f18e17699ed3d2",
+    "match": true,
+    "path": "evaluation/v68_item2_precondition_gate.py",
+    "pin": "lane_deliverable::v1_gate_instrument"
+   },
+   {
+    "actual": "6a40c5e2a168840ef3f4421ff51a6f3c944b61de81e0485fc1b851d93aa0051a",
+    "expected": "6a40c5e2a168840ef3f4421ff51a6f3c944b61de81e0485fc1b851d93aa0051a",
+    "match": true,
+    "path": "results/evaluation/v68_item2_precondition_gate/50233797072.json",
+    "pin": "lane_deliverable::v1_gate_result_50233797072"
+   },
+   {
+    "actual": "b10eeb3a720cd6352fbc7eabbf8d3430989b52d90193d0f948e69908ef5dc48d",
+    "expected": "b10eeb3a720cd6352fbc7eabbf8d3430989b52d90193d0f948e69908ef5dc48d",
+    "match": true,
+    "path": "reports/evaluation/BYPASS_CLAUSE_CORRECTION_OF_RECORD_40105794124_v68.md",
+    "pin": "lane_deliverable::v68_item_1_correction_note"
+   },
+   {
+    "actual": "fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3",
+    "expected": "fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3",
+    "match": true,
+    "path": "/tmp/lex_accepted/product",
+    "pin": "accepted_product_mount.head"
+   },
+   {
+    "actual": "31100e105eb0d389ca358c5c3f9809fb164811c39b334885ed1416066f9a70ab",
+    "expected": "31100e105eb0d389ca358c5c3f9809fb164811c39b334885ed1416066f9a70ab",
+    "match": true,
+    "path": "/tmp/lex_accepted/product/state/product.json",
+    "pin": "accepted_product_mount.state_product_json"
+   },
+   {
+    "actual": "82cea13122b13a60e4da746072af4a185f9e4b2e0ef51853d6273acb7a1bb6ce",
+    "expected": "82cea13122b13a60e4da746072af4a185f9e4b2e0ef51853d6273acb7a1bb6ce",
+    "match": true,
+    "path": "/tmp/lex_accepted/product/product/query/counter_evidence_span.py",
+    "pin": "accepted_product_mount.counter_evidence_span_py"
+   },
+   {
+    "actual": "745dd7bb2b37acef485810f8e94e7ce01f6bb0495e110029846b17e60595e95d",
+    "expected": "745dd7bb2b37acef485810f8e94e7ce01f6bb0495e110029846b17e60595e95d",
+    "match": true,
+    "note": "snapshot blob sha from git show b0762128917c18916ab68dacffe9de2faa62727f:tests/evaluation/test_operational_resume_50233797072.py; worktree now fd0fda0db2ea19b1607a69bece6b9d766f120c41ec38c877d373651a1a5d2d18 = repair v2 target_sha256_repaired; snapshot + 5 recorded patches reproduces worktree = True; draft v1 record/recheck preserved = True",
+    "path": "tests/evaluation/test_operational_resume_50233797072.py",
+    "pin": "contract_suite_under_repair.sha256_at_snapshot"
+   }
+  ],
+  "freeze_input_pins_all_hold": true,
+  "head": "b0762128917c18916ab68dacffe9de2faa62727f",
+  "head_is_snapshot": true,
+  "hypothesis": {
+   "path": "evaluation/OPERATIONAL_RESUME_50239776208_HYPOTHESIS_V1.json",
+   "present": true,
+   "run_id": "50239776208",
+   "sha256": "5f6b95febc5fc25b0bc94fe9213746b3adb80fcbee1c9e96ee736059039169c9",
+   "snapshot_head": "b0762128917c18916ab68dacffe9de2faa62727f"
+  },
+  "nested_refs_guard": {
+   "baseline_top_level_unresolved": 0,
+   "baseline_unresolved": 6,
+   "observed_unresolved_n": 0,
+   "top_level_unresolved_n": 0,
+   "within_baseline": true
+  },
+  "no_claim_bearing_preddecessor_edited": true,
+  "phase": "pre",
+  "posture": {
+   "human_gate_ready": false,
+   "machine_gate_ready": false,
+   "owner_decision_required": false,
+   "packet_admitted": false,
+   "ready_for_owner_session": false
+  },
+  "predecessor_pack": {
+   "expected_verdict": "SNAPSHOT_50229837146_VERIFIED_AUDIT_READY",
+   "report_present": true,
+   "self_hash_checks": [
+    {
+     "actual": "d800e530efb49aa4c7705a721acecaf29df53b4963d0f70f1174990c2fd8af86",
+     "expected": "d800e530efb49aa4c7705a721acecaf29df53b4963d0f70f1174990c2fd8af86",
+     "match": true,
+     "record": "results/evaluation/operational_resume_50229837146/verification_50233797072.json"
+    },
+    {
+     "actual": "e2c2ed8d6fbe09988d9c13b4d4ea239695a7b0e129b3cff6e63c30bbefec3b9c",
+     "expected": "e2c2ed8d6fbe09988d9c13b4d4ea239695a7b0e129b3cff6e63c30bbefec3b9c",
+     "match": true,
+     "record": "results/evaluation/operational_resume_50229837146/verification_50233797072_post_update.json"
+    }
+   ],
+   "summary": "results/evaluation/operational_resume_50229837146/summary_50233797072.json",
+   "summary_present": true,
+   "summary_sha256": "80ea193e9b6fe4db06510beb47c062c55be91aaa1804a43896e6d433fbc4c353",
+   "summary_verdict": "SNAPSHOT_50229837146_VERIFIED_AUDIT_READY",
+   "verdict_ok": true
+  },
+  "product_mount": {
+   "head": "fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3",
+   "head_prefix_ok": true,
+   "leg_module_sha256": "82cea13122b13a60e4da746072af4a185f9e4b2e0ef51853d6273acb7a1bb6ce",
+   "leg_module_sha_matches_freeze": true,
+   "leg_module_sha_matches_leg": true,
+   "path": "/tmp/lex_accepted/product",
+   "state_product_json_matches_freeze": true,
+   "state_product_json_sha256": "31100e105eb0d389ca358c5c3f9809fb164811c39b334885ed1416066f9a70ab"
+  },
+  "state_accepted_run_id": 40258497460,
+  "state_continue_recommended": false,
+  "state_cycle_status": "COMPLETE",
+  "state_direction_version": 68,
+  "state_sha256": "3279d61c30e8831d0dd9f252625c37551094376d249ec36de9d81181e006cc36",
+  "state_sha256_freeze_pin": "3279d61c30e8831d0dd9f252625c37551094376d249ec36de9d81181e006cc36",
+  "state_update_record_present": false,
+  "state_validation_ok": true,
+  "twins_byte_identical": true,
+  "v68_item1": {
+   "note_present": true,
+   "sha256": "b10eeb3a720cd6352fbc7eabbf8d3430989b52d90193d0f948e69908ef5dc48d",
+   "sha_matches_freeze_pin": true,
+   "state": "PRESERVED_NOT_RE_DERIVED"
+  },
+  "v68_item2": {
+   "C1a_execution_stability_holds": true,
+   "C1b_hypothesis_currency_at_freeze_holds": true,
+   "artifact": "results/evaluation/v68_item2_precondition_gate/50239776208.json",
+   "conditional_re_measure_executed": false,
+   "d2_path_scope_probe_reexecuted": false,
+   "decision": "NOT_YET_DISCRIMINATING",
+   "deficit_roles": {
+    "server/served": 1
+   },
+   "failed_controls": [],
+   "falsifier_reexecuted": false,
+   "ok": true,
+   "packet_of_record": {
+    "n_scored_counter_candidates_total": 0,
+    "verdict": "VACUOUS_NO_COUNTER_CANDIDATES"
+   },
+   "preconditions": {
+    "P1_rejection_incumbent_leg_landed": true,
+    "P2_full_flagship_family_regenerated": false,
+    "P3_packet_of_record_non_vacuous": false,
+    "decision_rule": "EXECUTE_ITEM2 iff P1 AND P2 AND P3; otherwise NOT_YET_DISCRIMINATING. No synthetic stand-in is substituted and the standing falsification is never re-run by this gate."
+   },
+   "sha256": "0866f456c8041a76f30582048797417f8a2767e4b8f6a150f2179dfe97b52ca2",
+   "v1_as_written_reexec": {
+    "artifact": "results/evaluation/v68_item2_precondition_gate/50239776208_v1_as_written_reexec.json",
+    "failed_controls": [
+     "C1_frozen_family_pins_match"
+    ],
+    "note": "v1 instrument unchanged; re-execution still fails control C1 on the same single stale hypothesis pin; the v2 successor is the sanctioned fix and is reported as measured.",
+    "preconditions": {
+     "P1_rejection_incumbent_leg_landed": true,
+     "P2_full_flagship_family_regenerated": false,
+     "P3_packet_of_record_non_vacuous": false,
+     "decision_rule": "EXECUTE_ITEM2 iff P1 AND P2 AND P3; otherwise NOT_YET_DISCRIMINATING. No synthetic stand-in is substituted and the standing falsification is never re-run by this gate."
+    },
+    "sha256": "5549f3a0df97d510fba122c8eab88636409ccd3009b1d6c32db8f3d146c3c81c",
+    "verdict": "INTEGRITY_FAILURE"
+   },
+   "v1_preserved": {
+    "artifact": "results/evaluation/v68_item2_precondition_gate/50233797072.json",
+    "c1_diagnosis": "results/evaluation/v68_item2_precondition_gate/50233797072_C1_pin_diagnosis.json",
+    "c1_diagnosis_mismatching_pin_n": 1,
+    "failed_controls": [
+     "C1_frozen_family_pins_match"
+    ],
+    "preconditions": {
+     "P1_rejection_incumbent_leg_landed": true,
+     "P2_full_flagship_family_regenerated": false,
+     "P3_packet_of_record_non_vacuous": false,
+     "decision_rule": "EXECUTE_ITEM2 iff P1 AND P2 AND P3; otherwise NOT_YET_DISCRIMINATING. No synthetic stand-in is substituted and the standing falsification is never re-run by this gate."
+    },
+    "sha256": "6a40c5e2a168840ef3f4421ff51a6f3c944b61de81e0485fc1b851d93aa0051a",
+    "verdict": "INTEGRITY_FAILURE"
+   },
+   "verdict": "NOT_YET_DISCRIMINATING"
+  }
+ },
+ "H3": {
+  "assertions_weakened": false,
+  "claim_bearing_artifacts_edited": [],
+  "current_test_sha256": "fd0fda0db2ea19b1607a69bece6b9d766f120c41ec38c877d373651a1a5d2d18",
+  "n_repairs": 5,
+  "ok": true,
+  "prior_recheck": {
+   "expected_sha256": "a39c328d5f7d733971b25429b2192147e68e0ed55436a7503ac65a40501be337",
+   "n_failed": 1,
+   "n_passed": 8,
+   "preserved_unmodified": true,
+   "record": "results/evaluation/orchestration/50233797072_contract_recheck.json",
+   "sha256": "a39c328d5f7d733971b25429b2192147e68e0ed55436a7503ac65a40501be337",
+   "verdict": "SHIM_FAIL"
+  },
+  "recheck": {
+   "cases_all_pass": true,
+   "n_cases": 12,
+   "n_failed": 0,
+   "n_passed": 12,
+   "n_unsupported": 0,
+   "ok": true,
+   "record": "results/evaluation/orchestration/50239776208_contract_recheck_50233797072_v2.json",
+   "sha256": "9963f003aaae233169644295b3acf8c325b3027b5bba54da3ecba638e7a91a3c",
+   "verdict": "SHIM_PASS"
+  },
+  "refinement_of_H3": "H3 froze 'four FAIL cases' (correct: the committed SHIM_FAIL record shows 8 pass / 4 FAIL of 12). The fourth failing case (test_reused_test_tuples_match_predecessor) carried TWO test-side errors against committed bytes: R4 (expected an empty comparison dict) and R5 (read r['file'] from resume_contract.per_file and looked for the provenance-gate failure in the wrong per_file list; KeyError 'file' was previously masked because R4 failed first). Both are repaired, recorded before/after, and strengthen the assertion; no claim-bearing artifact is edited.",
+  "repair_ids": [
+   "R1_nested_refs_key_names",
+   "R2_predecessor_pack_directory",
+   "R3_post_update_verification_filename",
+   "R4_reused_test_comparison_semantics",
+   "R5_reused_test_failure_key_and_subobject"
+  ],
+  "repair_record": "results/evaluation/orchestration/50239776208_contract_repair_record_v2.json",
+  "repair_record_sha256": "d75197387534e0f31dc3d65edfebe5701f70c9935861020198318283968fbc92",
+  "repair_record_version": "v2 (supersedes preserved draft v1)",
+  "repair_recorded_five_for_four_failing_cases": true,
+  "reused_tests": {
+   "clobber_restored": {
+    "committed_sha256_before_run": "07dff4162f79cd9afd6fe298d12fb430b96e2656ec438a14baf5c9024fbd3ca0",
+    "expected_committed_sha256": "07dff4162f79cd9afd6fe298d12fb430b96e2656ec438a14baf5c9024fbd3ca0",
+    "git_head_committed_sha256": "07dff4162f79cd9afd6fe298d12fb430b96e2656ec438a14baf5c9024fbd3ca0",
+    "historical_file": "results/evaluation/disclosure_provenance_crosscheck/test_local_reexec.json",
+    "re_homed_artifact": "results/evaluation/disclosure_provenance_crosscheck/50239776208_local_reexec.json",
+    "re_homed_artifact_sha256": "07dff4162f79cd9afd6fe298d12fb430b96e2656ec438a14baf5c9024fbd3ca0",
+    "restored_sha256": "07dff4162f79cd9afd6fe298d12fb430b96e2656ec438a14baf5c9024fbd3ca0",
+    "restored_to_committed_bytes": true,
+    "rule": "F-3B append-only: a later re-execution is re-homed under the current run id, never written in place over the committed record"
+   },
+   "failed_cases_disclosed_pre_existing": [
+    "test_no_snapshot_claim_artifact_mutated_in_tracked_tree",
+    "test_no_snapshot_claim_artifact_mutated_in_tracked_tree",
+    "test_no_snapshot_claim_artifact_mutated_in_tracked_tree",
+    "test_no_snapshot_claim_artifact_mutated_in_tracked_tree",
+    "test_state_is_stamped_for_this_run_and_refs_resolve",
+    "test_root_and_lane_state_carry_the_same_run_identity"
+   ],
+   "multilingual_provenance_totals": {
+    "n_failed": 1,
+    "n_passed": 43,
+    "n_skipped": 0,
+    "n_unsupported": 4
+   },
+   "ok": true,
+   "prior_50233797072_per_file_all_match": true,
+   "prior_comparison_all_match": true,
+   "prior_comparison_n": 5,
+   "record": "results/evaluation/orchestration/50239776208_reused_tests_multiling_prov.json",
+   "resume_contract_deltas_vs_prior": {
+    "tests/evaluation/test_operational_resume_50233797072.py": {
+     "delta": {
+      "failed": -6,
+      "passed": 6,
+      "unsupported": 0
+     },
+     "match": false,
+     "now": [
+      12,
+      0,
+      0
+     ],
+     "prior": [
+      6,
+      6,
+      0
+     ]
+    }
+   },
+   "resume_contract_prior_totals": null,
+   "resume_contract_totals": {
+    "n_failed": 6,
+    "n_passed": 67,
+    "n_skipped": 0,
+    "n_unsupported": 0
+   },
+   "resume_contract_unchanged_others_match": true,
+   "sha256": "65d5698f533eac827bd2c41843ac716f66ec2c2ff0a945d059f9154590359ec3"
+  },
+  "supersedes_draft_record": {
+   "draft_recheck_record": "results/evaluation/orchestration/50239776208_contract_recheck_50233797072.json",
+   "draft_recheck_sha256": "34b97d34a4f27e0abde8df4838cbf629984354c5672d93f5d31583169e869fd9",
+   "draft_target_sha256_at_snapshot": "f26e6d657a8aee712f237b444de92938e8b6fe925383efb92687c9c6e43e3b3d",
+   "path": "results/evaluation/orchestration/50239776208_contract_repair_record.json",
+   "preserved_unmodified": true,
+   "reconstruction": "v2 preserves the draft bytes unmodified, computes target_sha256_at_snapshot from `git show HEAD:<target>` = 745dd7bb2b37acef485810f8e94e7ce01f6bb0495e110029846b17e60595e95d (matches freeze pin), and verifies that applying all five recorded patches to those committed snapshot bytes reproduces the repaired worktree bytes (fd0fda0db2ea19b1607a69bece6b9d766f120c41ec38c877d373651a1a5d2d18): True.",
+   "sha256": "bd17dac4c5f720e7b001a44fd2a440a9fade13041e5e1a288c6d58410a691176",
+   "v2_provenance_correction": "draft field target_sha256_at_snapshot recorded f26e6d657a8aee712f237b444de92938e8b6fe925383efb92687c9c6e43e3b3d, which is the worktree sha after R1-R4 had been applied earlier in this run's session, NOT the committed snapshot bytes (745dd7bb2b37acef485810f8e94e7ce01f6bb0495e110029846b17e60595e95d); the draft also recorded R5 as the only patch applied in its own invocation."
+  },
+  "target_sha_at_snapshot": "745dd7bb2b37acef485810f8e94e7ce01f6bb0495e110029846b17e60595e95d",
+  "test_changed_only_via_recorded_repair": true,
+  "what_this_is_not": [
+   "NOT a new claim-bearing measurement; test-only repair of this lane's own contract suite plus reuse of already-committed suites",
+   "the prior SHIM_FAIL artifact results/evaluation/orchestration/50233797072_contract_recheck.json stays byte-identical",
+   "no test is weakened: R1/R4 strengthen assertions against committed bytes"
+  ]
+ },
+ "H4": {
+  "conditional_re_measure_executed": false,
+  "d2_path_scope_probe_reexecuted": false,
+  "decision": "NOT_YET_DISCRIMINATING",
+  "falsifier_reexecuted": false,
+  "v2_gate": {
+   "C1a_execution_stability_holds": true,
+   "C1b_hypothesis_currency_at_freeze_holds": true,
+   "artifact": "results/evaluation/v68_item2_precondition_gate/50239776208.json",
+   "conditional_re_measure_executed": false,
+   "d2_path_scope_probe_reexecuted": false,
+   "decision": "NOT_YET_DISCRIMINATING",
+   "deficit_roles": {
+    "server/served": 1
+   },
+   "failed_controls": [],
+   "falsifier_reexecuted": false,
+   "ok": true,
+   "packet_of_record": {
+    "n_scored_counter_candidates_total": 0,
+    "verdict": "VACUOUS_NO_COUNTER_CANDIDATES"
+   },
+   "preconditions": {
+    "P1_rejection_incumbent_leg_landed": true,
+    "P2_full_flagship_family_regenerated": false,
+    "P3_packet_of_record_non_vacuous": false,
+    "decision_rule": "EXECUTE_ITEM2 iff P1 AND P2 AND P3; otherwise NOT_YET_DISCRIMINATING. No synthetic stand-in is substituted and the standing falsification is never re-run by this gate."
+   },
+   "sha256": "0866f456c8041a76f30582048797417f8a2767e4b8f6a150f2179dfe97b52ca2",
+   "v1_as_written_reexec": {
+    "artifact": "results/evaluation/v68_item2_precondition_gate/50239776208_v1_as_written_reexec.json",
+    "failed_controls": [
+     "C1_frozen_family_pins_match"
+    ],
+    "note": "v1 instrument unchanged; re-execution still fails control C1 on the same single stale hypothesis pin; the v2 successor is the sanctioned fix and is reported as measured.",
+    "preconditions": {
+     "P1_rejection_incumbent_leg_landed": true,
+     "P2_full_flagship_family_regenerated": false,
+     "P3_packet_of_record_non_vacuous": false,
+     "decision_rule": "EXECUTE_ITEM2 iff P1 AND P2 AND P3; otherwise NOT_YET_DISCRIMINATING. No synthetic stand-in is substituted and the standing falsification is never re-run by this gate."
+    },
+    "sha256": "5549f3a0df97d510fba122c8eab88636409ccd3009b1d6c32db8f3d146c3c81c",
+    "verdict": "INTEGRITY_FAILURE"
+   },
+   "v1_preserved": {
+    "artifact": "results/evaluation/v68_item2_precondition_gate/50233797072.json",
+    "c1_diagnosis": "results/evaluation/v68_item2_precondition_gate/50233797072_C1_pin_diagnosis.json",
+    "c1_diagnosis_mismatching_pin_n": 1,
+    "failed_controls": [
+     "C1_frozen_family_pins_match"
+    ],
+    "preconditions": {
+     "P1_rejection_incumbent_leg_landed": true,
+     "P2_full_flagship_family_regenerated": false,
+     "P3_packet_of_record_non_vacuous": false,
+     "decision_rule": "EXECUTE_ITEM2 iff P1 AND P2 AND P3; otherwise NOT_YET_DISCRIMINATING. No synthetic stand-in is substituted and the standing falsification is never re-run by this gate."
+    },
+    "sha256": "6a40c5e2a168840ef3f4421ff51a6f3c944b61de81e0485fc1b851d93aa0051a",
+    "verdict": "INTEGRITY_FAILURE"
+   },
+   "verdict": "NOT_YET_DISCRIMINATING"
+  }
+ },
+ "bar_moved": false,
+ "checks": {
+  "H1_orchestration_failure_root_cause_log_proven": true,
+  "H2_snapshot_deliverable_verifies": true,
+  "H3_contract_test_repair_and_reuse_hold": true,
+  "H4_item2_precondition_NOT_YET_DISCRIMINATING": true
+ },
+ "claim_ceiling": "Operational-resume verification of the persisted snapshot of run 50233797072: team-job work-quantum-expiry failure diagnosis from the captured job-log signature extract, snapshot byte integrity, v68 item-(1) preservation, test-only repair of this lane's own contract suite, suite reuse and v68 item-(2) precondition reporting. No quality measurement, no frozen-bar result, no serve or human-gate claim.",
+ "direction_version": 68,
+ "exit_code": 0,
+ "failed_checks": [],
+ "freeze": {
+  "path": "evaluation/OPERATIONAL_RESUME_50239776208_FREEZE_V1.json",
+  "sha256": "a4a09b0d960d025fcbd7b82dbe0ef04d72bf66995dea378cd1c15ed51352c894"
+ },
+ "frozen_edit": false,
+ "generated_at_utc": "2026-12-18T06:44:40Z",
+ "hypothesis": {
+  "path": "evaluation/OPERATIONAL_RESUME_50239776208_HYPOTHESIS_V1.json",
+  "sha256": "5f6b95febc5fc25b0bc94fe9213746b3adb80fcbee1c9e96ee736059039169c9"
+ },
+ "lane": "evaluation",
+ "no_benchmark_falsifier_d2_or_174k_run": true,
+ "no_model_inference_call": true,
+ "only_outbound_touch": "read-only git ls-remote --heads origin for audit-ref absence",
+ "phase": "pre",
+ "posture_unchanged": true,
+ "resumed_snapshot_run_id": "50233797072",
+ "run_id": "50239776208",
+ "schema": "lex-evaluation-operational-resume/1",
+ "serve_verdict_issued": false,
+ "verdict": "SNAPSHOT_50233797072_VERIFIED_AUDIT_READY"
+}
