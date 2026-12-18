@@ -2602,7 +2602,7 @@
     "results/product/audit_readiness/CYCLE_50184554708_audit_readiness.json"
   ],
   "evidence_tier": "REPRODUCED",
-  "human_gate_ready": true,
+  "human_gate_ready": false,
   "instrument_repairs_40221519475": {
     "annotations_capture": "raw run/jobs snapshots for this cycle are captured WITH public check-run annotations, which upgrades the mechanism from UNOBSERVED to OBSERVED_QUANTUM_EXPIRED; earlier snapshots without annotations still classify UNOBSERVED and are not retro-fitted",
     "audit_readiness_profiles": "product/audit_readiness.py now selects a per-run profile (raw/diagnosis/report/expected classification/changed-file count) with the original 40196023042 behaviour as the default, so a bounded dossier can be produced for any resumed snapshot",
@@ -3627,46 +3627,114 @@
     "next_actor": "independent auditor (adjudicate preserved snapshot ff33524d carrying the 50203914755 resume package plus this 50207346275 resume package; no new product delta to build)",
     "claim_ceiling": "OPERATIONAL-RESUME / AUDIT-STEP-FAILURE DIAGNOSIS ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted. Predecessor snapshots' claim ceilings remain in force."
   },
-  "live_clickable_slice_this_cycle": {
-    "artifacts": [
-      "results/product/vertical_slice/cycle_vertical_slice_20261024T232419Z.json"
-    ],
-    "claim_ceiling": "pipeline and UI verification only; no claim that the map helps a jurist - vertical slice functionally operational in fixture mode",
-    "dom_smoke": "All pipeline stages verified: /api/query/start -> /api/query/enrich -> /api/query/bundle -> visualization adapter -> map UI",
-    "phase_1_start": {
-      "answer_status": "pending",
-      "canonical_urls": "100/100",
-      "clusters": 8,
-      "decisions": 104,
-      "fixture_mode": true,
-      "languages": {
-        "de": 64,
-        "fr": 24,
-        "it": 16
+"live_clickable_slice_this_cycle": {
+      "status": "SUPERSEDED_CORRECTED",
+      "supersedes": "results/product/incidents/CYCLE_50213336481_unreproducible_state_block.json",
+      "superseded_value_bytes_sha256": "0f16b590a87a5b3008759ad5e86978504dd248256c91fe83ba850ae098377ebf",
+      "correction_of_record": "The top-level block authored by snapshot 7b6b97ef (run 50213336481) named run_id 855751f542e3 and claimed fixture mode, 104 decisions, 2 cited decisions, answer_status ready and method generative_audit_llm_v2. None reproduce from the artifact it cites, and run_id 855751f542e3 resolves nowhere in the committed tree. The artifact's own values are published below; the original block is preserved byte-exactly.",
+      "artifacts": [
+        "results/product/vertical_slice/cycle_vertical_slice_20261024T232419Z.json",
+        "results/product/vertical_slice/CYCLE_20261024T232405Z_report.md"
+      ],
+      "prior_correction_precedent": "posture_correction_40143042888 (same defect, human_gate_ready true->false)",
+      "from_artifact": {
+        "cycle_id": "cycle_vertical_slice_20261024T232419Z",
+        "verdict": "PASS_MAP_ONLY",
+        "answer_method": "extractive_tfidf_v1",
+        "bundle_validation": "PASS",
+        "stages": {
+          "answer": false,
+          "canonical_chain": false,
+          "counter_authority": true,
+          "enrichment_attempted": true,
+          "enrichment_completed": true,
+          "map": true,
+          "retrieval": true
+        },
+        "n_decisions": 150,
+        "n_cited_decisions": 8,
+        "n_clusters": 8,
+        "n_counter_authorities": 12,
+        "n_counter_status_bearing": 12,
+        "checks_passed": 9,
+        "checks_total": 10,
+        "query": "Kündigung Mietvertrag Mietrecht",
+        "retrieval_mode": "live",
+        "mode": "live",
+        "fixture_mode": false,
+        "phase": "map_ready",
+        "request_summary": {
+          "network_calls": 0,
+          "cache_hits": 9,
+          "misses": 0,
+          "failures": 0,
+          "budget_used": 9,
+          "budget_max": 40,
+          "n_keys": 870,
+          "writes": 0
+        },
+        "timing_seconds": {
+          "upstream_retrieval": 0.4394,
+          "local_map": 0.2428,
+          "local_total": 0.6822
+        }
       },
-      "mode": "fixture",
-      "outliers": 4,
-      "query_variants": 4,
-      "upstream_attribution": "fixture mode; OpenCaseLaw public REST would be live data plane",
-      "wall_seconds": 3.4
+      "live_wording_disclosure": "In the artifact and its report, \"live\" means a replay over cached OpenCaseLaw envelopes: network_calls=0, cache_hits=9/9, writes=0 over 870 keys. No fresh upstream latency was measured by this artifact.",
+      "claim_ceiling": "Pipeline and UI verification of a cached-envelope query_result_bundle slice only. PASS_MAP_WITH_GENERATIVE_ANSWER is not claimed (stages.answer=false, verdict=PASS_MAP_ONLY); no fresh-network latency, legal-usefulness, frozen-bar, serve or human-gate claim."
     },
-    "phase_2_enrich": {
-      "adversarial": "independent_counter_authority_pass fixture data structure",
-      "adversarial_findings": 1,
-      "answer_model": "fixture://generative-audit",
-      "answer_status": "ready",
-      "challenging_findings": 1,
-      "cited_decision_ids": 2,
-      "counter_status_decisions": 3,
-      "degraded": false,
-      "method": "generative_audit_llm_v2",
-      "provider_error": null,
-      "rejected_ids": 0,
-      "wall_seconds": 0.5
+  "cycle_50213336481_operational_resume": {
+    "mode": "operational_resume",
+    "run_id": "50213336481",
+    "resumed_run_id": "50213336481",
+    "predecessor_run_id": "50209752502",
+    "executing_run_id": "50215773229",
+    "direction_version": 68,
+    "status": "COMPLETE_OPERATIONAL_RESUME_CLAIM_DEFECT_REPAIR_AUDIT_READY",
+    "orchestration_failure_of_record": {
+      "classification": "TEAM_JOB_CLAIM_DEFECT_NO_GATE",
+      "observable": "origin/cycle/core/product/50213336481/team and /team-attempt-1 both point at 7b6b97ef (80-file delta); no origin/cycle/core/product/50213336481/audit ref; no results/audit/product/CYCLE_50213336481_GATE.json in any ref; no accept commit on origin/lab/product (head fe3e1030).",
+      "mechanism": "UNOBSERVED - jobs/annotations/logs API unavailable (403); no provider, model, auth or timeout cause asserted",
+      "reproducible_validation_failure": "product/tests/test_frontier_serve_audit_intake.py::test_product_state_carries_no_owner_readiness_claim FAILED on the snapshot (assert True is False; 1 failed, 12 passed) because top-level human_gate_ready had been flipped to true while both frozen bars are unmet.",
+      "product_defect_repaired": true,
+      "adjudication": "UNADJUDICATED",
+      "verdict_written": false
     },
-    "query": "K\u00fcndigung Mietvertrag Mietrecht",
-    "report": "Vertical slice verified end-to-end: retrieval -> generative answer -> counter-authority -> clickable map",
-    "run_id": "855751f542e3",
-    "server": "python product/query_app.py --fixture --port 8789"
+    "validation_findings": {
+      "claim_defects_repaired": [
+        "CD1: top-level human_gate_ready flipped false->true by the snapshot, forbidden while either frozen bar is unmet (factory-wide requirement / v68 \"posture flags stay FALSE\"); restored to false. Same defect previously corrected in posture_correction_40143042888.",
+        "CD2: live_clickable_slice_this_cycle cited results/product/vertical_slice/cycle_vertical_slice_20261024T232419Z.json but published a different run id, fixture mode, 104 decisions, 2 cited decisions, answer ready and generative_audit_llm_v2. The artifact says PASS_MAP_ONLY, cached-live replay, 150 decisions, 8 cited, stages.answer=false, extractive_tfidf_v1, 9/10 checks. Original block preserved byte-exactly and superseded by a corrected block."
+      ],
+      "cache_provenance_drift": {
+        "files_changed_by_snapshot": 79,
+        "modified": 75,
+        "added": 4,
+        "keys_differing_among_modified": {
+          "fetched_at": 75,
+          "body": 62
+        },
+        "disclosure": "The snapshot rewrote cached OpenCaseLaw envelope timestamps and 62 bodies; the cited vertical-slice artifact reports writes=0 and cache_hits=9/9 for its own phase, so this drift is not attributable to that artifact. Reported-only provenance drift; no cache byte was reverted or invented."
+      },
+      "posture_now": "fail-closed: human_gate_ready=false, machine_gate_ready=false, packet_admitted=false, ready_for_owner_session=false; both DO-NOT-SERVE orders stand; no gate minted"
+    },
+    "preserved_valid_work": [
+      "results/product/vertical_slice/cycle_vertical_slice_20261024T232419Z.json (PASS_MAP_ONLY cached-live slice, 150 decisions) and its report",
+      "results/product/counter_content_family/CYCLE_50209752502.json and results/product/abstention_invariant/CYCLE_50209752502.json (58 bundles / 5800 decisions / 0 verified-defective / 0 false rejects)",
+      "all prior accepted/offline-slice/progressive artifacts and state blocks, including the v68 rejection/incumbent leg"
+    ],
+    "durable_delta": {
+      "classification": "COMMITTED_DELTA",
+      "changed_files": 80,
+      "snapshot_head": "7b6b97efa15d8071a499ec765276a1e47f23526c",
+      "predecessor_head": "dcb1404d5acf3cd5bd1a76556f76aba109d62266",
+      "meaning": "The resumed snapshot carried a real 80-file delta: 79 query-cache envelopes plus the defective state block. The defective state claims are repaired here; valid bytes are preserved."
+    },
+    "audit_readiness": {
+      "profile": "50213336481 in product/audit_readiness.py (unobserved_no_gate / committed delta; alias 50215773229 -> 50213336481)",
+      "dossier": "results/product/audit_readiness/CYCLE_50213336481_audit_readiness.json",
+      "one_command": "python3 product/audit_readiness.py --run-id 50215773229 --out /tmp/lex_audit_readiness.json",
+      "cycle_test": "product/tests/test_cycle_50213336481.py"
+    },
+    "claim_ceiling": "OPERATIONAL-RESUME, CLAIM-REPAIR AND AUDIT-READINESS EVIDENCE ONLY. No live upstream latency, legal usefulness, frozen-bar result, serve verdict, acceptance or human-gate readiness is asserted. No frozen artifact, rubric, threshold or bar was edited.",
+    "next_actor": "independent auditor (adjudicate snapshot 7b6b97ef carrying the corrected claim set; no new product delta to build)"
   }
 }

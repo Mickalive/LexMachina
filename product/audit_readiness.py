@@ -1097,6 +1097,59 @@ PROFILES: dict[str, dict[str, Any]] = {
         },
     },
     "50209752502": {"alias_of": "50207346275"},
+    "50213336481": {
+        # Operational resume of persisted producer snapshot 50213336481
+        # (team ref and team-attempt-1 both at 7b6b97ef, commit "product cycle
+        # 50213336481 repair 0" carrying an 80-file delta over 50209752502's
+        # dcb1404d: 79 query-cache envelopes plus state/product.json).  No
+        # /audit ref, no CYCLE_50213336481_GATE.json in any ref and no accept
+        # commit on origin/lab/product (head fe3e1030): UNADJUDICATED.  Jobs,
+        # annotations and logs are unavailable here (403), so the mechanism is
+        # UNOBSERVED and no provider/model/auth/timeout cause is asserted.
+        # The reproducible validation failure ON the snapshot was a reintroduced
+        # claim defect set: top-level human_gate_ready was flipped to true while
+        # both frozen bars are unmet (guard test 1 failed / 12 passed) and the
+        # live_clickable_slice_this_cycle block published values that do not
+        # reproduce from the artifact it cites.  Executing run 50215773229
+        # preserved the original block byte-exactly, published a corrected
+        # block from the artifact's own fields, restored the fail-closed flag,
+        # and re-derived this bounded dossier.  No frozen artifact or bar was
+        # edited and no gate was minted.
+        "resumed_run_id": "50213336481",
+        "predecessor_run_id": "50209752502",
+        "raw": ORCH / "CYCLE_50213336481_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50213336481_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50207346275.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_50213336481.md",
+        "classification": "TEAM_JOB_CLAIM_DEFECT_NO_GATE",
+        "mechanism_kind": "unobserved_no_gate",
+        "delta_kind": "committed",
+        "failed_job": None,
+        "quantum_seconds": None,
+        "exit_code": None,
+        "changed_files": 80,
+        "changed_paths_include": (
+            "state/product.json",
+            "results/product/query_cache/",
+        ),
+        "cycle_test": "product/tests/test_cycle_50213336481.py",
+        "state_block": "cycle_50213336481_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50209752502.json",
+        "content_family_expected": {
+            "n_bundles": 58,
+            "n_decisions": 5800,
+            "n_verified": 76,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        "abstention_invariant_artifact": ROOT / "results" / "product"
+                                         / "abstention_invariant"
+                                         / "CYCLE_50209752502.json",
+    },
+    "50215773229": {"alias_of": "50213336481"},
 }
 
 # Active profile; empty means "the module constants above" (the original
