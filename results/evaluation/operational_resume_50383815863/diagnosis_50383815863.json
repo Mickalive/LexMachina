@@ -1,0 +1,370 @@
+{
+ "H1": {
+  "consequence": "the PRODUCER leg of run 50370858964 SUCCEEDED on every step 1-10 (state validation, write scope and snapshot persist included) and persisted snapshot 850def76; the run failed ONLY at the AUDIT leg: step 5 'Independent audit' failed with exit code 1 after 16 s, steps 6 and 7 were SKIPPED, integrate was SKIPPED, no audit branch/gate/report exists, so run 50370858964 issued NO verdict and was never promoted; its resilience job dispatched THIS run.",
+  "falsifier_considered": "a failed producer step, a non-skipped audit step, an audit gate file, or any wrapper ::error::/::warning:: annotation returned by the REST annotations API",
+  "falsifier_observed": false,
+  "holds": true,
+  "hypothesis": "Run 50370858964's PRODUCER leg SUCCEEDED (team job 155419834014 steps 1-10 all success, including step 7 state validation, step 9 write scope and step 10 persist of snapshot 850def76); the run failed ONLY at the AUDIT leg: audit job 155442640429 step 5 'Independent audit' FAILED with exit code 1 after 16 s, no gate file was written, steps 6/7 were SKIPPED, integrate was SKIPPED, so run 50370858964 issued NO verdict and was never promoted; resilience job dispatched run 50383815863 with resume_from_run_id=50370858964.",
+  "observed": {
+   "annotation_blob_hrefs": [
+    "https://github.com/Mickalive/LexMachina/blob/512564e8c233f27cb4f9892b42155e4a8eda1727/.github"
+   ],
+   "annotation_start_lines": [
+    95
+   ],
+   "annotation_titles": [
+    ""
+   ],
+   "annotations_returned": [
+    "Process completed with exit code 1."
+   ],
+   "audit_job": {
+    "completed_at": "2026-12-18T20:39:10Z",
+    "conclusion": "failure",
+    "id": 155442640429,
+    "started_at": "2026-12-18T20:38:12Z"
+   },
+   "audit_ref_on_origin": null,
+   "audit_report_file_exists": false,
+   "audit_step5_independent_audit": {
+    "completed_at": "2026-12-18T20:39:08Z",
+    "conclusion": "failure",
+    "duration_s": 16,
+    "name": "Independent audit",
+    "number": 5,
+    "present": true,
+    "started_at": "2026-12-18T20:38:52Z",
+    "status": "completed"
+   },
+   "audit_step6_enforce_scope": {
+    "completed_at": "2026-12-18T20:39:08Z",
+    "conclusion": "skipped",
+    "duration_s": 0,
+    "name": "Enforce audit scope and read gate",
+    "number": 6,
+    "present": true,
+    "started_at": "2026-12-18T20:39:08Z",
+    "status": "completed"
+   },
+   "audit_step7_persist_audit": {
+    "completed_at": "2026-12-18T20:39:08Z",
+    "conclusion": "skipped",
+    "duration_s": 0,
+    "name": "Persist audit snapshot",
+    "number": 7,
+    "present": true,
+    "started_at": "2026-12-18T20:39:08Z",
+    "status": "completed"
+   },
+   "gate_file_exists": false,
+   "integrate_job": {
+    "conclusion": "skipped",
+    "id": 155443282514
+   },
+   "job_log_http_403": true,
+   "job_log_message": "Must have admin rights to Repository.",
+   "n_annotations": 1,
+   "resilience_job": {
+    "completed_at": "2026-12-18T20:39:29Z",
+    "conclusion": "success",
+    "id": 155443280350,
+    "started_at": "2026-12-18T20:39:18Z"
+   },
+   "run_conclusion": "failure",
+   "run_updated_at": "2026-12-18T20:39:29Z",
+   "team_annotations_returned": 0,
+   "team_job_conclusion": "success",
+   "team_job_id": 155419834014,
+   "team_step10_persist": {
+    "completed_at": "2026-12-18T20:38:02Z",
+    "conclusion": "success",
+    "duration_s": 4,
+    "name": "Persist team snapshot",
+    "number": 10,
+    "present": true,
+    "started_at": "2026-12-18T20:37:58Z",
+    "status": "completed"
+   },
+   "team_step6_run_lane_cycle": {
+    "completed_at": "2026-12-18T20:37:58Z",
+    "conclusion": "success",
+    "duration_s": 2148,
+    "name": "Run lane cycle",
+    "number": 6,
+    "present": true,
+    "started_at": "2026-12-18T20:02:10Z",
+    "status": "completed"
+   },
+   "team_step7_validate_state": {
+    "completed_at": "2026-12-18T20:37:58Z",
+    "conclusion": "success",
+    "duration_s": 0,
+    "name": "Validate active MVP producer state",
+    "number": 7,
+    "present": true,
+    "started_at": "2026-12-18T20:37:58Z",
+    "status": "completed"
+   },
+   "team_step8_clean_junk": {
+    "completed_at": "2026-12-18T20:37:58Z",
+    "conclusion": "success",
+    "duration_s": 0,
+    "name": "Clean generated junk",
+    "number": 8,
+    "present": true,
+    "started_at": "2026-12-18T20:37:58Z",
+    "status": "completed"
+   },
+   "team_step9_write_scope": {
+    "completed_at": "2026-12-18T20:37:58Z",
+    "conclusion": "success",
+    "duration_s": 0,
+    "name": "Enforce lane write scope",
+    "number": 9,
+    "present": true,
+    "started_at": "2026-12-18T20:37:58Z",
+    "status": "completed"
+   },
+   "wrapper_lex_annotations_returned": []
+  }
+ },
+ "H2": {
+  "consequence": "run 50370858964 produced its OWN complete in-lane pack of 46 paths across 3 commits (freeze-first 4abef802, deliverable 00d48a10, report finalization 850def76), with 0 auditor-namespace paths; this run resumes and verifies that pack, never restarts from scratch.",
+  "falsifier_considered": "a resumed-run pack of zero paths, a missing commit, or any pack path outside the lane namespace/inside the auditor namespace",
+  "falsifier_observed": false,
+  "holds": true,
+  "hypothesis": "Run 50370858964 produced its OWN complete pack of 46 in-lane paths on top of the snapshot it resumed (e8ee0bf5), across 3 commits (freeze-first 4abef802, deliverable 00d48a10, report finalization 850def76), with 0 auditor-namespace paths; this run resumes and verifies that pack, never restarts from scratch.",
+  "observed": {
+   "delta_base_in_auditor_namespace": [],
+   "origin_resumed_team_ref_value": "850def76785ead9f3f63cf21813191fc8932ed25",
+   "pack_all_git_exact": true,
+   "pack_all_working_tree_exact": true,
+   "resumed_run_own_pack_commits": [
+    "850def76785ead9f3f63cf21813191fc8932ed25",
+    "00d48a10ccc9f463c473747d71b622d5ebbee918",
+    "4abef8022c00b992d46e9f92300d731f5c96d655"
+   ],
+   "resumed_run_own_pack_paths_count": 46,
+   "resumed_run_pack_base": "e8ee0bf524d4d7640565e69c18f49e712606179f",
+   "snapshot_head": "850def76785ead9f3f63cf21813191fc8932ed25",
+   "worktree_head": "1ec2b655c7a4a0ddfe19f9846fc9f920a393f815"
+  }
+ },
+ "H3": {
+  "consequence": "the v68 ordered deliverable (items 1-5) and the resumed run's own operational-resume pack are present and verifiable byte-exact in the snapshot; this run verifies, records and finalizes under its own namespace without re-deriving closed work.",
+  "falsifier_considered": "a missing item-(1) note/companion, a moved item-(3) record, a missing resumed-run pack file, or an executed conditional re-measure",
+  "falsifier_observed": false,
+  "holds": true,
+  "hypothesis": "The v68 ordered work items (1)-(5) are present and verifiable in the snapshot and need verification only: item (1) note + companion byte-exact, item (2) precondition gate NOT_YET_DISCRIMINATING (product rejection/incumbent leg landed; frozen 15-member family still short; no re-measure), item (3) standing falsification record untouched, item (4) report-only, item (5) no re-derivation of closed work.",
+  "observed": {
+   "item1_companion_present": true,
+   "item1_note_present": true,
+   "item3_falsifier_record_present": true,
+   "resumed_run_audit_ready_report_present": true,
+   "resumed_run_contract_test_present": true,
+   "resumed_run_pack_complete": true,
+   "resumed_run_pack_files_all_present": true,
+   "resumed_run_pack_head": "850def76785ead9f3f63cf21813191fc8932ed25",
+   "resumed_run_pack_missing": [],
+   "resumed_run_state_key_present": true
+  }
+ },
+ "H4": {
+  "consequence": "the same ~16 s generic rc=1 agent failure hit the auditor in 50363815977 (step 5), the producer in 50370502886 (step 6), and the auditor in 50370858964 (step 5); because resilience condition line 375 treats AUDIT_RESULT == failure as a recovery trigger and line 385 dispatches resume_from_run_id=$GITHUB_RUN_ID whenever the producer snapshot exists, each audit-leg failure produces a NEW producer resume instead of a re-audit; the observed chain is 50363815977 -> 50370502886 -> 50370858964 -> 50383815863 (this run). This is a control-plane policy defect (not repaired by this lane).",
+  "falsifier_considered": "a different failure step/class in the chain, an audit failure that re-runs the audit instead of resuming the producer, or a dispatch input other than the failed run",
+  "falsifier_observed": false,
+  "holds": true,
+  "hypothesis": "The same fast non-transient agent rc=1 (~16 s, generic step-failure annotation only, job logs HTTP 403) hit BOTH agent legs: the producer step 6 in run 50370502886 (16 s) and the auditor step 5 in runs 50363815977 (16 s) and 50370858964 (16 s); because the workflow's resilience job dispatches a PRODUCER resume (resume_from_run_id=<failed run>) whenever the AUDIT job fails, an auditor-leg failure loops: 50363815977 -> 50370502886 -> 50370858964 -> 50383815863 (this run). This is control-plane scope (.github/**), recorded, never edited by this lane.",
+  "observed": {
+   "audit_never_produced_verdict": true,
+   "chain_runs": [
+    {
+     "annotations": [
+      "Process completed with exit code 1."
+     ],
+     "audit_conclusion": "failure",
+     "audit_job": 155395037487,
+     "audit_step5": {
+      "completed_at": "2026-12-18T19:21:34Z",
+      "conclusion": "failure",
+      "duration_s": 16,
+      "name": "Independent audit",
+      "number": 5,
+      "present": true,
+      "started_at": "2026-12-18T19:21:18Z",
+      "status": "completed"
+     },
+     "audit_steps6_7": [
+      "skipped",
+      "skipped"
+     ],
+     "resilience_conclusion": "success",
+     "resilience_job": 155395677810,
+     "run_id": "50363815977",
+     "team_conclusion": "success",
+     "team_job": 155372586476
+    },
+    {
+     "audit_conclusion": "skipped",
+     "integrate_conclusion": "skipped",
+     "resilience_conclusion": "success",
+     "resilience_job": 155396929173,
+     "run_id": "50370502886",
+     "snapshot_team_ref": "e8ee0bf524d4d7640565e69c18f49e712606179f",
+     "team_annotations": [
+      "Process completed with exit code 1."
+     ],
+     "team_conclusion": "failure",
+     "team_job": 155395876150,
+     "team_step6": {
+      "completed_at": "2026-12-18T19:23:28Z",
+      "conclusion": "failure",
+      "duration_s": 16,
+      "name": "Run lane cycle",
+      "number": 6,
+      "present": true,
+      "started_at": "2026-12-18T19:23:12Z",
+      "status": "completed"
+     },
+     "team_step7": {
+      "completed_at": "2026-12-18T19:23:28Z",
+      "conclusion": "skipped",
+      "duration_s": 0,
+      "name": "Validate active MVP producer state",
+      "number": 7,
+      "present": true,
+      "started_at": "2026-12-18T19:23:28Z",
+      "status": "completed"
+     },
+     "team_step9": {
+      "completed_at": "2026-12-18T19:23:28Z",
+      "conclusion": "skipped",
+      "duration_s": 0,
+      "name": "Enforce lane write scope",
+      "number": 9,
+      "present": true,
+      "started_at": "2026-12-18T19:23:28Z",
+      "status": "completed"
+     }
+    },
+    {
+     "annotations": [
+      "Process completed with exit code 1."
+     ],
+     "audit_conclusion": "failure",
+     "audit_job": 155442640429,
+     "audit_step5": {
+      "completed_at": "2026-12-18T20:39:08Z",
+      "conclusion": "failure",
+      "duration_s": 16,
+      "name": "Independent audit",
+      "number": 5,
+      "present": true,
+      "started_at": "2026-12-18T20:38:52Z",
+      "status": "completed"
+     },
+     "audit_steps6_7": [
+      "skipped",
+      "skipped"
+     ],
+     "integrate_conclusion": "skipped",
+     "resilience_conclusion": "success",
+     "resilience_job": 155443280350,
+     "run_id": "50370858964",
+     "snapshot_team_ref": "850def76785ead9f3f63cf21813191fc8932ed25",
+     "team_conclusion": "success",
+     "team_job": 155419834014,
+     "team_steps_1_to_10_all_success": true
+    },
+    {
+     "created_at": "2026-12-18T20:39:24Z",
+     "dispatch_inputs": {
+      "direction_version": "68",
+      "lane": "evaluation",
+      "repair_round": "0",
+      "resume_from_run_id": "50370858964"
+     },
+     "run_id": "50383815863",
+     "status": "in_progress",
+     "team_job": 155443470887,
+     "team_job_started_at": "2026-12-18T20:39:35Z",
+     "team_job_status": "in_progress"
+    }
+   ],
+   "producer_snapshot_persisted": true,
+   "same_fast_rc1_duration_s": 16,
+   "workflow": {
+    "audit_failure_condition_line": 375,
+    "class": "RESILIENCE_RESUMES_PRODUCER_SNAPSHOT_AFTER_AUDIT_FAILURE",
+    "condition_text": "TEAM_RESULT != success OR AUDIT_RESULT == failure OR AUDIT_RESULT == cancelled OR INTEGRATE_RESULT == failure OR INTEGRATE_RESULT == cancelled",
+    "dispatch_behavior": "when TEAM_RESULT == success and AUDIT_RESULT == failure and cycle/core/evaluation/<run>/team exists, resilience dispatches a NEW core-lane run with resume_from_run_id=<failed run>; the new run therefore resumes the PRODUCER snapshot and re-runs the producer/audit from scratch instead of re-running only the audit leg",
+    "producer_resume_dispatch_line": 385,
+    "repair_attempted_by_this_lane": false,
+    "scope": ".github/** is control-plane scope: recorded read-only, never edited by this lane",
+    "snapshot_ref_line": 382,
+    "this_run_dispatch_inputs": {
+     "direction_version": "68",
+     "lane": "evaluation",
+     "repair_round": "0",
+     "resume_from_run_id": "50370858964"
+    },
+    "this_run_resume_from": "50370858964",
+    "workflow_path": ".github/workflows/core-lane.yml",
+    "workflow_ref_at_dispatch": "b316dfbbe3810f6d2efe86c9783bc2e74582e920",
+    "workflow_sha256": "2bd0f49f2eb877abf4a8e080f15586168d773b780c3a531bd9bb05995efed1e1"
+   }
+  }
+ },
+ "classification": "OPERATIONAL / CONTROL-PLANE ORCHESTRATION - producer leg SUCCEEDED; failure is on the AUDIT agent leg plus a workflow resilience policy defect that re-dispatches a producer resume on audit failure. Not a product defect, not an audit verdict, not a human-gate problem.",
+ "context_run_id": "50370939399",
+ "context_runs_not_evidence_for_this_lane": [
+  {
+   "mechanism": "INFERRED_NOT_OBSERVABLE: the second (team) ref push inside step 10 failed after the attempt-1 ref push succeeded; job logs are HTTP 403",
+   "observed": "step 6 SUCCESS (15 m 32 s), step 7 state validation SUCCESS, step 9 write scope SUCCESS, step 10 'Persist team snapshot' FAILURE exit 1 after 2 s; cycle/.../50370939399/team never created while .../team-attempt-1 = ad2568e6 and origin/lab/evaluation = ad2568e6; run conclusion=failure, audit+integrate SKIPPED",
+   "run_id": "50370939399",
+   "team_job_id": 155397363844,
+   "why_not_evidence": "produced by a different dispatch, never audited, never promoted; origin/lab/evaluation points at its PENDING commit ad2568e6, which is a SIBLING lineage of this snapshot (merge-base 84ad0cee) and is CONTEXT ONLY, never an accepted evaluation finding"
+  },
+  {
+   "observed": "run created 2026-12-18T20:39:24Z, team job started 2026-12-18T20:39:35Z; this run is in progress",
+   "run_id": "50383815863",
+   "why_not_evidence": "own run, in progress"
+  }
+ ],
+ "control_plane_scope": ".github/** read-only: recorded, never edited",
+ "direction_version": 68,
+ "failure_classes": [
+  {
+   "class": "FAST_NON_TRANSIENT_AGENT_RC1_AT_AUDIT_STEP5",
+   "evidence": "audit job 155442640429 step 5 'Independent audit' FAILURE 2026-12-18T20:38:52Z -> 2026-12-18T20:39:08Z = 16 s (exit code 1, attempt 1); annotations API returned only the generic step-failure annotation ['Process completed with exit code 1.'] and NO wrapper LEX_/scope annotation; team annotations returned 0; steps 6 and 7 SKIPPED; integrate SKIPPED; no audit ref/gate/report; resilience SUCCESS",
+   "mechanism": "INFERRED_NOT_OBSERVABLE for this job: the job-log endpoint returns HTTP 403 'Must have admin rights to Repository.', and the workflow+wrapper blobs are byte-identical across dispatch shas 0e48649b/e9d1b08e/512564e8/b316dfbb. The same ~16 s generic rc=1 pathology previously recurred on both agent legs (auditor 50363815977 step 5, producer 50370502886 step 6) and earlier cycles with committed logs recorded free-model quota exhaustion; for THIS run's audit job the opencode child's own reason is NOT observable.",
+   "run_id": "50370858964",
+   "source": "results/evaluation/orchestration/50383815863_github_api/jobs_50370858964.json + annotations_155442640429.json + joblog_155442640429_403.json (all public REST)"
+  },
+  {
+   "class": "NO_VERDICT_NO_GATE_NO_PROMOTION",
+   "evidence": "producer snapshot persisted (team job success, steps 1-10); audit steps 6/7 skipped and integrate skipped; no cycle/core/evaluation/50370858964/audit ref exists on origin; no results/audit/evaluation/CYCLE_50370858964_GATE.json and no audit report file exist",
+   "run_id": "50370858964",
+   "source": "results/evaluation/orchestration/50383815863_github_api/jobs_50370858964.json + git_ls_remote_all_refs.txt"
+  },
+  {
+   "class": "RESILIENCE_RESUMES_PRODUCER_SNAPSHOT_AFTER_AUDIT_FAILURE",
+   "evidence": "workflow at dispatch sha b316dfbb line 375 triggers recovery when AUDIT_RESULT == failure; line 385 dispatches resume_from_run_id=$GITHUB_RUN_ID when the team snapshot exists; THIS run's captured workflow_dispatch inputs are {\"direction_version\": \"68\", \"lane\": \"evaluation\", \"repair_round\": \"0\", \"resume_from_run_id\": \"50370858964\"}",
+   "mechanism": "PROVEN from workflow bytes + this run's event inputs for the dispatch chain relation; the underlying reason the agent exits rc=1 in ~16 s remains INFERRED because public job logs are HTTP 403",
+   "run_id": "50370858964",
+   "source": "results/evaluation/orchestration/50383815863_github_api/workflow_wrapper_blob_shas.json + dispatch_inputs_50383815863.json"
+  }
+ ],
+ "generated_at_utc": "2026-12-18T20:46:57Z",
+ "lane": "evaluation",
+ "log_evidence_available": false,
+ "log_evidence_note": "audit job 155442640429 and team job 155419834014 job-log endpoints both returned HTTP 403 'Must have admin rights to Repository.' from the public REST endpoint this cycle, so the agent-level mechanism is labelled INFERRED while every step/timestamp/annotation/dispatch-input statement is captured from public REST + the run's own event payload",
+ "repaired_in_place": false,
+ "resumed_audit_job_id": 155442640429,
+ "resumed_run_id": "50370858964",
+ "resumed_team_job_id": 155419834014,
+ "run_id": "50383815863",
+ "schema": "lex-evaluation-operational-resume-diagnosis/1",
+ "superseded_explanation_not_repeated": "the v67/v68 'the shipped offline path bypasses the span seam' clause remains SUPERSEDED as explanation; this run re-derives nothing and re-measures nothing",
+ "verdict_of_resumed_run": "NONE_ISSUED_NO_GATE_NO_PROMOTION"
+}
