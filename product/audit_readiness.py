@@ -1150,6 +1150,72 @@ PROFILES: dict[str, dict[str, Any]] = {
                                          / "CYCLE_50209752502.json",
     },
     "50215773229": {"alias_of": "50213336481"},
+    "50217791825": {
+        # Operational resume of persisted producer snapshot 50215773229 (team
+        # ref and team-attempt-1 both at a753d536, commit "product cycle
+        # 50215773229 repair 0", a 9-file delta over 50213336481's 7b6b97ef:
+        # product/audit_readiness.py, product/tests/test_cycle_50213336481.py,
+        # reports/product/CYCLE_50213336481.md, the 50213336481 dossier, the
+        # incidents manifest + preserved unreproducible state block + resume
+        # diagnosis + run_jobs_raw, and state/product.json).  The TEAM job of
+        # run 50215773229 SUCCEEDED end to end (lane cycle, producer state
+        # validation and write scope all green, always-run persist published
+        # the delta); the AUDIT job's "Independent audit" agent step then
+        # failed after 17.0 s with exit code 1, the gate reader and audit
+        # persist steps were skipped, no /audit ref exists, no
+        # CYCLE_50215773229_GATE.json exists in any ref and no accept commit
+        # exists on origin/lab/product (head fe3e1030): UNADJUDICATED.
+        # NEW EVIDENCE CLASS: the job-logs endpoint answered HTTP 200 to this
+        # resuming run's persisted token, so the CI log BODY is committed and
+        # read - the OpenCode CLI printed "Free usage limit reached" on the
+        # pool-selected slot model (opencode/big-pickle, requested
+        # opencode/x-preview-f-free, attempt 1/8) and the wrapper's own
+        # non-retryable fall-through produced the single generic annotation.
+        # mechanism_kind="observed_audit_log" therefore asserts an OBSERVED
+        # log-level cause (status OBSERVED_LOGS_AVAILABLE_NO_QUANTUM) instead
+        # of the UNOBSERVED/INFERENCE ceilings earlier audit-step failures
+        # had to publish, and cross-checks the committed log's sha256/bytes
+        # against the evidence artifact.  No frozen artifact or bar was
+        # edited and no gate was minted.
+        "resumed_run_id": "50215773229",
+        "predecessor_run_id": "50213336481",
+        "raw": ORCH / "CYCLE_50215773229_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50215773229_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50213336481.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_50217791825.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed_audit_log",
+        "delta_kind": "committed",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "changed_files": 9,
+        "changed_paths_include": (
+            "product/audit_readiness.py",
+            "product/tests/test_cycle_50213336481.py",
+            "state/product.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_50217791825.py",
+        "state_block": "cycle_50217791825_operational_resume",
+        "audit_job_log_evidence": ORCH
+            / "CYCLE_50215773229_audit_job_log_evidence.json",
+        "audit_job_log_classification": "AUDIT_AGENT_FREE_USAGE_LIMIT_REACHED",
+        "audit_job_log_model": "opencode/big-pickle",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50209752502.json",
+        "content_family_expected": {
+            "n_bundles": 58,
+            "n_decisions": 5800,
+            "n_verified": 76,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        "abstention_invariant_artifact": ROOT / "results" / "product"
+                                         / "abstention_invariant"
+                                         / "CYCLE_50209752502.json",
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -1697,6 +1763,121 @@ def check_resumed_diagnosis() -> dict[str, Any]:
             not_observed = " ".join(inference.get("not_observed") or [])
             if "CI error line" not in not_observed:
                 problems.append("signature_inference_unobserved_log")
+    elif mechanism_kind == "observed_audit_log":
+        # Seventh real failure mode, observed on run 50215773229: the producer
+        # job SUCCEEDED end to end (lane cycle, state validation and write
+        # scope all green, always-run persist published the committed 9-file
+        # delta) and the independent-audit agent step then failed after 17.0 s
+        # with exit code 1.  Unlike every earlier audit-step failure, the job
+        # logs endpoint answered HTTP 200 to the resuming run's persisted
+        # token, so the CI log BODY is committed and read: the OpenCode CLI
+        # reported ``Free usage limit reached`` on the pool-selected slot model
+        # and the wrapper's own non-retryable fall-through emitted the single
+        # generic annotation the public check-run record carries.  That is an
+        # OBSERVATION of the CI log (the status says OBSERVED_LOGS_AVAILABLE_
+        # NO_QUANTUM, the instrument that classified it is named), not the
+        # INFERENCE the local reproduction used to be, and no work quantum,
+        # model-health gate or provider/auth cause beyond the log line is
+        # asserted.
+        mechanism = orch.get("mechanism") or {}
+        quantum_seconds = None
+        exit_code = p("exit_code", 1)
+        if mechanism.get("status") != "OBSERVED_LOGS_AVAILABLE_NO_QUANTUM":
+            problems.append("mechanism_status")
+        if mechanism.get("logs_available") is not True:
+            problems.append("logs_available")
+        if mechanism.get("logs_endpoint_status") != 200:
+            problems.append("logs_endpoint_status")
+        if mechanism.get("quantum_expired") is not False:
+            problems.append("quantum_expired")
+        if mechanism.get("exit_code") != exit_code:
+            problems.append("exit_code")
+        if mechanism.get("annotations_available") is not True:
+            problems.append("annotations_available")
+        audit_rec = orch.get("audit") or {}
+        if audit_rec.get("failed_step") != "Independent audit":
+            problems.append("audit_failed_step")
+        if audit_rec.get("conclusion") != "failure":
+            problems.append("audit_conclusion")
+        if audit_rec.get("gate_file_written") is not False:
+            problems.append("gate_file_written")
+        if audit_rec.get("gate_step") != "skipped":
+            problems.append("gate_step_not_skipped")
+        if (orch.get("team") or {}).get("conclusion") != "success":
+            problems.append("team_conclusion")
+        if raw is not None and raw.is_file():
+            raw_doc = _load(raw)
+            if raw_doc.get("schema") != "github-actions-run-jobs-snapshot/1":
+                problems.append("raw_schema")
+            if str((raw_doc.get("run") or {}).get("id")) != str(resumed_id):
+                problems.append("raw_run_id")
+            if raw_doc.get("logs_endpoint_status") != 200:
+                problems.append("raw_logs_endpoint_status")
+            audit_job = next((j for j in raw_doc.get("jobs") or []
+                              if j.get("name") == "audit"), None)
+            steps = {s.get("name"): s.get("conclusion")
+                     for s in (audit_job or {}).get("steps") or []}
+            if steps.get("Independent audit") != "failure":
+                problems.append("raw_independent_audit_not_failure")
+            if steps.get("Enforce audit scope and read gate") != "skipped":
+                problems.append("raw_gate_step_not_skipped")
+        else:
+            problems.append("raw_snapshot_missing")
+        ev_path = Path(p("audit_job_log_evidence", ""))
+        if not str(ev_path) or not ev_path.is_file():
+            problems.append("audit_job_log_evidence_missing")
+            ev: dict[str, Any] = {}
+        else:
+            ev = _load(ev_path)
+        if ev:
+            if ev.get("schema") != "product-audit-job-log-evidence/1":
+                problems.append("evidence_schema")
+            if str(ev.get("run_id")) != str(resumed_id):
+                problems.append("evidence_run_id")
+            if (ev.get("classification")
+                    != p("audit_job_log_classification",
+                         "AUDIT_AGENT_FREE_USAGE_LIMIT_REACHED")):
+                problems.append("evidence_classification")
+            if exit_code not in (ev.get("exit_codes") or []):
+                problems.append("evidence_exit_codes")
+            markers = ev.get("markers") or {}
+            if markers.get("quantum_expired") is not False:
+                problems.append("evidence_quantum_marker")
+            if markers.get("model_health_gate") is not False:
+                problems.append("evidence_model_health_marker")
+            if markers.get("free_usage_limit_line_present") is not True:
+                problems.append("evidence_quota_line_missing")
+            if markers.get("wrapper_non_transient_rc1") is not True:
+                problems.append("evidence_wrapper_rc_missing")
+            if markers.get("agent_started") is not True:
+                problems.append("evidence_agent_not_started")
+            wrapper = ev.get("wrapper") or {}
+            if wrapper.get("wrapper_reported_rc") != exit_code:
+                problems.append("evidence_wrapper_rc_value")
+            if not str(wrapper.get("fallthrough_line") or "").startswith(
+                    "OpenCode failed without"):
+                problems.append("evidence_fallthrough_missing")
+            if wrapper.get("would_retry") is not False:
+                problems.append("evidence_wrapper_would_retry")
+            fetch = ev.get("fetch") or {}
+            if fetch.get("logs_endpoint_status") != 200:
+                problems.append("evidence_logs_status")
+            if fetch.get("ci_job_logs_read") is not True:
+                problems.append("evidence_logs_read")
+            want_model = p("audit_job_log_model")
+            if want_model and ev.get("selected_model") != want_model:
+                problems.append("evidence_selected_model")
+            if ev.get("slot") != str(resumed_id):
+                problems.append("evidence_slot")
+            log_ref = (ev.get("log") or {}).get("path")
+            log_path = ROOT / str(log_ref) if log_ref else None
+            if log_path is None or not log_path.is_file():
+                problems.append("evidence_log_missing")
+            else:
+                if _sha256(log_path) != (ev.get("log") or {}).get("sha256"):
+                    problems.append("evidence_log_sha256")
+                if log_path.stat().st_size != (ev.get("log") or {}).get("bytes"):
+                    problems.append("evidence_log_bytes")
     elif mechanism_kind == "observed_zero_delta":
         # Control-plane rc 67: LEX_ZERO_DELTA_REPAIR.  The workflow's own
         # run-ox-with-retry.sh exits 67 on a repair round when HEAD is
@@ -1833,6 +2014,14 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                    "duration match were COMPUTED from committed bytes against "
                    "the committed local reproduction; durable delta present, "
                    "run unadjudicated")
+    elif mechanism_kind == "observed_audit_log":
+        summary = (f"Resumed run {resumed_id}: independent-audit agent step "
+                   "failed with the CAUSE OBSERVED in the run's own committed "
+                   f"job log (logs endpoint HTTP 200, exit {p('exit_code', 1)}, "
+                   "Free usage limit reached on the pool-selected slot model, "
+                   "wrapper non-retryable fall-through, no work quantum "
+                   "reached, no gate written), producer job green with a "
+                   "committed durable delta, run unadjudicated")
     elif mechanism_kind == "unobserved_no_gate":
         summary = (f"Resumed run {resumed_id}: no audit ref/gate/accept commit "
                    "observable (jobs/annotations/logs API unavailable, 403); "
@@ -1854,6 +2043,10 @@ def check_resumed_diagnosis() -> dict[str, Any]:
             evidence.append(str(ev.relative_to(ROOT)))
     if mechanism_kind == "signature_audit_step":
         ev = Path(p("audit_step_signature", ""))
+        if str(ev) != "." and ev.is_file():
+            evidence.append(str(ev.relative_to(ROOT)))
+    if mechanism_kind == "observed_audit_log":
+        ev = Path(p("audit_job_log_evidence", ""))
         if str(ev) != "." and ev.is_file():
             evidence.append(str(ev.relative_to(ROOT)))
     return _check(
@@ -2493,6 +2686,39 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
             + [str(resume_diag.relative_to(ROOT))]
             + ([str(sig_path.relative_to(ROOT))]
                if sig_path.is_file() else []))
+    elif mechanism_kind == "observed_audit_log":
+        audit_rec = (resumed.get("orchestration") or {}).get("audit") or {}
+        ev_path = Path(p("audit_job_log_evidence", ""))
+        ev = _load(ev_path) if ev_path.is_file() else {}
+        pool = (ev.get("model_pool") or [{}])[-1]
+        attempt = (ev.get("attempts") or [{}])[-1]
+        log_path = ROOT / str((ev.get("log") or {}).get("path") or "")
+        c1_claim = (
+            f"Run {resumed_id}'s producer job SUCCEEDED and persisted a "
+            f"committed {delta_files}-file delta, but the independent-audit "
+            f"agent step failed after {audit_rec.get('independent_audit_step_seconds')} s "
+            f"with exit code {p('exit_code', 1)}; the gate reader and audit "
+            "persist steps were skipped, so no gate file exists and the run "
+            "is UNADJUDICATED. OBSERVED from the run's own committed job log "
+            "(logs endpoint HTTP 200, read with the resuming runner's "
+            "persisted token), not inferred: the OpenCode CLI printed "
+            f"{(ev.get('upstream_error') or {}).get('detail')!r} on slot "
+            f"{ev.get('slot')} -> {ev.get('selected_model')} (pool requested "
+            f"{pool.get('requested')}, index {pool.get('index')}, attempt "
+            f"{attempt.get('attempt')}/{attempt.get('max_attempts')}), and the "
+            "wrapper's own non-retryable fall-through "
+            f"{(ev.get('wrapper') or {}).get('fallthrough_line')!r} produced "
+            "the single generic annotation; the wrapper's parsed "
+            "NETWORK_RE/AUTH_RE patterns do not match that line, so the "
+            "wrapper could not retry it. No work quantum was reached and no "
+            "model-health gate fired."
+        )
+        c1_artifacts = (
+            ([str(raw.relative_to(ROOT))] if raw is not None else [])
+            + [str(resume_diag.relative_to(ROOT))]
+            + ([str(ev_path.relative_to(ROOT))] if ev_path.is_file() else [])
+            + ([str(log_path.relative_to(ROOT))]
+               if log_path.is_file() else []))
     else:
         c1_claim = (
             "No public run/jobs snapshot for run "

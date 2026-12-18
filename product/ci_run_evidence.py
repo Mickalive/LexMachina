@@ -43,6 +43,7 @@ import argparse
 import json
 import os
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any, Callable
@@ -59,18 +60,68 @@ class RunNotFound(RuntimeError):
     """HTTP 404: the run id no longer resolves and must not be cited as evidence."""
 
 
+def auth_header() -> str | None:
+    """Optional bearer token for endpoints that are public-with-auth only.
+
+    The job-logs endpoint answers 403 to anonymous callers but HTTP 200 to a
+    runner holding the workflow checkout's persisted token, so a snapshot
+    captured *inside* a run can record ``logs_endpoint_status: 200`` honestly
+    instead of reporting an anonymous status it did not measure.  Unset env
+    vars keep the historical anonymous behaviour byte-for-byte, so no
+    committed snapshot or test changes meaning.
+    """
+    token = os.environ.get("LEX_GITHUB_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    return f"Bearer {token}" if token else None
+
+
+class _CrossHostAuthStrip(urllib.request.HTTPRedirectHandler):
+    """Drop ``Authorization`` when a redirect leaves the original host.
+
+    GitHub's job-log endpoint answers 302 to Azure blob storage with a signed
+    URL; forwarding the runner token there makes the storage reject the
+    request with 401 even though the redirect itself was authorized.  Only the
+    cross-host hop is stripped, so api.github.com hops keep their auth.
+    """
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: ANN001
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new is not None:
+            try:
+                old_host = urllib.parse.urlsplit(req.full_url).netloc
+                new_host = urllib.parse.urlsplit(new.full_url).netloc
+                if old_host and new_host and old_host != new_host:
+                    for store in (new.headers, new.unredirected_hdrs):
+                        for key in list(store):
+                            if key.lower() == "authorization":
+                                del store[key]
+            except Exception:  # pragma: no cover - defensive
+                pass
+        return new
+
+
 def http_fetch(url: str, timeout: float = 20.0) -> tuple[int, dict]:
-    request = urllib.request.Request(
-        url, headers={"Accept": "application/vnd.github+json", "User-Agent": "lexmachina"}
-    )
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "lexmachina"}
+    auth = auth_header()
+    if auth:
+        headers["Authorization"] = auth
+    request = urllib.request.Request(url, headers=headers)
+    opener = urllib.request.build_opener(_CrossHostAuthStrip)
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310
-            return response.status, json.loads(response.read().decode("utf-8"))
+        with opener.open(request, timeout=timeout) as response:  # noqa: S310
+            raw = response.read().decode("utf-8")
+            try:
+                return response.status, json.loads(raw)
+            except json.JSONDecodeError:
+                # The job-logs endpoint answers with a plain-text log body,
+                # not JSON.  Report the HTTP status (which is what the
+                # snapshot records) instead of raising, so a reader can tell
+                # "logs downloadable" from "logs refused".
+                return response.status, {}
     except urllib.error.HTTPError as exc:
         body = b"{}"
         try:
             body = exc.read()
-        except Exception:  # pragma: no cover
+        except Exception:  # pragma: no cover - pass
             pass
         try:
             return exc.code, json.loads(body.decode("utf-8"))
