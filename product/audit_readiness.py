@@ -1585,6 +1585,51 @@ PROFILES: dict[str, dict[str, Any]] = {
                                          / "CYCLE_50209752502.json",
     },
     "50241333874": {"alias_of": "50239410386"},
+    "50243146932": {
+        # Run 50243146932 is the FIRST resumed snapshot in this chain whose
+        # producer was killed by the work quantum BEFORE committing anything:
+        # its team ref is byte-identical to predecessor 50241333874's team ref
+        # (ac96cf3e3), so the always-run persist step published an unchanged
+        # tree.  Mechanism and delta therefore point in DIFFERENT directions
+        # (mechanism_kind="observed": the quantum expiry IS annotated;
+        # delta_kind="zero": there is no committed delta to re-verify), which
+        # is exactly the combination the summary text must not paper over with
+        # "durable delta present".  The predecessor's package is the
+        # audit-ready deliverable; this run's own surfaces are the raw
+        # snapshot, the resume diagnosis, this dossier, the report and the
+        # cycle test.
+        "resumed_run_id": "50243146932",
+        "predecessor_run_id": "50241333874",
+        "raw": ORCH / "CYCLE_50243146932_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50243146932_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50239410386.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_50243146932.md",
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed",
+        "delta_kind": "zero",
+        "failed_job": "team",
+        "quantum_seconds": 2700,
+        "exit_code": 78,
+        "changed_files": 0,
+        "changed_paths_include": (),
+        "cycle_test": "product/tests/test_cycle_50243146932.py",
+        "state_block": "cycle_50243146932_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50209752502.json",
+        "content_family_expected": {
+            "n_bundles": 58,
+            "n_decisions": 5800,
+            "n_verified": 76,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        "abstention_invariant_artifact": ROOT / "results" / "product"
+                                         / "abstention_invariant"
+                                         / "CYCLE_50209752502.json",
+    },
+    "50249614615": {"alias_of": "50243146932"},
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -2337,8 +2382,16 @@ def check_resumed_diagnosis() -> dict[str, Any]:
     if mechanism_kind == "observed":
         who = ("independent-audit" if failed_job == "audit"
                else "lane-cycle (producer)")
+        # Claim discipline: the delta half of the summary must follow
+        # delta_kind.  Run 50243146932 observed a quantum expiry AND carried
+        # ZERO durable delta, so the unconditional "durable delta present"
+        # wording would have published a false claim from a passing dossier.
+        delta_half = ("durable delta present"
+                      if delta_kind != "zero" else
+                      "zero durable delta (persist published the unchanged "
+                      "predecessor tree)")
         summary = (f"Resumed run {resumed_id}: {who} work-quantum expiry "
-                   "observed, durable delta present, run unadjudicated")
+                   f"observed, {delta_half}, run unadjudicated")
     elif mechanism_kind == "observed_log":
         summary = (f"Resumed run {resumed_id}: model-gateway request "
                    "rejection observed in the run's own job logs (no work "
