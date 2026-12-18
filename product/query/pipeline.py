@@ -991,6 +991,44 @@ def run_query_initial(query: str, top_n: int = 150, *, retrieval_mode: str = "li
     # §7 minimum semantics: proximity on the map must be explainable from the
     # bundle's own bytes (see product/query/proximity.py).
     annotate_proximity(bundle)
+    
+    # Direction v65/v68: select and verify counter-evidence spans before the
+    # accepted anchor gate.  This runs on the fast path so the shipped
+    # offline/slice path exercises the filter (cf. comment in
+    # apply_verified_span_selection: "Run even in fixture mode so the shipped
+    # offline/slice path exercises the filter").  The content-filter rejection
+    # of defective incumbent evidence is the P0 rejection/incumbent leg.
+    # Set a default counter_status so the span selection loop has candidates
+    # to evaluate (in the live path, the adversarial retrieval pass sets these
+    # values; for the fast path we use a provisional status).
+    from product.query.counter_status import is_counter_status
+    for d in bundle.setdefault("decisions", []):
+        if not is_counter_status(d.get("counter_status")):
+            d["counter_status"] = "candidate-limiting"
+    
+    from product.query.counter_evidence_span import apply_verified_span_selection
+    from product.query.counter_evidence_span import _content_rejection_sweep
+    qid = (bundle.get("provenance") or {}).get("qid")
+    audited = apply_verified_span_selection(
+        bundle,
+        qid=qid,
+    )
+    bundle = audited
+    
+    # P0 rejection/incumbent leg: downgrade verified incumbent evidence that
+    # fails the frozen D1-D4 content predicates, even for rows the span
+    # selection loop abstained on.  This must run after apply_verified_span
+    # because the sweep checks ALL decisions, not just the iterated subset.
+    sweep = _content_rejection_sweep(bundle)
+    if sweep:
+        for downgrade in sweep:
+            did = downgrade["decision_id"]
+            d = next((d for d in bundle.get("decisions", []) if d.get("decision_id") == did), None)
+            if d:
+                d["counter_evidence_verified"] = downgrade["after"]["counter_evidence_verified"]
+                d["counter_evidence_unevidenced"] = downgrade["after"].get("counter_evidence_unevidenced", False)
+                d["counter_evidence_unevidenced_reason"] = downgrade["after"].get("counter_evidence_unevidenced_reason")
+    
     errors = validate_bundle(bundle)
     if errors:
         raise RuntimeError(f"initial query bundle invalid: {errors}")
