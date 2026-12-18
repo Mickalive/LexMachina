@@ -161,6 +161,7 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
     </select>
     <select id="langFilter"><option value="all">Toutes langues</option><option value="de">DE</option><option value="fr">FR</option><option value="it">IT</option><option value="und">Langue non déterminée</option></select>
     <button id="fit">Ajuster</button>
+    <button id="reset" title="Réinitialiser filtres, focus de cluster, sélection et zoom">Réinitialiser</button>
   </div>
   <div id="mapWrap">
     <!-- tabindex makes the map itself a keyboard stop: the same detail/tooltip
@@ -312,7 +313,30 @@ function fit(){
   const r=cv.parentElement.getBoundingClientRect();cv.width=Math.max(320,r.width);cv.height=Math.max(240,r.height);
   VIEW={scale:1,ox:0,oy:0};draw();
 }
+/* Reset / fit view (QUERY_MAP_MVP §9 requires "reset / fit view").  "Ajuster"
+   only reframes the zoom; a jurist who has filtered, focused a cluster, opened
+   a decision and walked the map with the keyboard needs ONE control that
+   returns to the unfiltered whole-query map.  This clears every display-state
+   layer (text/counter/language filters, cluster focus, decision panel,
+   keyboard/hover focus, zoom) and redraws.  DISPLAY state only: BUNDLE,
+   geometry, coordinates, cluster ids, ranks and counter labels are untouched,
+   and a later progressive bundle refresh still renders normally. */
+function resetView(){
+  for(const id of ["filter","counterFilter","langFilter"]){
+    const el=document.getElementById(id);if(!el)continue;
+    el.value=id==="filter"?"":"all";
+  }
+  FOCUS_CLUSTER=null;PRE_FOCUS_STATUS=null;
+  SELECTED_ID=null;KB_ID=null;PRE_KB_STATUS=null;HOVER_ID=null;HOVER_ANCHOR=null;
+  const panel=document.getElementById("detail");
+  if(panel){panel.style.display="none";panel.innerHTML=""}
+  renderClusters();
+  fit();
+  status("Vue réinitialisée : toutes les décisions","carte");
+  return false;
+}
 window.addEventListener("resize",fit);document.getElementById("fit").onclick=fit;
+document.getElementById("reset").onclick=resetView;
 ["filter","counterFilter","langFilter"].forEach(id=>document.getElementById(id).addEventListener(id==="filter"?"input":"change",draw));
 
 function screenPos(p){
