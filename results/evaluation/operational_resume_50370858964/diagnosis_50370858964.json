@@ -1,0 +1,129 @@
+{
+ "H1": {
+  "consequence": "step 6 'Run lane cycle' failed with exit code 1 after 16 s on attempt 1, so steps 7 (state validation) and 9 (write scope) never ran; the always-run step 10 persisted the UNCHANGED base as the snapshot; audit + integrate were SKIPPED, so run 50370502886 issued NO verdict, has no gate, and was never promoted; its resilience job dispatched run 50370858964.",
+  "falsifier_considered": "a successful step 6, a non-skipped audit job, or any wrapper ::error::/::warning:: annotation returned by the REST annotations API",
+  "falsifier_observed": false,
+  "holds": true,
+  "hypothesis": "Run 50370502886 failed in step 6 'Run lane cycle' with exit code 1 after 16 s, emitting NO wrapper ::error::/::warning:: annotation; steps 7 and 9 were SKIPPED, the always-run step 10 persisted the unchanged base as the snapshot, audit + integrate were SKIPPED, so the run issued NO verdict and was never promoted; resilience dispatched run 50370858964.",
+  "observed": {
+   "annotation_titles": [
+    ""
+   ],
+   "annotations_returned": [
+    "Process completed with exit code 1."
+   ],
+   "audit_job": {
+    "conclusion": "skipped",
+    "id": 155396930220
+   },
+   "integrate_job": {
+    "conclusion": "skipped",
+    "id": 155396930358
+   },
+   "job_log_http_403": false,
+   "job_log_message": "Must have admin rights to Repository.",
+   "n_annotations": 1,
+   "resilience_job": {
+    "conclusion": "success",
+    "id": 155396929173
+   },
+   "step10_persist": {
+    "conclusion": "success",
+    "duration_s": 3
+   },
+   "step6_run_lane_cycle": {
+    "completed_at": "2026-12-18T19:23:28Z",
+    "conclusion": "failure",
+    "duration_s": 16,
+    "started_at": "2026-12-18T19:23:12Z"
+   },
+   "step7_validate_state": "skipped",
+   "step8_clean_junk": "success",
+   "step9_write_scope": "skipped",
+   "team_job_conclusion": "failure",
+   "team_job_id": 155395876150,
+   "wrapper_lex_annotations_returned": []
+  }
+ },
+ "H2": {
+  "consequence": "The pack carried by this snapshot is the COMPLETE pack of run 50363815977 (report, state update, validations, contract test); run 50370502886 added nothing, so this run verifies and completes that pack under its own namespace instead of restarting the lane from scratch.",
+  "falsifier_considered": "any path added by run 50370502886",
+  "falsifier_observed": false,
+  "holds": true,
+  "hypothesis": "Run 50370502886 produced ZERO durable delta: its persisted snapshot equals the head published by run 50363815977 (e8ee0bf524d4d7640565e69c18f49e712606179f), so the pack is complete but was authored by the predecessor, not by 50370502886.",
+  "observed": {
+   "resumed_run_own_paths_added": 0,
+   "snapshot_is_the_predecessors_complete_pack": true,
+   "worktree_head": "4abef8022c00b992d46e9f92300d731f5c96d655",
+   "zero_delta_proven_by": "cycle/core/evaluation/50370502886/team == cycle/core/evaluation/50363815977/team == e8ee0bf524d4d7640565e69c18f49e712606179f (captured ls-remote), i.e. the resumed run persisted the head the predecessor had already published and added no path of its own"
+  }
+ },
+ "H3": {
+  "consequence": "The v68 ordered deliverable (items 1-5) is present and verifiable in the snapshot; the resumed run's own operational-resume bookkeeping never existed, so THIS run produces it under its own namespace without re-deriving closed work.",
+  "falsifier_considered": "a missing item-(1) note/companion, a moved item-(3) record, or an executed conditional re-measure",
+  "falsifier_observed": false,
+  "holds": true,
+  "hypothesis": "The v68 ordered work items (1)-(5) are present and verifiable in the snapshot and need verification/completion only: item (1) note + companion byte-exact, item (2) precondition gate NOT_YET_DISCRIMINATING (no re-measure), item (3) standing falsification record untouched, item (4) report-only, item (5) no re-derivation of closed work.",
+  "observed": {
+   "item1_companion_present": true,
+   "item1_note_present": true,
+   "item3_falsifier_record_present": true,
+   "predecessor_audit_ready_report_present": true,
+   "predecessor_contract_test_present": true,
+   "predecessor_pack_complete": true,
+   "predecessor_state_key_present": true,
+   "resumed_run_pack_complete": false,
+   "resumed_run_pack_missing": [
+    "no state/evaluation.json key for 50370502886 (step 6 failed before any write)",
+    "no reports/evaluation/OPERATIONAL_RESUME_50370502886_AUDIT_READY.md",
+    "no results/evaluation/operational_resume_50370502886/ pack",
+    "no tests/evaluation/test_operational_resume_50370502886.py"
+   ],
+   "resumed_run_pack_missing_reason": "team job 155395876150 step 6 failed after 16 s and steps 7/9 were SKIPPED, so the instrument never ran for that run"
+  }
+ },
+ "classification": "OPERATIONAL / CONTROL-PLANE ORCHESTRATION - not a product defect, not an audit verdict, not a human-gate problem; the failing leg is the producer agent invocation inside the workflow's own step 6",
+ "context_run_id": "50370939399",
+ "context_runs_not_evidence_for_this_lane": [
+  {
+   "mechanism": "INFERRED_NOT_OBSERVABLE: the second (team) ref push inside step 10 failed after the attempt-1 ref push succeeded; job logs are HTTP 403",
+   "observed": "step 6 SUCCESS (15 m 32 s), step 7 state validation SUCCESS, step 9 write scope SUCCESS, step 10 'Persist team snapshot' FAILURE exit 1 after 2 s; cycle/.../50370939399/team never created while .../team-attempt-1 = ad2568e6 and origin/lab/evaluation = ad2568e6; run conclusion=failure, audit+integrate SKIPPED",
+   "run_id": "50370939399",
+   "team_job_id": 155397363844,
+   "why_not_evidence": "produced by a DIFFERENT dispatch in the same concurrency group, never audited, never promoted; its commit is 'PENDING audit' and is therefore CONTEXT ONLY, never an accepted evaluation finding"
+  },
+  {
+   "observed": "run created 2026-12-18T19:23:48Z, team job started 2026-12-18T20:01:06Z because the workflow concurrency group 'lex-core-evaluation-v68' (cancel-in-progress: false) was held by run 50370939399 until 2026-12-18T20:00:40Z; this is queueing, not a failure",
+   "run_id": "50370858964",
+   "why_not_evidence": "own run, in progress"
+  }
+ ],
+ "control_plane_scope": ".github/** read-only: recorded, never edited",
+ "direction_version": 68,
+ "failure_classes": [
+  {
+   "class": "FAST_NON_TRANSIENT_AGENT_RC1_AT_PRODUCER_STEP6",
+   "evidence": "team job 155395876150 step 6 'Run lane cycle' FAILURE 2026-12-18T19:23:12Z -> 2026-12-18T19:23:28Z = 16 s (exit code 1, attempt 1); annotations API returned only the generic step-failure annotation ['Process completed with exit code 1.'] and NO wrapper LEX_/scope annotation; steps 7 and 9 SKIPPED; step 10 SUCCESS persisted the unchanged base; audit + integrate SKIPPED; resilience SUCCESS",
+   "mechanism": "INFERRED_NOT_OBSERVABLE: with the wrapper at dispatch sha e9d1b08e (blob-identical to 512564e8, proven this run), a child rc=1 with no transient/auth signature exits at the wrapper's final 'OpenCode failed without transient/auth signature (rc=1)' branch after attempt 1; every pre-flight failure path (agent registry, model health, model argument) emits a ::error:: annotation and none was returned, and a transient/auth path would have emitted ::warning::LEX_MODEL_* and/or slept the 90 s retry delay, neither of which fits a 16 s step. The opencode child's own reason is NOT observable: the job-log endpoint returns HTTP 403 'Must have admin rights to Repository.'",
+   "run_id": "50370502886",
+   "source": "results/evaluation/orchestration/50370858964_github_api/jobs_50370502886.json + annotations_155395876150.json + joblog_155395876150_403.json (all public REST)"
+  },
+  {
+   "class": "NO_VERDICT_NO_GATE_NO_PROMOTION",
+   "evidence": "audit job conclusion=skipped, integrate job conclusion=skipped; no cycle/core/evaluation/50370502886/audit ref exists on origin (captured ls-remote)",
+   "run_id": "50370502886",
+   "source": "results/evaluation/orchestration/50370858964_github_api/jobs_50370502886.json + git_ls_remote_all_refs.txt"
+  }
+ ],
+ "generated_at_utc": "2026-12-18T20:28:27Z",
+ "lane": "evaluation",
+ "log_evidence_available": false,
+ "log_evidence_note": "job logs for team job 155395876150 and for 155397363844 both returned HTTP 403 'Must have admin rights to Repository.' from the public REST endpoint this cycle, so every mechanism statement above is labelled INFERRED and every step/timestamp/annotation statement is REST-proven",
+ "repaired_in_place": false,
+ "resumed_run_id": "50370502886",
+ "resumed_team_job_id": 155395876150,
+ "run_id": "50370858964",
+ "schema": "lex-evaluation-operational-resume-diagnosis/1",
+ "superseded_explanation_not_repeated": "the v67/v68 'the shipped offline path bypasses the span seam' clause remains SUPERSEDED as explanation; this run re-derives nothing and re-measures nothing",
+ "verdict_of_resumed_run": "NONE_ISSUED_NO_GATE_NO_PROMOTION"
+}
