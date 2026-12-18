@@ -172,9 +172,12 @@ def test_no_log_evidence_artifact_minted_for_a_403_logs_endpoint():
 
 def test_profile_registered_and_executing_alias_resolves():
     assert RUN_ID in ar.PROFILES and "alias_of" not in ar.PROFILES[RUN_ID]
-    assert ar.PROFILES[EXECUTING_RUN_ID] == {"alias_of": RUN_ID}
+    # 50249614615 is the successor snapshot and now has its own real profile
+    # (it resumed this run and shipped its own resume package); the alias has
+    # advanced to executing run 50255701565 -> 50249614615.
+    assert "alias_of" not in ar.PROFILES[EXECUTING_RUN_ID]
+    assert ar.select_profile(EXECUTING_RUN_ID)["resumed_run_id"] == EXECUTING_RUN_ID
     prof = ar.select_profile(RUN_ID)
-    assert prof == ar.select_profile(EXECUTING_RUN_ID)
     assert prof["resumed_run_id"] == RUN_ID
     assert prof["predecessor_run_id"] == PREDECESSOR
     assert prof["mechanism_kind"] == "observed"
@@ -211,7 +214,7 @@ def test_observed_quantum_with_zero_delta_is_summarised_honestly():
         assert "zero durable delta" in summary
         assert "durable delta present" not in summary
         # The C2 claim text must take the zero-delta branch as well.
-        rec = ar.run(EXECUTING_RUN_ID, include_tests=False,
+        rec = ar.run(RUN_ID, include_tests=False,
                      include_smoke=False, auto_bootstrap=False)
         c2 = next(c for c in rec["claims"] if c["id"] == "C2")
         assert "ZERO_DURABLE_DELTA" in c2["claim"]

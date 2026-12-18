@@ -563,9 +563,21 @@ cv.addEventListener("keydown",e=>{
 });
 
 function renderBundle(b){
+  /* A bundle refresh is a normal mid-session event in the progressive path
+     (expansion, then sourced answer + counter-authority pass).  The old code
+     dropped SELECTED_ID but left the decision panel open with the previous
+     bundle's rank/evidence, so the sidebar could keep showing a selection the
+     map no longer ringed.  Keep the jurist's decision open when the SAME query
+     still carries it (refreshing rank/cluster/counter fields from the new
+     bundle); otherwise clear and hide the stale panel. */
+  const prevSel=SELECTED_ID,prevQuery=BUNDLE?.query;
   BUNDLE=b;FOCUS_CLUSTER=null;PRE_FOCUS_STATUS=null;SELECTED_ID=null;
   KB_ID=null;PRE_KB_STATUS=null;HOVER_ID=null;HOVER_ANCHOR=null;
   renderAnswer();renderCounters();renderAdversarial();renderClusters();renderContentCoverage();renderRelationChannel();draw();
+  const detail=document.getElementById("detail");
+  const keepSel=!!prevSel&&prevQuery===b?.query&&(b?.decisions||[]).some(d=>d.decision_id===prevSel);
+  if(keepSel)showDetail(prevSel);
+  else if(detail){detail.style.display="none";detail.innerHTML=""}
   /* accepted harness contract: the conventional list must follow every bundle
      replacement, otherwise it would show the previous query's results */
   if(window.LexGateSwitch)LexGateSwitch.notifyBundleChanged();

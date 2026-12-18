@@ -1629,7 +1629,65 @@ PROFILES: dict[str, dict[str, Any]] = {
                                          / "abstention_invariant"
                                          / "CYCLE_50209752502.json",
     },
-    "50249614615": {"alias_of": "50243146932"},
+    "50249614615": {
+        # Operational resume of persisted producer snapshot 50249614615 (team
+        # ref f166f4cf, commit "product cycle 50249614615 repair 0"), an 8-file
+        # committed delta over predecessor 50243146932's ac96cf3e: that
+        # cycle's audit-readiness package (profile, report, state block, cycle
+        # test, dossier, raw/diagnosis/step-diagnosis artifacts) plus the
+        # audit_readiness summary claim-discipline repair.  The TEAM job of
+        # run 50249614615 SUCCEEDED end to end (Run lane cycle 2298.0 s,
+        # Validate active MVP producer state, Enforce lane write scope and
+        # Persist team snapshot all green); the AUDIT job's "Independent
+        # audit" agent step then failed after 16.0 s with exit code 1, the
+        # gate reader and audit persist steps were skipped, integrate was
+        # skipped, resilience succeeded, and no /audit ref, gate file or
+        # accept commit exists: the run is UNADJUDICATED.  In executing run
+        # 50255701565 the job-logs endpoint answered HTTP 403, so the CI log
+        # body was NOT readable and the mechanism is UNOBSERVED; only the
+        # public run/jobs snapshot, the 16.0 s step duration and the generic
+        # "Process completed with exit code 1." check-run annotation are
+        # asserted.  No frozen artifact, bar or bundle byte was edited and no
+        # gate was minted.  This resume also ships a query-map product delta
+        # (stale detail panel fixed across progressive bundle refreshes) with
+        # probe + tests, disclosed in the report.
+        "resumed_run_id": "50249614615",
+        "predecessor_run_id": "50243146932",
+        "raw": ORCH / "CYCLE_50249614615_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50249614615_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50243146932.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_50249614615.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "unobserved_audit_step",
+        "delta_kind": "committed",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "changed_files": 8,
+        "changed_paths_include": (
+            "product/audit_readiness.py",
+            "reports/product/CYCLE_50243146932.md",
+            "state/product.json",
+            "results/product/audit_readiness/",
+        ),
+        "cycle_test": "product/tests/test_cycle_50249614615.py",
+        "state_block": "cycle_50249614615_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50209752502.json",
+        "content_family_expected": {
+            "n_bundles": 58,
+            "n_decisions": 5800,
+            "n_verified": 76,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        "abstention_invariant_artifact": ROOT / "results" / "product"
+                                         / "abstention_invariant"
+                                         / "CYCLE_50209752502.json",
+    },
+    "50255701565": {"alias_of": "50249614615"},
 }
 
 # Active profile; empty means "the module constants above" (the original
