@@ -2392,6 +2392,11 @@ MVP_CORE_TESTS = (
     # rendered point names its bounded nearest neighbours as drawn, with the
     # lexical signal behind them (QUERY_MAP_MVP §7).
     "product/tests/test_proximity_explanation.py",
+    # Cycle 50383070599: executable v68 ordered-work (2) precondition — the
+    # fixed-path shipped-slice inventory is a per-role multiset superset of the
+    # frozen 15-member flagship family (offline/rent-default 11 + server/served
+    # 4) and the freshly served slice downgrades its defective incumbent.
+    "product/tests/test_v68_item2_precondition.py",
 )
 
 STATE_TIMEOUT_S = 180
