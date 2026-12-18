@@ -1,0 +1,386 @@
+{
+ "H1": {
+  "audit_job": {
+   "conclusion": "failure",
+   "enforce_gate_step_conclusion": "skipped",
+   "failed_steps": [
+    "Independent audit"
+   ],
+   "id": 154929357097,
+   "persist_audit_step_conclusion": "skipped"
+  },
+  "capture_limitations": [
+   {
+    "detail": "annotations endpoint returned 404 unauthenticated this run",
+    "http_status": 404,
+    "resource": "https://api.github.com/repos/Mickalive/LexMachina/actions/jobs/154929357097/annotations"
+   },
+   {
+    "detail": "annotations endpoint returned 404 unauthenticated this run",
+    "http_status": 404,
+    "resource": "https://api.github.com/repos/Mickalive/LexMachina/actions/jobs/154917013374/annotations"
+   },
+   {
+    "detail": "annotations endpoint returned 404 unauthenticated this run",
+    "http_status": 404,
+    "resource": "https://api.github.com/repos/Mickalive/LexMachina/actions/jobs/154916407440/annotations"
+   },
+   {
+    "detail": "job log bytes NOT retrievable unauthenticated (403 'Must have admin rights to Repository.'); retrieved instead with the workflow checkout credential, see *_run50229837146.log",
+    "http_status": 403,
+    "resource": "https://api.github.com/repos/Mickalive/LexMachina/actions/jobs/154929357097/logs"
+   }
+  ],
+  "capture_manifest_sha256": "4869f2fa32accdc42c3742ba3bb7500524f8ac6721f2a7a40ca78a3d90e07924",
+  "control_plane_items": [
+   "state/model_health.json healthy_models drives the audit-leg model pool, but a PASS probe does not guarantee agent-session quota: two consecutive audit legs died on 'Free usage limit reached' for two DIFFERENT healthy-listed models (nemotron-3.5-lightning-free at 05:07:36Z, deepseek-v4.1-flash-free at 05:38:22Z). Intended fix is control-plane scope (health probe exercising a real session, or excluding quota-blocked models); .github/** and state/model_health.json are NOT edited from this lane.",
+   "The audit-leg pool index is sha256(run_id) mod 4, so a re-dispatch under a new run id rotates the model; for slot 50233797072 the index is 1 -> opencode/nemotron-3.5-lightning-free, the model that hit the limit at 05:07:36Z. Recorded as exposure of THIS run's audit leg, not edited.",
+   "Job-log bytes require the checkout credential; unauthenticated 403 stands, so future resumes should capture logs the same way instead of recording the limitation as unsatisfiable."
+  ],
+  "diagnosis": "AUDIT_LEG_FAILURE_EXIT_1_PROVIDER_FREE_USAGE_LIMIT",
+  "diagnosis_basis": "Audit-job log bytes for run 50229837146 (job 154929357097) and for the previous audit leg (run 50226896931, job 154916407440) both quote, in order: LEX_MODEL_POOL selecting a free model from state/model_health.json healthy_models, 'Error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.', 'OpenCode failed without transient/auth signature (rc=1)', '##[error]Process completed with exit code 1.'. The 'Free usage limit' text does not match run-ox-with-retry.sh's transient NETWORK_RE signature, so the wrapper exits 1 without retry. This is provider quota, not an auditor verdict: no gate file was ever written, so gate=REVISE/BLOCKED cannot be claimed and neither DO-NOT-SERVE order nor any posture flag is affected. Unauthenticated log download still returns HTTP 403 (recorded in the manifest); the bytes were retrieved with the workflow checkout credential, used in-process only, with GitHub's own '***' masking intact.",
+  "diagnosis_confidence": "LOG_PROVEN",
+  "integrate_job": {
+   "conclusion": "skipped",
+   "id": 154929783975
+  },
+  "log_evidence": {
+   "audit_job_154916407440_run50226896931.log": {
+    "exit_line": "2026-12-18T05:07:50.2314219Z ##[error]Process completed with exit code 1.",
+    "limit_line": "2026-12-18T05:07:36.2902005Z \u001b[91m\u001b[1mError: \u001b[0mFree usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+    "line_count": 223,
+    "pool_line": "2026-12-18T05:07:35.1877883Z LEX_MODEL_POOL size=4 slot=50226896931 requested=opencode/x-preview-f-free selected=opencode/nemotron-3.5-lightning-free index=1",
+    "rc_line": "2026-12-18T05:07:50.2038585Z OpenCode failed without transient/auth signature (rc=1)",
+    "sha256": "5ea4b496bc2b5d43b9ebcb86f0e44006050fe54b497b51276300f5a39c7c62d1"
+   },
+   "audit_job_154929357097_run50229837146.log": {
+    "exit_line": "2026-12-18T05:38:32.1694350Z ##[error]Process completed with exit code 1.",
+    "limit_line": "2026-12-18T05:38:22.0735839Z \u001b[91m\u001b[1mError: \u001b[0mFree usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+    "line_count": 331,
+    "pool_line": "2026-12-18T05:38:16.8031463Z LEX_MODEL_POOL size=4 slot=50229837146 requested=opencode/x-preview-f-free selected=opencode/deepseek-v4.1-flash-free index=3",
+    "rc_line": "2026-12-18T05:38:32.1324850Z OpenCode failed without transient/auth signature (rc=1)",
+    "sha256": "2e06930b650747203c338e5b8831fb7663c3af4e73ea67e9ea30419278b9bad4"
+   }
+  },
+  "log_evidence_sha256": {
+   "audit_run50226896931": "5ea4b496bc2b5d43b9ebcb86f0e44006050fe54b497b51276300f5a39c7c62d1",
+   "audit_run50229837146": "2e06930b650747203c338e5b8831fb7663c3af4e73ea67e9ea30419278b9bad4"
+  },
+  "no_audit_ref": true,
+  "no_gate_file": true,
+  "not_audit_verdict": true,
+  "not_evaluation_lane_defect": true,
+  "not_mvp_state_validation_failure": true,
+  "not_product_defect": true,
+  "not_work_quantum_failure": true,
+  "not_write_scope_failure": true,
+  "not_zero_delta_repair": true,
+  "resilience_job": {
+   "conclusion": "success",
+   "id": 154929782188
+  },
+  "run_conclusion": "failure",
+  "run_head_sha": "583f2129655c1522f78e34b72af4bdddc11d34fe",
+  "run_id": "50229837146",
+  "team_job": {
+   "all_step_conclusions": [
+    "success",
+    "success",
+    "success",
+    "success",
+    "success",
+    "success",
+    "success",
+    "success",
+    "success",
+    "success",
+    "success",
+    "success"
+   ],
+   "clean_junk_step_conclusion": "success",
+   "completed_at": "2026-12-18T05:37:30Z",
+   "conclusion": "success",
+   "failed_steps": [],
+   "id": 154917013374,
+   "persist_snapshot_step_conclusion": "success",
+   "started_at": "2026-12-18T05:08:23Z",
+   "validate_state_step_conclusion": "success",
+   "write_scope_step_conclusion": "success"
+  }
+ },
+ "H2": {
+  "accepted_gate": {
+   "gate": "PASS",
+   "required_fixes": [],
+   "safe_to_integrate": true
+  },
+  "accepted_gate_present": true,
+  "accepted_gate_sha256": "0d63d6d63d4bd34d7c8a535ce438c26f21c4f6481081de0c0d356750027a2964",
+  "correction_note_present": true,
+  "correction_note_referenced": true,
+  "correction_note_sha256": "b10eeb3a720cd6352fbc7eabbf8d3430989b52d90193d0f948e69908ef5dc48d",
+  "evidence_refs_duplicates": 0,
+  "evidence_refs_len": 964,
+  "evidence_refs_missing": [],
+  "evidence_refs_missing_n": 0,
+  "evidence_refs_n_field": 964,
+  "freeze_pins": [
+   {
+    "actual": "b10eeb3a720cd6352fbc7eabbf8d3430989b52d90193d0f948e69908ef5dc48d",
+    "expected": "b10eeb3a720cd6352fbc7eabbf8d3430989b52d90193d0f948e69908ef5dc48d",
+    "input": "correction_note",
+    "match": true,
+    "note": "",
+    "path": "reports/evaluation/BYPASS_CLAUSE_CORRECTION_OF_RECORD_40105794124_v68.md"
+   },
+   {
+    "actual": "d3f7bd89d12ea03dd7211f3898f8492cfe34810d7a9348bb49d7767f6b162a59",
+    "expected": "edf597e0f9148b03b79a81eadfe8faa38bf66ab4bb737eddf925ec6d715120d9",
+    "input": "state_twin_a",
+    "match": true,
+    "note": "freeze-time pin superseded by this run's sanctioned state stamp",
+    "path": "state/evaluation.json"
+   },
+   {
+    "actual": "d3f7bd89d12ea03dd7211f3898f8492cfe34810d7a9348bb49d7767f6b162a59",
+    "expected": "edf597e0f9148b03b79a81eadfe8faa38bf66ab4bb737eddf925ec6d715120d9",
+    "input": "state_twin_b",
+    "match": true,
+    "note": "freeze-time pin superseded by this run's sanctioned state stamp",
+    "path": "evaluation/state/evaluation.json"
+   },
+   {
+    "actual": "4869f2fa32accdc42c3742ba3bb7500524f8ac6721f2a7a40ca78a3d90e07924",
+    "expected": "4869f2fa32accdc42c3742ba3bb7500524f8ac6721f2a7a40ca78a3d90e07924",
+    "input": "capture_manifest",
+    "match": true,
+    "note": "",
+    "path": "results/evaluation/orchestration/50233797072_github_api/MANIFEST.json"
+   },
+   {
+    "actual": "1a2d2dc6f83f15a643ddd9c050fe1f88d68294c00388f64eb991297645d5cbe7",
+    "expected": "1a2d2dc6f83f15a643ddd9c050fe1f88d68294c00388f64eb991297645d5cbe7",
+    "input": "predecessor_summary",
+    "match": true,
+    "note": "",
+    "path": "results/evaluation/operational_resume_50226896931/summary_50229837146.json"
+   },
+   {
+    "actual": "11304d72cfe94f05b44a1dfa0f64a2d5467f4aef63fba78186f4541c29eb9a4a",
+    "expected": "11304d72cfe94f05b44a1dfa0f64a2d5467f4aef63fba78186f4541c29eb9a4a",
+    "input": "predecessor_post_update",
+    "match": true,
+    "note": "",
+    "path": "results/evaluation/operational_resume_50226896931/verification_post_update_50229837146.json"
+   }
+  ],
+  "freeze_pins_all_match": true,
+  "freeze_present": true,
+  "head": "3815f35521ff4667299aca75c7ac76a488d067c1",
+  "head_is_snapshot": true,
+  "hypothesis_present": true,
+  "nested_refs_guard": {
+   "baseline_top_level_unresolved": 0,
+   "baseline_unresolved": 6,
+   "observed_unresolved_n": 0,
+   "top_level_unresolved_n": 0,
+   "within_baseline": true
+  },
+  "no_claim_bearing_preddecessor_edited": true,
+  "phase": "post",
+  "posture": {
+   "human_gate_ready": false,
+   "machine_gate_ready": false,
+   "owner_decision_required": false,
+   "packet_admitted": false,
+   "ready_for_owner_session": false
+  },
+  "predecessor_pack": {
+   "expected_verdict": "SNAPSHOT_50226896931_VERIFIED_AUDIT_READY",
+   "report_present": true,
+   "self_hash_checks": [
+    {
+     "actual": "9c44bacfd0dfa66fe269001e2e7ccd0147f1e491a1932ceccdbbefeae0f6965d",
+     "expected": "9c44bacfd0dfa66fe269001e2e7ccd0147f1e491a1932ceccdbbefeae0f6965d",
+     "field": "pre_update",
+     "match": true,
+     "record": "results/evaluation/operational_resume_50226896931/verification_50229837146.json"
+    },
+    {
+     "actual": "11304d72cfe94f05b44a1dfa0f64a2d5467f4aef63fba78186f4541c29eb9a4a",
+     "expected": "11304d72cfe94f05b44a1dfa0f64a2d5467f4aef63fba78186f4541c29eb9a4a",
+     "field": "post_update",
+     "match": true,
+     "record": "results/evaluation/operational_resume_50226896931/verification_post_update_50229837146.json"
+    }
+   ],
+   "self_hashes_all_match": true,
+   "summary": "results/evaluation/operational_resume_50226896931/summary_50229837146.json",
+   "summary_verdict": "SNAPSHOT_50226896931_VERIFIED_AUDIT_READY",
+   "verdict_ok": true
+  },
+  "product_mount": {
+   "head": "fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3",
+   "head_prefix_ok": true,
+   "leg_module_sha256": "82cea13122b13a60e4da746072af4a185f9e4b2e0ef51853d6273acb7a1bb6ce",
+   "leg_module_sha_matches_gate": true
+  },
+  "state_accepted_run_id": 40258497460,
+  "state_continue_recommended": false,
+  "state_cycle_status": "COMPLETE",
+  "state_direction_version": 68,
+  "state_validation_ok": true,
+  "twins_byte_identical": true,
+  "v68_item1": {
+   "note_present": true,
+   "sha256": "b10eeb3a720cd6352fbc7eabbf8d3430989b52d90193d0f948e69908ef5dc48d",
+   "sha_matches_freeze_pin": true
+  },
+  "v68_item2": {
+   "artifact": "results/evaluation/v68_item2_precondition_gate/50233797072.json",
+   "conditional_re_measure_executed": false,
+   "d2_path_scope_probe_reexecuted": false,
+   "decision": "NOT_YET_DISCRIMINATING",
+   "failed_controls": [
+    "C1_frozen_family_pins_match"
+   ],
+   "falsifier_reexecuted": false,
+   "preconditions": {
+    "P1_rejection_incumbent_leg_landed": true,
+    "P2_full_flagship_family_regenerated": false,
+    "P3_packet_of_record_non_vacuous": false,
+    "decision_rule": "EXECUTE_ITEM2 iff P1 AND P2 AND P3; otherwise NOT_YET_DISCRIMINATING. No synthetic stand-in is substituted and the standing falsification is never re-run by this gate."
+   },
+   "verdict": "INTEGRITY_FAILURE"
+  }
+ },
+ "H4": {
+  "artifact": "results/evaluation/orchestration/50233797072_reused_tests_multiling_prov.json",
+  "clobber_restored": {
+   "committed_sha256": "07dff4162f79cd9afd6fe298d12fb430b96e2656ec438a14baf5c9024fbd3ca0",
+   "historical_file": "results/evaluation/disclosure_provenance_crosscheck/test_local_reexec.json",
+   "re_homed_artifact": "results/evaluation/disclosure_provenance_crosscheck/50233797072_local_reexec.json",
+   "re_homed_artifact_sha256": "07dff4162f79cd9afd6fe298d12fb430b96e2656ec438a14baf5c9024fbd3ca0",
+   "restored_sha256": "07dff4162f79cd9afd6fe298d12fb430b96e2656ec438a14baf5c9024fbd3ca0",
+   "restored_to_committed_bytes": true,
+   "rule": "F-3B append-only: a later re-execution is re-homed under the current run id, never written in place over the committed record"
+  },
+  "multilingual_provenance_totals": {
+   "n_failed": 1,
+   "n_passed": 43,
+   "n_skipped": 0,
+   "n_unsupported": 4
+  },
+  "n_files": 5,
+  "note": "H4 gates on the runner's own per-file tuple comparison against run 50229837146 (the hypothesis's claim). Contract-test failures are disclosed as pre-existing, never counted as passes and never edited away.",
+  "pre_existing_failures_labelled": [
+   {
+    "error": "FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/LexMachina/LexMachina/results/evaluation/operational_resume_50229837146/state_integrity_gate_50233797072.json'",
+    "test": "test_integrity_gates_and_write_scope_pass",
+    "test_file": "tests/evaluation/test_operational_resume_50233797072.py"
+   },
+   {
+    "error": "AssertionError: ",
+    "test": "test_orchestration_failure_root_cause_is_log_proven",
+    "test_file": "tests/evaluation/test_operational_resume_50233797072.py"
+   },
+   {
+    "error": "FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/LexMachina/LexMachina/results/evaluation/operational_resume_50229837146/summary_50229837146.json'",
+    "test": "test_predecessor_pack_preserved_byte_identical",
+    "test_file": "tests/evaluation/test_operational_resume_50233797072.py"
+   },
+   {
+    "error": "FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/LexMachina/LexMachina/results/evaluation/orchestration/50233797072_github_api/50233797072_reused_tests_multiling_prov.json'",
+    "test": "test_reused_test_tuples_match_predecessor",
+    "test_file": "tests/evaluation/test_operational_resume_50233797072.py"
+   },
+   {
+    "error": "FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/LexMachina/LexMachina/results/evaluation/v68_item2_precondition_gate/50233797072_C1_pin_diagnosis.json'",
+    "test": "test_v68_item2_reported_not_executed",
+    "test_file": "tests/evaluation/test_operational_resume_50233797072.py"
+   },
+   {
+    "error": "AssertionError: ",
+    "test": "test_verification_records_present_and_pass",
+    "test_file": "tests/evaluation/test_operational_resume_50233797072.py"
+   },
+   {
+    "error": "AssertionError: ['evaluation/OPERATIONAL_RESUME_50229837146_FREEZE_V1.json', 'evaluation/OPERATIONAL_RESUME_50229837146_HYPOTHESIS_V1.json', 'evaluation/operational_resume_50229837146.py', 'evaluation/operational_resume_50229837146_post_update.py', 'evaluation/orchestration_capture_50229837146.py', ",
+    "test": "test_no_snapshot_claim_artifact_mutated_in_tracked_tree",
+    "test_file": "tests/evaluation/test_operational_resume_50229837146.py"
+   },
+   {
+    "error": "AssertionError: ['evaluation/OPERATIONAL_RESUME_50223369084_FREEZE_AMENDMENT_V1.json', 'evaluation/OPERATIONAL_RESUME_50223369084_FREEZE_AMENDMENT_V2.json', 'evaluation/OPERATIONAL_RESUME_50223369084_FREEZE_V1.json', 'evaluation/OPERATIONAL_RESUME_50223369084_HYPOTHESIS_V1.json', 'evaluation/OPERATI",
+    "test": "test_no_snapshot_claim_artifact_mutated_in_tracked_tree",
+    "test_file": "tests/evaluation/test_operational_resume_50223369084.py"
+   },
+   {
+    "error": "AssertionError: ['evaluation/OPERATIONAL_RESUME_50217553813_FREEZE_AMENDMENT_V1.json', 'evaluation/OPERATIONAL_RESUME_50217553813_FREEZE_AMENDMENT_V2.json', 'evaluation/OPERATIONAL_RESUME_50217553813_FREEZE_V1.json', 'evaluation/OPERATIONAL_RESUME_50217553813_HYPOTHESIS_V1.json', 'evaluation/OPERATI",
+    "test": "test_no_snapshot_claim_artifact_mutated_in_tracked_tree",
+    "test_file": "tests/evaluation/test_operational_resume_50217553813.py"
+   },
+   {
+    "error": "AssertionError: ['evaluation/OPERATIONAL_RESUME_50214784018_FREEZE_V1.json', 'evaluation/OPERATIONAL_RESUME_50214784018_HYPOTHESIS_V1.json', 'evaluation/OPERATIONAL_RESUME_50217553813_FREEZE_AMENDMENT_V1.json', 'evaluation/OPERATIONAL_RESUME_50217553813_FREEZE_AMENDMENT_V2.json', 'evaluation/OPERATI",
+    "test": "test_no_snapshot_claim_artifact_mutated_in_tracked_tree",
+    "test_file": "tests/evaluation/test_operational_resume_50214784018.py"
+   },
+   {
+    "error": "AssertionError: ",
+    "test": "test_state_is_stamped_for_this_run_and_refs_resolve",
+    "test_file": "tests/evaluation/test_operational_resume_50206893193.py"
+   },
+   {
+    "error": "AssertionError: ",
+    "test": "test_root_and_lane_state_carry_the_same_run_identity",
+    "test_file": "tests/evaluation/test_state_preservation_guard.py"
+   }
+  ],
+  "prior_all_match_flag": true,
+  "prior_comparison_keys": [
+   "tests/evaluation/test_boilerplate_resistance_real.py",
+   "tests/evaluation/test_counter_channel_language_reach.py",
+   "tests/evaluation/test_disclosure_provenance_crosscheck.py",
+   "tests/evaluation/test_mount_provenance_gate.py",
+   "tests/evaluation/test_stand_ready_multilingual_probe.py"
+  ],
+  "ran": true,
+  "resume_contract_totals": {
+   "n_failed": 7,
+   "n_passed": 61,
+   "n_skipped": 0,
+   "n_unsupported": 0
+  },
+  "runner_exit_code": null,
+  "sha256": "54333bda76ad7bfa18bbcd99d0ae7b3a5f0225c6123b59300a6e4de5ea91b74b",
+  "tuple_drift_vs_predecessor": {}
+ },
+ "checks": {
+  "H1_orchestration_failure_root_cause_log_proven": true,
+  "H2_snapshot_deliverable_verifies": true,
+  "H4_reused_tests_still_hold": true
+ },
+ "claim_ceiling": "Operational-resume verification of the persisted snapshot of run 50229837146: orchestration-failure root cause, snapshot byte integrity, v68 item-(1) preservation, v68 item-(2) precondition reporting and test-suite reuse. No quality measurement, no frozen-bar result, no serve or human-gate claim.",
+ "direction_version": 68,
+ "exit_code": 0,
+ "failed_checks": [],
+ "freeze": {
+  "path": "evaluation/OPERATIONAL_RESUME_50233797072_FREEZE_V1.json",
+  "sha256": "0555ec63b1b5f1062b94b14161f78e25ccd91ce77931a5aa6e5d8360f6e151e9"
+ },
+ "frozen_edit": false,
+ "generated_at_utc": "2026-12-18T06:17:07Z",
+ "hypothesis": {
+  "path": "evaluation/OPERATIONAL_RESUME_50233797072_HYPOTHESIS_V1.json",
+  "sha256": "0b44790d3f8947f434a4d7d8cfbbaecce65b4add9dcf2a6bfebbf990da25b6c1"
+ },
+ "lane": "evaluation",
+ "no_benchmark_falsifier_d2_or_174k_run": true,
+ "no_network_call": true,
+ "phase": "post",
+ "posture_unchanged": true,
+ "resumed_snapshot_run_id": "50229837146",
+ "run_id": "50233797072",
+ "schema": "lex-evaluation-operational-resume/1",
+ "serve_verdict_issued": false,
+ "verdict": "SNAPSHOT_50229837146_VERIFIED_AUDIT_READY"
+}

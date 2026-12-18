@@ -1,0 +1,34 @@
+{
+ "decision_impact": "NONE on the item-(2) decision: P2 (server/served deficit 1: frozen 4 vs post-repair 3) and P3 (0 scored counter candidates, VACUOUS_NO_COUNTER_CANDIDATES) are each independently false, so the frozen decision rule yields NOT_YET_DISCRIMINATING either way. The instrument's INTEGRITY_FAILURE verdict is reported as measured and is NOT re-labelled as a decision or as a pass.",
+ "diagnosis": "Exactly one of the 18 pins mismatches: population_FROZEN.mount_state_product_json (the SHA256 of the product mount's state/product.json pinned when hypothesis V68_ITEM2_PRECONDITION_GATE_48875118218 was frozen). The product lane has since advanced through accepted cycles, so the mount's state/product.json bytes legitimately changed while every frozen FAMILY bundle pin, the frozen RULES_LABEL digest and the accepted instrument digest still match byte-for-byte. C1 therefore conflates two different properties: before/after stability during execution (which holds - pins_before == pins_after) and currency of a hypothesis pin against a moving accepted mount (which does not).",
+ "direction_version": 68,
+ "failed_controls": [
+  "C1_frozen_family_pins_match"
+ ],
+ "generated_at_utc": "2026-12-18T06:16:10Z",
+ "instrument": "evaluation/v68_item2_precondition_gate.py",
+ "instrument_sha256": "9c2b78c84abc02c06fd1e0ae6a7dcd5116086621d575369e51f18e17699ed3d2",
+ "lane": "evaluation",
+ "mismatching_pin_n": 1,
+ "mismatching_pins": [
+  {
+   "actual": "31100e105eb0d389ca358c5c3f9809fb164811c39b334885ed1416066f9a70ab",
+   "expected": "5638e579fda4dabbb9fc97ab81c8097341ae088d8fc33b8b9f2c0c79f3fc600b",
+   "input": "mount:state/product.json",
+   "match": false
+  }
+ ],
+ "no_bar_moved": true,
+ "no_frozen_edit": true,
+ "preconditions": {
+  "P1_rejection_incumbent_leg_landed": true,
+  "P2_full_flagship_family_regenerated": false,
+  "P3_packet_of_record_non_vacuous": false,
+  "decision_rule": "EXECUTE_ITEM2 iff P1 AND P2 AND P3; otherwise NOT_YET_DISCRIMINATING. No synthetic stand-in is substituted and the standing falsification is never re-run by this gate."
+ },
+ "repair_not_performed_this_cycle": "The instrument is NOT edited here: changing C1 after seeing its result would be exactly the post-hoc control change the protocol forbids. The sanctioned fix is a NEW hypothesis/freeze pair under a NAMED run id and commit that re-pins the current accepted mount state, with the C1 before/after-vs-currency split stated BEFORE execution; that is recorded as this lane's next instrument item.",
+ "run_id": "50233797072",
+ "schema": "lex-evaluation-item2-c1-pin-diagnosis/1",
+ "subject": "results/evaluation/v68_item2_precondition_gate/50233797072.json failed control C1_frozen_family_pins_match",
+ "verdict_of_instrument": "INTEGRITY_FAILURE"
+}
