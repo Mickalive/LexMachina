@@ -3,11 +3,13 @@
   "annotation_line_caveat": {
    "evidence": [
     "the annotation path is the directory '.github', not a file (blob_href .../blob/d0483ab3dd222fafd4dc89f917b6487a97b6d1d4/.github)",
-    "the predecessor team job's annotations cite lines 1290-1299 while origin/main:.github/workflows/core-lane.yml has 265 lines",
-    "the audit job's single annotation cites line 160, which at the run head is inside the TEAM job's agent-invocation step - a step that succeeded"
+    "the predecessor team job's annotations cite lines 1290-1299 while the workflow at the run head (d0483ab3) has 396 lines and origin/main has 265 lines - both far below 1290",
+    "the audit job's single annotation cites line 160, which at the run head sits inside the TEAM job's 'Run lane cycle' step (declared at line 135), not the audit job's failing 'Independent audit' step (declared at line 263) - so the line cannot identify the failing step in the job that emitted it"
    ],
    "finding": "annotation start_line values are NOT usable as file:line evidence",
-   "rule": "only the annotation MESSAGE text is quoted by this run; no line number is cited as a file:line"
+   "rule": "only the annotation MESSAGE text is quoted by this run; no line number is cited as a file:line",
+   "workflow_lines_at_origin_main": 265,
+   "workflow_lines_at_run_head": 396
   },
   "audit_job_annotations": [
    {
@@ -247,6 +249,14 @@
   "workflow annotation start_line values do not point at real file lines (directory path, line numbers beyond the file length); annotations must be quoted by message only",
   "the public runs API does not expose workflow_dispatch inputs, so resume/repair provenance cannot be read directly and must be reconstructed from timing, prompt text and branch ancestry"
  ],
+ "corrections_applied_in_this_revision": {
+  "frozen_hypothesis_untouched": "evaluation/OPERATIONAL_RESUME_50323914367_HYPOTHESIS_V1.json keeps its committed bytes and its sha pin in the freeze record",
+  "items": [
+   "failing_leg.duration_s (68) was the JOB duration, not step 5's; step 5 ran 15 s (15:12:39Z-15:12:54Z). Both are now recorded separately. The fast-fail inference is strengthened, not weakened.",
+   "annotation line-count caveat now distinguishes the workflow at the run head (d0483ab3, 396 lines) from origin/main (265 lines) and identifies the exact step declarations (Run lane cycle line 135, Independent audit line 263) instead of an imprecise description."
+  ],
+  "note": "this diagnosis supersedes the copy first committed in this run at 8908f9e2; git history preserves that version byte-for-byte. Two precision defects were corrected from the captured REST bytes and the run-head workflow text; no conclusion changed."
+ },
  "defect_class": "OPERATIONAL / PROVIDER-CHAIN ORCHESTRATION FAILURE (factory-wide requirement 20)",
  "direction_version": 68,
  "failing_leg": {
@@ -256,16 +266,20 @@
    "the audit snapshot branch was never pushed",
    "the integrate job was skipped (needs audit success), so nothing was promoted"
   ],
-  "duration_s": 68,
+  "duration_note": "68 s is the AUDIT JOB's wall time (15:11:49Z-15:12:57Z); step 5 itself ran 15 s (15:12:39Z-15:12:54Z). The frozen hypothesis says 'the 68-second step duration'; that phrasing is corrected here to job duration - a 15-second audit-agent run strengthens, not weakens, the fast-fail inference.",
   "job": "audit",
+  "job_duration_s": 68,
   "step": "Independent audit",
+  "step_completed_at": "2026-12-18T15:12:54Z",
+  "step_duration_s": 15,
   "step_number": 5,
+  "step_started_at": "2026-12-18T15:12:39Z",
   "steps_skipped": [
    "Enforce audit scope and read gate",
    "Persist audit snapshot"
   ]
  },
- "generated_at_utc": "2026-12-18T15:44:29Z",
+ "generated_at_utc": "2026-12-18T15:53:46Z",
  "job_chain": {
   "audit": {
    "completed_at": "2026-12-18T15:12:57Z",

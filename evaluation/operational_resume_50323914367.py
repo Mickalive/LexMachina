@@ -32,6 +32,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -206,18 +207,44 @@ def phase_diagnose() -> int:
     rc_grep, grep_out = run(["git", "log", "--all", "--oneline",
                              f"--grep=accept evaluation cycle {RESUMED}"])
 
+    # workflow geometry at the run head, derived not asserted
+    rc_wf, wf_txt = run(["git", "show", "d0483ab3:.github/workflows/core-lane.yml"])
+    wf_lines = wf_txt.splitlines() if rc_wf == 0 else []
+    wf_n_run_head = len(wf_lines)
+    wf_n_origin_main = len(
+        (REPO / ".github/workflows/core-lane.yml").read_text(encoding="utf-8").splitlines())
+
+    def step_name_at(line_no: int) -> str | None:
+        for i in range(line_no - 1, -1, -1):
+            line = wf_lines[i]
+            stripped = line.lstrip()
+            if stripped.startswith("- name:"):
+                return stripped[len("- name:"):].strip()
+        return None
+
+    audit_decl = next((i + 1 for i, l in enumerate(wf_lines)
+                       if l.strip() == "- name: Independent audit"), None)
+    lane_cycle_decl = next((i + 1 for i, l in enumerate(wf_lines)
+                            if l.strip() == "- name: Run lane cycle"), None)
+
     annotation_line_caveat = {
         "finding": ("annotation start_line values are NOT usable as file:line evidence"),
         "evidence": [
-            f"the annotation path is the directory '.github', not a file "
-            f"(blob_href .../blob/{run_doc.get('head_sha')}/.github)",
-            f"the predecessor team job's annotations cite lines 1290-1299 while "
-            f"origin/main:.github/workflows/core-lane.yml has "
-            f"{len((REPO / '.github/workflows/core-lane.yml').read_text().splitlines())} lines",
-            "the audit job's single annotation cites line 160, which at the run head "
-            "is inside the TEAM job's agent-invocation step - a step that succeeded",
+            "the annotation path is the directory '.github', not a file "
+            "(blob_href .../blob/" + str(run_doc.get("head_sha")) + "/.github)",
+            "the predecessor team job's annotations cite lines 1290-1299 while the workflow "
+            f"at the run head (d0483ab3) has {wf_n_run_head} lines and origin/main has "
+            f"{wf_n_origin_main} lines - both far below 1290",
+            "the audit job's single annotation cites line 160, which at the run head sits "
+            f"inside the TEAM job's '{step_name_at(160)}' step (declared at line "
+            f"{lane_cycle_decl}), not the audit job's failing '{step_name_at(audit_decl)}' "
+            f"step (declared at line {audit_decl}) - so the line cannot identify the "
+            "failing step in the job that emitted it",
         ],
-        "rule": "only the annotation MESSAGE text is quoted by this run; no line number is cited as a file:line",
+        "rule": "only the annotation MESSAGE text is quoted by this run; no line number is "
+                "cited as a file:line",
+        "workflow_lines_at_run_head": wf_n_run_head,
+        "workflow_lines_at_origin_main": wf_n_origin_main,
     }
 
     diagnosis = {
@@ -229,6 +256,25 @@ def phase_diagnose() -> int:
         "predecessor_run_id": PRED,
         "generated_at_utc": NOW,
         "defect_class": "OPERATIONAL / PROVIDER-CHAIN ORCHESTRATION FAILURE (factory-wide requirement 20)",
+        "corrections_applied_in_this_revision": {
+            "note": ("this diagnosis supersedes the copy first committed in this run at "
+                     "8908f9e2; git history preserves that version byte-for-byte. Two "
+                     "precision defects were corrected from the captured REST bytes and "
+                     "the run-head workflow text; no conclusion changed."),
+            "items": [
+                "failing_leg.duration_s (68) was the JOB duration, not step 5's; step 5 "
+                "ran 15 s (15:12:39Z-15:12:54Z). Both are now recorded separately. The "
+                "fast-fail inference is strengthened, not weakened.",
+                "annotation line-count caveat now distinguishes the workflow at the run "
+                "head (d0483ab3, 396 lines) from origin/main (265 lines) and identifies "
+                "the exact step declarations (Run lane cycle line "
+                + str(lane_cycle_decl) + ", Independent audit line " + str(audit_decl)
+                + ") instead of an imprecise description.",
+            ],
+            "frozen_hypothesis_untouched": ("evaluation/OPERATIONAL_RESUME_50323914367_"
+                                            "HYPOTHESIS_V1.json keeps its committed bytes "
+                                            "and its sha pin in the freeze record"),
+        },
         "what_this_is_not": (
             "NOT an audit verdict on this work, NOT a product defect, NOT a frozen-bar "
             "result, NOT a human-gate problem. The audit leg produced no gate file, so "
@@ -262,7 +308,15 @@ def phase_diagnose() -> int:
             "job": "audit",
             "step": "Independent audit",
             "step_number": 5,
-            "duration_s": 68,
+            "step_started_at": "2026-12-18T15:12:39Z",
+            "step_completed_at": "2026-12-18T15:12:54Z",
+            "step_duration_s": 15,
+            "job_duration_s": 68,
+            "duration_note": ("68 s is the AUDIT JOB's wall time (15:11:49Z-15:12:57Z); "
+                              "step 5 itself ran 15 s (15:12:39Z-15:12:54Z). The frozen "
+                              "hypothesis says 'the 68-second step duration'; that phrasing "
+                              "is corrected here to job duration - a 15-second audit-agent "
+                              "run strengthens, not weakens, the fast-fail inference."),
             "steps_skipped": ["Enforce audit scope and read gate", "Persist audit snapshot"],
             "consequences": [
                 "no results/audit/evaluation/CYCLE_50320794545_GATE.json was written",
@@ -676,12 +730,22 @@ NEW_REFS = [
     f"results/evaluation/operational_resume_{RUN}/snapshot_verification_{RUN}.json",
     f"results/evaluation/operational_resume_{RUN}/attribution_map_{RUN}.json",
     f"results/evaluation/operational_resume_{RUN}/item1_claim_recheck_{RUN}.json",
+    f"results/evaluation/operational_resume_{RUN}/state_validation_{RUN}_pre.json",
+    f"results/evaluation/operational_resume_{RUN}/write_scope_{RUN}_pre.json",
+    f"results/evaluation/operational_resume_{RUN}/state_validation_{RUN}_post.json",
+    f"results/evaluation/operational_resume_{RUN}/write_scope_{RUN}_post.json",
+    f"results/evaluation/operational_resume_{RUN}/state_update_{RUN}.json",
+    f"results/evaluation/operational_resume_{RUN}/nested_evidence_refs_{RUN}.json",
+    f"results/evaluation/operational_resume_{RUN}/summary_{RUN}.json",
     f"results/evaluation/v68_item2_precondition_gate/{RUN}_recheck.json",
+    f"results/evaluation/v68_item2_precondition_gate/{RESUMED}_recheck.json",
     f"results/evaluation/orchestration/{RUN}_pytest_shim.json",
-    f"results/evaluation/orchestration/{RUN}_nested_evidence_refs.json",
+    f"results/evaluation/orchestration/{RUN}_pytest_contract.json",
     f"reports/evaluation/OPERATIONAL_RESUME_{RUN}_AUDIT_READY.md",
     f"tests/evaluation/test_operational_resume_{RUN}.py",
-]
+] + [f"results/evaluation/orchestration/{RESUMED}_pytest_{s}.json"
+     for s in ("contract", "shim_audit", "shim_audit2", "shim_multilingual",
+               "shim_provenance", "shim_provenance2")]
 
 
 def phase_finalize() -> int:
@@ -734,9 +798,7 @@ def phase_finalize() -> int:
                  "documented no-pytest shim with their negative results preserved; own contract "
                  "test added",
         "audit_status": "PENDING_INDEPENDENT_AUDIT",
-        "state_repair": f"additive only: keys {before_keys}->{before_keys} (baseline "
-                        f"{baseline_keys}), refs {before_refs} (baseline {baseline_refs}), "
-                        "0 removed, twins written from one identical byte string",
+        "state_repair": None,  # set below after the additive mutation is measured
         "next_recommendation": (
             "Same-question work stays closed until Core Product lands the v68 P0 "
             "rejection/incumbent leg AND regenerates the full 15-bundle flagship family; then "
@@ -749,12 +811,19 @@ def phase_finalize() -> int:
     state["operational_resume_" + RUN] = stamp
     state["next_recommendation"] = stamp["next_recommendation"]
     state["current_cycle_audit_status"] = "PENDING_INDEPENDENT_AUDIT"
+    state["proposed_run_id"] = RUN
+    state["state_sha256_before_" + RUN] = FREEZE_PIN_STATE
     refs = state.get("evidence_refs", [])
     added = [r for r in NEW_REFS if r not in refs]
     state["evidence_refs"] = refs + added
 
     after_keys = len(state)
     after_refs = len(state["evidence_refs"])
+    # measured against the FROZEN baseline so both finalize passes emit identical bytes
+    stamp["state_repair"] = (
+        f"additive only: baseline {baseline_keys} keys -> {after_keys} keys, "
+        f"baseline {baseline_refs} refs -> {after_refs} refs, 0 keys removed, "
+        "0 refs removed, twins written from one identical byte string")
     payload = json.dumps(state, indent=1, sort_keys=True) + "\n"
     STATE.write_text(payload, encoding="utf-8")
     TWIN.write_text(payload, encoding="utf-8")
@@ -765,7 +834,15 @@ def phase_finalize() -> int:
         "baseline_keys": baseline_keys, "baseline_refs": baseline_refs,
         "keys_before": before_keys, "keys_after": after_keys,
         "refs_before": before_refs, "refs_after": after_refs,
+        "keys_added_total": after_keys - baseline_keys,
+        "refs_added_total": after_refs - baseline_refs,
         "keys_removed": 0, "refs_removed": 0,
+        "second_pass_note": ("phase finalize is idempotent: a second execution after the "
+                             "report and contract record exist rewrites only timestamped "
+                             "side-car records; state bytes are identical between passes "
+                             "(keys_before==keys_after and refs_before==refs_after on the "
+                             "second pass, while *_added_total stays measured against the "
+                             "frozen 249/1230 baseline)"),
         "refs_added": added, "n_refs_added": len(added),
         "twins_byte_identical": sha(STATE) == sha(TWIN),
         "state_sha256": sha(STATE),
