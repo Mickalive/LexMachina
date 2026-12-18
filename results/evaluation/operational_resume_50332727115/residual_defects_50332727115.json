@@ -1,0 +1,133 @@
+{
+ "amended_at_utc": "2026-12-18T16:21:02Z",
+ "amendment_note": "D3 extended with prior state-stamp overclaim; D5 wrapper-sha false mismatch added after inspection of prior diagnosis artifact and prior contract-test failure",
+ "defects": [
+  {
+   "classification": "OPERATIONAL / INCOMPLETE_FINALIZE (killed mid-finalize)",
+   "closure": "created as new provenance-labelled backfill artifacts by run 50332727115; historical snapshot artifacts are not edited",
+   "evidence": "at snapshot 75e266a1922d7fdcb8a27209e0d0fbde9cddf289 both paths are absent while top-level state/evaluation.json evidence_refs names them; the prior run's own contract test asserts on them",
+   "id": "D1_MISSING_REFERENCED_ARTIFACTS",
+   "paths": [
+    "results/evaluation/orchestration/50323914367_pytest_contract.json",
+    "reports/evaluation/OPERATIONAL_RESUME_50323914367_AUDIT_READY.md"
+   ]
+  },
+  {
+   "classification": "INSTRUMENT DEFECT (checker computed before self-writes; annotated strings treated as bare paths)",
+   "closure": "this run uses the accepted path-shaped-ref rule (exact path regex; preserved annotated parenthetical strings counted as non-path values) and verifies every path-shaped top-level and nested ref resolves after the backfills exist; see nested_evidence_refs_50332727115.json",
+   "evidence": {
+    "annotated_preserved_strings_are_historical_text": true,
+    "prior_n_unresolved": 11,
+    "prior_unresolved": [
+     "results/evaluation/operational_resume_50323914367/nested_evidence_refs_50323914367.json",
+     "results/evaluation/operational_resume_50323914367/summary_50323914367.json",
+     "results/evaluation/orchestration/50323914367_pytest_contract.json",
+     "reports/evaluation/OPERATIONAL_RESUME_50323914367_AUDIT_READY.md",
+     "results/evaluation/counter_authority_falsify_v68/68.json (v68 falsifier, PRODUCT_FALSIFIED)",
+     "results/evaluation/v68_item2_precondition_gate/50302597722_recheck.json (item 2 precondition, NOT_YET_DISCRIMINATING)",
+     "results/evaluation/operational_resume_50302597722/verification_50302597722.json (operational resume verification)",
+     "results/evaluation/operational_resume_50302597722/diagnosis_50302597722.json (orchestration diagnosis)",
+     "results/product/offline_slice/20261024T142517Z/rent-default.bundle.json (v68 path-routing leg landed)",
+     "evaluation/COUNTER_AUTHORITY_SURFACE_SURFACE_FALSIFIER_HYPOTHESIS_V1.json (frozen hypothesis)",
+     "evaluation/retrieval_gate/frozen_retrieval_benchmark.json (frozen retrieval benchmark, direction v49)"
+    ],
+    "prior_verdict": "UNRESOLVED_REFS_PRESENT",
+    "top_level_unresolved": [
+     "results/evaluation/operational_resume_50323914367/nested_evidence_refs_50323914367.json",
+     "results/evaluation/operational_resume_50323914367/summary_50323914367.json",
+     "results/evaluation/orchestration/50323914367_pytest_contract.json",
+     "reports/evaluation/OPERATIONAL_RESUME_50323914367_AUDIT_READY.md"
+    ]
+   },
+   "id": "D2_NESTED_REFERENCE_ACCOUNTING"
+  },
+  {
+   "classification": "VERIFICATION-INSTRUMENT DEFECT, not a lane write-scope breach",
+   "closure": "prior write_scope outputs remain byte-exact as historical records; this run reproduces the literal workflow bash step pre and post and both PASS with 0 out-of-scope paths",
+   "evidence": {
+    "actual_snapshot_delta_out_of_scope": [],
+    "mechanical_reproduction": {
+     "after_line3_slice": "valuation/operational_resume_50323914367.py",
+     "after_run_helper_strip": "'M evaluation/operational_resume_50323914367.py'",
+     "raw_porcelain_first_line": " M evaluation/operational_resume_50323914367.py",
+     "recorded_phantom_matches": true,
+     "root_cause": "the prior helper run() did (stdout + stderr).strip(), which removed the leading space of the first tracked-modified porcelain line (' M evaluation/...' -> 'M evaluation/...'); slice line[3:] then produced 'valuation/...' exactly as recorded. The workflow's own bash parser uses p=\"${line:3}\" on unstripped stdout and does not strip, so it would not emit that phantom path.",
+     "workflow_bash_line3_without_strip": "evaluation/operational_resume_50323914367.py"
+    },
+    "prior_state_stamp_overclaim": {
+     "actual_prior_write_scope_passed": {
+      "post": false,
+      "pre": false
+     },
+     "note": "the prior state stamp claimed write scope PASS pre/post while its own committed write-scope artifacts recorded passed:false; the prior stamp is left byte-exact in this additive update and the claim is corrected in this run's own report/state instead",
+     "source": "state/evaluation.json operational_resume_50323914367.workflow_validations_reproduced",
+     "value": "state predicate and write scope PASS pre and post"
+    },
+    "prior_write_scope_post": {
+     "n_paths": 13,
+     "out_of_scope_paths": [
+      "valuation/operational_resume_50323914367.py"
+     ],
+     "passed": false
+    },
+    "prior_write_scope_pre": {
+     "n_paths": 8,
+     "out_of_scope_paths": [
+      "valuation/operational_resume_50323914367.py"
+     ],
+     "passed": false
+    }
+   },
+   "id": "D3_WRITE_SCOPE_FALSE_POSITIVE"
+  },
+  {
+   "classification": "FORMATTING-ONLY DRIFT in prior additive finalize",
+   "closure": "this run restores canonical indent=2 and baseline key order while preserving every value and adding only new keys/refs",
+   "evidence": {
+    "baseline_serialization": "indent=2, baseline key order (non-sorted)",
+    "snapshot_serialization": "indent=1, sort_keys=True",
+    "values_preserved": "all baseline keys/values preserved except the disclosed additive changes proposed_run_id, next_recommendation and the prior run's new keys/refs"
+   },
+   "id": "D4_STATE_SERIALIZATION_DRIFT"
+  },
+  {
+   "classification": "VERIFICATION-INSTRUMENT DEFECT (same prior run() .strip() helper), not a wrapper mismatch",
+   "closure": "prior diagnosis JSON left byte-exact; this run recomputes the raw-bytes sha (matches pin), records the prior failure in the backfilled contract closure, and notes it in the audit-ready report",
+   "evidence": {
+    "freeze_pin": "bd3cae6b903893d63abae8d634f94f97df90830db8e1f1dd711181d54707829e",
+    "prior_contract_test_failing_case": "test_diagnosis_classifies_audit_leg_and_discloses_log_limitation",
+    "prior_diagnosis_path": "results/evaluation/operational_resume_50323914367/diagnosis_50323914367.json",
+    "prior_matches_freeze_pin": false,
+    "prior_recorded_sha": "96a4de0d3a9fda78ff42dd84f3b26a9488cc28e3fc0ba3bf579731331100437b",
+    "raw_bytes_sha256": "bd3cae6b903893d63abae8d634f94f97df90830db8e1f1dd711181d54707829e",
+    "raw_matches_freeze_pin": true,
+    "root_cause": "the prior run hashed (stdout + stderr).strip() text from git show, dropping the final newline before sha256; hashing raw bytes matches the freeze pin bd3cae6b.... The prior run's own contract test asserts wrapper_sha_matches_freeze_pin is True and fails on this artifact.",
+    "stripped_text_sha256": "96a4de0d3a9fda78ff42dd84f3b26a9488cc28e3fc0ba3bf579731331100437b"
+   },
+   "id": "D5_WRAPPER_SHA_FALSE_MISMATCH"
+  }
+ ],
+ "direction_version": 68,
+ "generated_at_utc": "2026-12-18T16:16:25Z",
+ "lane": "evaluation",
+ "n_defects": 5,
+ "prior_artifacts_left_unchanged": {
+  "results/evaluation/operational_resume_50323914367/attribution_map_50323914367.json": "f2dac2b79f9f9473fb539b6e2577b8baaf248a9df2586ad9ef6fc4e43014d206",
+  "results/evaluation/operational_resume_50323914367/diagnosis_50323914367.json": "040074bef7339120511bea3b41bfbdff1c5801dd9839aa6cc75c0c23a22cb79a",
+  "results/evaluation/operational_resume_50323914367/item1_claim_recheck_50323914367.json": "6d2f4832fc8189aa6312835a915eaec39734d3d0780a45cac7892bdd6f7bf4ef",
+  "results/evaluation/operational_resume_50323914367/nested_evidence_refs_50323914367.json": "a59c0bfa5a1e2bdd0ef6e17b6df9e6d86e1adc4909da226655b91611b43ee26a",
+  "results/evaluation/operational_resume_50323914367/snapshot_verification_50323914367.json": "fd73bbda32043db69c4c5f2933623b2c2d764877651130026891aecf87b1412a",
+  "results/evaluation/operational_resume_50323914367/state_update_50323914367.json": "5033adc031062ee56aff495efd7005ed79df79d22b500d5a06ae51e06f2268ef",
+  "results/evaluation/operational_resume_50323914367/state_validation_50323914367_post.json": "867886a4d62b25ed1eef7d626d1db628828182b165b68994c73378ab46594510",
+  "results/evaluation/operational_resume_50323914367/state_validation_50323914367_pre.json": "325492a7f3ac0d25b03c7c45b6794639b31e4c36ed9fe026b957746bc66df581",
+  "results/evaluation/operational_resume_50323914367/summary_50323914367.json": "29ba74449fb87418d6ae5e7c85447b7a749fa862602884148419b270bbee59aa",
+  "results/evaluation/operational_resume_50323914367/write_scope_50323914367_post.json": "750c8071066ee98d9691ed7c41f06ab1e953c5fe91ed82d39c5d6a54f0539e59",
+  "results/evaluation/operational_resume_50323914367/write_scope_50323914367_pre.json": "19d6fc44f90e9e87d58db7a04f1376ddf68e3603985f02987e36b09bd6a01e55",
+  "results/evaluation/orchestration/50323914367_pytest_shim.json": "8bfb228c57754d95c3387bbed087950391f256ec4e07339b59d8374c6eab7ee1",
+  "results/evaluation/v68_item2_precondition_gate/50323914367_recheck.json": "aa39584a1ef4151d8c4d0584e320482f1b46788785052922b10a18407437ce8d"
+ },
+ "resumed_snapshot_head": "75e266a1922d7fdcb8a27209e0d0fbde9cddf289",
+ "resumed_snapshot_run_id": "50323914367",
+ "run_id": "50332727115",
+ "schema": "lex-evaluation-residual-defects/1"
+}

@@ -1,0 +1,432 @@
+{
+ "amended_at_utc": "2026-12-18T16:21:02Z",
+ "amendment_note": "step-6 wall-time arithmetic corrected from wrapper quantum 2700 s to captured 2705 s; wrapper-sha raw-byte verification and freeze-prediction deviation added; verdict unchanged",
+ "captures": {
+  "auth": "unauthenticated public GET only; no credential read, used or stored",
+  "github_state_written": false,
+  "manifest": "results/evaluation/orchestration/50332727115_github_api/MANIFEST.json",
+  "manifest_sha256": "a784ce05e86c74903655111e327f6a3d55190a9e10698757def557fdfd211e84",
+  "n_entries": 6,
+  "token_shaped_matches": 0
+ },
+ "classification": {
+  "ESTABLISHED": [
+   "run 50323914367 status=completed conclusion=failure updated_at=2026-12-18T15:59:31Z",
+   "team job 155233696733 conclusion=failure at step 6 'Run lane cycle' after 2705 s wall time (2700 s wrapper quantum + 5 s step overhead)",
+   "annotations include exit code 78 + LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2332 + clean quantum-end message",
+   "steps 7 and 9 skipped; step 8 clean junk and step 10 persist succeeded (if: always())",
+   "audit job 155264257417 skipped; integrate job 155264258314 skipped; resilience job 155264256708 succeeded and this run 50332727115 was created at 15:59:26Z",
+   "no audit branch or accept commit exists for 50323914367",
+   "job-log endpoint returned HTTP 403; no log line available"
+  ],
+  "INFERRED_NOT_ESTABLISHED": [
+   "that the agent was actively mid-finalize at kill time is inferred from the snapshot's timestamps and partial artifacts; the log body is unavailable",
+   "the stray warning fragment LEX_MODEL_ROTATE\" in l), has no established source"
+  ]
+ },
+ "defect_class": "OPERATIONAL / QUANTUM-EXPIRY (control-plane) with producer-side incomplete-finalize consequence (factory-wide requirement 20)",
+ "direction_version": 68,
+ "failing_leg": {
+  "annotation_messages": [
+   "Process completed with exit code 78.",
+   "Agent quantum ended cleanly; workflow must snapshot and resume rather than hang.",
+   "LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2332",
+   "LEX_MODEL_ROTATE\" in l),"
+  ],
+  "duration_disclosure": "captured step-6 wall time is 2705 s = 2700 s wrapper quantum + 5 s step setup/teardown overhead; the wrapper's work-quantum budget is 2700 s",
+  "exit_code": 78,
+  "expected_quantum_s": 2700,
+  "failing_step_annotations_limitation": "Annotation path is the directory '.github' and start_line values (5356-5358, 2718) exceed the origin/main workflow (265 lines); the run-head sha d8f97680 is not in the local clone. Only annotation message text is quoted; no start_line is used as file:line evidence.",
+  "failure_mechanism": "origin/main:.github/scripts/run-ox-with-retry.sh (sha bd3cae6b...) sets WORK_QUANTUM_SECONDS default 2700; in run_once the loop emits '::warning::LEX_WORK_QUANTUM_EXPIRED seconds=...' and returns 78 (line 183); attempt loop on rc 78 emits '::warning::Agent quantum ended cleanly; workflow must snapshot and resume rather than hang.' and exits 78 (lines 221-223). The captured team-step 6 wall time is 2705 s (2700 s wrapper default quantum plus 5 s in-step overhead) and its annotations carry the two quantum warning strings and 'Process completed with exit code 78.' with the default budget 2700, so the termination mechanism is ESTABLISHED from captured bytes.",
+  "job": "team",
+  "job_id": 155233696733,
+  "job_log": {
+   "body": "{\"message\":\"Must have admin rights to Repository.\",\"documentation_url\":\"https://docs.github.com/rest/actions/workflow-jobs#download-job-logs-for-a-workflow-run\",\"status\":\"403\"}",
+   "http_status": 403,
+   "limitation": "no job log line is quoted; steps/annotations are the step record",
+   "retrievable": false
+  },
+  "persist_step": {
+   "completed_at": "2026-12-18T15:59:13Z",
+   "conclusion": "success",
+   "name": "Persist team snapshot",
+   "number": 10,
+   "started_at": "2026-12-18T15:59:09Z"
+  },
+  "primary_annotations": {
+   "clean_end": "Agent quantum ended cleanly; workflow must snapshot and resume rather than hang.",
+   "failure": "Process completed with exit code 78.",
+   "quantum": "LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2332"
+  },
+  "step": "Run lane cycle",
+  "step_completed_at": "2026-12-18T15:59:09Z",
+  "step_conclusion": "failure",
+  "step_duration_s": 2705,
+  "step_number": 6,
+  "step_overhead_over_quantum_s": 5,
+  "step_started_at": "2026-12-18T15:14:04Z",
+  "steps_skipped": [
+   "Validate active MVP producer state",
+   "Enforce lane write scope"
+  ],
+  "stray_warning_annotation": {
+   "interpretation": "quoted verbatim from the captured annotation list; it is a warning-level fragment, not the failure annotation, and is not read as a model-auth failure (the failure is exit 78 with two quantum warnings in the same job)",
+   "message": "LEX_MODEL_ROTATE\" in l),"
+  }
+ },
+ "freeze_prediction_deviations": [
+  {
+   "disposition": "disclosed as a prediction wording/arithmetic deviation; frozen files are left byte-exact and diagnosis uses the captured wall time",
+   "frozen_files": [
+    "evaluation/OPERATIONAL_RESUME_50332727115_HYPOTHESIS_V1.json",
+    "evaluation/OPERATIONAL_RESUME_50332727115_FREEZE_V1.json"
+   ],
+   "observed": "captured step 6 timestamps 2026-12-18T15:14:04Z-15:59:09Z = 2705 s wall time; wrapper quantum is 2700 s; difference 5 s is in-step setup/teardown; the annotations still report LEX_WORK_QUANTUM_EXPIRED seconds=2700 and exit code 78",
+   "prediction": "H2 stated step 6 ran 'exactly 2700 s'; the freeze predicted 'exit 78 after 2700 s'."
+  }
+ ],
+ "generated_at_utc": "2026-12-18T16:16:25Z",
+ "job_chain": {
+  "audit": {
+   "conclusion": "skipped",
+   "id": 155264257417
+  },
+  "integrate": {
+   "conclusion": "skipped",
+   "id": 155264258314
+  },
+  "resilience": {
+   "completed_at": "2026-12-18T15:59:30Z",
+   "conclusion": "success",
+   "id": 155264256708,
+   "started_at": "2026-12-18T15:59:21Z"
+  },
+  "team": {
+   "conclusion": "failure",
+   "id": 155233696733
+  }
+ },
+ "jobs": [
+  {
+   "completed_at": "2026-12-18T15:59:14Z",
+   "conclusion": "failure",
+   "id": 155233696733,
+   "name": "team",
+   "started_at": "2026-12-18T15:13:16Z",
+   "status": "completed",
+   "steps": [
+    {
+     "completed_at": "2026-12-18T15:13:17Z",
+     "conclusion": "success",
+     "name": "Set up job",
+     "number": 1,
+     "started_at": "2026-12-18T15:13:16Z"
+    },
+    {
+     "completed_at": "2026-12-18T15:13:18Z",
+     "conclusion": "success",
+     "name": "Run actions/checkout@v6",
+     "number": 2,
+     "started_at": "2026-12-18T15:13:17Z"
+    },
+    {
+     "completed_at": "2026-12-18T15:13:57Z",
+     "conclusion": "success",
+     "name": "Validate lane and initialize working base",
+     "number": 3,
+     "started_at": "2026-12-18T15:13:18Z"
+    },
+    {
+     "completed_at": "2026-12-18T15:14:02Z",
+     "conclusion": "success",
+     "name": "Mount accepted peer evidence",
+     "number": 4,
+     "started_at": "2026-12-18T15:13:57Z"
+    },
+    {
+     "completed_at": "2026-12-18T15:14:04Z",
+     "conclusion": "success",
+     "name": "Install Ox/OpenCode",
+     "number": 5,
+     "started_at": "2026-12-18T15:14:02Z"
+    },
+    {
+     "completed_at": "2026-12-18T15:59:09Z",
+     "conclusion": "failure",
+     "name": "Run lane cycle",
+     "number": 6,
+     "started_at": "2026-12-18T15:14:04Z"
+    },
+    {
+     "completed_at": "2026-12-18T15:59:09Z",
+     "conclusion": "skipped",
+     "name": "Validate active MVP producer state",
+     "number": 7,
+     "started_at": "2026-12-18T15:59:09Z"
+    },
+    {
+     "completed_at": "2026-12-18T15:59:09Z",
+     "conclusion": "success",
+     "name": "Clean generated junk",
+     "number": 8,
+     "started_at": "2026-12-18T15:59:09Z"
+    },
+    {
+     "completed_at": "2026-12-18T15:59:09Z",
+     "conclusion": "skipped",
+     "name": "Enforce lane write scope",
+     "number": 9,
+     "started_at": "2026-12-18T15:59:09Z"
+    },
+    {
+     "completed_at": "2026-12-18T15:59:13Z",
+     "conclusion": "success",
+     "name": "Persist team snapshot",
+     "number": 10,
+     "started_at": "2026-12-18T15:59:09Z"
+    },
+    {
+     "completed_at": "2026-12-18T15:59:13Z",
+     "conclusion": "success",
+     "name": "Post Run actions/checkout@v6",
+     "number": 20,
+     "started_at": "2026-12-18T15:59:13Z"
+    },
+    {
+     "completed_at": "2026-12-18T15:59:13Z",
+     "conclusion": "success",
+     "name": "Complete job",
+     "number": 21,
+     "started_at": "2026-12-18T15:59:13Z"
+    }
+   ]
+  },
+  {
+   "completed_at": "2026-12-18T15:59:30Z",
+   "conclusion": "success",
+   "id": 155264256708,
+   "name": "resilience",
+   "started_at": "2026-12-18T15:59:21Z",
+   "status": "completed",
+   "steps": [
+    {
+     "completed_at": "2026-12-18T15:59:22Z",
+     "conclusion": "success",
+     "name": "Set up job",
+     "number": 1,
+     "started_at": "2026-12-18T15:59:22Z"
+    },
+    {
+     "completed_at": "2026-12-18T15:59:24Z",
+     "conclusion": "success",
+     "name": "Run actions/checkout@v6",
+     "number": 2,
+     "started_at": "2026-12-18T15:59:22Z"
+    },
+    {
+     "completed_at": "2026-12-18T15:59:28Z",
+     "conclusion": "success",
+     "name": "Recover failed chain and wake supervisor",
+     "number": 3,
+     "started_at": "2026-12-18T15:59:24Z"
+    },
+    {
+     "completed_at": "2026-12-18T15:59:28Z",
+     "conclusion": "success",
+     "name": "Post Run actions/checkout@v6",
+     "number": 6,
+     "started_at": "2026-12-18T15:59:28Z"
+    },
+    {
+     "completed_at": "2026-12-18T15:59:28Z",
+     "conclusion": "success",
+     "name": "Complete job",
+     "number": 7,
+     "started_at": "2026-12-18T15:59:28Z"
+    }
+   ]
+  },
+  {
+   "completed_at": "2026-12-18T15:59:15Z",
+   "conclusion": "skipped",
+   "id": 155264257417,
+   "name": "audit",
+   "started_at": "2026-12-18T15:59:15Z",
+   "status": "completed",
+   "steps": []
+  },
+  {
+   "completed_at": "2026-12-18T15:59:15Z",
+   "conclusion": "skipped",
+   "id": 155264258314,
+   "name": "integrate",
+   "started_at": "2026-12-18T15:59:15Z",
+   "status": "completed",
+   "steps": []
+  }
+ ],
+ "lane": "evaluation",
+ "pre_freeze_captures_note": "All captures listed in MANIFEST.json were fetched via unauthenticated public GET BEFORE the run 50332727115 hypothesis/freeze was committed; no GitHub state was written and no credential was read or stored.",
+ "predecessor_run_id": "50320794545",
+ "producer_leg_status": {
+  "note": "the producer leg committed all work present at 15:59:09Z, but the finalize leg was cut off: two state-referenced artifacts were not written and the prior write-scope helper emitted a false positive; this resume completes and verifies them additively",
+  "persist_step_succeeded": true,
+  "persisted_branch": "cycle/core/evaluation/50323914367/team",
+  "persisted_commit": "75e266a1922d7fdcb8a27209e0d0fbde9cddf289",
+  "validations_skipped_in_failed_run": [
+   "Validate active MVP producer state",
+   "Enforce lane write scope"
+  ]
+ },
+ "promotion_checks": {
+  "accept_commits_for_resumed": [],
+  "audit_ref_present_for_resumed": false,
+  "ls_remote": [
+   "84ad0cee2119a6f8f287efd4e1f76849000eead6\trefs/heads/lab/evaluation",
+   "fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3\trefs/heads/lab/product"
+  ],
+  "ls_remote_rc": 0,
+  "origin_lab_evaluation": "84ad0cee2119a6f8f287efd4e1f76849000eead6",
+  "origin_lab_product": "fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3"
+ },
+ "resume_provenance": {
+  "created_after_resilience_start": true,
+  "current_run": {
+   "created_at": "2026-12-18T15:59:26Z",
+   "head_sha": "2f825fd6d36c9ce2bd9a47f6d096bf2ad0eedfe8",
+   "id": 50332727115,
+   "status": "in_progress",
+   "updated_at": "2026-12-18T15:59:39Z"
+  },
+  "current_run_jobs": [
+   {
+    "id": 155264432520,
+    "name": "team",
+    "started_at": "2026-12-18T15:59:38Z",
+    "status": "in_progress"
+   }
+  ],
+  "dispatched_as_operational_resume": true,
+  "resume_from_run_id": "50323914367"
+ },
+ "resumed_snapshot_head": "75e266a1922d7fdcb8a27209e0d0fbde9cddf289",
+ "resumed_snapshot_run_id": "50323914367",
+ "resumed_snapshot_team_ref": "refs/heads/cycle/core/evaluation/50323914367/team",
+ "run_id": "50332727115",
+ "run_record": {
+  "conclusion": "failure",
+  "created_at": "2026-12-18T15:13:09Z",
+  "event": "workflow_dispatch",
+  "head_branch": "main",
+  "head_sha": "d8f97680e677a53bac819ecac9576da3016ec99f",
+  "id": 50323914367,
+  "name": "Core evaluation dirV68 repair0",
+  "path": ".github/workflows/core-lane.yml",
+  "run_attempt": 1,
+  "status": "completed",
+  "updated_at": "2026-12-18T15:59:31Z"
+ },
+ "schema": "lex-evaluation-operational-resume-diagnosis/1",
+ "team_steps": [
+  {
+   "completed_at": "2026-12-18T15:13:17Z",
+   "conclusion": "success",
+   "name": "Set up job",
+   "number": 1,
+   "started_at": "2026-12-18T15:13:16Z"
+  },
+  {
+   "completed_at": "2026-12-18T15:13:18Z",
+   "conclusion": "success",
+   "name": "Run actions/checkout@v6",
+   "number": 2,
+   "started_at": "2026-12-18T15:13:17Z"
+  },
+  {
+   "completed_at": "2026-12-18T15:13:57Z",
+   "conclusion": "success",
+   "name": "Validate lane and initialize working base",
+   "number": 3,
+   "started_at": "2026-12-18T15:13:18Z"
+  },
+  {
+   "completed_at": "2026-12-18T15:14:02Z",
+   "conclusion": "success",
+   "name": "Mount accepted peer evidence",
+   "number": 4,
+   "started_at": "2026-12-18T15:13:57Z"
+  },
+  {
+   "completed_at": "2026-12-18T15:14:04Z",
+   "conclusion": "success",
+   "name": "Install Ox/OpenCode",
+   "number": 5,
+   "started_at": "2026-12-18T15:14:02Z"
+  },
+  {
+   "completed_at": "2026-12-18T15:59:09Z",
+   "conclusion": "failure",
+   "name": "Run lane cycle",
+   "number": 6,
+   "started_at": "2026-12-18T15:14:04Z"
+  },
+  {
+   "completed_at": "2026-12-18T15:59:09Z",
+   "conclusion": "skipped",
+   "name": "Validate active MVP producer state",
+   "number": 7,
+   "started_at": "2026-12-18T15:59:09Z"
+  },
+  {
+   "completed_at": "2026-12-18T15:59:09Z",
+   "conclusion": "success",
+   "name": "Clean generated junk",
+   "number": 8,
+   "started_at": "2026-12-18T15:59:09Z"
+  },
+  {
+   "completed_at": "2026-12-18T15:59:09Z",
+   "conclusion": "skipped",
+   "name": "Enforce lane write scope",
+   "number": 9,
+   "started_at": "2026-12-18T15:59:09Z"
+  },
+  {
+   "completed_at": "2026-12-18T15:59:13Z",
+   "conclusion": "success",
+   "name": "Persist team snapshot",
+   "number": 10,
+   "started_at": "2026-12-18T15:59:09Z"
+  },
+  {
+   "completed_at": "2026-12-18T15:59:13Z",
+   "conclusion": "success",
+   "name": "Post Run actions/checkout@v6",
+   "number": 20,
+   "started_at": "2026-12-18T15:59:13Z"
+  },
+  {
+   "completed_at": "2026-12-18T15:59:13Z",
+   "conclusion": "success",
+   "name": "Complete job",
+   "number": 21,
+   "started_at": "2026-12-18T15:59:13Z"
+  }
+ ],
+ "what_this_is_not": "NOT an audit verdict, NOT a product defect, NOT a frozen-bar result, NOT a human-gate problem. Run 50323914367's team job was terminated by the wrapper's 2700-second work quantum during its finalize leg; the persist step (if: always()) then committed the working tree at 75e266a1, including partial finalize artifacts.",
+ "wrapper_sha_verification": {
+  "freeze_pin": "bd3cae6b903893d63abae8d634f94f97df90830db8e1f1dd711181d54707829e",
+  "prior_50323914367_diagnosis_matches_pin": false,
+  "prior_50323914367_diagnosis_recorded_sha": "96a4de0d3a9fda78ff42dd84f3b26a9488cc28e3fc0ba3bf579731331100437b",
+  "prior_artifact_left_unmodified": true,
+  "raw_bytes_sha256": "bd3cae6b903893d63abae8d634f94f97df90830db8e1f1dd711181d54707829e",
+  "raw_matches_freeze_pin": true,
+  "root_cause": "the prior run's run() helper did (stdout + stderr).strip(), which removed the trailing newline of git show output before sha256 (10793 -> 10792 bytes), yielding 96a4de0d... instead of the freeze pin bd3cae6b...; the same helper also caused the write-scope phantom path. The raw-bytes hash matches the pin.",
+  "source": "origin/main:.github/scripts/run-ox-with-retry.sh",
+  "stripped_bytes_sha256": "96a4de0d3a9fda78ff42dd84f3b26a9488cc28e3fc0ba3bf579731331100437b",
+  "stripped_differs_only_by_trailing_newline": true,
+  "workflow_matches_freeze_pin": true,
+  "workflow_raw_bytes_sha256": "2bd0f49f2eb877abf4a8e080f15586168d773b780c3a531bd9bb05995efed1e1",
+  "workflow_source": "origin/main:.github/workflows/core-lane.yml"
+ }
+}
