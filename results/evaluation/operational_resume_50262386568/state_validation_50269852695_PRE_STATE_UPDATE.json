@@ -1,0 +1,24 @@
+{
+ "schema": "lex-evaluation-workflow-step-reproduction/1",
+ "run_id": "50269852695",
+ "generated_at_utc": "2026-12-18T10:17:23Z",
+ "step": "Validate active MVP producer state",
+ "control_plane_source": "origin/main .github/workflows/core-lane.yml step 'Validate active MVP producer state' (evaluated read-only; .github/** not edited)",
+ "predicate_as_written": [
+  "test -s \"state/evaluation.json\"",
+  "jq -e --argjson dirv 68 '(.direction_version // -1) == $dirv and (.cycle_status // \"INITIALIZED\") != \"INITIALIZED\"'"
+ ],
+ "observed": {
+  "file_non_empty": true,
+  "direction_version": 68,
+  "cycle_status": "COMPLETE",
+  "state_sha256_at_validation": "74d695852882e1c09532bd7037b75f87ced5eedbb89ec23d4adcb880ef5404d9"
+ },
+ "checks": {
+  "file_non_empty": true,
+  "direction_version_eq_68": true,
+  "cycle_status_not_initialized": true
+ },
+ "verdict": "PASS",
+ "why_reproduced": "The predecessor run's step 6 failure caused this workflow step to be SKIPPED, so the snapshot has no workflow-issued validation; this reproduces it offline from committed bytes."
+}

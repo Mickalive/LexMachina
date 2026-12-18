@@ -1,0 +1,144 @@
+{
+ "schema": "lex-evaluation-operational-resume-diagnosis/1",
+ "run_id": "50269852695",
+ "generated_at_utc": "2026-12-18T10:10:15Z",
+ "direction_version": 68,
+ "failure_under_diagnosis": {
+  "run_id": "50262386568",
+  "run_name": "Core evaluation dirV68 repair0",
+  "run_conclusion": "failure",
+  "run_attempt": 1,
+  "head_branch": "main",
+  "created_at": "2026-12-18T09:03:10Z",
+  "updated_at": "2026-12-18T09:49:16Z",
+  "team_job": {
+   "id": 155024010020,
+   "conclusion": "failure",
+   "started_at": "2026-12-18T09:03:19Z",
+   "completed_at": "2026-12-18T09:49:06Z"
+  },
+  "failing_step": "Run lane cycle",
+  "failing_step_conclusion": "failure",
+  "failing_exit_code": 78,
+  "failing_signature": "LEX_WORK_QUANTUM_EXPIRED seconds=2700",
+  "team_skipped_steps": [
+   "Validate active MVP producer state",
+   "Enforce lane write scope"
+  ],
+  "team_succeeded_steps": [
+   "Set up job",
+   "Run actions/checkout@v6",
+   "Validate lane and initialize working base",
+   "Mount accepted peer evidence",
+   "Install Ox/OpenCode",
+   "Clean generated junk",
+   "Persist team snapshot",
+   "Post Run actions/checkout@v6",
+   "Complete job"
+  ],
+  "audit_job": {
+   "id": 155049069647,
+   "conclusion": "skipped"
+  },
+  "audit_skipped": true,
+  "integrate_conclusion": "skipped",
+  "gate_file_exists": false,
+  "not_a_verdict": "The run stopped inside the producer step. No independent audit ran, no gate exists and no accept commit exists; this is an orchestration stop, never an audit verdict about the lane's work."
+ },
+ "validation_failure_repaired_inside_the_cycle": {
+  "instrument": "evaluation/no_pytest_runner.py",
+  "executed_at_utc_in_log": "2026-12-18T09:48:00Z",
+  "record": "results/evaluation/orchestration/50262386568_pytest_shim.json",
+  "record_verdict": "SHIM_FAIL",
+  "n_passed": 9,
+  "n_failed": 1,
+  "failing_test": "test_freeze_hypothesis_untouched_and_pins_match",
+  "failing_assertion": "AssertionError: state/evaluation.json",
+  "root_cause_class": "TEST_DEFECT",
+  "root_cause": "The contract test re-checked the FREEZE record's pre-stamp state pin against the POST-stamp state file, which this cycle's own additive state pass had legitimately changed (freeze pin 3ab7bbca... -> post-stamp 74d69585...). A freeze pin is a pre-execution descriptive input, not a post-execution invariant.",
+  "repair_applied_by_predecessor": "the test now validates the pin through the state_update record's state_sha256_before/state_sha256_after pair plus a twin-identity assert",
+  "repair_not_completed": "the work quantum expired seconds after the edit, so the FIXED test file was never re-executed"
+ },
+ "stale_shim_proof_recomputed_this_run": {
+  "record": "results/evaluation/orchestration/50262386568_pytest_shim.json",
+  "record_sha256": "5c8c5478e0836b96808e147eb57c6bc39b6ff35adb60e7b8af80badb89f53e62",
+  "attempt1_twin": "results/evaluation/orchestration/50262386568_pytest_shim_attempt1_FAIL_9pass_1fail_frozen_state_pin_rechecked_postupdate.json",
+  "attempt1_twin_sha256": "5c8c5478e0836b96808e147eb57c6bc39b6ff35adb60e7b8af80badb89f53e62",
+  "byte_identical": true,
+  "test_file_sha256_recorded_in_shim": "5b0913511a65818c8cbbace2ecc0ee141f7709e57b639208812a02fba4ad0ed1",
+  "test_file_sha256_committed_now": "ed46c5e2186a676c210166f3c89231eb9780cba73c0d2c0a8ea064833cbc2b78",
+  "stale": true,
+  "conclusion": "The committed shim record describes the PRE-fix test file; the committed test file is POST-fix. Re-executing the committed test file under the committed runner is the missing deliverable."
+ },
+ "quantum_context": {
+  "team_job_started_at": "2026-12-18T09:03:19Z",
+  "quantum_expired_at_log": "2026-12-18T09:48:59Z",
+  "quantum_seconds": 2700,
+  "control_plane": ".github/scripts/run-ox-with-retry.sh (WORK_QUANTUM_SECONDS=2700, rc 78); .github/** is control-plane scope and is recorded, never edited from this lane",
+  "recurrence_class": "rc 78 LEX_WORK_QUANTUM_EXPIRED is the same control-plane stop class already recorded in factory-wide requirement 10; it is not a product, evidence or human-gate problem",
+  "log_anchor_note": "The team job log also CONTAINS echoed text (the agent printing predecessor records inside its own transcript), so quantum_expired_count=2 and exit_78_count=2 in the signature extract: one echo and one real workflow emission. The binding anchor is quantum_expired_last / exit_78_last together with quantum_clean_end_first, which are the workflow's own ##[warning]/##[error] lines at the end of the run; the first-occurrence fields are recorded for completeness only."
+ },
+ "log_signature": {
+  "schema": "lex-evaluation-job-log-signature/1",
+  "run_id": "50269852695",
+  "subject_run_id": "50262386568",
+  "job_id": 155024010020,
+  "http_status": 200,
+  "generated_at_utc": "2026-12-18T10:10:15Z",
+  "log_lines": 4141,
+  "anchor_policy": "##[warning]/##[error] workflow markers and the runner's own unindented 'verdict:' line only; echoed predecessor text is never used as an anchor",
+  "attempt_line_first": {
+   "line_no": 271,
+   "text": "2026-12-18T09:03:58.1787396Z LEX_OX_ATTEMPT=1/8 quantum=2700s"
+  },
+  "quantum_expired_first": {
+   "line_no": 975,
+   "text": "2026-12-18T09:06:05.6849760Z ##[warning]LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2333\""
+  },
+  "quantum_expired_last": {
+   "line_no": 4039,
+   "text": "2026-12-18T09:48:59.6827825Z ##[warning]LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2331"
+  },
+  "quantum_expired_count": 2,
+  "quantum_clean_end_first": {
+   "line_no": 4040,
+   "text": "2026-12-18T09:49:01.6859046Z ##[warning]Agent quantum ended cleanly; workflow must snapshot and resume rather than hang."
+  },
+  "exit_78_first": {
+   "line_no": 960,
+   "text": "2026-12-18T09:06:05.6839626Z ##[error]Process completed with exit code 78.\""
+  },
+  "exit_78_last": {
+   "line_no": 4041,
+   "text": "2026-12-18T09:49:01.7166934Z ##[error]Process completed with exit code 78."
+  },
+  "exit_78_count": 2,
+  "shim_summary_verdict_line": {
+   "line_no": 3883,
+   "text": "2026-12-18T09:48:00.9673520Z verdict: SHIM_FAIL (9 passed, 1 failed, 0 skipped, 0 unsupported)"
+  },
+  "shim_summary_verdict_last": {
+   "line_no": 3883,
+   "text": "2026-12-18T09:48:00.9673520Z verdict: SHIM_FAIL (9 passed, 1 failed, 0 skipped, 0 unsupported)"
+  },
+  "shim_json_verdict_fail_count": 1,
+  "shim_json_verdict_pass_count": 1,
+  "assertion_error_first": {
+   "line_no": 3917,
+   "text": "2026-12-18T09:48:15.8127152Z /results[0]/cases[1]/error = AssertionError: state/evaluation.json"
+  },
+  "fixed_test_diff_first": {
+   "line_no": 4031,
+   "text": "2026-12-18T09:48:59.0087026Z +        assert su[\"state_sha256_before\"] == want, path"
+  },
+  "audit_leg_quota_error_count": 6,
+  "lane_cycle_command_first": {
+   "line_no": 3880,
+   "text": "2026-12-18T09:48:00.9671691Z \u001b[0m$ \u001b[0mcd /home/runner/work/LexMachina/LexMachina && PYTHONPATH=$PWD:/tmp/lex_accepted/product python3 -m evaluation.no_pytest_runner --run-id 50262386568 --test-file tests/evaluation/test_operational_resume_50262386568.py --out results/evaluation/orchestration/50262386568_pytest_shim.json; echo \"exit=$?\""
+  },
+  "credential_clean": true,
+  "note": "Signature extract only. The full team log is not committed; every quoted line is re-fetchable from the URL above."
+ },
+ "capture_manifest": "results/evaluation/orchestration/50269852695_github_api",
+ "capture_manifest_sha256": "fce22210cb2e18f4f8df31ddb51de3a336b6bdf4a376cbd958541b64a489cfa9"
+}
