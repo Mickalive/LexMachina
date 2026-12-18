@@ -101,7 +101,25 @@ def test_state_file_has_mandatory_fields():
     # leaving this pin at 61, which made the lane's own pytest scope red
     # (62 == 61). No frozen benchmark, rubric, incumbent, threshold or success
     # rule is touched; the state file's direction_version (62) is authoritative.
-    assert state["direction_version"] == 62
+    # OPERATIONAL RESUME of run 50297161508 (direction v68): the pin is advanced
+    # 62 -> 68 to match the v68 lane state (state/evaluation.json direction_version
+    # 68, applied by an earlier v68 cycle). This is the NINTH advance in the same
+    # disclosed convention (49->50, 50->52, 52->55, 55->56, 56->57, 57->58, 58->60,
+    # 60->61, 61->62, 62->68) and it is EXPECTED, not a new defect: factory
+    # direction v68 states 'The direction_version pin advance v67 -> v68 is
+    # EXPECTED and must be applied with this lane's disclosed convention comment
+    # following the established precedents; it is NOT a new defect and must not
+    # consume a repair round on its own.' The intermediate 63..67 pins were never
+    # applied because the lane ran operational-resume cycles whose own contract
+    # tests pin state direction_version directly; this advance is therefore 62 ->
+    # 68 in one step and says so. Measured BEFORE this advance under the no-pytest
+    # shim by run 50297161508 (record
+    # results/evaluation/orchestration/50297161508_pytest_shim_audit_pin_pre_advance.json):
+    # test_state_file_has_mandatory_fields FAILED on the stale 62 pin, so the
+    # advance is a repair of a measured red, not a cosmetic edit. No frozen
+    # benchmark, rubric, incumbent, threshold or success rule is touched; the
+    # state file's direction_version (68) is authoritative.
+    assert state["direction_version"] == 68
 
 
 def test_evidence_refs_exist():
