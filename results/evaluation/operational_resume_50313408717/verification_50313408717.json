@@ -1,0 +1,208 @@
+{
+ "schema": "lex-evaluation-operational-resume-verification/3",
+ "run_id": "50313408717",
+ "direction_version": 68,
+ "lane": "evaluation",
+ "mode": "OPERATIONAL_RESUME",
+ "generated_at_utc": "2026-12-18T14:35:20Z",
+ "resumed_snapshot": {
+  "run_id": "50311916911",
+  "team_ref": "refs/heads/cycle/core/evaluation/50311916911/team",
+  "head": "83caba14112015e3ec2360b024bbe2f8cbc9e650",
+  "snapshot_tree_paths": 3951,
+  "delta_paths": 4,
+  "preserved": true,
+  "working_tree_rewrites_only_state_twins": true
+ },
+ "freeze_first": {
+  "committed_before_claim_bearing_execution": true,
+  "commit": "9fc169d4221d0e37a52e7ac3f05de79a4b0a9405",
+  "commit_subject": "freeze-first: v68 operational-resume hypothesis/freeze for run 50313408717 (resuming snapshot 50311916911 head 83caba14; no claim-bearing execution yet; pre-freeze public REST captures disclosed raw, committed next)",
+  "hypothesis": "evaluation/OPERATIONAL_RESUME_50313408717_HYPOTHESIS_V1.json",
+  "hypothesis_sha256": "3acfe27993438f762f43b9d619486d7b5b620cf12515accfed641591686a5305",
+  "freeze": "evaluation/OPERATIONAL_RESUME_50313408717_FREEZE_V1.json",
+  "freeze_sha256": "45f3874b2c34df0ab5612ec1fa3da3abdd4cde9dab95ec98e2f0ccf3938e0d21",
+  "pre_freeze_probes_disclosed": 7
+ },
+ "orchestration_diagnosis": {
+  "artifact": "results/evaluation/operational_resume_50313408717/diagnosis_50313408717.json",
+  "diagnosed_run_id": "50311916911",
+  "predecessor_diagnosed_run_id": "50310039993",
+  "root_cause_evidence_class": "ESTABLISHED_FROM_PUBLIC_REST_STEP_RECORD_AND_COMMITTED_SNAPSHOT_DIFF_ONLY_WITH_LOG_BODY_UNAVAILABLE",
+  "failing_job": 155192135626,
+  "failing_step": "9 Enforce lane write scope",
+  "step_after_failure": "10 Persist team snapshot (success)",
+  "log_body_available": false,
+  "log_body_limitation": "HTTP 403 'Must have admin rights to Repository' on the public job-logs endpoint; no log body or exit code line is quoted; the failing step name/conclusion comes from the REST jobs JSON.",
+  "cause": "Run 50311916911's team job exited with conclusion failure at step 9 'Enforce lane write scope'. The only committed change carried by its persisted snapshot commit 83caba14 over its base 0beab34b is two added files outside the evaluation team allow-list: reports/audit/evaluation/CYCLE_50311916911.md and results/audit/evaluation/CYCLE_50311916911_GATE.json. The workflow's write-scope step runs `git status --porcelain -uall` and exits 3 on any path outside evaluation/**, tests/evaluation/**, results/evaluation/**, reports/evaluation/**, data/evaluation/** and state/evaluation.json; the two audit-namespace paths are therefore an out-of-scope producer write that trips that step. Audit job 155197018581 and integration job 155197018543 were skipped because audit is gated on needs: team; resilience job 155197016986 succeeded and dispatched this operational resume.",
+  "team_job": "155192135626 failure",
+  "audit_job": "155197018581 skipped",
+  "defect_class": "OPERATIONAL / CONTROL-PLANE (factory-wide requirement 20) plus a PRODUCER SCOPE VIOLATION (out-of-lane audit artifact authored by the team job). NOT an audit verdict, NOT a product defect, NOT a human-gate problem.",
+  "gate_file_authored": false,
+  "github_state_written": false,
+  "predecessor": {
+   "run_id": "50310039993",
+   "team_job": "155185721694 success",
+   "audit_job": "155191081907 failure",
+   "audit_failing_step": "5 Independent audit",
+   "cause_evidence_class": "INFERRED_NO_LOG_ACCESS",
+   "cause": "INFERRED, not ESTABLISHED: the audit job concluded failure at step 5 'Independent audit' (steps 6/7 skipped; no audit branch, no gate file and no accept commit were produced). The job-log endpoint returned HTTP 403, so the failure line is unavailable; a free-usage-quota cause is suggested only by the predecessor's 3/3 quota census and is labelled INFERRED here, not adopted as fact.",
+   "state_clobber_defect": "231 top-level keys and the 1196-ref ledger replaced by 15-key compact state; repaired additively"
+  },
+  "contamination_quarantine": {
+   "status": "INVALID_PRODUCER_AUTHORED_SELF_AUDIT",
+   "paths": [
+    "reports/audit/evaluation/CYCLE_50311916911.md",
+    "results/audit/evaluation/CYCLE_50311916911_GATE.json"
+   ],
+   "preserved_bytes_untouched": true,
+   "adopted_as_gate_or_evidence": false,
+   "required_next_independent_audit_gate": "results/audit/evaluation/CYCLE_50313408717_GATE.json",
+   "contamination_bytes": {
+    "reports/audit/evaluation/CYCLE_50311916911.md": "8f11f1388fe12464feb64acca12451d04ac0d5d69ca518176ff6d878e29f3b0f",
+    "results/audit/evaluation/CYCLE_50311916911_GATE.json": "cf1e18906ecf5f21a8548e3f645db4869e3be98adb1c3aa5291b4f39c283cff9"
+   }
+  },
+  "promotion_evidence": {
+   "audit_ref_exists": false,
+   "accept_commit_absent": true,
+   "both_halves_satisfied": false,
+   "lab_evaluation_head": "84ad0cee2119a6f8f287efd4e1f76849000eead6"
+  }
+ },
+ "deliverables": {
+  "item_1_report_only_correction": "PRESERVED_BYTE_EXACT and re-verified; CORRECTION_NOT_CONFIRMED published verbatim; CC6/CC7 gap disclosed; falsifier NOT re-executed",
+  "item_2_conditional_re_measure": "NOT_YET_DISCRIMINATING (P1 true, P2 false, P3 false); accepted v2 instrument re-executed; no re-measure, no falsifier, no D2 probe, no 174k",
+  "item_3_standing_falsification_record": "untouched; PRODUCT_FALSIFIED on packet-of-record 39319405429",
+  "item_4_report_only_required_fixes": "not triggered this cycle",
+  "item_5_no_same_question_re_derivation": "honoured"
+ },
+ "workflow_validations_reproduced": {
+  "state_validation": "PASS pre and post with LITERAL system jq (state_validation_50313408717_{pre_state_pass,post_state_pass}.json)",
+  "write_scope": "PASS pre (write_scope_50313408717_pre.json); final record written after finalize"
+ },
+ "tests": {
+  "runner": "evaluation/no_pytest_runner.py (pytest ABSENT in producer image)",
+  "record": "results/evaluation/orchestration/50313408717_pytest_shim.json",
+  "n_files": 4,
+  "n_passed": 27,
+  "n_failed_test_files": 3,
+  "n_failed_cases": 4,
+  "n_unsupported": 5,
+  "per_file": [
+   {
+    "test_file": "tests/evaluation/test_multilingual_counter_probe_validity.py",
+    "status": "FAIL",
+    "n_passed": 6,
+    "n_failed": 1,
+    "n_unsupported": 1
+   },
+   {
+    "test_file": "tests/evaluation/test_mount_provenance_gate.py",
+    "status": "FAIL",
+    "n_passed": 8,
+    "n_failed": 1,
+    "n_unsupported": 4
+   },
+   {
+    "test_file": "tests/evaluation/test_audit_correction_verification.py",
+    "status": "FAIL",
+    "n_passed": 2,
+    "n_failed": 2,
+    "n_unsupported": 0
+   },
+   {
+    "test_file": "tests/evaluation/test_operational_resume_50313408717.py",
+    "status": "PASS",
+    "n_passed": 11,
+    "n_failed": 0,
+    "n_unsupported": 0
+   }
+  ],
+  "negative_results_preserved": [
+   "test_multilingual_counter_probe_validity.py::test_full_evaluation_proves_benchmark_invalidity FAIL: input pin drift before/after execution + control failure (successor-invalid; reproduced identically)",
+   "test_mount_provenance_gate.py::test_check_provenance_on_the_committed_tree_does_not_re_derive FAIL (successor-invalid; reproduced identically)",
+   "test_audit_correction_verification.py::test_evidence_refs_exist FAIL (missing predecessor capture dir results/evaluation/orchestration/50277477502_github_api; reproduced identically)",
+   "test_audit_correction_verification.py::test_frozen_benchmark_tests_pass FAIL (No module named pytest; reproduced identically)",
+   "5 fixture-dependent cases UNSUPPORTED (never counted as passed)"
+  ],
+  "own_contract_test": "tests/evaluation/test_operational_resume_50313408717.py 11/11 PASS",
+  "predecessor_test_files_edited": []
+ },
+ "state": {
+  "additive_repair": true,
+  "baseline_keys": 241,
+  "final_keys": 249,
+  "baseline_refs": 1196,
+  "final_refs": 1230,
+  "keys_removed_vs_baseline": [],
+  "refs_removed_vs_baseline": [],
+  "twins_byte_identical": true,
+  "compact_state_sha256_before": "37d2aa92eb0382792e50072b8dffdfb23cb510537f80c69a274ee1bc3f22ddbe",
+  "baseline_twin_sha256": "a66a8e6018a0a925ef4f46f4a282ffd4110306bebf60a5d74f6cc6636ed6cd7f",
+  "sha_after": "1433c8f3b3e7f4b2db36611af3a05a00899b968b0f650c87d0b1066f6600c5e0",
+  "preserved_compact_under": "preserved_compact_state_50310039993",
+  "compact_validation_checks": 31,
+  "compact_validation_failures": 0,
+  "evidence_tier_restored": true,
+  "next_recommendation_restored": true,
+  "accepted_run_id_unchanged": true,
+  "cycle_status_unchanged": true,
+  "posture_unchanged_false": true
+ },
+ "checks": {
+  "freeze_pair_is_the_first_commit_after_the_resumed_snapshot": true,
+  "freeze_hypothesis_digest_matches": true,
+  "snapshot_preserved": true,
+  "snapshot_head_unchanged": true,
+  "diagnosis_scope_failure_and_log_limitation": true,
+  "diagnosis_promotion_absent": true,
+  "contamination_quarantined_not_adopted": true,
+  "contamination_bytes_preserved": true,
+  "state_validation_pre_and_post_pass_literal_jq": true,
+  "write_scope_pre_pass": true,
+  "item1_preserved_byte_exact": true,
+  "item1_companion_verdict_not_upgraded": true,
+  "item1_falsifier_not_reexecuted": true,
+  "item2_not_yet_discriminating": true,
+  "item2_no_reexecution_of_falsifier_probe_or_174k": true,
+  "item2_controls_all_hold": true,
+  "reused_tests_counts_reproduced_unchanged": true,
+  "own_contract_test_passes": true,
+  "shim_totals_match_prediction": true,
+  "frozen_bars_unchanged": true,
+  "item1_note_unchanged": true,
+  "item2_instrument_unchanged": true,
+  "standing_record_unchanged": true,
+  "reused_test_files_unchanged": true,
+  "state_repaired_additively_twins_identical": true,
+  "state_posture_fail_closed": true,
+  "no_gate_file_authored_this_run": true,
+  "existing_producer_audit_artifacts_not_deleted": true,
+  "no_github_state_written": true,
+  "no_credential_bytes_committed": true,
+  "no_174k_rerun": true,
+  "no_serve_verdict": true
+ },
+ "failed_checks": [],
+ "credential_scan": {
+  "token_shaped_matches": [],
+  "bare_marker_occurrences": [],
+  "n_token_shaped_matches": 0,
+  "n_bare_marker_occurrences": 0,
+  "capture_set": [
+   "50311916911_github_api",
+   "50310039993_github_api"
+  ],
+  "note": "public unauthenticated REST GET captures; no credential byte was read, used or stored"
+ },
+ "verdict": "SNAPSHOT_50311916911_VERIFIED_AUDIT_READY",
+ "claim_ceiling": "Operational-resume verification of snapshot preservation, contamination quarantine, orchestration diagnosis from public REST records with job logs unavailable, workflow-validation reproduction, reused-test execution, v68 item-(1)/(2)/(3) deliverable verification and additive state repair. No retrieval measurement, no frozen-bar result, no serve verdict, no packet admission, no human decision.",
+ "posture": {
+  "human_gate_ready": false,
+  "machine_gate_ready": false,
+  "packet_admitted": false,
+  "ready_for_owner_session": false,
+  "owner_decision_required": false
+ }
+}
