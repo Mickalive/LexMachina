@@ -1688,6 +1688,59 @@ PROFILES: dict[str, dict[str, Any]] = {
                                          / "CYCLE_50209752502.json",
     },
     "50255701565": {"alias_of": "50249614615"},
+    "50260874387": {
+        # Operational resume of persisted producer snapshot 50260874387 (team
+        # job failed at "Run lane cycle" after the 2700 s work quantum expired:
+        # LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2338, exit code 78, read
+        # from the COMMITTED team job log fetched HTTP 200 with the
+        # runner-persisted checkout token).  State validation and write scope
+        # were skipped, the always-run persist published the 7-file snapshot
+        # 58b15f29 over predecessor 50255701565's 59d3451f (the complete
+        # CYCLE_50255701565 diagnosis package), audit and integrate were
+        # skipped, resilience succeeded: UNADJUDICATED, not rejected.  The
+        # producer was cut off before its own report, state block and dossier;
+        # this resume writes them, plus the audit job log evidence for
+        # 50249614615 (Free usage limit reached -> rc=1, the same class as
+        # 50255701565) and a runnable FAST-MVP delta: the one-command
+        # entry-point end-to-end check (product/vertical_slice_e2e.py).
+        "resumed_run_id": "50260874387",
+        "predecessor_run_id": "50255701565",
+        "raw": ORCH / "CYCLE_50260874387_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50260874387_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50249614615.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_50260874387.md",
+        # Classification string is owned by the committed team step
+        # diagnosis (orchestration.classification) and must match it.
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed",
+        "delta_kind": "committed",
+        "failed_job": "team",
+        "quantum_seconds": 2700,
+        "exit_code": 78,
+        "failed_step_seconds": 2705.0,
+        "changed_files": 7,
+        "changed_paths_include": (
+            "results/product/orchestration/CYCLE_50255701565_",
+            "results/product/audit_readiness/CYCLE_50255701565_audit_readiness.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_50260874387.py",
+        "state_block": "cycle_50260874387_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50209752502.json",
+        "content_family_expected": {
+            "n_bundles": 58,
+            "n_decisions": 5800,
+            "n_verified": 76,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        "abstention_invariant_artifact": ROOT / "results" / "product"
+                                         / "abstention_invariant"
+                                         / "CYCLE_50209752502.json",
+    },
+    "50268474329": {"alias_of": "50260874387"},
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -1738,6 +1791,10 @@ MVP_CORE_TESTS = (
     "product/tests/test_counter_content_rejection_v68.py",
     "product/tests/test_state_contract.py",
     "product/tests/test_progressive_query.py",
+    # Cycle 50268474329: the README one-command entry point
+    # (product/query_app.py --fixture) driven end to end, plus the
+    # discrimination half of its checker.
+    "product/tests/test_vertical_slice_e2e.py",
 )
 
 STATE_TIMEOUT_S = 180
