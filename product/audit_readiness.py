@@ -954,6 +954,48 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    "50200162149": {
+        # Operational resume of the 50200162149 producer snapshot (team
+        # job SUCCESS, persisted snapshot 6ee1f0f8 = commit
+        # "product cycle 50200162149 repair 0" carrying the 50198913839
+        # operational-resume package over predecessor 126ffa39).  The
+        # independent-audit agent step then failed after 17 s with exit
+        # code 1 and only the generic annotation "Process completed with
+        # exit code 1." (no quantum/model-health/provider marker).  Gate
+        # reader and audit-persist steps were skipped, no audit ref
+        # exists, integrate skipped, resilience woke the supervisor.
+        # Mechanism is UNOBSERVED at the log level (logs endpoint 403
+        # unauthenticated); this profile asserts no cause.  The durable
+        # delta is the committed 7-file 50198913839 resume package; no
+        # product code or frozen artifact changed.
+        "resumed_run_id": "50200162149",
+        "predecessor_run_id": "50198913839",
+        "raw": ORCH / "CYCLE_50200162149_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50200162149_audit_step_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50198913839.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_50200162149.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "unobserved_audit_step",
+        "delta_kind": "committed",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "changed_files": 7,
+        "changed_paths_include": ("product/audit_readiness.py", "state/product.json"),
+        "cycle_test": "product/tests/test_cycle_50200162149.py",
+        "state_block": "cycle_50200162149_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50155721607.json",
+        "content_family_expected": {
+            "n_bundles": 58,
+            "n_decisions": 5800,
+            "n_verified": 76,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
