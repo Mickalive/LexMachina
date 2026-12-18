@@ -2256,6 +2256,59 @@ PROFILES: dict[str, dict[str, Any]] = {
                                          / "abstention_invariant"
                                          / "CYCLE_50209752502.json",
     },
+    "50346146787": {
+        # Operational resume of run 50341527624 (team ref c6e1ec60, 14-file
+        # committed delta over c8c6d5f2: the 50338982651 resume package).
+        # TEAM job succeeded end to end (lane cycle ~1200 s, state validation,
+        # write scope and persist published c6e1ec60); the audit job's
+        # Independent audit step failed after 16.0 s with exit code 1 and one
+        # generic annotation (.github line 72, empty raw_details); job logs
+        # HTTP 403 -> mechanism UNOBSERVED.  No audit ref, no gate, no accept
+        # commit -> UNADJUDICATED.  This cycle preserves the snapshot, adds the
+        # fresh-network live vertical slice (11/11, full canonical chain) and
+        # the fast-fail diagnosis instrument for the recurring audit-step
+        # death, and makes the snapshot audit-ready under exec run 50346146787.
+        # Posture stays fail-closed; no gate minted.
+        "resumed_run_id": "50341527624",
+        "predecessor_run_id": "50338982651",
+        "raw": ORCH / "CYCLE_50341527624_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50341527624_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50338982651.md",
+        "current_report": ROOT / "reports" / "product" / "CYCLE_50341527624.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "unobserved_audit_step",
+        "delta_kind": "committed",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "changed_files": 14,
+        "changed_paths_include": (
+            # The resumed snapshot's OWN delta (over 50338982651's c8c6d5f2),
+            # as measured by the committed resume diagnosis - not this cycle's
+            # additive working-tree delta.
+            "product/audit_readiness.py",
+            "product/tests/test_cycle_50341527624.py",
+            "reports/product/CYCLE_50338982651.md",
+            "results/product/audit_readiness/CYCLE_50341527624_audit_readiness.json",
+            "results/product/orchestration/CYCLE_50338982651_resume_diagnosis.json",
+            "state/product.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_50346146787.py",
+        "state_block": "cycle_50341527624_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50209752502.json",
+        "content_family_expected": {
+            "n_bundles": 58,
+            "n_decisions": 5800,
+            "n_verified": 76,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        "abstention_invariant_artifact": ROOT / "results" / "product"
+                                         / "abstention_invariant"
+                                         / "CYCLE_50209752502.json",
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -2331,6 +2384,10 @@ MVP_CORE_TESTS = (
     # the retrieved map instead of hiding it (QUERY_MAP_MVP §9 "toggle /
     # emphasis for counter-authorities").
     "product/tests/test_counter_emphasis.py",
+    # Cycle 50346146787: fast-fail diagnosis of the recurring independent-
+    # audit step death (pre-flight gate absence, retry-wrapper auth-class
+    # coverage, streak measured from committed snapshots).
+    "product/tests/test_audit_fast_fail.py",
 )
 
 STATE_TIMEOUT_S = 180
