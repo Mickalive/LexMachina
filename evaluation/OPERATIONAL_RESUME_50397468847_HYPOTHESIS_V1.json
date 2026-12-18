@@ -1,0 +1,41 @@
+{
+ "H1_resumed_run_failure_class": "Run 50388500859's PRODUCER leg SUCCEEDED: team job 155459875503 conclusion=success with steps 1-10 all success (Run lane cycle 21:08:12Z->22:00:02Z = 3110 s; Validate active MVP producer state, Enforce lane write scope and Persist team snapshot all success; the team job's 3 wrapper annotations LEX_NETWORK_STALL / LEX_MODEL_AUTH_FAILURE(mimo-v2.6-flash-free) / LEX_MODEL_ROTATE(nemotron-3.5-lightning-free) were recovered inside the run). The AUDIT leg FAILED: audit job 155490217416 conclusion=failure at step 5 'Independent audit' 22:01:01Z->22:01:17Z = 16 s with a single generic annotation 'Process completed with exit code 1.'; steps 6 'Enforce audit scope and read gate' and 7 'Persist audit snapshot' were skipped; integrate 155490902302 was skipped; resilience 155490900416 succeeded and dispatched THIS run. Failure class FAST_NON_TRANSIENT_AGENT_RC1_AT_AUDIT_STEP5; the agent-level mechanism is INFERRED because the job-log endpoint returns HTTP 403 'Must have admin rights to Repository'.",
+ "H2_producer_overwrote_accepted_instrument": "Commit 0ea1dd7e replaced the accepted FAST-MVP 2-leg falsification instrument evaluation/minimal_ret_ca_benchmark.py (sha256 70f8158c9049df2d03ebcc460b782178967ab9da7a11e48dd1b5b132d9f17167 at parent 65980df3) IN PLACE with a 336-line quality probe (sha256 a4119924078ffda752582c17ca4318963309aaa0d82a154a85a4d7cf10aceb64). The replacement (a) changes the VERDICT_CONTRACT-aligned exit-code semantics (0 BENCHMARK_VALID_NO_FALSIFICATION / 1 PRODUCT_FALSIFIED / 2 ENVIRONMENT_OR_VACUOUS) to a new 0 QUALITY_BENCHMARK_CLEAN / 1 DEFECTS_DETECTED / 2 ENVIRONMENT_ERROR; (b) RE-TYPES the D1-D4 defect predicates with different logic instead of importing the accepted instrument evaluation/counter_evidence_quality_benchmark.py (sha256 aac86527...) classify_verified_row; (c) reports 66 verified rows and 105 defects (n_defective > n_verified), D4=57 vs the accepted 4, and flags the accepted SOUND row bstger_SK.2023.49 as defective with sound_decision_id=null, contradicting accepted 40105794124; (d) breaks the accepted test tests/evaluation/test_minimal_ret_ca_benchmark.py (IMPORT_ERROR: GEOMETRY_INCUMBENT/LABEL_INCUMBENT/_leg_summary/DEFAULT_OUT_DIR no longer exist). REPAIR: restore the accepted instrument bytes from parent 65980df3 and re-home the replacement to a NEW run-id-named file; delete nothing.",
+ "H3_producer_destructively_overwrote_state": "Commit 0ea1dd7e replaced state/evaluation.json (285 keys, 1539 evidence_refs at the accepted twin evaluation/state/evaluation.json sha256 d5b3fda4...) with a 16-key / 28-ref document (sha256 a2327206...): 269 keys and 1511 refs dropped, including operational_resume_50385748159 and the accepted_run_id_advance provenance; evidence_refs_count=1541 contradicts the 28 listed refs; 5 of the 28 refs do not resolve. The twin was NOT overwritten. Consequence: the previously-green predecessor contract test (19/0 at run 50385748159) now fails 16/3. REPAIR: restore state/evaluation.json additively from the twin, re-home the overwritten bytes, keep both state files byte-identical, add this run's keys only.",
+ "H4_frozen_hypothesis_annotation_claim_was_unreproduced_from_committed_capture": "The resumed snapshot's frozen hypothesis H1 asserted that the annotations API returned THREE annotations for job 155450281982 including two wrapper LEX_* events; its committed capture annotations_155450281982.json is a 278-byte HTTP 403 rate-limit body. A LIVE re-query at this resume returns HTTP 200 with exactly those 3 annotations (LEX_MODEL_ROTATE mimo-v2.6-flash-free, LEX_MODEL_AUTH_FAILURE deepseek-v4.1-flash-free, generic exit code 1), so the claim is TRUE but was NOT reproducible from the committed snapshot bytes. Publish the live capture and a correction note; never edit the frozen hypothesis.",
+ "H5_lane_deliverable_unchanged": "The v68 ordered work items (1)-(5) remain as carried by the parent snapshot: item (1) report-only correction-of-record note + companion byte-exact; item (2) precondition gate recomputed on the current accepted product mount returns NOT_YET_DISCRIMINATING with no re-measure executed; item (3) standing falsification record untouched; item (4) report-only; item (5) no re-derivation of closed work.",
+ "claim_ceiling": "operational-resume verification, diagnosis and bookkeeping only",
+ "direction_version": 68,
+ "explicitly_not_executed": [
+  "conditional item-(2) re-measure",
+  "standing falsifier re-run",
+  "D2 path-scope probe",
+  "universal-174k benchmark",
+  "any frozen-bar, rubric, threshold or verdict-contract edit",
+  "any write under reports/audit/** or results/audit/**",
+  "any edit under .github/**"
+ ],
+ "falsifiers": {
+  "H1": "a team-leg step with conclusion != success, a non-skipped audit step 6/7, or an audit job annotation carrying a wrapper LEX_* event",
+  "H2": "the replacement's predicates matching the accepted classify_verified_row, the accepted test passing against the replacement, or the restored bytes not re-hashing to 70f8158c...",
+  "H3": "the twin differing from d5b3fda4..., no keys removed by the replacement, or all 28 replacement refs resolving",
+  "H4": "the live annotations not matching the frozen claim, or a committed capture already carrying the annotation payload",
+  "H5": "any deliverable pin mismatch or a gate verdict other than NOT_YET_DISCRIMINATING"
+ },
+ "frozen_at_utc": "2026-12-18T22:06:58Z",
+ "lane": "evaluation",
+ "mode": "OPERATIONAL_RESUME",
+ "pack_author_run_id": "50388500859",
+ "resumed_run_id": "50388500859",
+ "resumed_snapshot_base": "1a7723b3478db52729755f5c32abd6abdfdac42c",
+ "resumed_snapshot_head": "0ea1dd7e6b32ecf0c3648c2e4c3c37b310af0c5c",
+ "resumed_snapshot_parent": "65980df38da13c77f73fb4a5f36351f6172aa74c",
+ "run_id": "50397468847",
+ "schema": "lex-evaluation-operational-resume-hypothesis/1",
+ "success_rules": {
+  "deliverable": "items (1)-(5) carry machine-readable verdicts; no frozen bar, rubric, threshold or verdict contract touched; no gate authored",
+  "diagnosis": "cites observed job ids, step numbers, timestamps and annotations; unobservable mechanism labelled INFERRED",
+  "repair": "restored instrument re-hashes to 70f8158c...; re-homed files byte-identical; state additive-only with 0 removed / 0 modified keys, all refs resolve, twin byte-identical; predecessor contract test restored to 19/0",
+  "snapshot": "every one of the 48 manifest files verified; the single state mismatch explained by the producer overwrite; twin byte-exact"
+ }
+}
