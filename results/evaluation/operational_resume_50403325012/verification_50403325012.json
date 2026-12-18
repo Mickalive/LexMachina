@@ -1,0 +1,63 @@
+{
+  "schema": "lex-evaluation-operational-resume-verification/1",
+  "run_id": "50403325012",
+  "resumed_snapshot_run_id": "50402419478",
+  "direction_version": 68,
+  "generated_at_utc": "2026-12-18T22:55:00Z",
+  "purpose": "Verify the persisted producer snapshot of run 50402419478 (head 6b2e68bb40f8ae81a0925cfe487b2758afe3ea91): the two audit-namespace artifacts of cycle 50401628510 are relocated byte-for-byte into the lane namespace with a RELOCATION_RECORD, the cycle 50401628510 minimal retrieval/counter-authority benchmark is verified and its frozen protocol is replayed, and the state evidence refs are repaired additively.",
+  "checks": {
+    "relocation_copies_byte_identical": true,
+    "relocation_record_present": true,
+    "cycle_benchmark_records_present": true,
+    "cycle_benchmark_verdict_bench_valid_no_falsification": true,
+    "cycle_benchmark_legs_match_expectations": true,
+    "cycle_benchmark_report_present": true,
+    "deliverable_verification_present": true,
+    "deliverable_verification_replay_reproduced": true,
+    "frozen_pins_match": true,
+    "bogus_ref_removed": true,
+    "state_refs_resolve": true,
+    "state_evidence_refs_n_matches": true,
+    "write_scope_only_lane_namespace": true
+  },
+  "all_boolean_checks_pass": true,
+  "failed_boolean_checks": [],
+  "evidence_refs_before": 1590,
+  "evidence_refs_after": 1604,
+  "worktree_changes_at_verification": [
+    "evaluation/state/evaluation.json",
+    "reports/evaluation/OPERATIONAL_RESUME_50403325012_AUDIT_READY.md",
+    "results/evaluation/audit_namespace_recovery_50402419478/CYCLE_50401628510.md",
+    "results/evaluation/audit_namespace_recovery_50402419478/CYCLE_50401628510_GATE.json",
+    "results/evaluation/audit_namespace_recovery_50402419478/RELOCATION_RECORD.json",
+    "results/evaluation/operational_resume_50403325012/deliverable_verification_50401628510.json",
+    "results/evaluation/operational_resume_50403325012/replay/50401628510.json",
+    "results/evaluation/operational_resume_50403325012/replay/50401628510_leg1_served_baseline.json",
+    "results/evaluation/operational_resume_50403325012/replay/50401628510_leg2_hostile_geometry.json",
+    "results/evaluation/operational_resume_50403325012/replay/RETRIEVAL_CA_BENCHMARK_50401628510.md",
+    "results/evaluation/operational_resume_50403325012/verification_50403325012.json",
+    "state/evaluation.json"
+  ],
+  "worktree_out_of_scope_changes": [],
+  "diagnosis": {
+    "cycle_50401628510_audit_job": "failed at step 5 'Independent audit' (steps 6-7 skipped); no audit ref on origin",
+    "run_50402419478_team_job": "failed at step 9 'Enforce lane write scope' (exit 3) after the producer wrote reports/audit/evaluation/CYCLE_50401628510.md and results/audit/evaluation/CYCLE_50401628510_GATE.json into the auditor namespace; audit/integrate skipped",
+    "bad_paths": [
+      "reports/audit/evaluation/CYCLE_50401628510.md",
+      "results/audit/evaluation/CYCLE_50401628510_GATE.json"
+    ]
+  },
+  "v_status": {
+    "cycle_50401628510_minimal_ret_ca_benchmark": "BENCHMARK_VALID_NO_FALSIFICTION (exit 0), falsification_proven=true; leg served_baseline exit 0 PASS_NO_REGRESSION; leg geometry_falsification_hostile exit 1 FAIL_REGRESSION",
+    "cycle_50401628510_producer_authored_gate": "disclosed as producer-authored, NOT an independent audit"
+  },
+  "posture": {
+    "human_gate_ready": false,
+    "machine_gate_ready": false,
+    "owner_decision_required": false,
+    "packet_admitted": false,
+    "ready_for_owner_session": false
+  },
+  "verdict": "SNAPSHOT_AUDIT_READY_PENDING_INDEPENDENT_AUDIT",
+  "next_recommendation": "No same-question successor cycle until Core Product lands the v68 P0 rejection/incumbent leg AND regenerates the full 15-bundle flagship family; then execute the ordered item-(2) conditional re-measure under the frozen protocol. Until Product lands: no frozen edit, no serve verdict, posture flags false, owner_decision_required false."
+}
