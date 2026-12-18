@@ -2388,6 +2388,10 @@ MVP_CORE_TESTS = (
     # audit step death (pre-flight gate absence, retry-wrapper auth-class
     # coverage, streak measured from committed snapshots).
     "product/tests/test_audit_fast_fail.py",
+    # Cycle 50355469490: query-conditioned proximity explanation — every
+    # rendered point names its bounded nearest neighbours as drawn, with the
+    # lexical signal behind them (QUERY_MAP_MVP §7).
+    "product/tests/test_proximity_explanation.py",
 )
 
 STATE_TIMEOUT_S = 180

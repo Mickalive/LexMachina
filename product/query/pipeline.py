@@ -31,6 +31,7 @@ from .bundle import (
     content_state,
     validate_bundle,
 )
+from .proximity import annotate_proximity
 from .qmap import _body, build_map, find_citations, shared_citation_relations
 from . import relation_channel
 from .qmap_variants import apply_geometry_variant, selected_variant
@@ -987,6 +988,9 @@ def run_query_initial(query: str, top_n: int = 150, *, retrieval_mode: str = "li
     # an explicit reference-only pointer. Never let an empty shell masquerade as
     # a decision the jurist can read.
     annotate_content_state(bundle)
+    # §7 minimum semantics: proximity on the map must be explainable from the
+    # bundle's own bytes (see product/query/proximity.py).
+    annotate_proximity(bundle)
     errors = validate_bundle(bundle)
     if errors:
         raise RuntimeError(f"initial query bundle invalid: {errors}")
@@ -1494,6 +1498,7 @@ def enrich_query_bundle(
     # Re-measure after hydration and adversarial additions: the coverage note
     # must describe the FINAL rendered set, never the first-page snapshot.
     annotate_content_state(audited)
+    annotate_proximity(audited)
     errors = validate_bundle(audited)
     if errors:
         raise RuntimeError(f"enriched query bundle invalid: {errors}")

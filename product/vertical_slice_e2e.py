@@ -18,7 +18,7 @@ drives it exactly the way the browser does:
                 -> /api/query/expand  -> /api/query/enrich
                 -> /api/query/bundle
 
-and checks the four canonical product obligations on the bytes that come back:
+and checks the canonical product obligations on the bytes that come back:
 
   1. a query-specific first-page MAP (decisions + clusters + finite x/y);
   2. a SOURCED answer whose cited decision ids resolve to decisions that are
@@ -26,7 +26,10 @@ and checks the four canonical product obligations on the bytes that come back:
   3. an independent COUNTER-AUTHORITY pass that ran and published its counts
      through the owning module's predicates;
   4. SOURCE LINKS and relation edges so every point/detail is clickable back
-     to the public decision.
+     to the public decision;
+  5. a QUERY_MAP_MVP §7 proximity explanation: every rendered point names its
+     bounded nearest neighbours as drawn, and those neighbours resolve inside
+     the bundle.
 
 Everything runs offline in fixture mode: no network, no paid inference.
 
@@ -215,6 +218,28 @@ def evaluate_bundle(bundle: dict, status: dict, timings: dict) -> list[str]:
         fail("first_page_timing_recorded", sorted(timings))
     elif timings["first_page_total_s"] >= BUDGET_S["local_first_page_lt_1_5"]:
         fail("local_first_page_within_1_5s", timings["first_page_total_s"])
+
+    # 5. QUERY_MAP_MVP §7 minimum semantics: spatial proximity must be
+    #    explainable from the bundle's own bytes — every rendered point names
+    #    its bounded nearest neighbours as drawn, and every named neighbour is
+    #    a decision that is actually in the map.
+    prox = bundle.get("proximity") or {}
+    entries = prox.get("entries") or {}
+    if prox.get("applied") is not True:
+        fail("proximity_explanation_present", f"applied={prox.get('applied')}")
+    elif decisions:
+        missing = [str(d.get("decision_id")) for d in decisions
+                   if not isinstance(entries.get(str(d.get("decision_id"))), list)]
+        if missing:
+            fail("proximity_explanation_present",
+                 f"{len(missing)}/{len(decisions)} rows without entries: "
+                 f"{missing[:3]}")
+        dangling = sorted({str(e.get("neighbor_id"))
+                           for row in entries.values() for e in (row or [])
+                           if str(e.get("neighbor_id")) not in ids})
+        if dangling:
+            fail("proximity_neighbours_resolve_in_bundle",
+                 f"{len(dangling)} unknown: {dangling[:3]}")
     return failures
 
 
@@ -344,6 +369,8 @@ def run(run_id: str) -> dict:
             "decisions_carry_source_urls",
             "relations_present_for_selection",
             "first_page_timing_recorded", "local_first_page_within_1_5s",
+            "proximity_explanation_present",
+            "proximity_neighbours_resolve_in_bundle",
         ]
         for name in obligations:
             if not any(c["check"] == name for c in checks):

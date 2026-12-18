@@ -45,6 +45,7 @@ import time
 from typing import Any
 
 from .bundle import annotate_content_state, build_bundle, validate_bundle
+from .proximity import annotate_proximity
 from .qmap import MapModel, build_map, fit_map_model
 
 #: One upstream page is enough to draw a real map immediately.  The accepted
@@ -236,6 +237,9 @@ def run_query_first_page(query: str, top_n: int = 150, *, retrieval_mode: str = 
         "map_stability": "not_applicable_single_pass",
     }
     annotate_content_state(bundle)
+    # §7 minimum semantics: every rendered point can say why it sits where it
+    # sits (nearest neighbours as drawn + the lexical signal behind them).
+    annotate_proximity(bundle)
     errors = validate_bundle(bundle)
     if errors:
         raise RuntimeError(f"first-page query bundle invalid: {errors}")
@@ -402,6 +406,7 @@ def expand_query_bundle(
     })
     prov["progressive"] = first
     annotate_content_state(out)
+    annotate_proximity(out)
     errors = validate_bundle(out)
     if errors:
         raise RuntimeError(f"expanded query bundle invalid: {errors}")

@@ -959,6 +959,33 @@ function recordMetaHtml(d){
   if(regeste&&!(snippetPlain&&snippetPlain.includes(regestePlain)))out+='<p class="record-regeste"><b>Regeste :</b> '+esc(regeste)+"</p>";
   return out;
 }
+/* QUERY_MAP_MVP §7: "spatial proximity = query-conditioned similarity /
+   relation strength".  The bundle carries a bounded explanation of each
+   point's nearest neighbours AS DRAWN — the rendered map distance, the
+   strongest terms both rows share (the lexical signal the projection was
+   built from) and the typed relation when this pair already has one.  It is a
+   spatial/lexical disclosure, never a legal qualification, and it never
+   changes geometry.  Hop links reuse the data-rel-id wiring below. */
+function proximityHtml(id){
+  const entries=BUNDLE&&BUNDLE.proximity&&BUNDLE.proximity.entries
+    ?BUNDLE.proximity.entries[id]:null;
+  if(!Array.isArray(entries)||!entries.length)return"";
+  const rows=entries.map(p=>{
+    const link='<a href="#" data-rel-id="'+esc(p.neighbor_id)+'">'+esc(p.neighbor_id)+'</a>';
+    const terms=Array.isArray(p.shared_terms)&&p.shared_terms.length
+      ?esc(p.shared_terms.join(", ")):"aucun terme partagé";
+    let rel="";
+    if(p.relation&&p.relation.kind==="shared_citation"){
+      const shared=Array.isArray(p.relation.shared)&&p.relation.shared.length
+        ?" « "+esc(p.relation.shared.join(", "))+" »":"";
+      rel=" · cite en commun"+shared;
+    }else if(p.relation){rel=" · "+esc(p.relation.kind)}
+    return link+" · distance "+esc(p.map_distance)+" · termes partagés : "+terms+rel;
+  });
+  return '<p><b>Proximité sur la carte :</b> voisins les plus proches tels'
+    +" qu’affichés (distance sur la carte, termes partagés — fait lexical, "
+    +"jamais une qualification juridique).<br>"+rows.join("<br>")+"</p>";
+}
 function showDetail(id){
   const d=BUNDLE?.decisions.find(x=>x.decision_id===id);if(!d)return;
   SELECTED_ID=id;
@@ -1012,6 +1039,7 @@ function showDetail(id){
     (c?'<p><b>Cluster :</b> '+esc(c.label)+'</p>':"")+
     (rels.length?'<p><b>Relations :</b><br>'+rels.map(relLine).join("<br>")+"</p>":''+
       (relationChannelNote()?'<p><b>Relations :</b> '+esc(relationChannelNote())+"</p>":""))+
+    proximityHtml(id)+
     (cites?'<p><b>Citation :</b><br>'+cites+"</p>":"")+
     (d.canonical_url?'<p><a target="_blank" rel="noopener" href="'+esc(d.canonical_url)+'">Ouvrir la source ↗</a></p>':"");
   /* Relation endpoints are hop links, using the same data-id pattern as the

@@ -9,13 +9,14 @@ Two things are pinned here:
    does.  The test runs that flow for real and requires every canonical
    obligation to hold: first-page map with clusters and finite x/y, a sourced
    answer whose citations resolve INSIDE the bundle, counter-authority counts
-   published by the owning payload, source links and relation edges, and the
-   9A local first-page budget measured from the product's own provenance.
+   published by the owning payload, source links and relation edges, the
+   §7 proximity explanation whose neighbours resolve inside the bundle, and
+   the 9A local first-page budget measured from the product's own provenance.
 
 2. **The checker discriminates.** ``evaluate_bundle`` is pure, so the test
    feeds it mutated bundles (dangling citation, missing counter counts, no
-   source URLs, blown budget) and requires each mutation to fail the exact
-   obligation it should.  A check that cannot fail is not evidence, and the
+   source URLs, missing/dangling proximity, blown budget) and requires each
+   mutation to fail the exact obligation it should.  A check that cannot fail is not evidence, and the
    discrimination half is what keeps the PASS above honest.
 """
 from __future__ import annotations
@@ -44,8 +45,21 @@ def _healthy() -> tuple[dict, dict, dict]:
          "source_url": "https://www.bger.ch/ext/eurobulletin/1"}
         for i in range(12)
     ]
+    entries = {
+        d["decision_id"]: [
+            {"neighbor_id": f"bge_{(i + 1) % 12}", "map_distance": 0.2,
+             "term_similarity": 0.1, "shared_terms": ["kündigung"]},
+            {"neighbor_id": f"bge_{(i + 2) % 12}", "map_distance": 0.4,
+             "term_similarity": 0.0, "shared_terms": []},
+            {"neighbor_id": f"bge_{(i + 3) % 12}", "map_distance": 0.6,
+             "term_similarity": 0.0, "shared_terms": []},
+        ]
+        for i, d in enumerate(decisions)
+    }
     bundle = {
         "decisions": decisions,
+        "proximity": {"applied": True, "k": 3, "geometry_changed": False,
+                      "entries": entries},
         "clusters": [{"cluster_id": 0, "label": "Kündigungsschutz"}],
         "answer": {
             "status": "ready",
@@ -119,6 +133,28 @@ def test_unlabelled_clusters_are_caught():
     bundle["clusters"] = [{"cluster_id": 0}]
     failures = evaluate_bundle(bundle, status, timings)
     assert any(f.startswith("cluster_labels_present") for f in failures), failures
+
+
+def test_missing_proximity_explanation_is_caught():
+    bundle, status, timings = _healthy()
+    del bundle["proximity"]
+    failures = evaluate_bundle(bundle, status, timings)
+    assert any(f.startswith("proximity_explanation_present") for f in failures), failures
+
+
+def test_dangling_proximity_neighbour_is_caught():
+    bundle, status, timings = _healthy()
+    bundle["proximity"]["entries"]["bge_0"][0]["neighbor_id"] = "bge_GONE"
+    failures = evaluate_bundle(bundle, status, timings)
+    assert any(f.startswith("proximity_neighbours_resolve_in_bundle")
+               for f in failures), failures
+
+
+def test_proximity_row_without_entries_is_caught():
+    bundle, status, timings = _healthy()
+    del bundle["proximity"]["entries"]["bge_5"]
+    failures = evaluate_bundle(bundle, status, timings)
+    assert any(f.startswith("proximity_explanation_present") for f in failures), failures
 
 
 def test_shipped_one_command_slice_end_to_end():
