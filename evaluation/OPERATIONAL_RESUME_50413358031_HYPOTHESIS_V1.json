@@ -1,0 +1,57 @@
+{
+ "schema": "lex-evaluation-operational-resume-hypothesis/1",
+ "lane": "evaluation",
+ "direction_version": 68,
+ "run_id": "50413358031",
+ "resumed_run_id": "50411380702",
+ "mode": "OPERATIONAL_RESUME",
+ "resumed_snapshot_head": "9e358ab7d113198f8fa9119bebe43d91eecbbf77",
+ "resumed_snapshot_parent": "e9b1432f59e7a385be1a8314c0638243e57a1347",
+ "generated_at_utc": "2026-12-18T23:55:00Z",
+ "question": "Operational resume from the persisted producer snapshot of run 50411380702 (commit 9e358ab7d113198f8fa9119bebe43d91eecbbf77 on origin/cycle/core/evaluation/50411380702/team, parent e9b1432f59e7a385be1a8314c0638243e57a1347): diagnose why run 50411380702's chain failed, preserve all valid completed work, finish or verify the v68 evaluation-lane deliverable, and make the snapshot audit-ready.",
+ "pre_freeze_triage_observations_disclosed": [
+  "state/evaluation.json and evaluation/state/evaluation.json at HEAD are byte-identical (sha 5e6cd4ef) and differ from parent (sha 6d9e8f50) by additive content (3 keys added, 9 refs added, 0 removed) BUT the whole file was re-serialized with 1-space indentation instead of the 2-space convention used by the parent and by evaluation/state_update_50407922485.py",
+  "the HEAD commit adds 10 artifact files but NO generator script and NO contract test, unlike the accepted predecessor run 50407922485 which committed hypothesis/freeze, operational_resume script, state_update, validate_state, write_scope, nested_refs check and a contract test",
+  "verification_50410825888.json records state_twins sha 6d9e8f50 while the committed state bytes are 5e6cd4ef; 6d9e8f50 equals the PARENT bytes so the recorded hash was true at generation time and became stale when the state update wrote afterwards",
+  "results/evaluation/v68_item2_precondition_gate/50410825888_recheck.json carries run_id 50239776208, which is the frozen hypothesis/freeze id of the re-executed precondition gate instrument (constant RUN_ID in evaluation/v68_item2_precondition_gate_v2.py), not the producing run id",
+  "all operational-resume artifacts carry run_id 50410825888 (the resumed run) and nothing names the producing run 50411380702",
+  "public REST metadata: run 50411380702 team job 155538434473 succeeded on all steps including step 7 validate state and step 9 write scope; audit job 155544388927 failed at step 5 'Independent audit' after 16 s with steps 6-7 skipped; integrate skipped; no audit ref on origin"
+ ],
+ "hypothesis": "Operational resume can make the 50411380702 snapshot audit-ready WITHOUT re-deriving any closed work and WITHOUT authoring a gate: the snapshot's content delta is additive and preserves all valid completed work; its audit-readiness defects are (a) wholistic state re-serialization (indentation 2->1) obscuring the additive diff, (b) missing committed producer/verification scripts, contract test and run-scoped provenance, (c) a stale-by-construction state hash claim and the freeze-id-in-run_id field in the re-executed precondition gate artifact, and (d) a partial nested-evidence-refs check (15 of 1650 refs). The chain failure of 50411380702 is an audit-leg agent death at step 5 (fast, non-transient, no gate written), NOT a producer validation failure and NOT a product defect.",
+ "frozen_predicates": [
+  "P_SNAP_DELTA: HEAD commit changes exactly the 11 recorded files; all under evaluation lane namespaces",
+  "P_STATE_ADDITIVE: parsed-JSON state delta from parent to HEAD adds keys/refs and removes none",
+  "P_STATE_FORMAT: parent state byte sha 6d9e8f50; HEAD state byte sha 5e6cd4ef; canonical (sorted-keys compact) digests recorded",
+  "P_FROZEN_PINS: RULES_LABEL 4457e971, RULES_GEOMETRY a7452748, VERDICT_CONTRACT b9cdb894, counter_evidence_quality_benchmark.py aac86527, minimal_ret_ca_benchmark.py 70f8158c all match on disk",
+  "P_ITEM1: note b10eeb3a and companion 6dd962ea byte-exact",
+  "P_ITEM3: results/evaluation/counter_authority_falsify_v68/68.json sha 40567681 byte-exact",
+  "P_ITEM2_GATE: re-execution of evaluation/v68_item2_precondition_gate_v2.py under the frozen hypothesis/freeze 50239776208 on the live accepted product mount yields the same verdict and P1/P2/P3 as results/evaluation/v68_item2_precondition_gate/50410825888_recheck.json, and records producing run id 50413358031",
+  "P_NESTED_REFS_FULL: resolve EVERY evidence_refs entry in state/evaluation.json; record n_missing and list them (not only the 15 new refs)",
+  "P_AUDIT_LEG: public REST job 155544388927 step 5 failure, steps 6-7 skipped, no audit ref on origin; logs HTTP 403 so mechanism INFERRED_NOT_OBSERVED",
+  "P_TEST_SHIM: run evaluation/no_pytest_runner.py over the reused tests test_minimal_ret_ca_benchmark.py, test_state_integrity_gate.py, test_served_bundle_scope.py and the new contract test test_operational_resume_50413358031.py; record passed/failed/skipped/unsupported honestly"
+ ],
+ "remediation_contract": [
+  "R1: re-serialize state/evaluation.json and its twin with the 2-space convention, preserving the parsed JSON content EXACTLY (canonical digest before == canonical digest after), then verify diff vs parent shows only added lines",
+  "R2: commit reproducible scripts for this resume: evaluation/operational_resume_50411380702_verify.py, evaluation/reexec_v68_item2_gate_50413358031.py, evaluation/state_update_50411380702.py, evaluation/validate_state_50413358031.py, evaluation/write_scope_50413358031.py, evaluation/nested_evidence_refs_check_50413358031.py, plus contract test tests/evaluation/test_operational_resume_50413358031.py",
+  "R3: every new artifact carries produced_by_run_id=50413358031, resumed_snapshot_run_id=50411380702 and names the freeze_run_id where a re-executed frozen instrument is involved; do not edit any earlier claim-bearing artifact",
+  "R4: additive state update only: new state key operational_resume_50411380702, evidence_refs appended with new artifacts only, operational_resume_history appended, next_recommendation appended; direction_version stays 68, cycle_status COMPLETE, accepted_run_id 40258497460, continue_recommended false, posture flags false",
+  "R5: write report reports/evaluation/OPERATIONAL_RESUME_50411380702_AUDIT_READY.md (+ machine verification JSON) naming every defect, remediation and preserved negative"
+ ],
+ "success_rule": "Snapshot audit-ready iff: all frozen pins match; state content additive with canonical digest preserved by R1; both state twins byte-identical; full nested-refs resolution recorded; v68 items 1-5 disposition verified with item2 NOT_YET_DISCRIMINATING unless P1/P2/P3 all true; test shim exit 0 with the recorded counts; no gate authored; no frozen input, rubric, bar or verdict edited; no serve verdict; posture flags remain false; write scope PASS.",
+ "not_in_scope": [
+  "no re-run of the standing PRODUCT_FALSIFIED falsifier on packet-of-record 39319405429",
+  "no D2/D3/D4 re-measure (gated on Product landing the P0 rejection/incumbent leg AND regenerating the full flagship family)",
+  "no frozen bar, rubric, threshold or verdict contract edit",
+  "no 174k universal benchmark",
+  "no serve verdict, no human-gate staging, no owner decision",
+  "no .github/** edit (control plane)"
+ ],
+ "claim_ceiling": "Operational-resume verification, orchestration diagnosis, snapshot-format and provenance remediation, and additive bookkeeping only. No new quality measurement, no bar movement, no serve verdict, no gate authored by this lane.",
+ "posture": {
+  "ready_for_owner_session": false,
+  "machine_gate_ready": false,
+  "human_gate_ready": false,
+  "owner_decision_required": false,
+  "packet_admitted": false
+ }
+}
