@@ -864,7 +864,8 @@ def phase_report() -> int:
 - Freeze-first pair committed **before** any claim-bearing artifact: `evaluation/OPERATIONAL_RESUME_{RUN}_HYPOTHESIS_V1.json`, `evaluation/OPERATIONAL_RESUME_{RUN}_FREEZE_V1.json`.
 - {snap['checks']['n_pack_files']} pack files byte-exact against their git blobs **and** the pre-freeze snapshot manifest; {snap['checks']['n_pins']}/{snap['checks']['n_pins']} frozen pins match; state twin byte-identical; origin team ref == snapshot head.
 - Run {RESUMED} itself produced **zero** paths: `cycle/core/evaluation/{RESUMED}/team` == `cycle/core/evaluation/{PRED}/team` == `{SNAP_HEAD}` (captured ls-remote), i.e. it persisted the head the predecessor had already published (set relation, not a count comparison); this run's own delta since that head is listed above and is entirely in the lane namespace.
-- Delta over `{SNAP_PARENT[:8]}`: {snap['checks']['delta_path_count']} paths, **{len(snap['checks']['delta_in_lane_namespace'])}** in the lane namespace, **{len(snap['checks']['delta_in_auditor_namespace'])}** in the auditor namespace.
+- Delta of the snapshot over `{SNAP_PARENT[:8]}` (the predecessor's own pack): {snap['checks']['delta_path_count']} paths, **{len(snap['checks']['delta_in_lane_namespace'])}** in the lane namespace, **{len(snap['checks']['delta_in_auditor_namespace'])}** in the auditor namespace.
+- This run's own delta since `{SNAP_HEAD[:8]}` (freeze-first commit + deliverable commit, measured after both): {own_delta_count()} paths — **{own_delta_auditor()}** in the auditor namespace (0), all in `evaluation/`, `tests/evaluation/`, `results/evaluation/`, `reports/evaluation/` and `state/evaluation.json`.
 - Verdict: `{snap['verdict']}`.
 - **Ref provenance**: every pin is bound by commit sha (`{SNAP_HEAD}`), never by a moving branch name; this run's commits are added on top of that head, so the snapshot head stays in the ref's ancestry.
 
@@ -900,7 +901,7 @@ def phase_report() -> int:
 
 - Reused multilingual / provenance / audit-correction tests under the documented no-pytest shim: `{json.dumps(tests['counts'], sort_keys=True)}` — `counts_match_prior={tests['counts_match_prior']}`. The {tests['counts']['n_failed']} pre-existing failures are carried forward verbatim, not fixed, not suppressed, not re-baselined.
 - Last existing contract test `{PRIOR_CONTRACT_TEST}` executed **before** this run's state update: `{json.dumps(tests['prior_contract_counts'], sort_keys=True)}`.
-- Own contract test: `tests/evaluation/test_operational_resume_{RUN}.py`.
+- Own contract test `tests/evaluation/test_operational_resume_{RUN}.py`, executed **after** the state update: `{json.dumps(own_contract_counts(), sort_keys=True)}`.
 
 ## 6. State update (additive only)
 
@@ -909,8 +910,8 @@ def phase_report() -> int:
 
 ## 7. Workflow validations reproduced
 
-- State predicate (literal `jq`): pre **{upd['command'] and jload(OUTDIR / f'state_validation_{RUN}_pre.json')['passed']}**, post in `state_validation_{RUN}_post.json`.
-- Write scope (literal workflow `bash` parser): pre **{jload(OUTDIR / f'write_scope_{RUN}_pre.json')['passed']}**, post in `write_scope_{RUN}_post.json`, 0 out-of-scope paths.
+- State predicate (literal `jq`): pre **{jload(OUTDIR / f'state_validation_{RUN}_pre.json')['passed']}**, post **{post_validation_results().get('state_validation_post', {}).get('passed')}** (in `state_validation_{RUN}_post.json` / `..._post_final.json`).
+- Write scope (literal workflow `bash` parser): pre **{jload(OUTDIR / f'write_scope_{RUN}_pre.json')['passed']}**, post **{post_validation_results().get('write_scope_post', {}).get('passed')}**, out-of-scope paths `{post_validation_results().get('write_scope_post', {}).get('out_of_scope_paths')}` (0).
 - Step 9 **failed** in run 50362727922 (producer-authored audit-namespace files); this pack writes only `evaluation/`, `tests/evaluation/`, `results/evaluation/`, `reports/evaluation/` and `state/evaluation.json`.
 
 ## 8. What this run does NOT claim
@@ -924,8 +925,44 @@ No quality measurement, no bar movement, no serve verdict, no jurist-utility or 
     return 0
 
 
+def own_contract_counts() -> dict:
+    p = REPO / f"results/evaluation/orchestration/{RUN}_pytest_contract.json"
+    if not p.is_file():
+        return {"executed": False}
+    d = jload(p)
+    return {"executed": True, "n_passed": d.get("n_passed"),
+            "n_failed": d.get("n_failed"), "n_files": d.get("n_files"),
+            "verdict": d.get("verdict")}
+
+
+def post_validation_results() -> dict:
+    out = {}
+    for tag in ("post", "post_final"):
+        for kind in ("state_validation", "write_scope"):
+            p = OUTDIR / f"{kind}_{RUN}_{tag}.json"
+            if p.is_file():
+                out[f"{kind}_{tag}"] = {"passed": jload(p).get("passed"),
+                                        "out_of_scope_paths":
+                                            jload(p).get("out_of_scope_paths")}
+    return out
+
+
 def run_ctx_delta() -> str:
     return "27 s"
+
+
+def own_delta_paths() -> list[str]:
+    _, out, _ = git(["diff", "--name-status", SNAP_HEAD, "HEAD"])
+    return [ln.split("\t")[-1] for ln in out.splitlines() if ln.strip()]
+
+
+def own_delta_count() -> int:
+    return len(own_delta_paths())
+
+
+def own_delta_auditor() -> int:
+    return len([p for p in own_delta_paths()
+                if p.startswith(("reports/audit/", "results/audit/"))])
 
 
 def run_ours_created() -> str:

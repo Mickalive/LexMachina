@@ -13,7 +13,8 @@
 - Freeze-first pair committed **before** any claim-bearing artifact: `evaluation/OPERATIONAL_RESUME_50370858964_HYPOTHESIS_V1.json`, `evaluation/OPERATIONAL_RESUME_50370858964_FREEZE_V1.json`.
 - 33 pack files byte-exact against their git blobs **and** the pre-freeze snapshot manifest; 12/12 frozen pins match; state twin byte-identical; origin team ref == snapshot head.
 - Run 50370502886 itself produced **zero** paths: `cycle/core/evaluation/50370502886/team` == `cycle/core/evaluation/50363815977/team` == `e8ee0bf524d4d7640565e69c18f49e712606179f` (captured ls-remote), i.e. it persisted the head the predecessor had already published (set relation, not a count comparison); this run's own delta since that head is listed above and is entirely in the lane namespace.
-- Delta over `652c1cdb`: 6 paths, **6** in the lane namespace, **0** in the auditor namespace.
+- Delta of the snapshot over `652c1cdb` (the predecessor's own pack): 6 paths, **6** in the lane namespace, **0** in the auditor namespace.
+- This run's own delta since `e8ee0bf5` (freeze-first commit + deliverable commit, measured after both): 46 paths — **0** in the auditor namespace (0), all in `evaluation/`, `tests/evaluation/`, `results/evaluation/`, `reports/evaluation/` and `state/evaluation.json`.
 - Verdict: `SNAPSHOT_VERIFIED_BYTE_EXACT`.
 - **Ref provenance**: every pin is bound by commit sha (`e8ee0bf524d4d7640565e69c18f49e712606179f`), never by a moving branch name; this run's commits are added on top of that head, so the snapshot head stays in the ref's ancestry.
 
@@ -49,7 +50,7 @@
 
 - Reused multilingual / provenance / audit-correction tests under the documented no-pytest shim: `{"counter_definition": "top-level runner counters (as recorded by prior accepted cycles); per_file_sums.counted separately and disclosed", "n_absent": 0, "n_failed": 3, "n_files": 3, "n_passed": 16, "n_skipped": 0, "n_unsupported": 5, "per_file_sums": {"n_failed": 4, "n_passed": 16, "n_skipped": 0, "n_unsupported": 5}, "verdict": "SHIM_FAIL"}` — `counts_match_prior=True`. The 3 pre-existing failures are carried forward verbatim, not fixed, not suppressed, not re-baselined.
 - Last existing contract test `tests/evaluation/test_operational_resume_50363815977.py` executed **before** this run's state update: `{"n_failed": 0, "n_files": 1, "n_passed": 16, "verdict": "SHIM_PASS"}`.
-- Own contract test: `tests/evaluation/test_operational_resume_50370858964.py`.
+- Own contract test `tests/evaluation/test_operational_resume_50370858964.py`, executed **after** the state update: `{"executed": true, "n_failed": 0, "n_files": 1, "n_passed": 18, "verdict": "SHIM_PASS"}`.
 
 ## 6. State update (additive only)
 
@@ -58,8 +59,8 @@
 
 ## 7. Workflow validations reproduced
 
-- State predicate (literal `jq`): pre **True**, post in `state_validation_50370858964_post.json`.
-- Write scope (literal workflow `bash` parser): pre **True**, post in `write_scope_50370858964_post.json`, 0 out-of-scope paths.
+- State predicate (literal `jq`): pre **True**, post **True** (in `state_validation_50370858964_post.json` / `..._post_final.json`).
+- Write scope (literal workflow `bash` parser): pre **True**, post **True**, out-of-scope paths `[]` (0).
 - Step 9 **failed** in run 50362727922 (producer-authored audit-namespace files); this pack writes only `evaluation/`, `tests/evaluation/`, `results/evaluation/`, `reports/evaluation/` and `state/evaluation.json`.
 
 ## 8. What this run does NOT claim
