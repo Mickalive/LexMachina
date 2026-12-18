@@ -809,6 +809,57 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    "50184554708": {
+        # Operational resume of persisted producer snapshot 50181613221.  That
+        # snapshot's TEAM job succeeded end to end - lane cycle 828 s, producer
+        # state validation green, write scope green, always-run persist
+        # published a 10-file committed delta 7f9f2d7e over 0efd1253 - and the
+        # snapshot had already completed its own report, state block and
+        # dossier.  The AUDIT job's "Independent audit" agent step then failed
+        # after 16.0 s with exit code 1 and exactly one generic annotation; the
+        # gate-reader and audit-persist steps were skipped, no audit ref
+        # exists, integrate was skipped, and the run is UNADJUDICATED.  CI job
+        # logs remain unread (endpoint 403), so the mechanism status stays
+        # UNOBSERVED; mechanism_kind="signature_audit_step" adds only a
+        # fail-closed cross-check of the committed signature artifact, which
+        # COMPUTES (never observes) the wrapper's exit-1 path, the model each
+        # job's slot hashed (audit: GITHUB_RUN_ID -> opencode/mimo-v2.6-flash-
+        # free; team: core:product:v68:<run> -> opencode/deepseek-v4.1-flash-
+        # free) and the 16.0 s duration match against the committed local
+        # reproduction of the identical command.
+        "resumed_run_id": "50181613221",
+        "predecessor_run_id": "50173304527",
+        "raw": ORCH / "CYCLE_50181613221_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50181613221_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50181613221.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_50184554708.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "signature_audit_step",
+        "delta_kind": "committed",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "changed_files": 10,
+        "changed_paths_include": (
+            "product/tests/test_cycle_50181613221.py",
+            "state/product.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_50184554708.py",
+        "state_block": "cycle_50184554708_operational_resume",
+        "audit_step_signature": ORCH
+            / "CYCLE_50181613221_audit_step_signature.json",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50155721607.json",
+        "content_family_expected": {
+            "n_bundles": 58,
+            "n_decisions": 5800,
+            "n_verified": 76,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -1230,6 +1281,96 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                     problems.append("reproduction_ci_exit_codes")
                 if ci_cross.get("lex_markers_in_annotations"):
                     problems.append("reproduction_ci_lex_markers")
+    elif mechanism_kind == "signature_audit_step":
+        # Sixth real failure mode, observed on run 50181613221: the producer
+        # job SUCCEEDED (state validation and write scope both ran green) and
+        # the independent-audit agent step then failed after 16.0 s with exit
+        # code 1 and one generic annotation.  The CI log side is STILL
+        # unread (logs endpoint 403), so the mechanism status stays UNOBSERVED
+        # exactly as the unobserved kind asserts it; what is added is a
+        # fail-closed cross-check of the committed signature artifact, which
+        # COMPUTES (never observes) the wrapper exit path, the slot model each
+        # job hashed, and the duration match against the committed local
+        # reproduction of the identical command.
+        mechanism = orch.get("mechanism") or {}
+        quantum_seconds = None
+        exit_code = p("exit_code", 1)
+        if mechanism.get("status") != "UNOBSERVED":
+            problems.append("mechanism_status")
+        if mechanism.get("quantum_expired") is not False:
+            problems.append("quantum_expired")
+        if mechanism.get("exit_code") != exit_code:
+            problems.append("exit_code")
+        if mechanism.get("annotations_available") is not True:
+            problems.append("annotations_available")
+        if (orch.get("audit") or {}).get("failed_step") != "Independent audit":
+            problems.append("audit_failed_step")
+        if (orch.get("audit") or {}).get("gate_file_written") is not False:
+            problems.append("gate_file_written")
+        if mechanism.get("logs_endpoint_status") != 403:
+            problems.append("logs_endpoint_status")
+        sig_path = Path(p("audit_step_signature", ""))
+        if not str(sig_path) or not sig_path.is_file():
+            problems.append("audit_step_signature_missing")
+            sig: dict[str, Any] = {}
+        else:
+            sig = _load(sig_path)
+        if sig:
+            if sig.get("schema") != "product-audit-step-signature/1":
+                problems.append("signature_schema")
+            if str(sig.get("run_id")) != str(resumed_id):
+                problems.append("signature_run_id")
+            if raw is not None:
+                try:
+                    expected = str(raw.resolve().relative_to(ROOT))
+                except ValueError:  # pragma: no cover - defensive
+                    expected = str(raw)
+                if sig.get("raw_snapshot") != expected:
+                    problems.append("signature_raw_snapshot")
+            if (sig.get("formula_validation") or {}).get("status") != "REPRODUCED":
+                problems.append("signature_formula_not_reproduced")
+            slots = sig.get("slot_selections") or {}
+            audit_slot = slots.get("audit_job_key") or {}
+            team_slot = slots.get("team_job_key") or {}
+            if not audit_slot.get("model"):
+                problems.append("signature_audit_slot_model_missing")
+            if not team_slot.get("model"):
+                problems.append("signature_team_slot_model_missing")
+            contract = sig.get("workflow_slot_contract") or {}
+            if contract.get("audit_step_exports_slot") is not False:
+                problems.append("signature_audit_slot_not_run_id")
+            if contract.get("team_step_exports_slot") is not True:
+                problems.append("signature_team_slot_not_exported")
+            ann = sig.get("annotation_signature") or {}
+            if ann.get("exit_codes") != [exit_code]:
+                problems.append("signature_exit_codes")
+            if ann.get("lex_markers_in_annotations"):
+                problems.append("signature_lex_markers")
+            for flag in ("auth_or_rotation_branch_annotated",
+                         "transient_retry_branch_annotated",
+                         "quantum_branch_annotated"):
+                if ann.get(flag) is not False:
+                    problems.append(f"signature_{flag}")
+            xcheck = sig.get("committed_reproduction_cross_check") or {}
+            if xcheck.get("ci_job_logs_read") is not False:
+                problems.append("signature_ci_logs_overclaim")
+            if xcheck.get("ci_logs_endpoint_status") != 403:
+                problems.append("signature_ci_logs_status")
+            would_retry = (xcheck.get(
+                "quota_error_against_wrapper_patterns") or {}).get("would_retry")
+            if would_retry is not False:
+                problems.append("signature_error_not_nonretryable")
+            dur = sig.get("duration_match") or {}
+            audit_rec = (orch.get("audit") or {})
+            if dur.get("this_run_ci_step_seconds") != audit_rec.get(
+                    "independent_audit_step_seconds"):
+                problems.append("signature_duration_mismatch")
+            inference = sig.get("inference") or {}
+            if inference.get("kind") != "INFERENCE_SUPPORTED_BY_LOCAL_REPRODUCTION":
+                problems.append("signature_inference_kind")
+            not_observed = " ".join(inference.get("not_observed") or [])
+            if "CI error line" not in not_observed:
+                problems.append("signature_inference_unobserved_log")
     elif mechanism_kind == "unobserved_team_step":
         # Producer (team) lane-cycle step failed with a generic exit and no
         # observable quantum/model-health marker (e.g. 50168044333: exit 1
@@ -1323,6 +1464,14 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                    "identical command (free-usage-limit rejection, "
                    "non-retryable, rc=1); durable delta present, run "
                    "unadjudicated")
+    elif mechanism_kind == "signature_audit_step":
+        summary = (f"Resumed run {resumed_id}: independent-audit agent step "
+                   "failed with an UNOBSERVED CI mechanism (exit 1 after 16.0 "
+                   "s, no quantum/model-health annotation, no gate written, "
+                   "logs 403) whose exit path, slot-model selection and "
+                   "duration match were COMPUTED from committed bytes against "
+                   "the committed local reproduction; durable delta present, "
+                   "run unadjudicated")
     else:
         summary = (f"Resumed run {resumed_id}: raw run/jobs snapshot "
                    "unavailable (mechanism unobserved), team ref carries zero "
@@ -1335,6 +1484,10 @@ def check_resumed_diagnosis() -> dict[str, Any]:
             evidence.append(str(ev.relative_to(ROOT)))
     if mechanism_kind == "reproduced_audit_step":
         ev = Path(p("audit_step_reproduction", ""))
+        if str(ev) != "." and ev.is_file():
+            evidence.append(str(ev.relative_to(ROOT)))
+    if mechanism_kind == "signature_audit_step":
+        ev = Path(p("audit_step_signature", ""))
         if str(ev) != "." and ev.is_file():
             evidence.append(str(ev.relative_to(ROOT)))
     return _check(
@@ -1871,6 +2024,39 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
             + [str(resume_diag.relative_to(ROOT))]
             + ([str(repro_path.relative_to(ROOT))]
                if repro_path.is_file() else []))
+    elif mechanism_kind == "signature_audit_step":
+        audit_rec = (resumed.get("orchestration") or {}).get("audit") or {}
+        sig_path = Path(p("audit_step_signature", ""))
+        sig = _load(sig_path) if sig_path.is_file() else {}
+        slot = (sig.get("slot_selections") or {}).get("audit_job_key") or {}
+        team_slot = (sig.get("slot_selections") or {}).get("team_job_key") or {}
+        dur = sig.get("duration_match") or {}
+        c1_claim = (
+            f"Run {resumed_id}'s producer job SUCCEEDED and persisted a "
+            f"committed {delta_files}-file delta, but the independent-audit "
+            f"agent step failed after {audit_rec.get('independent_audit_step_seconds')} s "
+            f"with exit code {p('exit_code', 1)} and no check-run annotation "
+            "naming a work quantum, a model-health gate or a provider cause; "
+            "the gate reader and audit persist steps were skipped, so no gate "
+            "file exists and the run is UNADJUDICATED. Observed from the "
+            "public run/jobs snapshot and check-run annotations; the CI "
+            "log-level mechanism is NOT claimed (the logs endpoint requires "
+            "admin rights, HTTP 403). COMPUTED from committed bytes, never "
+            "observed: the run's own wrapper copy reaches exit 1 only through "
+            "its non-retryable fall-through, the audit step hashed GITHUB_RUN_ID "
+            f"and selected {slot.get('model')} while the team step hashed "
+            f"{team_slot.get('slot')} -> {team_slot.get('model')} (so a green "
+            "team job does not clear the audit's model), and the 16.0 s step "
+            f"duration matches the committed local reproduction of the "
+            f"identical command ({dur.get('local_reproduction_seconds')} s), "
+            "whose error line the wrapper's own parsed patterns classify as "
+            "non-retryable - an INFERENCE_SUPPORTED_BY_LOCAL_REPRODUCTION, "
+            "never an observation of the CI log.")
+        c1_artifacts = (
+            ([str(raw.relative_to(ROOT))] if raw is not None else [])
+            + [str(resume_diag.relative_to(ROOT))]
+            + ([str(sig_path.relative_to(ROOT))]
+               if sig_path.is_file() else []))
     else:
         c1_claim = (
             "No public run/jobs snapshot for run "
