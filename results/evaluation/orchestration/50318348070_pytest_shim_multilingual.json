@@ -1,0 +1,70 @@
+{
+ "schema": "lex-evaluation-no-pytest-runner/1",
+ "run_id": "50318348070",
+ "generated_at_utc": "2026-12-18T15:01:24Z",
+ "python": "3.14.4",
+ "pytest_available": false,
+ "supported_constructs": [
+  "plain test function with no parameters",
+  "pytest.mark.skipif(condition, reason=...)",
+  "pytest.raises",
+  "module-level `from evaluation import ... as ...`"
+ ],
+ "verdict": "SHIM_FAIL",
+ "n_files": 1,
+ "n_passed": 6,
+ "n_failed": 1,
+ "n_skipped": 0,
+ "n_unsupported": 1,
+ "n_absent": 0,
+ "results": [
+  {
+   "test_file": "tests/evaluation/test_multilingual_counter_probe_validity.py",
+   "test_file_sha256": "3a8c708a26ab8f21800afa1b28171e59b16f5dc5cd519c1e00c992c282a8bcf5",
+   "status": "FAIL",
+   "n_passed": 6,
+   "n_failed": 1,
+   "n_skipped": 0,
+   "n_unsupported": 1,
+   "cases": [
+    {
+     "test": "test_declared_query_language_map_is_reproduced",
+     "status": "PASS"
+    },
+    {
+     "test": "test_distinct_ranked_sequence_counter_is_non_vacuous",
+     "status": "PASS"
+    },
+    {
+     "test": "test_empty_packet_root_is_not_measured_vacuous",
+     "status": "UNSUPPORTED",
+     "reason": "test needs fixture(s): ['tmp_path']"
+    },
+    {
+     "test": "test_family_collapses_to_two_result_sets_without_italian_query",
+     "status": "PASS"
+    },
+    {
+     "test": "test_freeze_pins_hypothesis_digest",
+     "status": "PASS"
+    },
+    {
+     "test": "test_frozen_inputs_are_the_accepted_predicates",
+     "status": "PASS"
+    },
+    {
+     "test": "test_full_evaluation_proves_benchmark_invalidity",
+     "status": "FAIL",
+     "error": "AssertionError: ['input pin drift before execution', 'input pin drift after execution', 'control failure']",
+     "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/LexMachina/LexMachina/evaluation/no_pytest_runner.py\", line 142, in run_file\n    fn()\n    ~~^^\n  File \"/home/runner/work/LexMachina/LexMachina/tests/evaluation/test_multilingual_counter_probe_validity.py\", line 110, in test_full_evaluation_proves_benchmark_invalidity\n    assert rec[\"verdict\"] == \"MEASURED\", rec[\"vacuous_reasons\"]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: ['input pin drift before execution', 'input pin drift after execution', 'control failure']\n"
+    },
+    {
+     "test": "test_packet_is_multilingual_but_counter_vacuous",
+     "status": "PASS"
+    }
+   ]
+  }
+ ],
+ "what_this_is_not": "NOT pytest. This runner does not discover, collect, fixture-inject, xfail or report the way pytest does. A case needing a fixture, a parametrisation or a construct outside supported_constructs is reported UNSUPPORTED and counted as NOT-RUN, never as passed, so the counts here are an UPPER BOUND on what pytest would execute. A SHIM_PASS does NOT withdraw the standing disclosure that the lane's pytest scope is unexecuted in the producer image and that the snapshot-audit READY verdict is conditional on that absence.",
+ "why_it_exists": "An unexecuted test file is an unverified claim. This converts the lane's pytest-style tests into a measurement in an image where pytest is absent, without pretending the absence is fixed."
+}
