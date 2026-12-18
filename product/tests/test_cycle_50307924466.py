@@ -256,8 +256,9 @@ def test_counter_evidence_reason_test_is_wired_into_mvp_core():
             break
         block_lines.append(ln)
     block = "\n".join(block_lines)
-    assert block.count('"product/tests/') == 14, (
-        "MVP core set must carry exactly the 14 committed test files")
+    # Later cycles may append new core tests; this snapshot's 14 remain present.
+    assert block.count('"product/tests/') >= 14, (
+        "MVP core set must carry at least the 14 committed test files")
     assert (ROOT / "product/counter_evidence_reason_probe.js").is_file()
     assert (ROOT / "product/tests/test_counter_evidence_reason.py").is_file()
 

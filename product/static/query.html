@@ -156,7 +156,7 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
 </aside>
 <main>
   <div id="toolbar">
-    <input id="filter" placeholder="Filtrer décisions / snippets…">
+    <input id="filter" placeholder="Filtrer décisions / regestes / snippets…">
     <select id="counterFilter">
       <option value="all">Toutes</option>
       <option value="counter">Contre-autorités</option>
@@ -355,7 +355,12 @@ function advLabel(c){return ADV_LABEL[c]||c}
 const SURFACE_RING="#7a4fd6";
 function hasSurface(d){return !!(d.counter_surface_signal&&d.counter_surface_signal.heuristic_status)}
 function surfaceOnly(d){return hasSurface(d)&&!isCounter(d)}
-function bodyText(d){return [d.decision_id,d.court,d.docket_number,d.snippet,Array.isArray(d.citation)?d.citation.join(" "):d.citation].join(" ").toLowerCase()}
+/* Search within the current result set (QUERY_MAP_MVP §9).  The record's own
+   title and regeste are part of the local decision metadata the bundle carries
+   (contentState calls a regeste-only row locally inspectable), so a jurist
+   searching a term from the Regeste or title must find the row.  Display/search
+   only: the bundle, geometry, ranks and cluster ids are never changed. */
+function bodyText(d){return [d.decision_id,d.court,d.docket_number,d.title,d.regeste,d.snippet,Array.isArray(d.citation)?d.citation.join(" "):d.citation].join(" ").toLowerCase()}
 
 function filtered(){
   if(!BUNDLE)return[];
@@ -894,6 +899,21 @@ function clearSelection(){
   draw();
   return false;
 }
+/* Surface the record's own title and regeste in the decision detail panel.
+   contentState() already treats a regeste row as locally inspectable, and the
+   search filter matches those fields, but the panel rendered only the snippet.
+   Fields are escaped verbatim; when the snippet already embeds the regeste the
+   labelled regeste paragraph is omitted so the same text is not printed twice. */
+function recordMetaHtml(d){
+  const title=String(d.title||"").trim();
+  const regeste=String(d.regeste||"").trim();
+  const snippetPlain=String(d.snippet||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().toLowerCase();
+  const regestePlain=regeste.replace(/\s+/g," ").trim().toLowerCase();
+  let out="";
+  if(title)out+='<p class="record-title"><b>Titre :</b> '+esc(title)+"</p>";
+  if(regeste&&!(snippetPlain&&snippetPlain.includes(regestePlain)))out+='<p class="record-regeste"><b>Regeste :</b> '+esc(regeste)+"</p>";
+  return out;
+}
 function showDetail(id){
   const d=BUNDLE?.decisions.find(x=>x.decision_id===id);if(!d)return;
   SELECTED_ID=id;
@@ -933,6 +953,7 @@ function showDetail(id){
     advChannels(d).map(c=>'<span class="pill disc">passe contradictoire · '+esc(advLabel(c))+"</span>").join("")+
     (surfaceOnly(d)?'<span class="pill disc">surface contraire · '+esc((d.counter_surface_signal.intent||"")+" ("+(d.counter_surface_signal.heuristic_status||"")+")")+"</span>":"")+
     (contentState(d)==="pointer"?'<p class="warn"><b>Référence seule :</b> aucun extrait local pour cette décision dans le corpus récupéré. Le lien « Ouvrir la source » ouvre la notice OpenCaseLaw.</p>':"")+
+    recordMetaHtml(d)+
     '<p>'+esc(d.snippet||"")+'</p>'+
     (counterEvidenced(d)?'<p><b>Élément contraire :</b> '+esc(d.counter_evidence)+'</p>':"")+
     (isCounter(d)&&!counterEvidenced(d)?'<p class="warn"><b>Contre-autorité non étayée :</b> aucune preuve textuelle à l’appui (incertitude '+esc(d.counter_uncertainty??"?")+'). Ligne conservée pour visibilité, sans valeur de classification.'+(function(){const r=counterEvidenceReason(d);return r?' <b>Motif :</b> <code data-reason="'+esc(r)+'">'+esc(r)+"</code> — "+esc(counterReasonGloss(r))+"." :""})()+'</p>':"")+

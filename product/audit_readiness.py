@@ -2066,6 +2066,64 @@ PROFILES: dict[str, dict[str, Any]] = {
                                          / "abstention_invariant"
                                          / "CYCLE_50209752502.json",
     },
+    "50323971378": {
+        # Operational resume of persisted producer snapshot 50319869023 (team
+        # ref 2245897b, "product cycle 50319869023 repair 0").  Its public
+        # run/jobs snapshot (unauthenticated REST API HTTP 200) shows the TEAM
+        # job SUCCEEDING end to end (all 10 steps green: lane cycle 1053 s,
+        # producer state validation, write scope and always-run persist
+        # published the 11-file snapshot 2245897b over bb78f212) and the audit
+        # job's "Independent audit" step failing after 16.0 s (15:12:56Z ->
+        # 15:13:12Z) with only the generic annotation "Process completed with
+        # exit code 1." (raw_details empty, .github line 95); the gate reader
+        # and audit persist steps were skipped, so no audit ref, no gate file
+        # in any ref and no accept commit exist -> UNADJUDICATED.  Job logs are
+        # HTTP 403, so the CI mechanism stays UNOBSERVED: no provider, auth,
+        # quota, model or control-plane cause is claimed.  The 11-file
+        # snapshot is the completed operational resume of run 50316305611
+        # (PASS dossier, run/jobs raw + diagnosis, report, state block, cycle
+        # test and re-verified vertical-slice artifacts); this cycle preserves
+        # it byte-for-byte, adds the record-metadata search/detail slice
+        # (query.html + record_metadata_probe.js + test_record_metadata.py
+        # wired into MVP_CORE_TESTS, which grows 14 -> 15) and makes the
+        # snapshot audit-ready.
+        "resumed_run_id": "50319869023",
+        "predecessor_run_id": "50316305611",
+        "raw": ORCH / "CYCLE_50319869023_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50319869023_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50316305611.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_50319869023.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "unobserved_audit_step",
+        "delta_kind": "committed",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "changed_files": 11,
+        "changed_paths_include": (
+            "product/tests/test_cycle_50319869023.py",
+            "reports/product/CYCLE_50316305611.md",
+            "results/product/audit_readiness/CYCLE_50319869023_audit_readiness.json",
+            "results/product/orchestration/CYCLE_50316305611_resume_diagnosis.json",
+            "state/product.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_50323971378.py",
+        "state_block": "cycle_50319869023_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50209752502.json",
+        "content_family_expected": {
+            "n_bundles": 58,
+            "n_decisions": 5800,
+            "n_verified": 76,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        "abstention_invariant_artifact": ROOT / "results" / "product"
+                                         / "abstention_invariant"
+                                         / "CYCLE_50209752502.json",
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -2133,6 +2191,10 @@ MVP_CORE_TESTS = (
     # prints the bundle's own reason for an unevidenced counter row and the
     # seam's applied/candidates/selected/downgraded line (QUERY_MAP_MVP §6/§9).
     "product/tests/test_counter_evidence_reason.py",
+    # Cycle 50323971378: record metadata (title/regeste) is searchable from the
+    # map's result-set filter and rendered in the decision detail panel
+    # (QUERY_MAP_MVP §9 "search within current result set" + detail panel).
+    "product/tests/test_record_metadata.py",
 )
 
 STATE_TIMEOUT_S = 180

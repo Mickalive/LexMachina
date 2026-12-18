@@ -68,8 +68,8 @@ function geometry(page) {
 }
 
 function bodyText(d) {
-  return [d.decision_id, d.court, d.docket_number, d.snippet,
-    Array.isArray(d.citation) ? d.citation.join(" ") : d.citation]
+  return [d.decision_id, d.court, d.docket_number, d.title, d.regeste,
+    d.snippet, Array.isArray(d.citation) ? d.citation.join(" ") : d.citation]
     .join(" ").toLowerCase();
 }
 
