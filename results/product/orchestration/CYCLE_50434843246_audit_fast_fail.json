@@ -1,0 +1,67 @@
+{
+  "schema": "product-audit-fast-fail/1",
+  "generated_at": "20261219T031148Z",
+  "run_id": "50434843246",
+  "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+  "fast_fail": true,
+  "independent_audit_step_seconds": 17.0,
+  "exit_code": 1,
+  "logs_endpoint_status": 403,
+  "gate_file_written": false,
+  "integration": {
+    "conclusion": "skipped",
+    "why_skipped": "audit job did not succeed, so the integrate job is skipped by the workflow condition"
+  },
+  "pre_flight_gates": {
+    "captured_annotation_messages": 1,
+    "markers_indicated": [],
+    "any_pre_flight_gate_indicated": false,
+    "deduction": "ABSENCE-OF-EVIDENCE over the captured annotation set: the wrapper prints its own ::error:: line for a missing agent card, an unhealthy model pool and a missing --model argument, and each line becomes a check-run annotation. None is present here, so those pre-flight gates are not indicated as the failure. This is not a read of the step log; the job-logs endpoint answered HTTP 403."
+  },
+  "wrapper_retry_contract": {
+    "available": true,
+    "path": ".github/scripts/run-ox-with-retry.sh",
+    "network_re_present": true,
+    "transient_signature_coverage": {
+      "http_429": true,
+      "http_500": true,
+      "http_502": true,
+      "http_503": true,
+      "http_504": true,
+      "http_401": false,
+      "http_403": false,
+      "http_404": false,
+      "connection_reset": true,
+      "econnreset": true
+    },
+    "auth_class_retried": false,
+    "note": "Read-only inspection of a control-plane file. The wrapper is recorded, never edited from a lane: .github/** is control-plane scope. 'auth_class_retried=false' means an HTTP 401/403/404-class failure is NOT retried by this wrapper, so MAX_ATTEMPTS never comes into play for it."
+  },
+  "recurrence": {
+    "available": true,
+    "snapshots_classified": 60,
+    "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+    "streak_length": 3,
+    "streak_run_ids": [
+      "50432479427",
+      "50433859242",
+      "50434843246"
+    ],
+    "streak_step_seconds": [
+      16.0,
+      17.0,
+      17.0
+    ],
+    "streak_files": [
+      "CYCLE_50432479427_run_jobs_raw.json",
+      "CYCLE_50433859242_run_jobs_raw.json",
+      "CYCLE_50434843246_run_jobs_raw.json"
+    ],
+    "unparsable": [],
+    "note": "Measured by re-classifying every committed run/jobs snapshot, so the streak is reproducible from bytes in this tree rather than narrated. The workflow's own audit prompt says a recurring repair pathology should be BLOCKED rather than an infinite REVISE; this block is input to that judgement, not a verdict."
+  },
+  "mechanism_status": "UNOBSERVED",
+  "claim": "INFERENCE, NOT A LOG-BACKED CAUSE: the independent-audit step ended with exit code 1 after 17.0 s, the wrapper's own pre-flight ::error:: gates are not indicated in the captured annotation set, and the retry wrapper did not classify the failure as transient (its NETWORK_RE covers 429/5xx and connection faults, not 401/403/404), so no retry ran. An auth/permission-class failure would present exactly this way, but the job-logs endpoint answered HTTP 403 and NO LOG BODY WAS READ: no provider, auth, timeout, quota or model cause is asserted, and the mechanism stays UNOBSERVED in CYCLE_<run>_resume_diagnosis.json. This is an orchestration fact about the audit job, not a product defect, not a verdict and not an adjudication of the persisted team snapshot.",
+  "control_plane": ".github/** is control-plane scope: recorded here, never edited from a lane. The actionable upstream item is the retry wrapper's transient-signature coverage (401/403/404 are absent), plus the already-recorded dead-guard items in factory-wide requirements.",
+  "claim_ceiling": "Orchestration forensics over committed public run/jobs snapshots and a read-only inspection of the retry wrapper. No gate is minted, no run is accepted or rejected, no frozen bar, rubric or verdict contract is read or touched, and no product, legal or serve claim is made."
+}
