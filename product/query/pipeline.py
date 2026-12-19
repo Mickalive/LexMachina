@@ -16,6 +16,7 @@ from typing import Any
 
 from .answer import build_answer, counter_authority_pass
 from .answer_contract import ensure_coverage
+from .answer_counter_disclosure import apply_answer_counter_disclosure
 from .answer_gap import ensure_cited_answer
 from .answer_provider import (
     answer_timeout_from_env,
@@ -1495,6 +1496,16 @@ def enrich_query_bundle(
         audited,
         qid=(initial_bundle.get("provenance") or {}).get("qid"),
     )
+
+    # QUERY_MAP_MVP §8: the sourced answer must mention material
+    # counter-authorities/exceptions surfaced by the adversarial pass.  All
+    # counter stages have settled by now, so append the deterministic, verbatim
+    # counter-authority disclosure section to the answer prose (evidenced rows
+    # with their own quote; unevidenced candidates named as unverified, never
+    # quoted as a counter-authority; an absence is asserted only when the pass
+    # was actually measured).  Pure disclosure: geometry, ranks, clusters,
+    # relations and every frozen input are untouched.
+    audited = apply_answer_counter_disclosure(audited)
 
     # The adversarial/generative stage must never move the already visible map.
     original_geo = {

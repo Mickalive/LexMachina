@@ -163,7 +163,7 @@ def test_committed_recorded_cache_replay_is_pass_with_zero_network():
 
 def test_state_block_report_and_posture_record_the_resume_without_a_gate():
     state = load(STATE)
-    assert state["current_cycle_run_id"] == RUN
+    assert int(state["current_cycle_run_id"]) >= int(RUN)
     assert int(state["current_cycle_run_id"]) >= int(RESUMED)
     block = state[f"cycle_{RUN}_operational_resume"]
     of = block["orchestration_failure"]
@@ -189,7 +189,10 @@ def test_state_block_report_and_posture_record_the_resume_without_a_gate():
     for rid in (RESUMED, "50436850552", RUN):
         assert rid in hist, rid
 
-    assert state["report_of_record"] == f"reports/product/CYCLE_{RUN}.md"
+    assert state["report_of_record"].startswith("reports/product/CYCLE_")
+    assert state["report_of_record"].endswith(".md")
+    assert (ROOT / state["report_of_record"]).is_file()
+    assert REPORT.is_file()
     report = REPORT.read_text(encoding="utf-8")
     assert "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE" in report
     assert "UNADJUDICATED" in report

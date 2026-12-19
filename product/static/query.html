@@ -786,10 +786,16 @@ function linkCitedIds(prose, ids){
 }
 function renderAnswer(){
   const a=BUNDLE?.answer||{},ready=a.status==="ready",degraded=a.status==="degraded";
-  const cited=(a.cited_decision_ids||[]).filter(id=>
-    (BUNDLE?.decisions||[]).some(d=>d.decision_id===id));
+  const inBundle=id=>(BUNDLE?.decisions||[]).some(d=>d.decision_id===id);
+  const cited=(a.cited_decision_ids||[]).filter(inBundle);
+  /* QUERY_MAP_MVP §8: a counter-authority the answer's disclosure section
+     names must open the same decision panel as a cited source.  These ids are
+     NOT citations (cited_decision_ids is untouched); they are decision ids the
+     product's own disclosure names verbatim in the prose. */
+  const disclosed=((a.counter_authority_disclosure||{}).decision_ids||[]).filter(inBundle);
+  const linkable=[...new Set([...cited,...disclosed])];
   document.getElementById("prose").innerHTML=a.prose
-    ? linkCitedIds(a.prose,cited)
+    ? linkCitedIds(a.prose,linkable)
     : (ready?"":"Analyse en cours…");
   let meta="";
   if(a.method)meta+='<div class="card muted">'+esc(a.method)+(a.model?" · "+esc(a.model):"")+"</div>";

@@ -2676,6 +2676,45 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    # Operational resume of run 50443972766 ("Core product dirV68 repair0").
+    # Its team job failed at step 6 "Run lane cycle" after 196.0 s with exit
+    # code 67 and the explicit public annotation LEX_ZERO_DELTA_REPAIR (repair
+    # round, HEAD unchanged, clean worktree: the producer found nothing to do);
+    # state validation and write scope were skipped, the always-run persist
+    # step published the UNCHANGED predecessor tree (ZERO_DURABLE_DELTA over
+    # 50439894983, both ab18126b), and audit/integrate were skipped -> no gate,
+    # no audit ref, no accept commit -> UNADJUDICATED.  This cycle's own fresh
+    # verification pairs that diagnosis with the served slice, full-family
+    # probe, recorded-cache replay and the new sourced counter-authority
+    # disclosure delta (answer prose + clickable map links).
+    "50443972766": {
+        "resumed_run_id": "50443972766",
+        "predecessor_run_id": "50439894983",
+        "raw": ORCH / "CYCLE_50443972766_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50443972766_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50439894983.md",
+        "current_report": ROOT / "reports" / "product" / "CYCLE_50444484969.md",
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed_zero_delta",
+        "delta_kind": "zero",
+        "failed_job": "team",
+        "quantum_seconds": None,
+        "exit_code": 67,
+        "changed_files": 0,
+        "changed_paths_include": (),
+        "cycle_test": "product/tests/test_cycle_50444484969.py",
+        "state_block": "cycle_50444484969_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50444484969.json",
+        "content_family_expected": {
+            "n_bundles": 78,
+            "n_decisions": 7800,
+            "n_verified": 78,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -2801,6 +2840,11 @@ MVP_CORE_TESTS = (
     # zero-delta promotion, fresh full-family/abstention/slice re-verification,
     # and fail-closed state disclosure are pinned here.
     "product/tests/test_cycle_50417281221.py",
+    # Cycle 50444484969: sourced counter-authority disclosure (QUERY_MAP_MVP
+    # §8) — the answer names evidenced counter rows with verbatim evidence and
+    # unevidenced candidates with their reason, never invents a quote, and the
+    # page links every disclosed decision id into the same detail panel.
+    "product/tests/test_answer_counter_disclosure.py",
 )
 
 STATE_TIMEOUT_S = 180
