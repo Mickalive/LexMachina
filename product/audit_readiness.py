@@ -2633,6 +2633,49 @@ PROFILES: dict[str, dict[str, Any]] = {
                                          / "abstention_invariant"
                                          / "CYCLE_50417281221.json",
     },
+    # Operational resume of the audit-fast-fail chain 50431830387 -> ... ->
+    # 50439197838.  Run 50439197838's team job succeeded (10/10 steps,
+    # state validation and write scope both green) and persisted snapshot
+    # d42b30cf, whose ONLY delta over 67ee5697 is the producer's own resume
+    # diagnosis; its independent-audit step then failed after 16.0 s with exit
+    # code 1 and a single generic annotation (logs 403, mechanism UNOBSERVED),
+    # so the gate reader and persist steps were skipped: no gate file, no audit
+    # ref, no accept commit -> UNADJUDICATED.  This profile re-derives that
+    # diagnosis from the committed public run/jobs snapshot and pairs it with
+    # the CURRENT cycle's (50439894983) verification artifacts: the fresh
+    # served vertical slice, the fresh full-family D2/D3/D4 re-probe and the
+    # fresh recorded-cache replay.  CP-MODEL-QUOTA-CLASS streak is measured by
+    # product.audit_fast_fail.recurrence, never asserted here.
+    "50439197838": {
+        "resumed_run_id": "50439197838",
+        "predecessor_run_id": "50437659592",
+        "raw": ORCH / "CYCLE_50439197838_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50439197838_resume_diagnosis_verified.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50436850552.md",
+        "current_report": ROOT / "reports" / "product" / "CYCLE_50439894983.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "unobserved_audit_step",
+        "delta_kind": "committed",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "changed_files": 1,
+        "changed_paths_include": (
+            "results/product/orchestration/CYCLE_50439197838_resume_diagnosis.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_50439894983.py",
+        "state_block": "cycle_50439894983_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50439894983.json",
+        "content_family_expected": {
+            "n_bundles": 76,
+            "n_decisions": 7600,
+            "n_verified": 78,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
