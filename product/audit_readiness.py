@@ -2715,6 +2715,57 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    # Operational resume of run 50446642200 ("Core product dirV68 repair0").
+    # Its TEAM job was fully green (state validation, write scope, persist all
+    # success) and persisted snapshot ed6db674; its independent-audit step then
+    # failed after 16.0 s with exit code 1 and one generic annotation (logs 403,
+    # mechanism UNOBSERVED), so the gate reader and audit persist were skipped:
+    # no gate file, no audit ref, no accept commit -> UNADJUDICATED.  The
+    # snapshot's own delta is the second half of this cycle's finding: all seven
+    # changed paths were named for its PREDECESSOR 50444484969 (report
+    # 16348 -> 3307 bytes, content-family artifact 291310 -> 15838 bytes, the
+    # predecessor's state block gutted by 139 lines) and nothing was written
+    # under 50446642200's own id.  This cycle restores those claim-bearing
+    # bytes to 8d3962d2 (verified byte-for-byte by the cycle test and by
+    # product/cycle_scope_guard.py, which now fails any future foreign-run
+    # write that is not a pinned restoration), re-verifies the vertical slice
+    # under its OWN run id, and pairs the diagnosis with those fresh artifacts.
+    "50446642200": {
+        "resumed_run_id": "50446642200",
+        "predecessor_run_id": "50444484969",
+        "raw": ORCH / "CYCLE_50446642200_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50446642200_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50444484969.md",
+        "current_report": ROOT / "reports" / "product" / "CYCLE_50447682700.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "unobserved_audit_step",
+        "delta_kind": "committed",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "changed_files": 7,
+        "changed_paths_include": (
+            "reports/product/CYCLE_50444484969.md",
+            "results/product/counter_content_family/CYCLE_50444484969.json",
+            "results/product/counter_disclosure_probe/CYCLE_50444484969.json",
+            "results/product/live_cache_replay/CYCLE_50444484969/summary.json",
+            "results/product/server_slice/50444484969/served.bundle.json",
+            "results/product/server_slice/50444484969/summary.json",
+            "state/product.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_50447682700.py",
+        "state_block": "cycle_50446642200_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50447682700.json",
+        "content_family_expected": {
+            "n_bundles": 80,
+            "n_decisions": 8000,
+            "n_verified": 78,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -2845,6 +2896,20 @@ MVP_CORE_TESTS = (
     # unevidenced candidates with their reason, never invents a quote, and the
     # page links every disclosed decision id into the same detail panel.
     "product/tests/test_answer_counter_disclosure.py",
+    # Cycle 50447682700: operational resume of snapshot 50446642200, whose
+    # team job was green and whose independent-audit step failed after 16.0 s
+    # (exit 1, mechanism UNOBSERVED, logs 403) — and whose entire persisted
+    # delta clobbered seven PREDECESSOR-named claim-bearing files while
+    # writing nothing under its own run id.  The guard fails any changed path
+    # encoding a foreign run id unless it is the resumed run's diagnosis/
+    # dossier namespace or a byte-identical restoration of a named ref; it
+    # reproduces the 50446642200 defect class in a synthetic repository.
+    "product/tests/test_cycle_scope_guard.py",
+    # The cycle test itself: diagnosis re-derivation, byte-identical
+    # restoration of all seven clobbered paths to 8d3962d2, scope-guard
+    # verdict, fresh served slice, zero-network replay, full-family re-probe,
+    # state block/posture and the audit-readiness dossier.
+    "product/tests/test_cycle_50447682700.py",
 )
 
 STATE_TIMEOUT_S = 180
