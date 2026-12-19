@@ -1,0 +1,291 @@
+{
+ "adaptations_disclosed": [
+  {
+   "check": "resumed_snapshot_ref_equality",
+   "premise_dropped": "HEAD == SNAPSHOT",
+   "why_invalid_for_operational_resume": "this run commits its own freeze-first artifacts on top of the preserved snapshot; HEAD is a strict descendant by design",
+   "frozen_rule_restored": "three chain refs equal SNAPSHOT with empty diff (checked in (b)) + HEAD delta is exactly this run's in-lane artifacts (companion check)"
+  },
+  {
+   "check": "state_twins_equal_frozen_pin",
+   "premise_dropped": "worktree twins == snapshot pin",
+   "why_invalid_for_operational_resume": "this run's additive state update (phases 1/2) rewrites both twins in the worktree before verification; snapshot bytes stay pinned",
+   "frozen_rule_restored": "snapshot twins == pin, twins byte-identical to each other, worktree divergence strictly additive (0 keys/0 refs removed)"
+  }
+ ],
+ "schema": "lex-evaluation-preserved-snapshot-verification/4",
+ "lane": "evaluation",
+ "direction_version": 68,
+ "produced_by_run_id": "50463982111",
+ "resumed_snapshot_run_id": "50463571905",
+ "resumed_snapshot_predecessor_run_id": "50459435676",
+ "last_producer_run_id": "50457330560",
+ "snapshot_commit": "9d5b5f9176a71e1b9ed847aaef6b8ffb76d2292f",
+ "snapshot_parent": "4d6fea8c500f4418f99b9cb3ca6d1a849df28df1",
+ "generated_at_utc": "2026-12-19T08:32:08Z",
+ "verification_only": true,
+ "measurement_rerun": false,
+ "n_checks": 14,
+ "n_passed": 14,
+ "n_failed": 0,
+ "failed_checks": [],
+ "checks": [
+  {
+   "id": "resumed_snapshot_ref_equality",
+   "ok": true,
+   "detail": {
+    "origin_resumed_team": "9d5b5f9176a71e1b9ed847aaef6b8ffb76d2292f",
+    "snapshot": "9d5b5f9176a71e1b9ed847aaef6b8ffb76d2292f",
+    "head": "173a52be5463a2cf3dda5df105b85756518f1fe8",
+    "origin_ref_equals_snapshot": true,
+    "head_equals_snapshot": false,
+    "head_equals_snapshot_required": false,
+    "head_is_strict_descendant_of_snapshot": true,
+    "adaptation": "HEAD==SNAPSHOT dropped from the boolean: an operational resume adds its own in-lane delta on top of the preserved snapshot; the frozen rule is the three-ref equality checked in (b). Companion check head_delta_is_run_new_artifacts_only proves HEAD^==SNAPSHOT and the delta is exactly this run's three freeze-first files.",
+    "head_parent": "9d5b5f9176a71e1b9ed847aaef6b8ffb76d2292f",
+    "head_delta_vs_snapshot": [
+     "A\tevaluation/OPERATIONAL_RESUME_50463982111_FREEZE_V1.json",
+     "A\tevaluation/OPERATIONAL_RESUME_50463982111_HYPOTHESIS_V1.json",
+     "A\tevaluation/freeze_50463982111.py"
+    ],
+    "disposition": "origin ref equality holds; HEAD is the freeze-first commit of THIS run on top of the preserved snapshot (see head_delta_is_run_new_artifacts_only)"
+   }
+  },
+  {
+   "id": "head_delta_is_run_new_artifacts_only",
+   "ok": true,
+   "detail": {
+    "head_parent": "9d5b5f9176a71e1b9ed847aaef6b8ffb76d2292f",
+    "head_parent_is_snapshot": true,
+    "delta": [
+     "A\tevaluation/OPERATIONAL_RESUME_50463982111_FREEZE_V1.json",
+     "A\tevaluation/OPERATIONAL_RESUME_50463982111_HYPOTHESIS_V1.json",
+     "A\tevaluation/freeze_50463982111.py"
+    ],
+    "all_in_lane": true,
+    "frozen_or_audit_touch": []
+   }
+  },
+  {
+   "id": "zero_own_delta_all_three_chain_refs",
+   "ok": true,
+   "detail": {
+    "snapshot": "9d5b5f9176a71e1b9ed847aaef6b8ffb76d2292f",
+    "resolved": {
+     "origin/cycle/core/evaluation/50463571905/team": "9d5b5f9176a71e1b9ed847aaef6b8ffb76d2292f",
+     "origin/cycle/core/evaluation/50459435676/team": "9d5b5f9176a71e1b9ed847aaef6b8ffb76d2292f",
+     "origin/cycle/core/evaluation/50457330560/team": "9d5b5f9176a71e1b9ed847aaef6b8ffb76d2292f"
+    },
+    "diffs": {
+     "origin/cycle/core/evaluation/50463571905/team": {
+      "n_rows": 0,
+      "rows": []
+     },
+     "origin/cycle/core/evaluation/50459435676/team": {
+      "n_rows": 0,
+      "rows": []
+     },
+     "origin/cycle/core/evaluation/50457330560/team": {
+      "n_rows": 0,
+      "rows": []
+     }
+    },
+    "note": "runs 50463571905, 50459435676, 50457330560 all produced ZERO delta on top of the persisted snapshot"
+   }
+  },
+  {
+   "id": "snapshot_parent_is_predecessor_snapshot_commit",
+   "ok": true,
+   "detail": {
+    "parent": "4d6fea8c500f4418f99b9cb3ca6d1a849df28df1",
+    "expected_parent": "4d6fea8c500f4418f99b9cb3ca6d1a849df28df1",
+    "parent_subject": "evaluation cycle 50456253190 repair 0",
+    "snapshot_subject": "evaluation cycle 50457330560 repair 0"
+   }
+  },
+  {
+   "id": "inherited_deliverable_layer_80_paths_78A_2M_in_lane",
+   "ok": true,
+   "detail": {
+    "n_total": 80,
+    "n_added": 78,
+    "modified": [
+     "evaluation/state/evaluation.json",
+     "state/evaluation.json"
+    ],
+    "deleted": [],
+    "out_of_lane": [],
+    "audit_scope_paths": [],
+    "frozen_bars_paths": [],
+    "layer": "git diff 4d6fea8c..9d5b5f91 (inherited deliverable of run 50457330560)"
+   }
+  },
+  {
+   "id": "state_twins_byte_identical",
+   "ok": true,
+   "detail": {
+    "snapshot_state_sha256": "89958586298eaac996c2cb1ca8cb94626de5f99bdea3d92376f565ed56b49429",
+    "snapshot_twin_sha256": "89958586298eaac996c2cb1ca8cb94626de5f99bdea3d92376f565ed56b49429",
+    "worktree_state_sha256": "89122a88189ef31511b16474be27447446f8e1aa733879c54e6422a663e58238",
+    "worktree_twin_sha256": "89122a88189ef31511b16474be27447446f8e1aa733879c54e6422a663e58238",
+    "snapshot_twins_identical": true,
+    "worktree_twins_identical": true,
+    "worktree_equals_snapshot": false
+   }
+  },
+  {
+   "id": "state_twins_equal_frozen_pin",
+   "ok": true,
+   "detail": {
+    "pinned_state_sha256": "89958586298eaac996c2cb1ca8cb94626de5f99bdea3d92376f565ed56b49429",
+    "final_checks_state_sha256": "89958586298eaac996c2cb1ca8cb94626de5f99bdea3d92376f565ed56b49429",
+    "final_checks_twin_sha256": "89958586298eaac996c2cb1ca8cb94626de5f99bdea3d92376f565ed56b49429",
+    "snapshot_state_sha256": "89958586298eaac996c2cb1ca8cb94626de5f99bdea3d92376f565ed56b49429",
+    "snapshot_equals_pin": true,
+    "worktree_state_sha256": "89122a88189ef31511b16474be27447446f8e1aa733879c54e6422a663e58238",
+    "worktree_equals_pin": false,
+    "worktree_equals_pin_required": false,
+    "worktree_twins_byte_identical": true,
+    "additive_only": true,
+    "adaptation": "worktree==pin dropped from the boolean: this run's additive state update runs before verification; snapshot twins stay at the pin, worktree twins stay byte-identical to each other and diverge only by added keys/refs.",
+    "worktree_equals_snapshot": false,
+    "worktree_keys": 382,
+    "snapshot_keys": 377,
+    "worktree_evidence_refs": 2515,
+    "snapshot_evidence_refs": 2453,
+    "keys_removed_vs_snapshot": [],
+    "refs_removed_vs_snapshot_n": 0,
+    "disposition": "frozen snapshot state bytes are at the pin; the worktree state diverged from the pin because this run's own concurrent state-update step rewrote state/evaluation.json and evaluation/state/evaluation.json in the working tree (additive evidence_refs only: no key and no ref removed). Snapshot bytes were never edited."
+   }
+  },
+  {
+   "id": "inherited_final_checks_pins_recompute",
+   "ok": true,
+   "detail": {
+    "n_checked": 4,
+    "mismatch": [],
+    "detail": {
+     "report_sha256": {
+      "path": "reports/evaluation/OPERATIONAL_RESUME_50456253190_AUDIT_READY.md",
+      "expected": "5f9c869bce708ea3de3dfaa5b12055abc1aeb004c49f2f92a3fd74ac155f379a",
+      "observed": "5f9c869bce708ea3de3dfaa5b12055abc1aeb004c49f2f92a3fd74ac155f379a",
+      "ok": true
+     },
+     "freeze_sha256": {
+      "path": "evaluation/OPERATIONAL_RESUME_50457330560_FREEZE_V1.json",
+      "expected": "da57f0ad87be1adae5b4a6242423cb9fbac84d73f8f71df871e3b6c7aa56a679",
+      "observed": "da57f0ad87be1adae5b4a6242423cb9fbac84d73f8f71df871e3b6c7aa56a679",
+      "ok": true
+     },
+     "hypothesis_sha256": {
+      "path": "evaluation/OPERATIONAL_RESUME_50457330560_HYPOTHESIS_V1.json",
+      "expected": "0c8f90b03c23ad4a6ceecfa4cb0057591bb3b63ae7b201a04409774c9932960b",
+      "observed": "0c8f90b03c23ad4a6ceecfa4cb0057591bb3b63ae7b201a04409774c9932960b",
+      "ok": true
+     },
+     "verification_pin_from_freeze_file": {
+      "path": "results/evaluation/operational_resume_50456253190/verification_50457330560.json",
+      "expected": "f1af439464e40778e79fa36eae30cc6de470adee513bb086d0965c6b302eec02",
+      "observed": "f1af439464e40778e79fa36eae30cc6de470adee513bb086d0965c6b302eec02",
+      "ok": true
+     }
+    }
+   }
+  },
+  {
+   "id": "predecessor_verification_all_pass_and_byte_stable",
+   "ok": true,
+   "detail": {
+    "path": "results/evaluation/operational_resume_50456253190/preserved_snapshot_verification_50457330560.json",
+    "task_named_path_absent": "results/evaluation/operational_resume_50457330560/preserved_snapshot_verification_50457330560.json",
+    "schema": "lex-evaluation-preserved-snapshot-verification/4",
+    "all_pass": true,
+    "n_checks": 16,
+    "n_failed": 0,
+    "worktree_sha256": "da58a4555504dd09a9039010301beee089cff148bb0a8435ad59192071bab26a",
+    "snapshot_sha256": "da58a4555504dd09a9039010301beee089cff148bb0a8435ad59192071bab26a",
+    "byte_stable_vs_snapshot": true,
+    "frozen_pin_recorded_in_freeze_file": null,
+    "frozen_pin_available": false,
+    "pin_disposition": "no inherited pin exists for this artifact (predecessor did not pin its own output); byte-stability established against frozen snapshot 9d5b5f91"
+   }
+  },
+  {
+   "id": "predecessor_battery_byte_exact_in_worktree",
+   "ok": true,
+   "detail": {
+    "n_files": 32,
+    "changed_vs_snapshot": []
+   }
+  },
+  {
+   "id": "last_completed_resume_battery_43_green_preserved",
+   "ok": true,
+   "detail": {
+    "verification_all_pass": true,
+    "verification_n_checks": 43,
+    "final_checks_all_pass": true,
+    "final_checks_n_checks": 43,
+    "final_checks_cycle_state": "PENDING_INDEPENDENT_AUDIT"
+   }
+  },
+  {
+   "id": "nested_evidence_refs_resolve_against_worktree",
+   "ok": true,
+   "detail": {
+    "n_refs": 2515,
+    "n_missing": 0,
+    "missing_sample": [],
+    "resolution": "repo-relative path exists in working tree"
+   }
+  },
+  {
+   "id": "state_structural_contract",
+   "ok": true,
+   "detail": {
+    "direction_version": 68,
+    "cycle_status": "COMPLETE",
+    "continue_recommended": false,
+    "accepted_run_id": 40258497460,
+    "posture_key_path_used": "state/evaluation.json#/operational_resume_50456253190/posture",
+    "posture_flags": {
+     "ready_for_owner_session": false,
+     "machine_gate_ready": false,
+     "human_gate_ready": false,
+     "owner_decision_required": false,
+     "packet_admitted": false,
+     "serve_verdict_issued": false
+    },
+    "posture_bad": {},
+    "posture_locations_checked": [
+     "/operational_resume_50432451181/posture",
+     "/operational_resume_50438642752/posture",
+     "/operational_resume_50439579123/posture",
+     "/operational_resume_50441026324/posture",
+     "/operational_resume_50445431646/posture",
+     "/operational_resume_50446207151/posture",
+     "/operational_resume_50451397349/posture",
+     "/operational_resume_50456253190/posture",
+     "/operational_resume_50463571905/posture"
+    ],
+    "all_posture_flags_false_everywhere": true,
+    "n_keys": 382
+   }
+  },
+  {
+   "id": "this_run_freeze_hypothesis_binding",
+   "ok": true,
+   "detail": {
+    "freeze_path": "evaluation/OPERATIONAL_RESUME_50463982111_FREEZE_V1.json",
+    "freeze_exists": true,
+    "recorded_hypothesis_sha256": "09f5bd6b256b7f09827be4bb65273e17aa9f7fc4907cb850cbd45e1c25a224c5",
+    "observed_hypothesis_sha256": "09f5bd6b256b7f09827be4bb65273e17aa9f7fc4907cb850cbd45e1c25a224c5",
+    "match": true,
+    "freeze_pins_n": 46,
+    "frozen_before_claim_execution": true
+   }
+  }
+ ],
+ "all_pass": true,
+ "claim_ceiling": "Byte/set-relation preservation verification of the resumed producer snapshot. No measurement re-run, no frozen edit, no gate authored, no serve verdict."
+}
