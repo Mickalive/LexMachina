@@ -1,0 +1,131 @@
+{
+ "schema": "lex-evaluation-operational-resume-diagnosis/1",
+ "lane": "evaluation",
+ "direction_version": 68,
+ "produced_by_run_id": "50424126605",
+ "resumed_run_id": "50422558661",
+ "diagnosed_at_utc": "2026-12-19T01:45:34Z",
+ "source": "public GitHub REST API (unauthenticated): run, jobs, check-run annotations, frozen 24-run census; job logs are HTTP 403 and were NOT read",
+ "run": {
+  "id": 50422558661,
+  "name": "Core evaluation dirV68 repair0",
+  "head_branch": "main",
+  "head_sha": "f8581d865fd1af81567830a91c0bbeda418de5c7",
+  "path": ".github/workflows/core-lane.yml",
+  "display_title": "Core evaluation dirV68 repair0",
+  "run_number": 36860,
+  "event": "workflow_dispatch",
+  "status": "completed",
+  "conclusion": "failure",
+  "workflow_id": 343198480,
+  "created_at": "2026-12-19T01:03:33Z",
+  "updated_at": "2026-12-19T01:16:57Z",
+  "run_attempt": 1,
+  "run_started_at": "2026-12-19T01:03:33Z",
+  "html_url": "https://github.com/Mickalive/LexMachina/actions/runs/50422558661"
+ },
+ "jobs": {
+  "team": {
+   "conclusion": "success",
+   "started_at": "2026-12-19T01:03:44Z",
+   "completed_at": "2026-12-19T01:15:37Z"
+  },
+  "audit": {
+   "conclusion": "failure",
+   "started_at": "2026-12-19T01:15:43Z",
+   "completed_at": "2026-12-19T01:16:39Z"
+  },
+  "resilience": {
+   "conclusion": "success",
+   "started_at": "2026-12-19T01:16:47Z",
+   "completed_at": "2026-12-19T01:16:56Z"
+  },
+  "integrate": {
+   "conclusion": "skipped",
+   "started_at": "2026-12-19T01:16:40Z",
+   "completed_at": "2026-12-19T01:16:40Z"
+  }
+ },
+ "team_job_all_steps_success": true,
+ "audit_leg": {
+  "step5_independent_audit": {
+   "number": 5,
+   "name": "Independent audit",
+   "conclusion": "failure",
+   "started_at": "2026-12-19T01:16:21Z",
+   "completed_at": "2026-12-19T01:16:37Z"
+  },
+  "step5_duration_s": 16,
+  "step6_conclusion": "skipped",
+  "gate_authored": false,
+  "audit_branch_pushed": false,
+  "annotations": [
+   {
+    "path": ".github",
+    "start_line": 39,
+    "end_line": 39,
+    "annotation_level": "failure",
+    "message": "Process completed with exit code 1.",
+    "title": ""
+   }
+  ]
+ },
+ "census_24": {
+  "runs": 24,
+  "team_success": 20,
+  "audit_step5_failure": 20,
+  "audit_step6_skipped": 20,
+  "step5_durations_s": [
+   16,
+   16,
+   17,
+   16,
+   16,
+   16,
+   16,
+   16,
+   16,
+   16,
+   16,
+   16,
+   15,
+   17,
+   311,
+   16,
+   16,
+   15,
+   16,
+   16
+  ],
+  "team_failure_audit_skipped": 4,
+  "integrate_skipped": 24
+ },
+ "mechanism": {
+  "established": [
+   "run 50422558661 conclusion=failure",
+   "team job success with every producer validation step green, including 'Validate active MVP producer state', 'Enforce lane write scope' and 'Persist team snapshot'",
+   "audit job failure with step 5 'Independent audit' failing and step 6 'Enforce audit scope and read gate' skipped",
+   "integrate skipped; resilience success (which dispatched this resume)",
+   "single failure annotation on .github line 39: 'Process completed with exit code 1.'",
+   "the same step-5 fast-fail pattern holds for 20/20 census runs whose team job succeeded, across BOTH lanes (evaluation and product), 19 of them within 15-17 s"
+  ],
+  "inferred_not_established": [
+   "what the audit agent printed before exiting 1 (job logs 403)",
+   "the precise in-step cause of the 16 s exit (model/API failure, gate JSON parse failure, or scope violation)"
+  ],
+  "verdict": "ORCHESTRATION_FAILURE_LANE_AGNOSTIC_AUDIT_LEG; not a producer defect and not a validation defect"
+ },
+ "posture": {
+  "gate": null,
+  "serve_verdict_issued": false,
+  "owner_decision_required": false,
+  "posture_flags": {
+   "serve_ready": false,
+   "owner_gate": false,
+   "human_gate": false
+  },
+  "claim_ceiling": "operational-resume diagnosis and state repair only; no product capability claim, no benchmark claim",
+  "cycle_state": "PENDING_INDEPENDENT_AUDIT"
+ },
+ "no_verdict_no_gate_no_promotion": true
+}

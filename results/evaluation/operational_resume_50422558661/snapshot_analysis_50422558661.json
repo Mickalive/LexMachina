@@ -1,0 +1,121 @@
+{
+ "schema": "lex-evaluation-operational-resume-snapshot-analysis/1",
+ "lane": "evaluation",
+ "direction_version": 68,
+ "produced_by_run_id": "50424126605",
+ "resumed_snapshot_run_id": "50422558661",
+ "analyzed_at_utc": "2026-12-19T01:45:34Z",
+ "snapshot_commit": "3dc59e06515ddb2f13d59971d4590e41006c76ed",
+ "snapshot_parent": "73742b32d529f1108685e81a44975d45c64a3128",
+ "snapshot_parent_2": "ea1c2c7fcb1a84143d617151234b4b2663da8857",
+ "delta_path_count": 7,
+ "delta_entries": [
+  {
+   "status": "M",
+   "path": "evaluation/state/evaluation.json",
+   "lane_scoped": true,
+   "touches_frozen_bars": false,
+   "sha_before": "94fab3e3ed9028cab7f8fed4c142752293771d45536fd2777f0f0bdb661c927a",
+   "sha_after": "4b863e5cfa887c43481cc83d9bb1a8449a0e457acc76e8e1b53966542c7202cc"
+  },
+  {
+   "status": "M",
+   "path": "reports/evaluation/OPERATIONAL_RESUME_50415100084_AUDIT_READY.md",
+   "lane_scoped": true,
+   "touches_frozen_bars": false,
+   "sha_before": "5141c5cf98923ad149bbafc8a878f9ed5434c9871c4699df713f708eacf65bed",
+   "sha_after": "442cbd9fc92b6b7a6d2c0375ac0656e3ebde1c1eb83d31b87c59aa5f2e443bf8"
+  },
+  {
+   "status": "A",
+   "path": "reports/evaluation/OPERATIONAL_RESUME_50421952679_AUDIT_READY.md",
+   "lane_scoped": true,
+   "touches_frozen_bars": false,
+   "sha_before": null,
+   "sha_after": "d1ff0c233ed1c35905427c3b67eb40987fd52a54117db06693ffb19703d7376a"
+  },
+  {
+   "status": "A",
+   "path": "results/evaluation/operational_resume_50421952679/diagnosis.json",
+   "lane_scoped": true,
+   "touches_frozen_bars": false,
+   "sha_before": null,
+   "sha_after": "1621133e45cd4bca851100a2bc141002a486153f8ffac7c82647ff361fefc5dc"
+  },
+  {
+   "status": "A",
+   "path": "results/evaluation/orchestration/50421952679_github_api/MANIFEST.json",
+   "lane_scoped": true,
+   "touches_frozen_bars": false,
+   "sha_before": null,
+   "sha_after": "7748e479f31dfcf4d0260b1dd0b20f3363927e86ac8195d56bdd5131fe656b1d"
+  },
+  {
+   "status": "A",
+   "path": "results/evaluation/orchestration/50421952679_github_api/jobs.json",
+   "lane_scoped": true,
+   "touches_frozen_bars": false,
+   "sha_before": null,
+   "sha_after": "9a40f2e05c78335ca6165025cdc89a325245938daf84616d7aa61c025af3816e"
+  },
+  {
+   "status": "M",
+   "path": "state/evaluation.json",
+   "lane_scoped": true,
+   "touches_frozen_bars": false,
+   "sha_before": "f71d048cad9340e83494f8bddb2fca341db0036a577a7f632490fc5752415d90",
+   "sha_after": "4b863e5cfa887c43481cc83d9bb1a8449a0e457acc76e8e1b53966542c7202cc"
+  }
+ ],
+ "delta_all_lane_scoped": true,
+ "delta_touches_frozen_bars": false,
+ "restore_claim_50415100084_report_byte_exact_vs_ea1c2c7f": true,
+ "state_twins_byte_identical_in_snapshot": true,
+ "state_pre_repair": {
+  "evidence_refs_n_declared": 1787,
+  "evidence_refs_len": 1793,
+  "n_counter_matches_len": false,
+  "missing_evidence_refs_count": 0,
+  "missing_evidence_refs": [],
+  "evidence_refs_added_count_field_50422558661": 7,
+  "evidence_refs_added_list_len_50422558661": 7,
+  "listed_additions_present_in_snapshot_delta": [
+   "evaluation/state/evaluation.json",
+   "reports/evaluation/OPERATIONAL_RESUME_50421952679_AUDIT_READY.md",
+   "results/evaluation/operational_resume_50421952679/diagnosis.json",
+   "results/evaluation/orchestration/50421952679_github_api/MANIFEST.json",
+   "results/evaluation/orchestration/50421952679_github_api/jobs.json",
+   "state/evaluation.json"
+  ],
+  "listed_additions_preexisting_before_delta": [
+   "results/evaluation/v68_item2_precondition_gate/50417858952_recheck.json"
+  ]
+ },
+ "defects_found_on_resume": [
+  {
+   "id": "D-A",
+   "severity": "state-integrity",
+   "statement": "evidence_refs_n=1787 but len(evidence_refs)=1793; the six refs appended by run 50422558661 did not advance the counter, so the nested-refs equality predicate is FALSE at the snapshot.",
+   "repair": "advance evidence_refs_n to the true length (additive)"
+  },
+  {
+   "id": "D-B",
+   "severity": "provenance",
+   "statement": "evidence_refs_added_count_50422558661=7 while only 6 of the 7 listed refs were new in the 73742b32d..3dc59e065 delta; pre-existing: ['results/evaluation/v68_item2_precondition_gate/50417858952_recheck.json'].",
+   "repair": "correct the count with provenance disclosure; do not delete the list"
+  },
+  {
+   "id": "D-C",
+   "severity": "report-claim",
+   "statement": "reports/evaluation/OPERATIONAL_RESUME_50421952679_AUDIT_READY.md section 3 heading asserts frozen pins were 'verified present (sha256)' but publishes null for RULES_LABEL.json, RULES_GEOMETRY.json and VERDICT_CONTRACT.json.",
+   "repair": "named correction of record in the new resume report; the prior report stays byte-unmodified"
+  },
+  {
+   "id": "D-D",
+   "severity": "verification-coverage",
+   "statement": "snapshot 3dc59e065 persisted only diagnosis.json, the orchestration manifest and the report; the standard verification battery (nested refs, state integrity gate, write scope, state validation, test shim, snapshot analysis, frozen pins, item-2 recheck) was not produced for that resume.",
+   "repair": "re-run the full battery in this resume and commit it"
+  }
+ ],
+ "conclusion": "The snapshot delta is additive and lane-scoped with no frozen-bar, rubric, threshold or verdict-contract write; its defects are bookkeeping/reporting defects repairable without touching any frozen artifact."
+}
