@@ -1,0 +1,25 @@
+{
+ "schema": "lex-evaluation-operational-resume-hypothesis/1",
+ "lane": "evaluation",
+ "direction_version": 68,
+ "produced_by_run_id": "50429163967",
+ "resumed_snapshot_run_id": "50424126605",
+ "mode": "OPERATIONAL_RESUME",
+ "frozen_at_utc": "2026-12-19T02:15:30Z",
+ "hypothesis": "The persisted producer snapshot of run 50424126605 (commit efd859b9, parent 25cc54c7 freeze commit, branch base 3dc59e06) is additive, lane-scoped and audit-ready: that run completed its full verification battery (final_checks_50424126605.json all_pass=true, 32/32 checks) but its team job 'Run lane cycle' step was killed by the rc-78 LEX_WORK_QUANTUM_EXPIRED (2700 s) guard, so the workflow's own post-cycle validation legs (step 7 'Validate active MVP producer state', step 9 'Enforce lane write scope') were skipped and the audit job never ran. The failure is an orchestration/quantum timing artifact, not a producer or validation failure; this resume reproduces those skipped legs literally and verifies the snapshot.",
+ "baseline": "The accepted operational-resume pattern of runs 50415100084 / 50417858952 / 50421952679 / 50422558661: re-execute the frozen verification battery against the persisted snapshot, repair only lane-scoped bookkeeping additively, publish an audit-ready report, and never re-derive closed v68 items or re-run the falsifier.",
+ "success_rule": "DELIVERABLE SATISFIED IF: (a) the orchestration/validation failure of 50424126605 is recomputed from committed public-REST artifacts and named rc 78 quantum expiry with the skipped steps listed; (b) snapshot delta 3dc59e06..efd859b9 is proven lane-scoped with no frozen or claim-bearing overwrite; (c) the workflow's step-7 state predicate and step-9 write-scope check both pass when reproduced literally; (d) the state-integrity gate reads ALL_CHECKS_PASS and every evidence_refs entry resolves; (e) the v68 ordered items 1-5 are re-verified with byte-exact pins; (f) item (2) stays NOT_YET_DISCRIMINATING with P1 true / P2 false / P3 false, and NO falsifier, NO conditional re-measure, NO 174k benchmark, NO frozen edit, NO serve verdict, NO human gate.",
+ "out_of_scope": [
+  "no frozen bar, rubric, threshold or verdict contract edited",
+  "no serve verdict issued or re-run",
+  "no universal-174k benchmark rerun",
+  "no re-derivation of the D2 profile, the frozen bench or the bypass diagnosis",
+  ".github/** recorded, never edited",
+  "posture flags stay FALSE; owner_decision_required stays false"
+ ],
+ "pre_freeze_diagnostic_observations_disclosed": [
+  "public GitHub REST run/jobs/annotations capture for run 50424126605 (job logs are HTTP 403 unauthenticated and were NOT read): team job step 6 'Run lane cycle' failed with annotation 'LEX_WORK_QUANTUM_EXPIRED seconds=2700' -> 'Process completed with exit code 78', steps 7 and 9 skipped, audit and integrate skipped, resilience success, snapshot persisted at efd859b9 (step 10, if: always())",
+  "public GitHub REST jobs capture inherited byte-for-byte from the prior resume's frozen census (results/evaluation/orchestration/core_lane_audit_leg_census_50424126605/); the sample boundary is NOT re-sampled by this run",
+  "local inspection of the committed snapshot artifacts (final_checks_50424126605.json all_pass=true, 32 checks)"
+ ]
+}
