@@ -2538,6 +2538,54 @@ PROFILES: dict[str, dict[str, Any]] = {
                                          / "abstention_invariant"
                                          / "CYCLE_50404982698.json",
     },
+    "50408079989": {
+        # Operational resume of 50408079989's own diagnosis-only snapshot
+        # (team ref f936c693), which itself resumed the audit-ready 50404982698
+        # snapshot.  Run 50408079989 (head 6cfacd81, team ref f936c693) was
+        # dispatched as operational resume; the team job SUCCEEDED end to end
+        # (lane cycle, state validation, write scope, persist all green) and
+        # published the diagnosis-only team ref f936c693 (2 files).  The
+        # independent-audit agent step then failed after 16.0 s with exit code
+        # 1 (generic / no observable annotation in the public snapshot); gate
+        # reader and audit persist were skipped, integrate skipped.  No audit
+        # ref, no gate, no accept commit -> UNADJUDICATED.  Mechanism
+        # UNOBSERVED (logs 403).  No product code changed; the deliverable
+        # remains the 50404982698 snapshot whose audit-readiness dossier is
+        # PASS (10/10).  This profile makes the 50408079989 snapshot audit-ready
+        # by pointing at that preserved deliverable plus this run's diagnosis.
+        "resumed_run_id": "50408079989",
+        "predecessor_run_id": "50404982698",
+        "raw": ORCH / "CYCLE_50408079989_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50408079989_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50404982698.md",
+        "current_report": ROOT / "reports" / "product" / "CYCLE_50408079989.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "unobserved_audit_step",
+        "delta_kind": "committed",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "changed_files": 2,
+        "changed_paths_include": (
+            "results/product/orchestration/CYCLE_50408079989_audit_fast_fail.json",
+            "results/product/orchestration/CYCLE_50408079989_resume_diagnosis.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_50408079989.py",
+        "state_block": "cycle_50408079989_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50404982698.json",
+        "content_family_expected": {
+            "n_bundles": 72,
+            "n_decisions": 7200,
+            "n_verified": 78,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        "abstention_invariant_artifact": ROOT / "results" / "product"
+                                         / "abstention_invariant"
+                                         / "CYCLE_50404982698.json",
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -2653,6 +2701,10 @@ MVP_CORE_TESTS = (
     # snapshot, plus fresh slice/probe/scan/sweep re-verification and the
     # cross-cycle state-pin repair in the prior cycle test.
     "product/tests/test_cycle_50404982698.py",
+    # Cycle 50408079989: operational resume of the audit-ready 50404982698
+    # snapshot.  Team job succeeded (diagnosis-only 2-file commit) then the
+    # independent-audit step failed after 16.0 s exit 1; no gate.  UNADJUDICATED.
+    "product/tests/test_cycle_50408079989.py",
 )
 
 STATE_TIMEOUT_S = 180
