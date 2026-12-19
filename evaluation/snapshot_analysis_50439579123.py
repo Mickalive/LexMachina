@@ -252,7 +252,7 @@ def main() -> int:
                    for s in audit.get("steps", [])}
     audit_job_id = audit.get("id")
     anns = man.get("annotations") or []
-    audit_anns = [a for a in anns if a.get("job_id") == audit_job_id]
+    audit_anns = [a for a in anns if str(a.get("job_id")) == str(audit_job_id)]
 
     prior_jobs = {j["name"]: j for j in man_prior["jobs"]}
     prior_diag = json.loads(blob_at(
