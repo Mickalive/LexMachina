@@ -21,13 +21,13 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 RUN = "50429163967"
 RESUMED = "50424126605"
-SNAP_HEAD = "3dc59e06515ddb2f13d59971d4590e41006c76ed"
-SNAP_PARENT = "73742b32d529f1108685e81a44975d45c64a3128"
-PRIOR_PARENT = "ea1c2c7fcb1a84143d617151234b4b2663da8857"
+SNAP_HEAD = "efd859b99b8bc3467fa3c9253cf9328321b74628"
+SNAP_PARENT = "3dc59e06515ddb2f13d59971d4590e41006c76ed"
+PRIOR_PARENT = "25cc54c7a6acc6d15de7d658deb5e26bb27f475a"
 OUT = REPO / f"results/evaluation/operational_resume_{RESUMED}"
 CAP = REPO / f"results/evaluation/orchestration/{RESUMED}_github_api"
-HYP_SHA = "06b403a1c0f3418c767cf481b0cc3a01cb3fbbb5118bf848d35c7731ed604b5a"
-FRZ_SHA = "19122118e8286401d9d2f5d64eda2b75bd831986ccbb817086094633ffacf345"
+HYP_SHA = "a91f97c224eafacddf7f0ab6b52864faf38503b1dd7c7edbf488dba3b1d97479"
+FRZ_SHA = "a0cf374330040ddebe2394240439a1b8082594d65b73b3aac0abc72691d15a71"
 ITEM1_SHA = "b10eeb3a720cd6352fbc7eabbf8d3430989b52d90193d0f948e69908ef5dc48d"
 ITEM3_SHA = "4056768160acbbe7d113568b4e31f696a33d82bc0b16084279bfa5e3e3953f8e"
 FROZEN = {
@@ -78,14 +78,12 @@ def test_freeze_pair_is_pre_execution_and_byte_stable() -> None:
     assert frz["no_claim_bearing_execution_before_this_record"] is True
     assert frz["snapshot_commit"] == SNAP_HEAD
     assert frz["snapshot_parent"] == SNAP_PARENT
-    # snapshot_parent_2 carries a disclosed reference-sha typo in the frozen
-    # record; the FREEZE_AMENDMENT_V1 corrects it additively and the freeze pair
-    # itself is never rewritten (asserted below and by the amendment test).
-    amend = _load(REPO / f"evaluation/OPERATIONAL_RESUME_{RUN}_FREEZE_AMENDMENT_V1.json")
-    assert frz["snapshot_parent_2"] == amend["defect"]["as_frozen"]
-    assert amend["defect"]["corrected"] == PRIOR_PARENT
+    # no amendment is needed this run: the freeze pair was written with
+    # correct references and zero pin mismatches on the first pass.
+    assert not (REPO / f"evaluation/OPERATIONAL_RESUME_{RUN}_FREEZE_AMENDMENT_V1.json").exists()
+    assert frz["snapshot_parent_2"] == PRIOR_PARENT
     assert frz["expected_pin_mismatches"] == {}
-    assert frz["snapshot_delta_path_count"] == 7
+    assert frz["snapshot_delta_path_count"] == 56
     log = _git("log", "--format=%H", "--diff-filter=A", "--",
                f"evaluation/OPERATIONAL_RESUME_{RUN}_FREEZE_V1.json").split()
     assert log, "freeze file was never committed"
@@ -100,44 +98,37 @@ def test_freeze_pair_is_pre_execution_and_byte_stable() -> None:
     assert not any(n.startswith("reports/evaluation/") for n in names)
 
 
-def test_freeze_amendment_discloses_the_reference_sha_typo() -> None:
-    p = REPO / f"evaluation/OPERATIONAL_RESUME_{RUN}_FREEZE_AMENDMENT_V1.json"
-    assert p.is_file()
-    a = _load(p)
-    assert a["amends"].endswith(f"{RUN}_FREEZE_V1.json")
-    assert a["defect"]["as_frozen"] != a["defect"]["corrected"]
-    assert a["defect"]["corrected"] == PRIOR_PARENT
-    assert a["frozen_records_left_byte_unmodified"] == [
-        f"evaluation/OPERATIONAL_RESUME_{RUN}_HYPOTHESIS_V1.json",
-        f"evaluation/OPERATIONAL_RESUME_{RUN}_FREEZE_V1.json"]
-    # the amendment must not have rewritten the freeze pair
+def test_freeze_pair_needs_no_amendment_and_is_byte_stable() -> None:
+    assert not (REPO / f"evaluation/OPERATIONAL_RESUME_{RUN}_FREEZE_AMENDMENT_V1.json").exists()
     assert _sha(REPO / f"evaluation/OPERATIONAL_RESUME_{RUN}_FREEZE_V1.json") == FRZ_SHA
+    assert _sha(REPO / f"evaluation/OPERATIONAL_RESUME_{RUN}_HYPOTHESIS_V1.json") == HYP_SHA
 
 
 # ------------------------------------------------------------------ snapshot
 def test_snapshot_delta_is_lane_scoped_and_additive() -> None:
     lines = _git("diff", "--name-status", SNAP_PARENT, SNAP_HEAD).splitlines()
-    assert len(lines) == 7, lines
+    assert len(lines) == 56, lines
     for line in lines:
         status, _, path = line.partition("\t")
         assert status[0] in "AM", line
         assert path.startswith(ALLOW_PREFIXES), f"out of lane scope: {path}"
         assert not path.startswith("evaluation/frozen_bars/"), path
     rec = _load(OUT / f"snapshot_analysis_{RESUMED}.json")
-    assert rec["delta_path_count"] == 7
+    assert rec["delta_path_count"] == 56
     assert rec["delta_all_lane_scoped"] is True
     assert rec["delta_touches_frozen_bars"] is False
-    assert rec["restore_claim_50415100084_report_byte_exact_vs_ea1c2c7f"] is True
+    assert rec["claim_bearing_byte_stability_all_hold"] is True
     assert rec["state_twins_byte_identical_in_snapshot"] is True
-    assert rec["state_pre_repair"]["missing_evidence_refs_count"] == 0
+    assert rec["state_health_at_snapshot"]["missing_evidence_refs_count"] == 0
+    assert rec["state_health_at_snapshot"]["n_counter_matches_len"] is True
 
 
 def test_prior_report_is_byte_unmodified() -> None:
-    prior = "reports/evaluation/OPERATIONAL_RESUME_50421952679_AUDIT_READY.md"
+    prior = "reports/evaluation/OPERATIONAL_RESUME_50422558661_AUDIT_READY.md"
     assert _sha(REPO / prior) == _sha_at(SNAP_HEAD, prior)
     txt = (REPO / prior).read_text(encoding="utf-8")
     assert "`None`" in txt, "prior report no longer shows the defect being corrected"
-    assert "NAMED CORRECTION" not in txt, "prior report was edited"
+    assert "NAMED CORRECTION OF RECORD" in txt, "prior report carries the correction"
 
 
 # ------------------------------------------------------------------ diagnosis
@@ -150,22 +141,27 @@ def test_diagnosis_is_audit_leg_and_gate_free() -> None:
     assert d["posture"]["serve_verdict_issued"] is False
     assert d["posture"]["owner_decision_required"] is False
     assert d["posture"]["cycle_state"] == "PENDING_INDEPENDENT_AUDIT"
-    assert d["team_job_all_steps_success"] is True
-    leg = d["audit_leg"]
-    assert leg["step5_independent_audit"]["conclusion"] == "failure"
-    assert leg["step5_duration_s"] == 16
-    assert leg["step6_conclusion"] == "skipped"
+    assert d["team_job_steps"]["Run lane cycle"] == "failure"
+    leg = d["failure_leg"]
+    assert leg["step7_validate_state"] == "skipped"
+    assert leg["step9_write_scope"] == "skipped"
+    assert leg["step10_persist_snapshot"] == "success"
+    assert leg["audit_job"] == "skipped"
+    assert leg["integrate_job"] == "skipped"
+    assert leg["resilience_job"] == "success"
     assert leg["gate_authored"] is False
     assert leg["audit_branch_pushed"] is False
+    msgs = " ".join(a.get("message", "") for a in leg["quantum_annotations"])
+    assert "QUANTUM" in msgs and "exit code 78" in msgs, msgs
     est = d["mechanism"]["established"]
-    assert any("20/20" in e for e in est)
+    assert any("exit code 78" in e for e in est)
+    assert any("SKIPPED" in e for e in est)
     inf = " ".join(d["mechanism"]["inferred_not_established"])
     assert "403" in inf or "logs" in inf
-    c = d["census_24"]
+    c = d["census_inherited"]
     assert c["runs"] == 24
     assert c["team_success"] == 20
-    assert c["audit_step5_failure"] == 20
-    assert c["audit_step6_skipped"] == 20
+    assert c["audit_step5_fast_fail_when_team_success"] == 20
     assert c["integrate_skipped"] == 24
 
 
@@ -175,8 +171,8 @@ def test_orchestration_capture_matches_the_manifest() -> None:
     assert m["produced_by_run_id"] == int(RUN)
     assert m["run"]["conclusion"] == "failure"
     jobs = {j["name"]: j for j in m["jobs"]}
-    assert jobs["team"]["conclusion"] == "success"
-    assert jobs["audit"]["conclusion"] == "failure"
+    assert jobs["team"]["conclusion"] == "failure"
+    assert jobs["audit"]["conclusion"] == "skipped"
     assert jobs["integrate"]["conclusion"] == "skipped"
     assert jobs["resilience"]["conclusion"] == "success"
     assert (CAP / "jobs.json").is_file()
@@ -204,14 +200,17 @@ def test_state_counter_twins_and_resolution() -> None:
 
 def test_d_b_count_correction_keeps_the_list() -> None:
     st = _load(REPO / "state/evaluation.json")
-    assert st["evidence_refs_added_count_50424126605"] == 6
-    lst = st["evidence_refs_added_by_50424126605"]
+    assert st["evidence_refs_added_count_50422558661"] == 6
+    lst = st["evidence_refs_added_by_50422558661"]
     assert len(lst) == 7, "the historical list must be retained verbatim"
-    corr = st["evidence_refs_added_count_50424126605_correction"]
+    corr = st["evidence_refs_added_count_50422558661_correction"]
     assert corr["value_before"] == 7 and corr["value_after"] == 6
-    assert corr["corrected_by_run_id"] == int(RUN)
+    assert corr["corrected_by_run_id"] == 50424126605
     assert "50417858952_recheck.json" in corr["why"]
     assert corr["frozen_artifact_touched"] is False
+    # this run's own additions stay untouched and consistent
+    assert st["evidence_refs_added_count_50424126605"] == len(
+        st["evidence_refs_added_by_50424126605"])
 
 
 def test_resume_block_posture_is_fully_closed() -> None:
@@ -266,7 +265,7 @@ def test_report_carries_the_named_correction_and_no_gate() -> None:
     assert "`None`" in txt, "the corrected defect must be quoted, not hidden"
     assert "NOT_YET_DISCRIMINATING" in txt
     assert "PENDING_INDEPENDENT_AUDIT" in txt
-    assert "Posture flags all FALSE" in txt
+    assert "posture flags FALSE" in txt.lower() or "all posture flags FALSE" in txt
     # the report must not claim a gate or a serve verdict
     low = txt.lower()
     assert "gate=pass" not in low
@@ -276,14 +275,13 @@ def test_report_carries_the_named_correction_and_no_gate() -> None:
 # ------------------------------------------------------------------ verification
 def test_verification_battery_is_all_green_post_repair() -> None:
     nested_pre = _load(OUT / f"nested_evidence_refs_{RESUMED}_pre.json")
-    assert nested_pre["ok"] is False and nested_pre["n_missing"] == 0
+    assert nested_pre["ok"] is True and nested_pre["n_missing"] == 0
     nested_post = _load(OUT / f"nested_evidence_refs_{RESUMED}_post.json")
     assert nested_post["ok"] is True and nested_post["n_missing"] == 0
     nested_fin = _load(OUT / f"nested_evidence_refs_{RESUMED}_final.json")
     assert nested_fin["ok"] is True and nested_fin["n_missing"] == 0
     g_pre = _load(OUT / f"state_integrity_gate_{RUN}_pre.json")
-    assert g_pre["verdict"] == "AT_LEAST_ONE_CHECK_FAILED"
-    assert all("evidence_refs_n_matches" in c for c in g_pre["failed_checks"])
+    assert g_pre["verdict"] == "ALL_CHECKS_PASS" and g_pre["n_failed"] == 0
     for phase in ("post", "final"):
         g = _load(OUT / f"state_integrity_gate_{RUN}_{phase}.json")
         assert g["verdict"] == "ALL_CHECKS_PASS" and g["n_failed"] == 0, phase
@@ -295,20 +293,18 @@ def test_verification_battery_is_all_green_post_repair() -> None:
         assert w["gate_file_authored"] is False, phase
 
 
-def test_reused_shim_negative_preserved_and_positive_restored() -> None:
-    pre = _load(OUT / f"test_shim_{RUN}.json")
-    assert pre["verdict"] == "SHIM_FAIL"
-    assert pre["n_failed"] == 1 and pre["n_passed"] == 12
-    fails = [c for r in pre["results"] for c in r.get("cases", [])
-             if c.get("status") == "FAIL"]
-    assert fails and "evidence_refs_n_matches" in fails[0]["error"]
-    post = _load(OUT / f"test_shim_{RUN}_post.json")
-    assert post["verdict"] == "SHIM_PASS"
-    assert post["n_passed"] == 13 and post["n_failed"] == 0
+def test_reused_shim_is_green_and_counts_match() -> None:
+    # disclosed: no SHIM_FAIL pre-state exists for this run because the
+    # inherited D-A defect was already repaired by resume 50424126605
+    assert not (OUT / f"test_shim_{RUN}.json").exists()
+    for phase in ("post", "final"):
+        s = _load(OUT / f"test_shim_{RUN}_{phase}.json")
+        assert s["verdict"] == "SHIM_PASS", phase
+        assert s["n_passed"] == 13 and s["n_failed"] == 0, phase
     cmp_ = _load(OUT / f"reused_test_comparison_{RUN}.json")
     assert cmp_["same_counts"] is True
     assert cmp_["this_run_50429163967"]["n_passed"] == 13
-    assert cmp_["pre_repair_shim"]["verdict"] == "SHIM_FAIL"
+    assert cmp_["predecessor_50417858952"]["n_passed"] == 13
 
 
 def test_item2_gate_wrapper_records_an_unmodified_instrument() -> None:

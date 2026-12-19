@@ -45,8 +45,9 @@ def main() -> int:
 
     nested = {p: load(f"nested_evidence_refs_{RESUMED}_{p}.json")
               for p in ("pre", "post", "final")}
-    chk("nested_refs_pre_honest_negative",
-        nested["pre"]["ok"] is False and nested["pre"]["n_missing"] == 0,
+    chk("nested_refs_pre_green",
+        nested["pre"]["ok"] is True and nested["pre"]["n_missing"] == 0
+        and nested["pre"]["evidence_refs_n"] == nested["pre"]["evidence_refs_len"],
         {k: nested["pre"][k] for k in ("ok", "n_missing", "evidence_refs_n",
                                        "evidence_refs_len")})
     for p in ("post", "final"):
@@ -57,10 +58,9 @@ def main() -> int:
 
     gate = {p: load(f"state_integrity_gate_{RUN}_{p}.json")
             for p in ("pre", "post", "final")}
-    chk("gate_pre_failed_on_D_A_only",
-        gate["pre"]["verdict"] == "AT_LEAST_ONE_CHECK_FAILED"
-        and all("evidence_refs_n_matches" in c for c in gate["pre"]["failed_checks"]),
-        gate["pre"]["failed_checks"])
+    chk("gate_pre_all_checks_pass",
+        gate["pre"]["verdict"] == "ALL_CHECKS_PASS" and gate["pre"]["n_failed"] == 0,
+        {"n_checks": gate["pre"]["n_checks"], "n_failed": gate["pre"]["n_failed"]})
     for p in ("post", "final"):
         chk(f"gate_{p}_all_checks_pass",
             gate[p]["verdict"] == "ALL_CHECKS_PASS" and gate[p]["n_failed"] == 0,
@@ -75,11 +75,14 @@ def main() -> int:
                                      "n_observed", "out_of_scope")})
 
     shim = {p: load(f"test_shim_{RUN}{'_'+p if p != 'pre' else ''}.json")
-            for p in ("pre", "post", "final")}
-    chk("shim_pre_negative_preserved",
-        shim["pre"]["verdict"] == "SHIM_FAIL" and shim["pre"]["n_failed"] == 1,
-        {k: shim["pre"][k] for k in ("verdict", "n_passed", "n_failed",
-                                     "n_unsupported")})
+            for p in ("post", "final")}
+    # This resume discloses that no SHIM_FAIL pre-state exists: the inherited
+    # D-A defect that made the predecessor's pre shim fail was already repaired
+    # by resume 50424126605, so the shim battery starts green here.
+    chk("shim_pre_absence_disclosed",
+        not (OUT / f"test_shim_{RUN}.json").exists(),
+        "no pre shim captured; disclosed in the report (inherited defect "
+        "already repaired before this run)")
     for p in ("post", "final"):
         chk(f"shim_{p}_pass",
             shim[p]["verdict"] == "SHIM_PASS" and shim[p]["n_failed"] == 0
@@ -119,11 +122,11 @@ def main() -> int:
         and diag["posture"]["gate"] is None
         and diag["posture"]["cycle_state"] == "PENDING_INDEPENDENT_AUDIT",
         {"verdict": diag["mechanism"]["verdict"],
-         "census": diag["census_24"]})
+         "census": diag["census_inherited"]})
     snap = load(f"snapshot_analysis_{RESUMED}.json")
     chk("snapshot_delta_lane_scoped",
         snap["delta_all_lane_scoped"] and not snap["delta_touches_frozen_bars"]
-        and snap["restore_claim_50415100084_report_byte_exact_vs_ea1c2c7f"]
+        and snap["claim_bearing_byte_stability_all_hold"]
         and snap["state_twins_byte_identical_in_snapshot"],
         {"delta_path_count": snap["delta_path_count"]})
 
@@ -144,11 +147,11 @@ def main() -> int:
         and st["direction_version"] == 68 and st["cycle_status"] == "COMPLETE",
         blk["posture"])
     chk("d_b_count_corrected_with_provenance",
-        st["evidence_refs_added_count_50424126605"] == 6
-        and len(st["evidence_refs_added_by_50424126605"]) == 7
-        and "evidence_refs_added_count_50424126605_correction" in st,
-        {"count": st["evidence_refs_added_count_50424126605"],
-         "list_len": len(st["evidence_refs_added_by_50424126605"])})
+        st["evidence_refs_added_count_50422558661"] == 6
+        and len(st["evidence_refs_added_by_50422558661"]) == 7
+        and "evidence_refs_added_count_50422558661_correction" in st,
+        {"count": st["evidence_refs_added_count_50422558661"],
+         "list_len": len(st["evidence_refs_added_by_50422558661"])})
 
     # write-scope: nothing outside the lane namespace may be modified vs HEAD
     status = [l for l in git("status", "--porcelain", "-uall").splitlines() if l]
