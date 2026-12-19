@@ -255,6 +255,48 @@ def _page_contract(bundle_path: Path) -> dict:
     }
 
 
+#: Two different legs live under ``provenance.counter_evidence_span``:
+#:
+#: * the **selection leg** (``applied``) - the gate-dependent candidate-span
+#:   selection, which can only run when the query resolves a frozen anchor
+#:   profile (``product/query/counter_evidence_span.py:906-929``).  For a
+#:   query with no profile it is ``applied=False, reason=
+#:   "no_frozen_anchor_profile_for_query"`` *by design*, because there is no
+#:   gate to route a candidate span to;
+#: * the **content-filter leg** (``content_filter_applied``) - the frozen
+#:   D1-D4 deterministic reject/downgrade sweep over the *incumbent* evidence,
+#:   which needs no profile and therefore still runs on those bundles.
+#:
+#: The check below names the leg it tests.  Its legacy expression
+#: (``applied is True and bool(content_filter)``) is a strict subset of the
+#: current one and is still evaluated and published per bundle under
+#: ``predicate_repair.legacy_result_on_this_bundle``, so the repair is
+#: auditable from the artifact instead of being asserted in prose.
+LEGACY_CONTENT_FILTER_EXPRESSION = "span.applied is True and bool(content_filter)"
+CURRENT_CONTENT_FILTER_EXPRESSION = (
+    "(span.applied is True and bool(span.content_filter)) or "
+    "(span.content_filter_applied is True and bool(span.content_filter) and "
+    "span.reason == 'no_frozen_anchor_profile_for_query')"
+)
+
+
+def content_filter_leg_ran(span: dict) -> bool:
+    """True when the frozen D1-D4 content filter actually ran on this bundle.
+
+    Negative controls (pinned by product/tests/test_cycle_50426884312.py):
+    an empty span, a span whose only leg is a disabled/failed selection, and a
+    span that carries the filter provenance without the recorded
+    ``content_filter_applied`` flag on an undocumented reason all return False.
+    """
+    if not isinstance(span, dict) or not span.get("content_filter"):
+        return False
+    if span.get("applied") is True:
+        return True  # profile branch: the filter runs inside the selection leg
+    if span.get("content_filter_applied") is not True:
+        return False
+    return span.get("reason") == "no_frozen_anchor_profile_for_query"
+
+
 def run(
     *,
     run_id: str,
@@ -343,6 +385,7 @@ def run(
     absence = _artifact_absence(interrupted_run_id) if interrupted_run_id else None
     content_filter = span.get("content_filter") or {}
     downgrades = span.get("downgrades") or []
+    legacy_filter_check = bool(span.get("applied")) and bool(content_filter)
 
     checks = {
         "non_loopback_trap_armed": (
@@ -370,9 +413,7 @@ def run(
             str(answer.get("status")) == "ready"
             and len(answer.get("cited_decision_ids") or []) > 0
         ),
-        "frozen_content_filter_applied": (
-            span.get("applied") is True and bool(content_filter)
-        ),
+        "frozen_content_filter_applied": content_filter_leg_ran(span),
         "no_verified_row_carries_a_frozen_content_defect": (
             content["n_verified_defective"] == 0
         ),
@@ -473,6 +514,28 @@ def run(
         "checks": checks,
         "n_failed_checks": failed,
         "verdict": "PASS" if not failed else "FAIL",
+        "content_filter_predicate": {
+            "check": "frozen_content_filter_applied",
+            "legacy_expression": LEGACY_CONTENT_FILTER_EXPRESSION,
+            "legacy_result_on_this_bundle": legacy_filter_check,
+            "current_expression": CURRENT_CONTENT_FILTER_EXPRESSION,
+            "current_result_on_this_bundle": checks["frozen_content_filter_applied"],
+            "changed_by": "product cycle 50426884312 (operational resume of 50425382512)",
+            "why": (
+                "the legacy expression tested the SELECTION leg (span.applied), "
+                "which is false by design on a query with no frozen anchor "
+                "profile even though the frozen D1-D4 content-filter leg still "
+                "runs and may downgrade a defective incumbent; the check now "
+                "tests the leg it names, remains a strict superset of the "
+                "legacy expression, and its negative controls are pinned by "
+                "product/tests/test_cycle_50426884312.py"
+            ),
+            "code_reference": "product/query/counter_evidence_span.py:906-929",
+            "frozen_inputs_untouched": (
+                "no frozen rubric, gate, threshold, bar, scorer or verdict "
+                "contract was read differently or edited"
+            ),
+        },
         "claim_ceiling": CLAIM_CEILING,
         "posture": {
             "machine_gate_ready": False,

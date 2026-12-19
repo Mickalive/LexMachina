@@ -24,7 +24,11 @@ def load(p):
 
 def test_state_records_resume_and_posture():
     s = load(STATE)
-    assert s["current_cycle_run_id"] == "50423852308"
+    # Monotonic, not equality: current_cycle_run_id names the *executing*
+    # cycle and legitimately advances on every later run (the convention every
+    # cycle since 50341527624 pins as ``>=``; this file predates it). The
+    # block below is the durable record of THIS cycle and is asserted exactly.
+    assert int(s["current_cycle_run_id"]) >= 50423852308
     assert s["continue_recommended"] is True
     c = s["cycle_50423852308_operational_resume"]
     assert c["resumed_run_id"] == "50422219888"
