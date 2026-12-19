@@ -1,0 +1,182 @@
+{
+ "schema": "lex-evaluation-operational-resume-diagnosis/4",
+ "lane": "evaluation",
+ "direction_version": 68,
+ "produced_by_run_id": "50442435628",
+ "resumed_run_id": "50441026324",
+ "diagnosed_run_id": "50441026324",
+ "diagnosed_at_utc": "2026-12-19T04:25:13Z",
+ "source": "public GitHub REST API (unauthenticated): run, jobs+steps, check-run annotations + git ls-remote; job logs are HTTP 403 unauthenticated and were NOT read",
+ "run": {
+  "id": 50441026324,
+  "name": "Core evaluation dirV68 repair0",
+  "head_branch": "main",
+  "head_sha": "b62e4c322d98948780b6a57571f9af4b6733ad70",
+  "username": null,
+  "event": "workflow_dispatch",
+  "status": "completed",
+  "conclusion": "failure",
+  "run_number": 36880,
+  "run_attempt": 1,
+  "created_at": "2026-12-19T04:03:07Z",
+  "updated_at": "2026-12-19T04:17:52Z",
+  "html_url": "https://github.com/Mickalive/LexMachina/actions/runs/50441026324"
+ },
+ "jobs": {
+  "team": {
+   "id": 155637091337,
+   "conclusion": "success",
+   "started_at": "2026-12-19T04:03:20Z",
+   "completed_at": "2026-12-19T04:16:30Z",
+   "steps_failed": [],
+   "steps_skipped": []
+  },
+  "audit": {
+   "id": 155641267438,
+   "conclusion": "failure",
+   "started_at": "2026-12-19T04:16:37Z",
+   "completed_at": "2026-12-19T04:17:33Z",
+   "steps_failed": [
+    "Independent audit"
+   ],
+   "steps_skipped": [
+    "Enforce audit scope and read gate",
+    "Persist audit snapshot"
+   ]
+  },
+  "resilience": {
+   "id": 155641592044,
+   "conclusion": "success",
+   "started_at": "2026-12-19T04:17:41Z",
+   "completed_at": "2026-12-19T04:17:51Z",
+   "steps_failed": [],
+   "steps_skipped": []
+  },
+  "integrate": {
+   "id": 155641593748,
+   "conclusion": "skipped",
+   "started_at": "2026-12-19T04:17:34Z",
+   "completed_at": "2026-12-19T04:17:33Z",
+   "steps_failed": [],
+   "steps_skipped": []
+  }
+ },
+ "team_job_all_steps_success": true,
+ "audit_step5": {
+  "name": "Independent audit",
+  "conclusion": "failure",
+  "started_at": "2026-12-19T04:17:16Z",
+  "completed_at": "2026-12-19T04:17:32Z",
+  "audit_steps_6_and_7_skipped": true,
+  "annotations": [
+   {
+    "path": ".github",
+    "message": "Process completed with exit code 1."
+   }
+  ]
+ },
+ "integrate_skipped": true,
+ "resilience_success": true,
+ "no_audit_branch_on_origin": true,
+ "no_audit_gate_authored": true,
+ "verdict": "TEAM_SNAPSHOT_VALID_AUDIT_STEP5_FAILURE",
+ "root_cause_analysis_bounded": {
+  "scope": "committed control-plane files only; no in-step log line (logs HTTP 403); no .github edit",
+  "audit_step_command_refs": {
+   "workflow": "origin/main:.github/workflows/core-lane.yml",
+   "workflow_sha256": "2bd0f49f2eb877abf4a8e080f15586168d773b780c3a531bd9bb05995efed1e1",
+   "line_calls_wrapper": [
+    164,
+    270
+   ],
+   "line_audit_agent": [
+    270
+   ],
+   "audit_step5_starts_at_wrapper": "bash .github/scripts/run-ox-with-retry.sh run --model $LEX_MODEL --agent independent_auditor ..."
+  },
+  "wrapper": {
+   "path": "origin/main:.github/scripts/run-ox-with-retry.sh",
+   "sha256": "bd3cae6b903893d63abae8d634f94f97df90830db8e1f1dd711181d54707829e",
+   "generic_failure_branch_line": [
+    248
+   ],
+   "generic_failure_exits_child_rc_line": [
+    250
+   ],
+   "auth_signature_regex_line": [
+    33
+   ],
+   "network_signature_regex_line": [
+    32
+   ],
+   "zero_delta_guard_line": [
+    216
+   ],
+   "observation": "The committed wrapper's final non-transient branch prints 'OpenCode failed without transient/auth signature (rc=<rc>)' and exits with the child's rc. The audit job annotation is 'Process completed with exit code 1.', consistent with that branch with rc=1 (opencode exited 1), OR with the rc=0 / restore-overlay path. The wrapper does NOT echo the captured $LOG on that branch, so the in-step cause is not visible in the annotation."
+  },
+  "model_slot_at_run_time": {
+   "audit_step_sets_LEX_MODEL_SLOT": false,
+   "audit_slot": {
+    "slot_key": "50441026324",
+    "sha256_prefix8": "40b7950c",
+    "model_index": 0,
+    "selected_model": "opencode/mimo-v2.6-flash-free",
+    "pool": [
+     "opencode/mimo-v2.6-flash-free",
+     "opencode/nemotron-3.5-lightning-free",
+     "opencode/big-pickle",
+     "opencode/deepseek-v4.1-flash-free"
+    ]
+   },
+   "producer_slot": {
+    "slot_key": "core:evaluation:v68:50441026324",
+    "sha256_prefix8": "c9bef823",
+    "model_index": 3,
+    "selected_model": "opencode/deepseek-v4.1-flash-free",
+    "pool": [
+     "opencode/mimo-v2.6-flash-free",
+     "opencode/nemotron-3.5-lightning-free",
+     "opencode/big-pickle",
+     "opencode/deepseek-v4.1-flash-free"
+    ]
+   },
+   "model_health_at_capture": {
+    "source": "/tmp/lex_control/state/model_health.json",
+    "sha256": "0213e57723380b54394d9adb91df59c6a113977aaccadbf156cfc19d5e225248",
+    "last_checked_at": "2026-12-19T03:44:35Z",
+    "last_checked_run_id": "50439247392",
+    "healthy": true,
+    "healthy_models": [
+     "opencode/mimo-v2.6-flash-free",
+     "opencode/nemotron-3.5-lightning-free",
+     "opencode/big-pickle",
+     "opencode/deepseek-v4.1-flash-free"
+    ]
+   },
+   "note": "The audit slot and the producer slot of run 50441026324 hash to different members of the healthy 4-model free pool under the committed wrapper (see audit_slot and producer_slot above); the producer job ran its slot to success in the same run, so model-wide death is not supported as the sole cause. Health pool state is captured at THIS run's time and may differ from run time."
+  },
+  "observed_elapsed_seconds_step5": 16.0,
+  "candidate_classes_and_discriminating_evidence": [
+   {
+    "class": "opencode exits non-zero without an AUTH_RE/NETWORK_RE signature (generic branch)",
+    "evidence": "annotation 'Process completed with exit code 1.' matches exit \"$rc\" with rc=1",
+    "discriminating_test": "echo tail of $LOG on the generic failure branch (control-plane change) or upload $LOG as an artifact on failure"
+   },
+   {
+    "class": "agent invocation/config error in the audit step",
+    "evidence": "audit step 5 elapsed ~16s (04:17:16Z->04:17:32Z) after Install Ox/OpenCode succeeded; step 3 worktree checkout succeeded",
+    "discriminating_test": "same log-tail capture; a trivial independent_auditor probe run"
+   },
+   {
+    "class": "model/provider error not matching the committed regexes",
+    "evidence": "wrapper matched neither AUTH_RE nor NETWORK_RE (otherwise it would rotate/retry and not exit 1 on attempt 1)",
+    "discriminating_test": "same log-tail capture"
+   }
+  ],
+  "control_plane_hardening_recommendation_recorded_not_edited": "In .github/scripts/run-ox-with-retry.sh, on the generic 'OpenCode failed without transient/auth signature' branch, emit `tail -n 60 \"$LOG\" >&2` before exiting so the check-run annotation carries the in-step cause; optionally upload $LOG as a workflow artifact on every failure. .github/** is control-plane scope and is recorded here, never edited by a lane."
+ },
+ "preserved_prior_diagnosis": {
+  "note": "run 50441026324's diagnosis (TEAM_SNAPSHOT_VALID_AUDIT_STEP5_FAILURE) is preserved byte-exact in results/evaluation/operational_resume_50439579123/diagnosis.json; the earlier run 50438642752 diagnosis is preserved byte-exact in results/evaluation/operational_resume_50438642752/"
+ },
+ "claim_ceiling": "Orchestration diagnosis only: what the public GitHub REST metadata and committed control-plane files show about run 50441026324. No in-step log line is claimed; no product/evaluation measurement is re-run; no frozen artifact is edited; no serve verdict; no gate is authored; posture flags remain false."
+}
