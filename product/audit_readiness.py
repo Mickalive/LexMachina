@@ -2766,6 +2766,47 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    # Operational resume of run 50451155125 ("Core product dirV68 repair0").
+    # Its TEAM job failed at step 6 "Run lane cycle" after 511.0 s with exit
+    # code 67 and the explicit public annotation LEX_ZERO_DELTA_REPAIR (repair
+    # round, HEAD unchanged, clean worktree: the producer found nothing to do);
+    # state validation and write scope were skipped, the always-run persist
+    # step published the UNCHANGED predecessor tree (ZERO_DURABLE_DELTA over
+    # 50447682700, both ca48e3bf - so nothing was clobbered this time), and
+    # audit/integrate were skipped -> no gate, no audit ref, no accept commit
+    # -> UNADJUDICATED.  The mechanism is OBSERVED (public annotation), not
+    # inferred.  This cycle's own fresh verification pairs that diagnosis with
+    # four regenerated flagship offline slices, the served vertical slice, the
+    # grown full-family probe and the recorded-cache replay, all under
+    # 50452087716's id.
+    "50451155125": {
+        "resumed_run_id": "50451155125",
+        "predecessor_run_id": "50447682700",
+        "raw": ORCH / "CYCLE_50451155125_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50451155125_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50447682700.md",
+        "current_report": ROOT / "reports" / "product" / "CYCLE_50452087716.md",
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed_zero_delta",
+        "delta_kind": "zero",
+        "failed_job": "team",
+        "quantum_seconds": None,
+        "exit_code": 67,
+        "changed_files": 0,
+        "changed_paths_include": (),
+        "cycle_test": "product/tests/test_cycle_50452087716.py",
+        "state_block": "cycle_50451155125_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50452087716.json",
+        "content_family_expected": {
+            "n_bundles": 86,
+            "n_decisions": 8600,
+            "n_verified": 87,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -2910,6 +2951,15 @@ MVP_CORE_TESTS = (
     # verdict, fresh served slice, zero-network replay, full-family re-probe,
     # state block/posture and the audit-readiness dossier.
     "product/tests/test_cycle_50447682700.py",
+    # Cycle 50452087716: operational resume of snapshot 50451155125, whose
+    # team lane-cycle step hit the rc-67 LEX_ZERO_DELTA_REPAIR guard (public
+    # annotation, 511.0 s, exit 67) and whose persisted snapshot is the
+    # UNCHANGED predecessor tree (ZERO_DURABLE_DELTA, so no claim-bearing file
+    # was destroyed this round).  Pins the observed mechanism, the zero-delta
+    # ref fact, the grown full-family probe (four flagship offline slices
+    # regenerated on the fixed path) and the fresh slice/replay/dossier
+    # verification under this run's own id.
+    "product/tests/test_cycle_50452087716.py",
 )
 
 STATE_TIMEOUT_S = 180

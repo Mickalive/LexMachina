@@ -355,19 +355,76 @@ def test_fresh_abstention_invariant_scan_reconciles_with_artifact() -> None:
     # The live tree has since grown (later cycles ship more served bundles),
     # so the re-derivation asserts the INVARIANTS plus monotone growth rather
     # than pretending the bundle count is still frozen.  Every other key —
-    # pre-filter provenance, retained-sound rows and the set relations — is
-    # still required to reconcile exactly.
+    # pre-filter provenance and the set relations — is still required to
+    # reconcile exactly.
+    #
+    # `n_abstained_sound_retained` was moved into `growing` by cycle
+    # 50452087716, which regenerated four flagship offline slices on the fixed
+    # path: it is a per-bundle SET UNION over the scanned population, so it can
+    # only increase when a bundle is appended (bundles are never rewritten).
+    # The measured increment was exactly one row — the confirmed sound row
+    # `bstger_SK.2023.49` in the newly regenerated corporate-criminal-liability
+    # bundle — i.e. the ACCEPTED retention invariant ("an abstained row that is
+    # content-DEFECT-FREE stays verified") holding on a new fixed-path bundle.
+    # Growth is therefore reconciled structurally below (new rows may only come
+    # from bundles that did not exist in the pinned scan, and only from the
+    # POST_FILTER era), not accepted as a bare count.
     fresh = ais.scan()
-    growing = ("n_bundles_scanned", "n_post_filter_bundles")
+    growing = ("n_bundles_scanned", "n_post_filter_bundles",
+               "n_abstained_sound_retained")
     for key, value in art["totals"].items():
         if key in growing:
             assert fresh["totals"][key] >= value, key
         else:
             assert fresh["totals"][key] == value, key
-    for key in ("set_relations", "pre_filter_residue", "abstained_sound_retained",
-                "post_filter_verified_defective",
+    for key in ("pre_filter_residue", "post_filter_verified_defective",
                 "post_filter_abstained_verified_defective"):
         assert fresh[key] == art[key], key
+
+    # `set_relations` is exact for every key EXCEPT the two sound-retention
+    # sets, which are per-bundle set unions over the scanned population and
+    # therefore grow (append-only) when a later cycle ships a new bundle —
+    # exactly what cycle 50452087716 did by regenerating four flagship
+    # offline slices on the fixed path (measured increment: one row, the
+    # confirmed sound `bstger_SK.2023.49` in the new corporate-criminal-
+    # liability bundle).  For those two keys the reconciliation is structural:
+    # pinned rows must survive, and every added row must come from a bundle
+    # the pinned scan never saw, on the POST_FILTER (fixed) path.
+    sound_keys = ("abstained_sound_set", "abstained_sound_not_pinned")
+    for key, value in art["set_relations"].items():
+        if key in sound_keys:
+            assert set(value) <= set(fresh["set_relations"][key]), key
+        else:
+            assert fresh["set_relations"][key] == value, key
+    pinned_paths = {r["path"] for r in art["records"]}
+    fresh_by_path = {r["path"]: r for r in fresh["records"]}
+    for key in sound_keys:
+        for row in set(fresh["set_relations"][key]) - set(art["set_relations"][key]):
+            bundle = row.split("#", 1)[0]
+            assert bundle not in pinned_paths, f"pinned bundle gained a row: {row}"
+            rec = fresh_by_path.get(bundle)
+            assert rec is not None, bundle
+            assert rec["era"] == "POST_FILTER", (bundle, rec["era"])
+
+    # Append-only reconciliation of the retained-sound rows: the pinned rows
+    # must all survive (nothing deleted), and every row the fresh scan adds
+    # must belong to a bundle the pinned scan never saw AND that bundle must
+    # be on the fixed (POST_FILTER) path — a pre-filter/historical bundle can
+    # never be the source of new growth.
+    pinned_rows = set(art["abstained_sound_retained"])
+    fresh_rows = set(fresh["abstained_sound_retained"])
+    assert pinned_rows <= fresh_rows, sorted(pinned_rows - fresh_rows)
+    pinned_paths = {r["path"] for r in art["records"]}
+    fresh_by_path = {r["path"]: r for r in fresh["records"]}
+    added = fresh_rows - pinned_rows
+    for row in sorted(added):
+        bundle = row.split("#", 1)[0]
+        assert bundle not in pinned_paths, f"pinned bundle gained a row: {row}"
+        rec = fresh_by_path.get(bundle)
+        assert rec is not None, bundle
+        assert rec["era"] == "POST_FILTER", (bundle, rec["era"])
+    # The pinned bundle inventory itself is append-only too.
+    assert pinned_paths <= set(fresh_by_path)
     assert fresh["totals"]["n_post_filter_verified_defective"] == 0
     assert fresh["totals"]["n_post_filter_abstained_verified_defective"] == 0
     assert fresh["set_relations"]["abstention_violating_not_pinned"] == []
