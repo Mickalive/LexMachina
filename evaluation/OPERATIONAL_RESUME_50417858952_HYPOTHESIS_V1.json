@@ -1,0 +1,63 @@
+{
+ "schema": "lex-evaluation-operational-resume-hypothesis/1",
+ "lane": "evaluation",
+ "direction_version": 68,
+ "run_id": "50417858952",
+ "resumed_run_id": "50415100084",
+ "mode": "OPERATIONAL_RESUME",
+ "resumed_snapshot_head": "3885dbb81aa4a52cadbc51073e61a9385394d285",
+ "resumed_snapshot_parent": "602181feb1c0e92141044fefc8a31ea858ee6d2c",
+ "resumed_snapshot_base": "2739794ba696a038c32864f32baad264bd006d9e",
+ "generated_at_utc": "2026-12-19T00:43:00Z",
+ "question": "Operational resume from the persisted producer snapshot of run 50415100084 (commit 3885dbb81aa4a52cadbc51073e61a9385394d285 on origin/cycle/core/evaluation/50415100084/team, parent freeze commit 602181feb1c0e92141044fefc8a31ea858ee6d2c, base 2739794ba696a038c32864f32baad264bd006d9e): diagnose why run 50415100084's chain failed, preserve all valid completed work, verify the v68 evaluation-lane deliverables, and confirm the snapshot is audit-ready.",
+ "pre_freeze_triage_observations_disclosed": [
+  "public unauthenticated GitHub REST metadata captured this run (results/evaluation/orchestration/50417858952_github_api/) shows resumed run 50415100084 completed with conclusion=failure; its team job 155550996265 completed ALL steps 1-10 with conclusion=success (Validate lane and initialize working base; Mount accepted peer evidence; Install Ox/OpenCode; Run lane cycle; Validate active MVP producer state; Clean generated junk; Enforce lane write scope; Persist team snapshot); its audit job 155559837850 failed at step 5 'Independent audit' after 61 s (00:23:51Z -> 00:24:52Z) with steps 6 'Enforce audit scope and read gate' and 7 'Persist audit snapshot' skipped; integrate 155560328550 skipped; resilience 155560327456 success (dispatched this resume run 50417858952); unauthenticated job-log probe returned HTTP 403 admin-gated, so the agent-level failure mechanism is INFERRED from public metadata, never asserted as observed; no cycle/core/evaluation/50415100084/audit ref exists on origin",
+  "NEW THIS RUN, and the discriminating addition over every prior resume: a bounded cross-lane history sample of the 12 most recent completed core-lane runs (results/evaluation/orchestration/50417858952_github_api/audit_leg_history_sample.json) shows the SAME 'Independent audit' step-5 fast failure on BOTH lanes - evaluation 61/60/64/66/57/360 s and product 129/110/114 s - while in 9 of 12 runs the team job succeeded; the other 3 failures are team-leg failures (two 'Run lane cycle', one 'Enforce lane write scope'). The audit-leg failure is therefore LANE-AGNOSTIC and cannot be caused by this lane's producer snapshot; it is an orchestration/control-plane failure of the audit leg, not a producer validation failure and not a product defect",
+  "the producer-state validation half of the question is NOT failing: step 7 'Validate active MVP producer state' (jq direction_version/cycle_status predicate, exit 68/69 on failure) is recorded success on the resumed run's team job, so state/evaluation.json carried direction_version=68 and cycle_status!=INITIALIZED at persist time",
+  "the resumed snapshot commit 3885dbb8 is additive over its parent freeze commit 602181fe (38 files: 36 added, 2 modified = the two state twins) and over its base 2739794b (62 files: 60 added, 2 modified); every added path is in the evaluation lane namespace; the only modified pre-existing files are state/evaluation.json and evaluation/state/evaluation.json",
+  "the snapshot's two state twins are byte-identical at HEAD (sha256 7d8bf2a1cfcb1ca3a6e4161182d4d5f1d66f061c8aa2d01802558f47e872c45a) and the snapshot's own commit message records the additive chain 5fe20aa0 -> 97bb26fd -> 7d8bf2a1 over the freeze-pinned parent state bytes 5fe20aa0",
+  "the snapshot's v68 deliverables are already recorded in its committed artifacts: item (1) note b10eeb3a... and companion 6dd962ea... re-hashed byte-exact at HEAD this run; item (3) falsifier record 40567681... re-hashed byte-exact at HEAD this run; item (2) precondition gate recheck 50413358031_recheck.json (sha a745e4e8...) records NOT_YET_DISCRIMINATING with P1=true/P2=false/P3=false; the reused-test shim records 13 passed / 0 failed / 15 unsupported and its contract test 11/0",
+  "the accepted product mount mounted at /tmp/lex_accepted/product is at fe3e1030 and its product/query/counter_evidence_span.py contains explicit v68-P0 rejection/incumbent-leg code ('REPLACE it (direction v68 P0 rejection/incumbent leg)', 'the caller downgrades the incumbent's verified flag'); whether BOTH ordered item-(2) preconditions (P1 leg AND P2 full-family regeneration AND P3 packet non-vacuous) hold is decided ONLY by re-executing the frozen v2 precondition gate, never by reading code prose",
+  "the 3885dbb8 snapshot's own report, verification and remediation were NOT authored by this run and are not re-derived here"
+ ],
+ "hypothesis": "Operational resume can confirm the persisted 50415100084 snapshot as audit-ready WITHOUT re-deriving any closed work and WITHOUT authoring a gate: the snapshot's content delta is additive and preserves all valid completed work (base 2739794b and prior deliverables retained byte-exact except the two state twins whose parsed content is preserved exactly and which remain additive over base); the chain failure of 50415100084 is the recurring audit-leg agent fast-failure at step 5 (61 s, exit code 1, no gate written, audit branch never created), which this run additionally shows to be LANE-AGNOSTIC from a 12-run cross-lane sample, NOT a producer validation failure (that step passed) and NOT a product defect; and the v68 evaluation-lane deliverables (report-only correction of record; conditional re-measure gate re-executed and expected NOT_YET_DISCRIMINATING unless P1 AND P2 AND P3 all hold; standing falsification record untouched; no same-question re-derivation) stand unchanged.",
+ "frozen_predicates": [
+  "P_SNAP_DELTA: HEAD (3885dbb8) delta over parent (602181fe) and over base (2739794b) is recorded exactly; every added path is within the evaluation lane namespace; the only modified pre-existing files are the two state twins",
+  "P_STATE_ADDITIVE: parsed-JSON state delta from base (2739794b) and from parent (602181fe) to HEAD is additive (no key removed, no evidence_ref dropped), and state twins byte-identical",
+  "P_STATE_SHA: parent/freeze-pinned state bytes sha 5fe20aa0, head state bytes sha 7d8bf2a1; canonical form recorded",
+  "P_FROZEN_PINS: RULES_LABEL 4457e971, RULES_GEOMETRY a7452748, VERDICT_CONTRACT b9cdb894, counter_evidence_quality_benchmark.py aac86527, minimal_ret_ca_benchmark.py 70f8158c, v68_item2_precondition_gate_v2.py 57e052d5 all match on disk before execution and are re-hashed after",
+  "P_ITEM1: note b10eeb3a and companion 6dd962ea byte-exact at HEAD",
+  "P_ITEM3: results/evaluation/counter_authority_falsify_v68/68.json sha 40567681 byte-exact at HEAD; it is NOT re-run",
+  "P_ITEM2_GATE: re-execution of evaluation/v68_item2_precondition_gate_v2.py under the frozen hypothesis/freeze 50239776208 on the live accepted product mount yields a verdict and P1/P2/P3 recorded in results/evaluation/v68_item2_precondition_gate/50417858952_recheck.json; the conditional re-measure is executed ONLY if P1 AND P2 AND P3 are all true, otherwise NOT_YET_DISCRIMINATING and stop",
+  "P_NESTED_REFS_FULL: resolve EVERY evidence_refs entry in state/evaluation.json; record n_missing and list them (no sampling)",
+  "P_AUDIT_LEG: public REST metadata shows run 50415100084 conclusion=failure, team job success on all steps including the producer-state validation step, audit job failed at step 5 after 61 s, steps 6-7 skipped, integrate skipped, resilience success; logs HTTP 403 so mechanism INFERRED_NOT_OBSERVED",
+  "P_AUDIT_LEG_LANE_AGNOSTIC: the 12-run cross-lane history sample records Independent-audit step-5 failures on both evaluation and product lanes with team success in 9/12 runs; the failure is not attributable to this lane's snapshot",
+  "P_TEST_SHIM: run evaluation/no_pytest_runner.py over the reused tests test_minimal_ret_ca_benchmark.py, test_state_integrity_gate.py, test_served_bundle_scope.py and the new contract test test_operational_resume_50417858952.py; record passed/failed/unsupported honestly",
+  "P_REUSED_COUNTS: the reused-test counts reproduce the predecessor exactly (13 passed / 0 failed / 15 unsupported)"
+ ],
+ "remediation_contract": [
+  "R1: additive state update only - add new key operational_resume_50415100084 (the resumed snapshot run id, carrying producing run id 50417858952 and resumed_run_id 50415100084), append new evidence refs, append the operational_resume_history entry and next_recommendation suffix; do not remove or modify any existing state key or evidence ref beyond the documented bookkeeping keys; direction_version stays 68, cycle_status COMPLETE, accepted_run_id unchanged, continue_recommended unchanged, all posture flags false",
+  "R2: commit reproducible scripts for this resume: evaluation/orchestration_capture_50417858952.py, evaluation/operational_resume_50415100084_verify.py, evaluation/reexec_v68_item2_gate_50417858952.py, evaluation/nested_evidence_refs_check_50417858952.py, evaluation/validate_state_50417858952.py, evaluation/write_scope_50417858952.py, evaluation/state_update_50415100084.py, evaluation/finalize_verification_50417858952.py, plus contract test tests/evaluation/test_operational_resume_50417858952.py",
+  "R3: every new artifact carries produced_by_run_id=50417858952 and resumed_snapshot_run_id=50415100084 and names the freeze_run_id where a re-executed frozen instrument is involved; do not edit any earlier claim-bearing artifact",
+  "R4: write report reports/evaluation/OPERATIONAL_RESUME_50415100084_AUDIT_READY.md naming the orchestration diagnosis (with the new cross-lane sample), the independent re-verification of the snapshot's claims, the preserved negative results and the unchanged v68 deliverables",
+  "R5: state only additive content; report and artifacts record an honest negative if any snapshot claim fails independent recomputation"
+ ],
+ "success_rule": "Snapshot audit-ready iff: all frozen pins match at freeze; the 3885dbb8 snapshot delta is lane-scoped and additive over base 2739794b; base-state content is preserved (additive only, no key/ref dropped); both state twins byte-identical; full nested-refs resolution recorded with 0 missing; state integrity gate ALL_CHECKS_PASS; v68 items 1-5 disposition verified with item2 NOT_YET_DISCRIMINATING unless P1 AND P2 AND P3 all true; reused test shim 13/0/15 plus own contract test SHIM_PASS; orchestration diagnosis recorded with observed facts separated from inferred mechanism AND with the lane-agnostic cross-lane sample published; no gate authored; no frozen input, rubric, bar or verdict edited; no serve verdict; posture flags remain false; write scope PASS.",
+ "not_in_scope": [
+  "no re-run of the standing PRODUCT_FALSIFIED falsifier on packet-of-record 39319405429",
+  "no D2/D3/D4 re-measure unless the frozen precondition gate itself reports P1 AND P2 AND P3 true (and then only under the frozen protocol)",
+  "no frozen bar, rubric, threshold or verdict contract edit",
+  "no 174k universal benchmark",
+  "no serve verdict, no human-gate staging, no owner decision",
+  "no .github/** edit (control plane); the audit-leg defect is recorded as a control-plane hardening item only",
+  "no rewrite of closed v68 work (the correction of record, the D2 letterhead profile, the bypass diagnosis or the scorer-path reconciliation)"
+ ],
+ "claim_ceiling": "Operational-resume verification, orchestration diagnosis and additive bookkeeping only. No new quality measurement, no bar movement, no serve verdict, no gate authored by this lane; records that the snapshot's own claims independently recompute, that the chain failure is the audit leg (now shown lane-agnostic across a 12-run sample), and that the producer-state validation leg passed.",
+ "posture": {
+  "ready_for_owner_session": false,
+  "machine_gate_ready": false,
+  "human_gate_ready": false,
+  "owner_decision_required": false,
+  "packet_admitted": false
+ }
+}
