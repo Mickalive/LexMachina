@@ -1,0 +1,153 @@
+{
+ "schema": "lex-evaluation-operational-resume-diagnosis/2",
+ "lane": "evaluation",
+ "direction_version": 68,
+ "produced_by_run_id": "50429163967",
+ "resumed_run_id": "50424126605",
+ "diagnosed_at_utc": "2026-12-19T02:17:56Z",
+ "source": "public GitHub REST API (unauthenticated): run, jobs, check-run annotations; job logs are HTTP 403 and were NOT read",
+ "run": {
+  "id": 50424126605,
+  "name": "Core evaluation dirV68 repair0",
+  "head_branch": "main",
+  "head_sha": "f8581d865fd1af81567830a91c0bbeda418de5c7",
+  "path": ".github/workflows/core-lane.yml",
+  "display_title": "Core evaluation dirV68 repair0",
+  "run_number": 36862,
+  "event": "workflow_dispatch",
+  "status": "completed",
+  "conclusion": "failure",
+  "workflow_id": 343198480,
+  "created_at": "2026-12-19T01:16:52Z",
+  "updated_at": "2026-12-19T02:03:31Z",
+  "run_attempt": 1,
+  "run_started_at": "2026-12-19T01:16:52Z",
+  "html_url": "https://github.com/Mickalive/LexMachina/actions/runs/50424126605"
+ },
+ "jobs": {
+  "team": {
+   "conclusion": "failure",
+   "started_at": "2026-12-19T01:17:04Z",
+   "completed_at": "2026-12-19T02:03:03Z"
+  },
+  "resilience": {
+   "conclusion": "success",
+   "started_at": "2026-12-19T02:03:21Z",
+   "completed_at": "2026-12-19T02:03:31Z"
+  },
+  "audit": {
+   "conclusion": "skipped",
+   "started_at": "2026-12-19T02:03:04Z",
+   "completed_at": "2026-12-19T02:03:03Z"
+  },
+  "integrate": {
+   "conclusion": "skipped",
+   "started_at": "2026-12-19T02:03:04Z",
+   "completed_at": "2026-12-19T02:03:04Z"
+  }
+ },
+ "team_job_steps": {
+  "Set up job": "success",
+  "Run actions/checkout@v6": "success",
+  "Validate lane and initialize working base": "success",
+  "Mount accepted peer evidence": "success",
+  "Install Ox/OpenCode": "success",
+  "Run lane cycle": "failure",
+  "Validate active MVP producer state": "skipped",
+  "Clean generated junk": "success",
+  "Enforce lane write scope": "skipped",
+  "Persist team snapshot": "success",
+  "Post Run actions/checkout@v6": "success",
+  "Complete job": "success"
+ },
+ "failure_leg": {
+  "step": "6 Run lane cycle",
+  "conclusion": "failure",
+  "annotations": [
+   {
+    "path": ".github",
+    "start_line": 6629,
+    "end_line": 6629,
+    "annotation_level": "failure",
+    "message": "Process completed with exit code 78.",
+    "title": ""
+   },
+   {
+    "path": ".github",
+    "start_line": 6628,
+    "end_line": 6628,
+    "annotation_level": "warning",
+    "message": "Agent quantum ended cleanly; workflow must snapshot and resume rather than hang.",
+    "title": ""
+   },
+   {
+    "path": ".github",
+    "start_line": 6627,
+    "end_line": 6627,
+    "annotation_level": "warning",
+    "message": "LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=3076",
+    "title": ""
+   }
+  ],
+  "quantum_annotations": [
+   {
+    "path": ".github",
+    "start_line": 6629,
+    "end_line": 6629,
+    "annotation_level": "failure",
+    "message": "Process completed with exit code 78.",
+    "title": ""
+   },
+   {
+    "path": ".github",
+    "start_line": 6627,
+    "end_line": 6627,
+    "annotation_level": "warning",
+    "message": "LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=3076",
+    "title": ""
+   }
+  ],
+  "step7_validate_state": "skipped",
+  "step9_write_scope": "skipped",
+  "step10_persist_snapshot": "success",
+  "audit_job": "skipped",
+  "integrate_job": "skipped",
+  "resilience_job": "success",
+  "gate_authored": false,
+  "audit_branch_pushed": false
+ },
+ "census_inherited": {
+  "runs": 24,
+  "team_success": 20,
+  "team_quantum_or_failure": 4,
+  "audit_skipped_on_team_failure": 4,
+  "integrate_skipped": 24,
+  "audit_step5_fast_fail_when_team_success": 20
+ },
+ "mechanism": {
+  "established": [
+   "run 50424126605 conclusion=failure, event=workflow_dispatch",
+   "team job step 6 'Run lane cycle' failed with annotation 'LEX_WORK_QUANTUM_EXPIRED seconds=2700' followed by 'Process completed with exit code 78' (rc 78 is the documented work-quantum guard of .github/scripts/run-ox-with-retry.sh, recorded, never edited)",
+   "team job steps 7 'Validate active MVP producer state' and 9 'Enforce lane write scope' were SKIPPED as a consequence, and step 10 'Persist team snapshot' still ran (if: always()) and persisted efd859b99",
+   "audit and integrate jobs were skipped; resilience succeeded and dispatched this resume",
+   "the producer's own final checks committed at results/evaluation/operational_resume_50422558661/final_checks_50424126605.json record all_pass=true (32/32) at 2026-12-19T02:01:44Z, before the quantum expired"
+  ],
+  "inferred_not_established": [
+   "what the agent still had in flight when the 2700 s quantum fired (job logs are HTTP 403 unauthenticated and were not read)"
+  ],
+  "verdict": "ORCHESTRATION_QUANTUM_EXPIRY_WITH_VALIDATION_LEGS_SKIPPED; not a producer defect and not a validation failure - the workflow's own step-7/step-9 predicates are reproduced literally by this resume"
+ },
+ "posture": {
+  "gate": null,
+  "serve_verdict_issued": false,
+  "owner_decision_required": false,
+  "posture_flags": {
+   "serve_ready": false,
+   "owner_gate": false,
+   "human_gate": false
+  },
+  "claim_ceiling": "operational-resume diagnosis and verification only; no product capability claim, no benchmark claim",
+  "cycle_state": "PENDING_INDEPENDENT_AUDIT"
+ },
+ "no_verdict_no_gate_no_promotion": true
+}
