@@ -75,7 +75,7 @@
       "route_around_used": "the lane records the signature, the denominator and a local reproduction, keeps resuming from persisted snapshots, and never treats the missing gate as a product verdict."
     }
   ],
-  "current_cycle_run_id": "50408079989",
+  "current_cycle_run_id": "50417281221",
   "cycle_38764203_verification": {
     "accepted_by_both_halves": false,
     "adjudication": {
@@ -6603,5 +6603,102 @@
       "continue_recommended": true
     },
     "claim_ceiling": "OFFLINE/FIXTURE VERTICAL-SLICE AND COMMITTED-BYTES VERIFICATION ONLY, PLUS PUBLIC-API ORCHESTRATION DIAGNOSIS. No live OpenCaseLaw latency, live-answer reliability, legal-usefulness, frozen-bar, serve verdict or human-gate claim. Audit-step failure mechanism UNOBSERVED (logs 403, never read); no provider/auth/quota/model cause asserted. No gate minted; no frozen bar/rubric/threshold/verdict contract edited."
+  },
+  "cycle_50417281221_operational_resume": {
+    "kind": "OPERATIONAL RESUME of persisted producer snapshot run 50416648708 (which carried ZERO durable delta over 50413625675); diagnosis + fresh re-verification only, no product deliverable change",
+    "run_id": "50417281221",
+    "executing_run_id": "50417281221",
+    "resumed_run_id": "50416648708",
+    "predecessor_run_id": "50413625675",
+    "direction_version": 68,
+    "orchestration_failure_of_record": {
+      "run_id": "50416648708",
+      "run_name": "Core product dirV68 repair0",
+      "run_conclusion": "failure",
+      "dispatch_head_sha": "7bbe7588aeccc79b8cb870ae1c4de1cf2a058d96",
+      "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+      "failed_job": "team",
+      "failed_step": "Run lane cycle",
+      "failed_step_seconds": 182.0,
+      "exit_code": 67,
+      "mechanism": "OBSERVED_ZERO_DELTA_REPAIR",
+      "zero_delta_marker": "LEX_ZERO_DELTA_REPAIR",
+      "quantum_expired": false,
+      "quantum_seconds": null,
+      "annotations_available": true,
+      "annotation_messages": ["Process completed with exit code 67.", "LEX_ZERO_DELTA_REPAIR"],
+      "logs_endpoint_status": 403,
+      "logs_read": false,
+      "team_conclusion": "failure",
+      "team_persist_step": "success",
+      "state_validation_step": "skipped",
+      "write_scope_step": "skipped",
+      "audit_conclusion": "skipped",
+      "audit_gate_step": null,
+      "integrate_conclusion": "skipped",
+      "gate_file_written": false,
+      "audit_ref_present": false,
+      "gate_file_present": false,
+      "accept_commit": null,
+      "note": "Run 50416648708 was a repair round over the already audit-ready snapshot 50413625675 (commit 38a59913). Its lane-cycle step failed after 182.0 s with exit 67 and the explicit public annotation LEX_ZERO_DELTA_REPAIR: the zero-delta guard fired because the producer found nothing to do (HEAD unchanged, clean worktree). The always-run 'Persist team snapshot' step (if: always()) published the unchanged tree, so the team ref carries ZERO durable delta. This is an observed control-plane outcome, NOT a product/evidence/human-gate defect. Job logs HTTP 403 (body never read); no provider/auth/token/timeout cause is asserted."
+    },
+    "durable_delta": {
+      "snapshot_ref": "origin/cycle/core/product/50416648708/team",
+      "snapshot_head": "38a5991313cc107b83df98be8b868482fb885528",
+      "predecessor_head": "38a5991313cc107b83df98be8b868482fb885528",
+      "classification": "ZERO_DURABLE_DELTA",
+      "changed_files": 0
+    },
+    "deliverable": {
+      "snapshot_run_id": "50404982698",
+      "audit_readiness": "results/product/audit_readiness/CYCLE_50404982698_audit_readiness.json",
+      "audit_readiness_overall_status": "PASS",
+      "served_slice": "results/product/server_slice/50404982698/summary.json",
+      "served_slice_verdict": "PASS",
+      "note": "No product code changed in this resume. The deliverable remains the preserved 50404982698 audit-ready snapshot; this cycle re-verified it on fresh bytes."
+    },
+    "fresh_verification": {
+      "content_family": "results/product/counter_content_family/CYCLE_50417281221.json",
+      "content_family_counts": "72 bundles / 7200 decisions / 78 verified / 0 verified+defective / 0 false rejects",
+      "abstention_invariant": "results/product/abstention_invariant/CYCLE_50417281221.json",
+      "abstention_post_filter_verified_defective": 0,
+      "served_slice": "results/product/server_slice/50417281221/summary.json",
+      "served_slice_verdict": "PASS",
+      "progressive_smoke": "results/product/progressive_smoke/CYCLE_50417281221_progressive_smoke.json",
+      "progressive_smoke_verdict": "PASS"
+    },
+    "additive_instrument_delta": {
+      "resume_snapshot_diagnosis_py": "optional --promote-zero-delta flag elevates the mechanism to OBSERVED_ZERO_DELTA_REPAIR only when a public annotation names LEX_ZERO_DELTA_REPAIR with exit 67; default classification unchanged (historical snapshots re-classify byte-identically)",
+      "audit_fast_fail_py": "team-job-aware claim branch so a lane-cycle rc-67 failure is not misreported as an independent-audit step death",
+      "audit_readiness_py": "audit-readiness profile 50417281221 (observed_zero_delta / zero delta) and its cycle test added to MVP_CORE_TESTS"
+    },
+    "reproduction": {
+      "snapshot": "python3 product/run_jobs_snapshot.py --run-id 50416648708 --out results/product/orchestration/CYCLE_50416648708_run_jobs_raw.json --write",
+      "diagnosis": "python3 product/resume_snapshot_diagnosis.py --run-id 50416648708 --predecessor-run-id 50413625675 --predecessor-ref 38a5991313cc107b83df98be8b868482fb885528 --promote-zero-delta --raw results/product/orchestration/CYCLE_50416648708_run_jobs_raw.json --out results/product/orchestration/CYCLE_50416648708_resume_diagnosis.json",
+      "fast_fail": "python3 product/audit_fast_fail.py --run-id 50416648708 --raw results/product/orchestration/CYCLE_50416648708_run_jobs_raw.json --out results/product/orchestration/CYCLE_50416648708_audit_fast_fail.json",
+      "probes": "python3 product/content_family_probe.py --run-id 50417281221 --direction-version 68 --out results/product/counter_content_family/CYCLE_50417281221.json; python3 product/abstention_invariant_scan.py --out results/product/abstention_invariant/CYCLE_50417281221.json; python3 product/progressive_smoke.py --run-id 50417281221 --out results/product/progressive_smoke/CYCLE_50417281221_progressive_smoke.json; python3 product/server_slice.py --run-id 50417281221 --out results/product/server_slice/50417281221 --quiet",
+      "state_contract": "python3 product/state_contract.py --check --direction-version 68",
+      "cycle_test": "python3 -m pytest -q product/tests/test_cycle_50417281221.py",
+      "dossier": "python3 product/audit_readiness.py --run-id 50417281221 --out results/product/audit_readiness/CYCLE_50417281221_audit_readiness.json"
+    },
+    "adjudication": {
+      "status": "UNADJUDICATED",
+      "accepted": false,
+      "audit_ref_present": false,
+      "gate_file_present": false,
+      "accept_commit": null,
+      "reason": "Requirement 4 needs BOTH an independent PASS gate on origin/cycle/core/product/<run>/audit AND an accept commit on origin/lab/product; neither half exists for 50416648708 or 50417281221. Orchestration outcome only; no verdict written.",
+      "product_defect": false,
+      "verdict_written": false
+    },
+    "posture": {
+      "human_gate_ready": false,
+      "machine_gate_ready": false,
+      "packet_admitted": false,
+      "ready_for_owner_session": false,
+      "owner_decision_required": false,
+      "continue_recommended": true
+    },
+    "claim_ceiling": "OFFLINE/FIXTURE VERTICAL-SLICE AND COMMITTED-BYTES VERIFICATION ONLY, PLUS PUBLIC-API ORCHESTRATION DIAGNOSIS. No live OpenCaseLaw latency, live-answer reliability, legal-usefulness, frozen-bar, serve verdict or human-gate claim. The rc-67 LEX_ZERO_DELTA_REPAIR marker is an observed public annotation; no log-level provider/auth/token cause is asserted (logs HTTP 403, body never read). No gate minted; no frozen bar/rubric/threshold/verdict contract edited; results/audit/** and reports/audit/** never written."
   }
 }

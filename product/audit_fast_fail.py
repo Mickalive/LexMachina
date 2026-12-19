@@ -300,21 +300,51 @@ def build(run_id: str, snapshot: dict, *, orch_dir: Path = ORCH,
         "recurrence": streak,
         "mechanism_status": mechanism.get("status"),
         "claim": (
-            "INFERENCE, NOT A LOG-BACKED CAUSE: the independent-audit step "
-            f"ended with exit code "
-            f"{(rec.get('observed_failure') or {}).get('exit_code')} after "
-            f"{step_seconds} s, the wrapper's own pre-flight ::error:: gates "
-            "are not indicated in the captured annotation set, and the retry "
-            "wrapper did not classify the failure as transient (its "
-            "NETWORK_RE covers 429/5xx and connection faults, not "
-            "401/403/404), so no retry ran. An auth/permission-class failure "
-            "would present exactly this way, but the job-logs endpoint "
-            f"answered HTTP {snapshot.get('logs_endpoint_status')} and NO LOG "
-            "BODY WAS READ: no provider, auth, timeout, quota or model cause "
-            "is asserted, and the mechanism stays UNOBSERVED in "
-            "CYCLE_<run>_resume_diagnosis.json. This is an orchestration "
-            "fact about the audit job, not a product defect, not a verdict "
-            "and not an adjudication of the persisted team snapshot."
+            (
+                "INFERENCE, NOT A LOG-BACKED CAUSE: the producer's lane-cycle "
+                f"step failed with exit code "
+                f"{(rec.get('observed_failure') or {}).get('exit_code')} after "
+                f"{(rec.get('team') or {}).get('failed_step_seconds')} s; the "
+                "audit and integrate jobs were skipped, so no independent "
+                "audit ran and no gate was written. This is an orchestration "
+                "fact about the TEAM job, not a product defect, not a verdict "
+                "and not an adjudication of the persisted team snapshot."
+                + (
+                    " The public check-run annotation explicitly names "
+                    "LEX_ZERO_DELTA_REPAIR (exit 67, HEAD unchanged, clean "
+                    "worktree): the zero-delta guard fired because the "
+                    "producer found nothing to do, observed without any admin "
+                    "log access." if any(
+                        "LEX_ZERO_DELTA_REPAIR" in str(a.get("message") or "")
+                        for value in (snapshot.get("annotations") or {}).values()
+                        if isinstance(value, list) for a in value
+                        if isinstance(a, dict))
+                    else " The wrapper's own pre-flight ::error:: gates are "
+                         "not indicated in the captured annotation set."
+                )
+                + " The job-logs endpoint answered HTTP "
+                f"{snapshot.get('logs_endpoint_status')} and NO LOG BODY WAS "
+                "READ: no provider, auth, timeout, quota or model cause is "
+                "asserted here."
+            )
+            if rec.get("classification") == "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE"
+            else (
+                "INFERENCE, NOT A LOG-BACKED CAUSE: the independent-audit step "
+                f"ended with exit code "
+                f"{(rec.get('observed_failure') or {}).get('exit_code')} after "
+                f"{step_seconds} s, the wrapper's own pre-flight ::error:: gates "
+                "are not indicated in the captured annotation set, and the retry "
+                "wrapper did not classify the failure as transient (its "
+                "NETWORK_RE covers 429/5xx and connection faults, not "
+                "401/403/404), so no retry ran. An auth/permission-class failure "
+                "would present exactly this way, but the job-logs endpoint "
+                f"answered HTTP {snapshot.get('logs_endpoint_status')} and NO LOG "
+                "BODY WAS READ: no provider, auth, timeout, quota or model cause "
+                "is asserted, and the mechanism stays UNOBSERVED in "
+                "CYCLE_<run>_resume_diagnosis.json. This is an orchestration "
+                "fact about the audit job, not a product defect, not a verdict "
+                "and not an adjudication of the persisted team snapshot."
+            )
         ),
         "control_plane": (
             ".github/** is control-plane scope: recorded here, never edited "

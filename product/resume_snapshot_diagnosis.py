@@ -336,18 +336,82 @@ def _orchestration_without_raw(raw_path: Path | None) -> dict[str, Any]:
     }
 
 
+def promote_zero_delta(orchestration: dict[str, Any],
+                       raw_doc: dict[str, Any]) -> dict[str, Any]:
+    """Elevate the mechanism block when a public annotation names rc 67's
+    ``LEX_ZERO_DELTA_REPAIR`` marker.
+
+    The shared classifier (``audit_step_diagnosis.classify``) deliberately
+    reports ``UNOBSERVED`` whenever job logs are 403, because its ``status``
+    field is about log-level cause observability.  That is correct in general,
+    but it under-reports a repair round whose *public check-run annotation*
+    explicitly names the zero-delta guard: the annotation is observed without
+    any admin log access.  This optional, additive promotion records that
+    fact without touching the classifier's default behaviour (so every
+    historical snapshot and its pinned tests re-classify byte-identically).
+
+    It is flag-gated by ``--promote-zero-delta`` and only fires when BOTH the
+    annotation marker and exit code 67 are present in the committed snapshot.
+    """
+    messages = [
+        str(a.get("message") or "")
+        for rows in (raw_doc.get("annotations") or {}).values()
+        for a in rows
+    ]
+    if "LEX_ZERO_DELTA_REPAIR" not in messages:
+        return orchestration
+    if (orchestration.get("mechanism") or {}).get("exit_code") != 67:
+        return orchestration
+    mech = dict(orchestration.get("mechanism") or {})
+    mech.update({
+        "status": "OBSERVED_ZERO_DELTA_REPAIR",
+        "quantum_expired": False,
+        "exit_code": 67,
+        "annotations_available": True,
+        "annotation_messages": messages,
+        "control_plane_source": (
+            "factory-wide requirement 4 / run-ox-with-retry.sh rc 67: fires "
+            "only on repair rounds when HEAD is unchanged and git status "
+            "--porcelain is empty; means the producer found nothing to do, "
+            "NOT a product/evidence/human-gate problem"
+        ),
+        "note": (
+            "Observed from the public run/jobs snapshot and check-run "
+            "annotations; log body not fetched (unauthenticated, HTTP 403). "
+            "The rc-67 annotation LEX_ZERO_DELTA_REPAIR is explicit. No "
+            "product/evidence/human-gate defect is inferred."
+        ),
+        "claim": (
+            "The lane-cycle agent exited rc 67 on a repair round with HEAD "
+            "unchanged and a clean worktree: the workflow's own zero-delta "
+            "guard (LEX_ZERO_DELTA_REPAIR, public check-run annotation) fired "
+            "because the producer found nothing to do. No work quantum was "
+            "reached and no gate was written. This is an explicit control-plane "
+            "outcome, NOT a product, evidence or human-gate defect; no "
+            "provider/auth/token cause is claimed."
+        ),
+    })
+    out = dict(orchestration)
+    out["mechanism"] = mech
+    return out
+
+
 def run(
     run_id: str,
     predecessor_run_id: str = "",
     raw_path: Path | None = None,
     *,
     predecessor_ref: str | None = None,
+    promote_zero_delta_mechanism: bool = False,
 ) -> dict[str, Any]:
+    raw_doc = (json.loads(Path(raw_path).read_text(encoding="utf-8"))
+               if raw_path is not None else None)
     orchestration = (
-        asd.classify(json.loads(Path(raw_path).read_text(encoding="utf-8")))
-        if raw_path is not None
+        asd.classify(raw_doc) if raw_doc is not None
         else _orchestration_without_raw(None)
     )
+    if promote_zero_delta_mechanism and raw_doc is not None:
+        orchestration = promote_zero_delta(orchestration, raw_doc)
     if predecessor_ref:
         delta = _delta(f"origin/cycle/core/product/{run_id}/team", predecessor_ref)
     elif predecessor_run_id:
@@ -411,6 +475,10 @@ def main(argv: list[str] | None = None) -> int:
                     help="explicit git ref for the durable-delta baseline (default origin/lab/product)")
     ap.add_argument("--raw", default=None,
                     help="committed run/jobs snapshot for --run-id; omit when unavailable")
+    ap.add_argument("--promote-zero-delta", action="store_true",
+                    help="elevate the mechanism to OBSERVED_ZERO_DELTA_REPAIR "
+                         "when a public annotation names LEX_ZERO_DELTA_REPAIR "
+                         "with exit 67 (additive; default behaviour unchanged)")
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)
     if not args.predecessor_run_id and not args.predecessor_ref:
@@ -420,6 +488,7 @@ def main(argv: list[str] | None = None) -> int:
         args.predecessor_run_id,
         Path(args.raw) if args.raw else None,
         predecessor_ref=args.predecessor_ref or None,
+        promote_zero_delta_mechanism=args.promote_zero_delta,
     )
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

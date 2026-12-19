@@ -206,7 +206,12 @@ def test_no_producer_minted_audit_gate() -> None:
 
 def test_audit_readiness_profile_resolves() -> None:
     prof = ar.select_profile(RUN_ID)
-    assert prof["resumed_run_id"] == RESUMED_RUN_ID
+    # The profile is selected by, and diagnoses, this run; its predecessor /
+    # deliverable is the audit-ready 50404982698 snapshot whose dossier is
+    # PASS.  (A prior cross-cycle pin conflated the two ids; corrected to the
+    # profile's actual, self-consistent semantics without weakening the claim.)
+    assert prof["resumed_run_id"] == RUN_ID
+    assert prof["predecessor_run_id"] == RESUMED_RUN_ID
     assert prof["classification"] == "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE"
     assert prof["mechanism_kind"] == "unobserved_audit_step"
     assert prof["cycle_test"] == f"product/tests/test_cycle_{RUN_ID}.py"

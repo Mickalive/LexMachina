@@ -2586,6 +2586,53 @@ PROFILES: dict[str, dict[str, Any]] = {
                                          / "abstention_invariant"
                                          / "CYCLE_50404982698.json",
     },
+    "50417281221": {
+        # Operational resume of persisted producer snapshot 50416648708, whose
+        # team ref points at its predecessor 50413625675's commit 38a59913
+        # (ZERO_DURABLE_DELTA).  Run 50416648708 ("Core product dirV68 repair0",
+        # dispatch head 7bbe7588) was handed nothing to do: its lane-cycle step
+        # failed after 182 s with exit 67 and the explicit public annotation
+        # LEX_ZERO_DELTA_REPAIR (control-plane zero-delta guard, HEAD unchanged,
+        # clean worktree) - NOT a product/evidence/human-gate defect.  The
+        # always-run persist step published the unchanged tree; state
+        # validation, write scope, audit and integrate were skipped, so no
+        # audit ref, gate or accept commit exists -> UNADJUDICATED.  Job logs
+        # 403, but the rc-67 zero-delta marker is a public annotation, so the
+        # diagnosis mechanism is OBSERVED_ZERO_DELTA_REPAIR (flag-gated additive
+        # promotion; the shared classifier's default stays UNOBSERVED).  No
+        # product code changed; the deliverable remains the audit-ready
+        # 50404982698 snapshot, re-verified here with a fresh full-family
+        # probe, abstention scan, served slice and progressive smoke.
+        "resumed_run_id": "50416648708",
+        "predecessor_run_id": "50413625675",
+        "raw": ORCH / "CYCLE_50416648708_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50416648708_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50408079989.md",
+        "current_report": ROOT / "reports" / "product" / "CYCLE_50417281221.md",
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed_zero_delta",
+        "delta_kind": "zero",
+        "failed_job": "team",
+        "quantum_seconds": None,
+        "exit_code": 67,
+        "changed_files": 0,
+        "changed_paths_include": (),
+        "cycle_test": "product/tests/test_cycle_50417281221.py",
+        "state_block": "cycle_50417281221_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50417281221.json",
+        "content_family_expected": {
+            "n_bundles": 72,
+            "n_decisions": 7200,
+            "n_verified": 78,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        "abstention_invariant_artifact": ROOT / "results" / "product"
+                                         / "abstention_invariant"
+                                         / "CYCLE_50417281221.json",
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -2705,6 +2752,12 @@ MVP_CORE_TESTS = (
     # snapshot.  Team job succeeded (diagnosis-only 2-file commit) then the
     # independent-audit step failed after 16.0 s exit 1; no gate.  UNADJUDICATED.
     "product/tests/test_cycle_50408079989.py",
+    # Cycle 50417281221: operational resume of snapshot 50416648708, whose
+    # team ref carried ZERO durable delta over 50413625675 and whose lane-cycle
+    # step hit the rc-67 LEX_ZERO_DELTA_REPAIR guard.  Additive flag-gated
+    # zero-delta promotion, fresh full-family/abstention/slice re-verification,
+    # and fail-closed state disclosure are pinned here.
+    "product/tests/test_cycle_50417281221.py",
 )
 
 STATE_TIMEOUT_S = 180
