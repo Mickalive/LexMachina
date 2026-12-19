@@ -1,0 +1,431 @@
+{
+ "schema": "lex-evaluation-snapshot-report-claim-verification/2",
+ "lane": "evaluation",
+ "direction_version": 68,
+ "produced_by_run_id": "50457330560",
+ "resumed_snapshot_run_id": "50456253190",
+ "resumed_snapshot_predecessor_run_id": "50451957263",
+ "generated_at_utc": "2026-12-19T07:14:32Z",
+ "report_under_verification": {
+  "path": "reports/evaluation/OPERATIONAL_RESUME_50451957263_VERIFICATION_50456253190.md",
+  "sha256": "6714834a663d00e6e91714e5f7e2aabd486175577bce4fce314b4bac40001ddc",
+  "authored_by": "verifier run 50456253190 (sole delta of the resumed snapshot 4d6fea8c)",
+  "edited_by_this_run": false
+ },
+ "machine_record_under_verification": {
+  "path": "results/evaluation/operational_resume_50451957263/verification_50456253190.json",
+  "sha256": "bb7d8c46c22b796a3e361c2a02edeb44ce0ee60dd892bec73e68e7d022193911",
+  "edited_by_this_run": false
+ },
+ "method": "every claim re-derived from committed bytes (snapshot 4d6fea8c, verified commit 0e28d8f2, base fbcb5097), fresh public-REST captures for runs 50451957263 and 50456253190, the preserved predecessor battery outputs, the recheck gate record and state/evaluation.json",
+ "n_claims": 23,
+ "status_counts": {
+  "CORRECTED": 3,
+  "QUALIFIED": 3,
+  "VERIFIED": 15,
+  "MATERIAL_OMISSION": 2
+ },
+ "claims_requiring_correction_or_disclosure": [
+  "C01_snapshot_commit_full_sha",
+  "C02_headline_verdict",
+  "C06_diagnosis_exit_1_only_vs_quantum_exit_78",
+  "C07_snapshot_commit_file_count_48_vs_70",
+  "C10_state_evidence_refs_n_2281_vs_2369",
+  "C21_no_state_mutation_and_already_correct",
+  "C22_material_omission_added_files_absent_from_evidence_refs",
+  "C23_material_omission_predecessor_battery_incomplete"
+ ],
+ "claims": [
+  {
+   "id": "C01_snapshot_commit_full_sha",
+   "status": "CORRECTED",
+   "claimed_in_report": "snapshot commit `0e28d8f2a5d7dcf3a43a69279a95d3ae9d4ab816`",
+   "observed_from_committed_bytes": {
+    "actual_snapshot_commit_0e28d8f2": "0e28d8f2f7e46a012a7ff5b93d2b46d71fc5bf5a",
+    "report_prefix_correct": "0e28d8f2",
+    "report_tail_is_wrong": true,
+    "actual_verifying_snapshot_commit_4d6fea8c": "4d6fea8c500f4418f99b9cb3ca6d1a849df28df1"
+   },
+   "note": "the 8-char prefix 0e28d8f2 is correct, but the full 40-char sha is fabricated/wrong; the real commit is 0e28d8f2f7e46a012a7ff5b93d2b46d71fc5bf5a"
+  },
+  {
+   "id": "C02_headline_verdict",
+   "status": "QUALIFIED",
+   "claimed_in_report": "SNAPSHOT VALID / AUDIT-READY / NO RESTART NEEDED",
+   "observed_from_committed_bytes": {
+    "snapshot_bytes_preserved": true,
+    "snapshot_commit_is_origin_team_head": true,
+    "predecessor_battery_complete": false,
+    "predecessor_verification_finalize_outputs_present": [
+     false,
+     false
+    ],
+    "snapshot_own_two_files_absent_from_evidence_refs": true
+   },
+   "note": "the snapshot IS valid, preserved and restart-free, but 'audit-ready' needs three qualifications: run 50451957263's own battery was interrupted before finalize, its committed contract test references never-produced outputs, and the verifier added two files without referencing them in state.evidence_refs"
+  },
+  {
+   "id": "C03_public_rest_source_and_logs_403",
+   "status": "VERIFIED",
+   "claimed_in_report": "public REST jobs/run metadata; job-log bodies 403 unauthenticated, no in-step log line claimed",
+   "observed_from_committed_bytes": {
+    "capture_run": "results/evaluation/orchestration/50451957263_github_api_recheck_50457330560/run.json",
+    "capture_jobs": "results/evaluation/orchestration/50451957263_github_api_recheck_50457330560/jobs.json",
+    "job_log_probe_files": 4,
+    "all_probe_bodies_contain_403": true
+   },
+   "note": ""
+  },
+  {
+   "id": "C04_orchestration_job_table_50451957263",
+   "status": "VERIFIED",
+   "claimed_in_report": "team failure at step 6 'Run lane cycle' 06:02:15Z-06:47:20Z (~45m5s), step 9 skipped; audit skipped; integrate skipped; resilience success",
+   "observed_from_committed_bytes": {
+    "team_conclusion": "failure",
+    "step6_conclusion": "failure",
+    "step6_started": "2026-12-19T06:02:15Z",
+    "step6_completed": "2026-12-19T06:47:20Z",
+    "step9_conclusion": "skipped",
+    "audit_conclusion": "skipped",
+    "integrate_conclusion": "skipped",
+    "resilience_conclusion": "success",
+    "step7_validate_conclusion": "skipped",
+    "step10_persist_snapshot_conclusion": "success"
+   },
+   "note": "table reproduces but omits that step 7 'Validate active MVP producer state' was skipped while step 10 'Persist team snapshot' succeeded after the failure (see C06)"
+  },
+  {
+   "id": "C05_run_metadata_50451957263",
+   "status": "VERIFIED",
+   "claimed_in_report": "conclusion=failure, head_sha=6df70c975312111b554c73fd65c0abb2ff5116e6, event=workflow_dispatch, updated_at=2026-12-19T06:47:41Z",
+   "observed_from_committed_bytes": {
+    "conclusion": "failure",
+    "head_sha": "6df70c975312111b554c73fd65c0abb2ff5116e6",
+    "event": "workflow_dispatch",
+    "updated_at": "2026-12-19T06:47:41Z"
+   },
+   "note": ""
+  },
+  {
+   "id": "C06_diagnosis_exit_1_only_vs_quantum_exit_78",
+   "status": "QUALIFIED",
+   "claimed_in_report": "the 'Run lane cycle' workflow step exited 1 after the commit; diagnosis code TEAM_POST_COMMIT_STEP_FAILURE_AUDIT_SKIPPED",
+   "observed_from_committed_bytes": {
+    "team_step6_annotations": [
+     "Process completed with exit code 78.",
+     "Agent quantum ended cleanly; workflow must snapshot and resume rather than hang.",
+     "LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2337",
+     "Process completed with exit code 1.` |"
+    ],
+    "contains_exit_1": true,
+    "contains_exit_78": true,
+    "contains_quantum_expired": true,
+    "contains_quantum_warning": true,
+    "fresh_diagnosis_verdict": "TEAM_RUN_LANE_CYCLE_FAILURE_SNAPSHOT_PERSISTED"
+   },
+   "note": "the failure is post-commit/snapshot-persisted, but the annotations show exit 78 and LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2337 plus a quantum warning AND exit 1; summarizing it as merely 'exited 1' omits the quantum expiry and is only true in part"
+  },
+  {
+   "id": "C07_snapshot_commit_file_count_48_vs_70",
+   "status": "CORRECTED",
+   "claimed_in_report": "Write scope (snapshot commit): 48 files, all in-lane; 0 out-of-lane, 0 forbidden-prefix",
+   "observed_from_committed_bytes": {
+    "actual_snapshot_commit_layer_files_fbcb5097..0e28d8f2": 70,
+    "by_status": {
+     "A": 68,
+     "M": 2
+    },
+    "actual_added_by_run_50456253190_0e28d8f2..4d6fea8c": 2,
+    "own_json_snapshot_commit_file_count": 70,
+    "out_of_lane_in_layer": [],
+    "forbidden_prefix_in_layer": []
+   },
+   "note": "the snapshot commit layer changes 70 files (68 added + 2 modified state twins), not 48; the report's own JSON correctly records 70. The write-scope PASS / 0 out-of-lane / 0 forbidden claim for this layer is correct"
+  },
+  {
+   "id": "C08_state_twins_identical_sha",
+   "status": "VERIFIED",
+   "claimed_in_report": "state twins byte-identical sha256 efc2b795b140d396060f8364be62d0e8559d3798ffa3f8351e60863ad1d24f52",
+   "observed_from_committed_bytes": {
+    "state_sha256": "efc2b795b140d396060f8364be62d0e8559d3798ffa3f8351e60863ad1d24f52",
+    "twin_sha256": "efc2b795b140d396060f8364be62d0e8559d3798ffa3f8351e60863ad1d24f52",
+    "byte_identical": true
+   },
+   "note": ""
+  },
+  {
+   "id": "C09_state_fields",
+   "status": "VERIFIED",
+   "claimed_in_report": "lane=evaluation, direction_version=68, evidence_tier=ACCEPTED, cycle_status=COMPLETE, current_cycle_audit_status=PENDING_INDEPENDENT_AUDIT, continue_recommended=false, accepted_run_id=40258497460",
+   "observed_from_committed_bytes": {
+    "lane": "evaluation",
+    "direction_version": 68,
+    "evidence_tier": "ACCEPTED",
+    "cycle_status": "COMPLETE",
+    "current_cycle_audit_status": "PENDING_INDEPENDENT_AUDIT",
+    "continue_recommended": false,
+    "accepted_run_id": 40258497460
+   },
+   "note": ""
+  },
+  {
+   "id": "C10_state_evidence_refs_n_2281_vs_2369",
+   "status": "CORRECTED",
+   "claimed_in_report": "evidence_refs n=2281, missing=0",
+   "observed_from_committed_bytes": {
+    "actual_evidence_refs_len": 2369,
+    "state_evidence_refs_n": 2369,
+    "missing_from_snapshot_tree": 0,
+    "own_json_state_evidence_refs_n": 2369
+   },
+   "note": "n is 2369, not 2281; missing=0 is correct; the report's own JSON correctly records 2369"
+  },
+  {
+   "id": "C11_no_gate_no_serve_verdict_posture_false",
+   "status": "VERIFIED",
+   "claimed_in_report": "No gate authored by run 50456253190; no serve verdict issued; posture flags false",
+   "observed_from_committed_bytes": {
+    "serve_verdict_issued_in_state": "<absent>",
+    "posture": {
+     "ready_for_owner_session": false,
+     "machine_gate_ready": false,
+     "human_gate_ready": false,
+     "owner_decision_required": false,
+     "packet_admitted": false
+    },
+    "audit_scope_paths_added_by_50456253190_layer": [],
+    "inherited_producer_gate_present": true
+   },
+   "note": "correct for the verifier run 50456253190; the inherited producer-authored audit-namespace file predates it and is disclosed in C20"
+  },
+  {
+   "id": "C12_item2_gate_recheck_50451957263",
+   "status": "VERIFIED",
+   "claimed_in_report": "verdict NOT_YET_DISCRIMINATING; P1=true, P2=false (server/served frozen 4 vs post-repair 3, deficit 1), P3=false (packet 0); failed_controls=[]; no falsifier rerun, no bar moved",
+   "observed_from_committed_bytes": {
+    "verdict": "NOT_YET_DISCRIMINATING",
+    "P1": true,
+    "P2": false,
+    "P3": false,
+    "server_served": {
+     "frozen": 4,
+     "post_repair": 3,
+     "satisfied": false,
+     "deficit": 1
+    },
+    "packet_candidates": 0,
+    "failed_controls": [],
+    "falsifier_reexecuted": false,
+    "frozen_bar_moved": false
+   },
+   "note": ""
+  },
+  {
+   "id": "C13_frozen_pins_22_match",
+   "status": "VERIFIED",
+   "claimed_in_report": "22/22 frozen pins match",
+   "observed_from_committed_bytes": {
+    "n_pins": 22,
+    "all_match": true,
+    "all_present": true
+   },
+   "note": ""
+  },
+  {
+   "id": "C14_state_integrity_post",
+   "status": "VERIFIED",
+   "claimed_in_report": "ALL_CHECKS_PASS (11/11)",
+   "observed_from_committed_bytes": {
+    "verdict": "ALL_CHECKS_PASS",
+    "n_checks": 11,
+    "n_passed": 11,
+    "failed": []
+   },
+   "note": ""
+  },
+  {
+   "id": "C15_write_scope_post",
+   "status": "VERIFIED",
+   "claimed_in_report": "PASS, 0 out-of-scope, 0 forbidden-prefix violations",
+   "observed_from_committed_bytes": {
+    "verdict": "PASS",
+    "n_out_of_scope": 0,
+    "forbidden_prefix_violations": []
+   },
+   "note": ""
+  },
+  {
+   "id": "C16_preserved_snapshot_verification_11",
+   "status": "VERIFIED",
+   "claimed_in_report": "11/11 checks pass",
+   "observed_from_committed_bytes": {
+    "n_checks": 11,
+    "n_failed": 0,
+    "all_pass": true
+   },
+   "note": ""
+  },
+  {
+   "id": "C17_snapshot_report_claim_verification_23",
+   "status": "VERIFIED",
+   "claimed_in_report": "23 claims: 16 VERIFIED, 2 CORRECTED, 2 QUALIFIED, 3 MATERIAL_OMISSION",
+   "observed_from_committed_bytes": {
+    "n_claims": 23,
+    "status_counts": {
+     "VERIFIED": 16,
+     "CORRECTED": 2,
+     "QUALIFIED": 2,
+     "MATERIAL_OMISSION": 3
+    }
+   },
+   "note": ""
+  },
+  {
+   "id": "C18_named_correction_producer_gate",
+   "status": "VERIFIED",
+   "claimed_in_report": "producer-authored results/audit/evaluation/CYCLE_50450623167_GATE.json remains byte-exact, tagged NOT-INDEPENDENT, never consumed; not introduced by 50451957263",
+   "observed_from_committed_bytes": {
+    "gate_sha256": "60efec2d400a8a391cec60c98c22173094205afd472fa1689437c42450063db6",
+    "gate_introduced_in_layer_fbcb5097..0e28d8f2": false,
+    "gate_introduced_by_run_50450623167_layer": "ad18aed3..01043c6f",
+    "tagged_NOT_INDEPENDENT_in_snapshot_state": true,
+    "state_block_mentions_never_edited_or_deleted": true
+   },
+   "note": ""
+  },
+  {
+   "id": "C19_machine_record_key_artifacts_and_all_checks_pass",
+   "status": "VERIFIED",
+   "claimed_in_report": "verification_50456253190.json exists, all_checks_pass=true, key artifact sha256 values match",
+   "observed_from_committed_bytes": {
+    "report_sha256": "6714834a663d00e6e91714e5f7e2aabd486175577bce4fce314b4bac40001ddc",
+    "json_sha256": "bb7d8c46c22b796a3e361c2a02edeb44ce0ee60dd892bec73e68e7d022193911",
+    "all_checks_pass": true,
+    "snapshot_commit_file_count_in_json": 70,
+    "state_evidence_refs_n_in_json": 2369,
+    "key_artifacts_all_match": true,
+    "key_artifacts": {
+     "item2_gate": {
+      "path": "results/evaluation/v68_item2_precondition_gate/50451957263_recheck.json",
+      "claimed_sha": "db409c6cf24f57507cb01fbbb60fec3587abd3b9bacf9ca7c7f0b7d124d9aa86",
+      "observed_sha": "db409c6cf24f57507cb01fbbb60fec3587abd3b9bacf9ca7c7f0b7d124d9aa86",
+      "match": true,
+      "exists": true
+     },
+     "frozen_pins": {
+      "path": "results/evaluation/operational_resume_50451397349/frozen_pins_50451957263.json",
+      "claimed_sha": "86fb4bd797c6c5adad82d25a3b956d94bdd964f9ddf52111e235be9b2bce9320",
+      "observed_sha": "86fb4bd797c6c5adad82d25a3b956d94bdd964f9ddf52111e235be9b2bce9320",
+      "match": true,
+      "exists": true
+     },
+     "state_integrity_post": {
+      "path": "results/evaluation/operational_resume_50451397349/state_integrity_gate_50451957263_post.json",
+      "claimed_sha": "15df6daa8668fc7fb4db5e74afdc671f1cd9e9f9b2c7921db9479799511631ef",
+      "observed_sha": "15df6daa8668fc7fb4db5e74afdc671f1cd9e9f9b2c7921db9479799511631ef",
+      "match": true,
+      "exists": true
+     },
+     "write_scope_post": {
+      "path": "results/evaluation/operational_resume_50451397349/write_scope_50451957263_post.json",
+      "claimed_sha": "37811b104ded918096a185a1ff3a1113b3bd7d3838d3d528df3f326f3ecba505",
+      "observed_sha": "37811b104ded918096a185a1ff3a1113b3bd7d3838d3d528df3f326f3ecba505",
+      "match": true,
+      "exists": true
+     },
+     "snapshot_preservation": {
+      "path": "results/evaluation/operational_resume_50451397349/preserved_snapshot_verification_50451957263.json",
+      "claimed_sha": "be76325cf6a9b658e7cc00f47863a18dba778cc31ab7424fd25cd9dc0487ade2",
+      "observed_sha": "be76325cf6a9b658e7cc00f47863a18dba778cc31ab7424fd25cd9dc0487ade2",
+      "match": true,
+      "exists": true
+     },
+     "claim_verification": {
+      "path": "results/evaluation/operational_resume_50451397349/snapshot_report_claim_verification_50451957263.json",
+      "claimed_sha": "8aed3b7aa73c4391ffb99c1fc9feeb8cc51ed56f5ee2262ddc6a11ef78b7a388",
+      "observed_sha": "8aed3b7aa73c4391ffb99c1fc9feeb8cc51ed56f5ee2262ddc6a11ef78b7a388",
+      "match": true,
+      "exists": true
+     },
+     "report": {
+      "path": "reports/evaluation/OPERATIONAL_RESUME_50451397349_AUDIT_READY.md",
+      "claimed_sha": "01135b7860d71b890961acff68f7765d25c4b8465e23e0da1089681185eb30c8",
+      "observed_sha": "01135b7860d71b890961acff68f7765d25c4b8465e23e0da1089681185eb30c8",
+      "match": true,
+      "exists": true
+     }
+    }
+   },
+   "note": ""
+  },
+  {
+   "id": "C20_verifying_run_in_progress_at_capture",
+   "status": "VERIFIED",
+   "claimed_in_report": "Verifying run 50456253190 was in_progress at capture",
+   "observed_from_committed_bytes": {
+    "verification_generated_at": "2026-12-19T06:57:06Z",
+    "team_job_completed_at": "2026-12-19T06:58:53Z",
+    "report_written_before_team_finish": true,
+    "team_job_conclusion": "success",
+    "audit_job_conclusion": "failure",
+    "audit_step5_conclusion": "failure",
+    "audit_step5_annotation_msgs": [
+     "Process completed with exit code 1."
+    ],
+    "self_run_conclusion": "failure"
+   },
+   "note": "the report was written while team was still running (06:57:06Z < 06:58:52Z); the verifier run then failed its own audit job at step 5 'Independent audit' with exit 1, so no independent audit gate exists for 4d6fea8c either; disclosed by this run"
+  },
+  {
+   "id": "C21_no_state_mutation_and_already_correct",
+   "status": "QUALIFIED",
+   "claimed_in_report": "No state mutation (state was already correct/audit-ready for the 50451957263 snapshot)",
+   "observed_from_committed_bytes": {
+    "state_unchanged_between_0e28d8f2_and_4d6fea8c": true,
+    "its_own_two_added_files_lists_in_state_evidence_refs": [
+     false,
+     false
+    ]
+   },
+   "note": "'no state mutation' is literally true of run 50456253190, but calling the inherited state already correct/audit-ready hides that its own two added files are absent from evidence_refs (see C22)"
+  },
+  {
+   "id": "C22_material_omission_added_files_absent_from_evidence_refs",
+   "status": "MATERIAL_OMISSION",
+   "claimed_in_report": "report never states that the snapshot commit's own two added files (and five predecessor post artifacts) are absent from state.evidence_refs",
+   "observed_from_committed_bytes": {
+    "added_files_absent_from_evidence_refs": [
+     "reports/evaluation/OPERATIONAL_RESUME_50451957263_VERIFICATION_50456253190.md",
+     "results/evaluation/operational_resume_50451957263/verification_50456253190.json"
+    ],
+    "inherited_prior_post_artifacts_absent": [
+     "results/evaluation/operational_resume_50451397349/nested_evidence_refs_50451397349_post.json",
+     "results/evaluation/operational_resume_50451397349/state_integrity_gate_50451957263_post.json",
+     "results/evaluation/operational_resume_50451397349/state_update_50451957263_post.json",
+     "results/evaluation/operational_resume_50451397349/state_validation_50451957263_post.json",
+     "results/evaluation/operational_resume_50451397349/write_scope_50451957263_post.json"
+    ],
+    "disposition": "closed additively in both state twins by this run; no snapshot byte edited"
+   },
+   "note": ""
+  },
+  {
+   "id": "C23_material_omission_predecessor_battery_incomplete",
+   "status": "MATERIAL_OMISSION",
+   "claimed_in_report": "report does not disclose that run 50451957263's own operational-resume battery never produced finalize/verification/final_checks/snapshot_analysis outputs",
+   "observed_from_committed_bytes": {
+    "verification_50451957263_present": false,
+    "final_checks_50451957263_present": false,
+    "snapshot_analysis_50451957263_present": false,
+    "predecessor_battery_artifacts_kept_byte_exact": true
+   },
+   "note": "inherited negative result; disclosed here, not repaired by overwrite"
+  }
+ ],
+ "adopted_verdict": "The snapshot is valid and preserved, and its qualitative claims (twin parity, gate verdict, frozen pins, post checks, inherited audit gate) reproduce. Its wrong full snapshot sha, 48-file count and 2281-ref count are CORRECTED; its exit-1-only diagnosis, 'audit-ready' headline and 'state was already correct' are QUALIFIED; the state evidence_refs omission of its own two files and the interrupted predecessor battery are disclosed as MATERIAL_OMISSION.",
+ "snapshot_report_edited": false,
+ "no_frozen_edit": true,
+ "no_gate_authored": true,
+ "serve_verdict_issued": false,
+ "claim_ceiling": "Report-claim verification only. No measurement was re-run, no bar moved, no snapshot byte edited, no serve verdict."
+}
