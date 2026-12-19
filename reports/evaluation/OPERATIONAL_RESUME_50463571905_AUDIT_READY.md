@@ -18,7 +18,7 @@
 All three runs were (re-)captured under `results/evaluation/operational_resume_50463571905/`
 (`diagnosis.json`, `diagnosis_50459435676.json`,
 `diagnosis_50457330560.json`) using the GitHub REST API. Job-log **bodies**
-require authorization and were **NOT** read; no in-step log line is claimed —
+return **HTTP 403** (authorization required) and were **NOT** read; no in-step log line is claimed —
 the public annotations and step tables are the evidence ceiling. (The shared-IP
 unauthenticated 60/hr limit was exhausted mid-capture; the runner's own
 workflow-provided git credential was used for read-only GETs afterwards, and
