@@ -2807,6 +2807,56 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    # Operational resume of run 50459013489 ("Core product dirV68 repair0").
+    # Its TEAM job failed at step 6 "Run lane cycle" after 241.0 s with exit
+    # code 67 and the explicit public annotation LEX_ZERO_DELTA_REPAIR (repair
+    # round, HEAD unchanged, clean worktree: the producer found nothing to
+    # do); state validation and write scope were skipped, the always-run
+    # persist step published the UNCHANGED predecessor tree (snapshot
+    # origin/cycle/core/product/50459013489/team and predecessor
+    # origin/cycle/core/product/50456284654/team are the same commit
+    # 46f8af5a, so ZERO_DURABLE_DELTA and nothing was clobbered), and
+    # audit/integrate were skipped -> no gate, no audit ref, no accept commit
+    # -> UNADJUDICATED.  The mechanism is OBSERVED (public annotation), not
+    # inferred.  Why a repair round existed at all: predecessor 50456284654's
+    # own audit job died at "Independent audit" after 16.0 s with exit code 1
+    # and one generic annotation - the recorded CP-MODEL-QUOTA-CLASS signature
+    # (state control_plane_hardening_items).  This cycle's fresh verification
+    # pairs that diagnosis with the served vertical slice, the grown
+    # full-family probe (90 fixed-path bundles), the recorded-cache replay
+    # and the progressive smoke, all under 50459558607's id.
+    "50459013489": {
+        "resumed_run_id": "50459013489",
+        "predecessor_run_id": "50456284654",
+        "raw": ORCH / "CYCLE_50459013489_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_50459013489_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_50456284654.md",
+        "current_report": ROOT / "reports" / "product" / "CYCLE_50459558607.md",
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed_zero_delta",
+        "delta_kind": "zero",
+        "failed_job": "team",
+        "quantum_seconds": None,
+        "exit_code": 67,
+        "changed_files": 0,
+        "changed_paths_include": (),
+        "cycle_test": "product/tests/test_cycle_50459558607.py",
+        "state_block": "cycle_50459013489_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_50459558607.json",
+        "content_family_expected": {
+            "n_bundles": 92,
+            "n_decisions": 9200,
+            "n_verified": 96,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        "replay_summary": ROOT / "results" / "product" / "live_cache_replay"
+                          / "CYCLE_50459558607" / "summary.json",
+        "audit_job_log_evidence": ORCH
+                                  / "CYCLE_50456284654_audit_job_log_evidence.json",
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original

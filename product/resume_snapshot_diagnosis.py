@@ -363,6 +363,15 @@ def promote_zero_delta(orchestration: dict[str, Any],
     if (orchestration.get("mechanism") or {}).get("exit_code") != 67:
         return orchestration
     mech = dict(orchestration.get("mechanism") or {})
+    # The note used to hard-code "HTTP 403", which is what the job-logs
+    # endpoint answers for an unauthenticated caller on a normal run.  Run
+    # 50459013489 answered HTTP 404 instead (the run had no readable job to
+    # fetch), so a fixed string would have published a status the committed
+    # snapshot contradicts.  Derive it from the snapshot; for every historical
+    # 403 snapshot the rendered text is byte-identical to the old wording.
+    logs_status = mech.get("logs_endpoint_status")
+    logs_txt = (f"HTTP {logs_status}" if logs_status is not None
+                else "job-logs endpoint status unavailable")
     mech.update({
         "status": "OBSERVED_ZERO_DELTA_REPAIR",
         "quantum_expired": False,
@@ -377,7 +386,7 @@ def promote_zero_delta(orchestration: dict[str, Any],
         ),
         "note": (
             "Observed from the public run/jobs snapshot and check-run "
-            "annotations; log body not fetched (unauthenticated, HTTP 403). "
+            f"annotations; log body not fetched (unauthenticated, {logs_txt}). "
             "The rc-67 annotation LEX_ZERO_DELTA_REPAIR is explicit. No "
             "product/evidence/human-gate defect is inferred."
         ),
