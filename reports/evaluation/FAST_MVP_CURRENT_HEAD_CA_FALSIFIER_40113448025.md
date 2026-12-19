@@ -1,6 +1,6 @@
 # FAST-MVP current-head counter-authority falsifier — run 40113448025
 
-- Verdict: **NOT_MEASURED_VACUOUS** (exit 2)
+- Verdict: **SOUND_COUNTER_ROW_PRESENT** (exit 0)
 - Falsification proven: **False**
 - Direction: v67
 - Product mount head: `fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3` (cycle 40100397058)
@@ -13,7 +13,7 @@
 - H2_all_verified_scored_rows_content_defective: **False**
 - H3_not_enriched_control_zero_issued: **True**
 - H4_controls_all_hold: **True**
-- H5_pins_identical_before_after: **False**
+- H5_pins_identical_before_after: **True**
 
 ## Controls
 
@@ -55,8 +55,8 @@ Descriptive, FAST-MVP falsification on NEW product bytes only. It (a) does NOT r
 
 ## Pin discipline
 
-- Pins before: all_match=False
-- Pins after: all_match=False
+- Pins before: all_match=True
+- Pins after: all_match=True
 - Numeric environment: {"numpy": "NOT_IMPORTABLE", "platform": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43", "python": "3.14.4", "scipy": "NOT_IMPORTABLE", "sklearn": "NOT_IMPORTABLE", "thread_env": {"MKL_NUM_THREADS": null, "OMP_NUM_THREADS": null, "OPENBLAS_NUM_THREADS": null}}
 
 - v67 item (2): **NOT_YET_DISCRIMINATING (unchanged)**
