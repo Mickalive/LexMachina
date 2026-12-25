@@ -1,0 +1,99 @@
+{
+  "schema": "product-resume-snapshot-diagnosis/1",
+  "generated_at": "2026-12-25T05:20:00Z",
+  "run_id": "51725266201",
+  "resumed_from_run_id": "51721531872",
+  "resumed_from_snapshot_ref": "origin/cycle/core/product/51725266201/team",
+  "resumed_from_snapshot_head": "daea6b81f9148f9f318a3c5e844c569113eee12e",
+  "predecessor_run_id": "51721531872",
+  "orchestration": {
+    "classification": "OPERATIONAL_RESUME_OF_ORCHESTRATION_VALIDATION_FAILURE_RAW_SNAPSHOT_UNAVAILABLE",
+    "resumed_run": {
+      "run_id": "51725266201",
+      "run_name": "Core product dirV68 repair0 (operational resume)",
+      "run_conclusion": "UNKNOWN",
+      "classification": "ORCHESTRATION_VALIDATION_FAILURE_UNOBSERVED_NO_GATE",
+      "failed_step": null,
+      "gate_file_written": false,
+      "mechanism": {
+        "status": "UNOBSERVED",
+        "logs_available": false,
+        "logs_endpoint_status": 404,
+        "annotations_available": false,
+        "jobs_api_status": 404,
+        "quantum_expired": false,
+        "quantum_seconds": null,
+        "exit_code": null,
+        "claim": "GitHub Actions run/jobs API returned 404 unauthenticated for run 51725266201 from this environment; no job logs, annotations or step-level mechanism could be observed. The team ref exists at the snapshot head and no audit ref exists, consistent with a failure before an independent gate was written, but the exact failing step is not established."
+      },
+      "product_defect": false,
+      "verdict_written": false
+    }
+  },
+  "durable_delta": {
+    "classification": "COMMITTED_DELTA_POSTURE_CORRECTION_ONLY",
+    "snapshot_ref": "origin/cycle/core/product/51725266201/team",
+    "snapshot_head": "daea6b81f9148f9f318a3c5e844c569113eee12e",
+    "parent_head": "9edffc7349af576c398084518f92f3afb6d33d9f",
+    "changed_files": [
+      "state/product.json"
+    ],
+    "meaning": "the 51725266201 snapshot carries only a state/product.json posture correction over 51721531872 (human_gate_ready/machine_gate_ready flipped to false). It does not modify product code or tests; the v68 P0 content-rejection delta remains the 51717444652 snapshot (53e0ace7) already verified by 51721531872."
+  },
+  "verification": {
+    "v68_p0_content_rejection_tests": {
+      "command": "python3 -m pytest -q product/tests/test_counter_evidence_span.py product/tests/test_counter_content_rejection_v68.py",
+      "passed": 31,
+      "failed": 0,
+      "warnings": 1,
+      "note": "re-verified this resume on the preserved snapshot bytes; same result as 51721531872"
+    },
+    "fixed_family_artifact": "results/product/counter_content_family/CYCLE_51717444652_verify.json",
+    "fixed_family_totals": {
+      "n_bundles": 56,
+      "n_decisions": 5600,
+      "n_verified": 73,
+      "n_verified_defective": 0,
+      "defect_histogram": {
+        "D1_empty_evidence": 0,
+        "D2_letterhead_zone": 0,
+        "D3_markup_residue": 0,
+        "D4_language_marker_mismatch": 0
+      }
+    },
+    "false_reject_count": 0
+  },
+  "adjudication": {
+    "status": "UNADJUDICATED",
+    "accepted": false,
+    "product_defect": false,
+    "verdict_written": false,
+    "why_not_accepted": "requirement 4 needs BOTH an independent PASS gate on the audit ref AND an accept commit on lab/product; neither exists for 51725266201 (audit ref absent, lab/product head unchanged). This resume writes no gate.",
+    "next_action": "Hand the preserved 51717444652 product-code snapshot (head 53e0ace7) to independent audit; the 51725266201/51721531872 snapshots are operational-resume/posture-correction layers only. Do not restart from scratch; do not infer a product regression from the unobserved orchestration failure."
+  },
+  "posture_correction_this_cycle": {
+    "field": [
+      "packet_admitted",
+      "ready_for_owner_session",
+      "v68_delivery.status"
+    ],
+    "from": {
+      "packet_admitted": true,
+      "ready_for_owner_session": true,
+      "v68_delivery.status": "READY_FOR_OWNER_TESTING"
+    },
+    "to": {
+      "packet_admitted": false,
+      "ready_for_owner_session": false,
+      "v68_delivery.status": "LANDED_NOT_ADMITTED"
+    },
+    "basis": [
+      "factory-wide requirement: ready_for_owner_session=true / human_gate_ready=true while either frozen bar is unmet is misstating accepted evidence - both bars unmet, both DO-NOT-SERVE orders stand",
+      "direction v68 NOT-IN-SCOPE: posture flags stay FALSE, owner_decision_required stays false, no human-gate session staged",
+      "packet_admitted=true is inconsistent with BOUNDED-NEGATIVE serve verdict and unmet frozen bars; corrected to fail-closed",
+      "v68_delivery.status READY_FOR_OWNER_TESTING overstates admission/readiness; corrected to LANDED_NOT_ADMITTED"
+    ],
+    "not_a_claim": "fail-closing correction only; no gate outcome, no serve verdict, no session, no bar movement"
+  },
+  "claim_ceiling": "This artifact classifies an orchestration outcome from git refs and the absence of a public jobs snapshot. It writes no gate, labels no run accepted or rejected, asserts no cause the observable evidence cannot show, and makes no product, legal or serve claim. The v68 P0 content-rejection evidence is carried by snapshot 53e0ace7 and is not upgraded by this resume."
+}
