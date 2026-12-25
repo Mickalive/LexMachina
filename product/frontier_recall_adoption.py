@@ -100,9 +100,38 @@ def latest_gate(mount: Path) -> tuple[str | None, dict | None]:
     return (best[1], best[2]) if best else (None, None)
 
 
-def inspect(mount: Path = DEFAULT_MOUNT) -> dict:
-    """Derive the decision inputs from the mount.  Never raises."""
-    mount = Path(mount)
+def _vendored_accepted_source() -> tuple[Path | None, dict[str, Any]]:
+    """The product-owned mirror of the ACCEPTED branch, only if it re-hashes.
+
+    The workflow mount is populated only for portfolio ``status=RUN`` teams
+    (requirement 18), while the stop contract requires an accepted charter to
+    move OFF ``RUN`` in the same cycle that records the outcome (requirements
+    13/15/22).  So a correct factory REMOVES the mount the moment this decision
+    is accepted, and a mount-only ledger goes red for complying.  The other
+    half of requirement 18 is that accepted ``lab/frontier/<team>`` branches
+    stay fetchable regardless; the mirror is that branch's own bytes, hashed.
+
+    Fail-closed: no manifest, an unreadable manifest, or any sha256 mismatch
+    returns ``(None, ...)`` and the caller records DECISION_NOT_REACHABLE.
+    """
+    from product.vendor_frontier_accepted_source import MANIFEST, verify
+
+    res = verify(MANIFEST.parent)
+    if not res.get("ok"):
+        return None, res
+    return MANIFEST.parent, res
+
+
+def inspect(mount: Path | None = None) -> dict:
+    """Derive the decision inputs from the mount.  Never raises.
+
+    ``mount`` defaults to the workflow mount.  When the WORKFLOW mount is the
+    one that is absent (an explicit ``--mount`` of any other path still fails
+    closed, unchanged), the accepted-branch mirror is consulted instead, and
+    the record says which source it read.
+    """
+    mount = Path(mount) if mount is not None else Path(DEFAULT_MOUNT)
+    is_workflow_mount = mount == Path(DEFAULT_MOUNT)
     rec: dict[str, Any] = {
         "schema": SCHEMA,
         "team_id": TEAM,
@@ -112,20 +141,45 @@ def inspect(mount: Path = DEFAULT_MOUNT) -> dict:
         "reason": None,
         "failures": [],
     }
+    source: Path | None = None
+    source_meta: dict[str, Any] = {}
     if not mount.is_dir():
-        rec["failures"].append("mount is not mounted; no decision is recorded")
-        rec["reason"] = (
-            f"{mount} is not mounted, so there is no accepted component to decide on. "
-            "This is NOT the prior 'nothing to adopt' outcome and is never presented as "
-            "a decision: an absent mount records DECISION_NOT_REACHABLE and exits non-zero."
-        )
-        return rec
+        if is_workflow_mount:
+            source, source_meta = _vendored_accepted_source()
+        if source is None:
+            rec["failures"].append("mount is not mounted; no decision is recorded")
+            rec["reason"] = (
+                f"{mount} is not mounted, so there is no accepted component to decide on. "
+                "This is NOT the prior 'nothing to adopt' outcome and is never presented as "
+                "a decision: an absent mount records DECISION_NOT_REACHABLE and exits non-zero."
+            )
+            if is_workflow_mount:
+                rec["vendored_source_check"] = source_meta
+            return rec
+        rec["decision_source"] = "vendored_accepted_branch"
+        rec["vendored_source"] = {
+            "mirror": str(source),
+            "accepted_ref": source_meta.get("accepted_ref"),
+            "accepted_commit": source_meta.get("accepted_commit"),
+            "n_files": source_meta.get("n_files"),
+            "why_not_the_mount": (
+                "the workflow mount is populated only for portfolio status=RUN teams, "
+                "and this accepted charter is required to move off RUN; the accepted "
+                "lab/frontier branch remains fetchable regardless (requirement 18), so "
+                "the mirror's bytes are re-hashed before any read"
+            ),
+        }
+    else:
+        rec["decision_source"] = "workflow_mount"
 
-    rec["mount_git_head"] = _git_head(mount)
-    contract_path = mount / CONTRACT_REL
-    check_path = mount / CONTRACT_CHECK_REL
-    harness_path = mount / HARNESS_REL
-    state_path = mount / STATE_REL
+    base = mount if mount.is_dir() else source  # type: ignore[assignment]
+    rec["source_path"] = str(base)
+    rec["mount_git_head"] = _git_head(base) or (rec.get("vendored_source") or {}).get(
+        "accepted_commit")
+    contract_path = base / CONTRACT_REL
+    check_path = base / CONTRACT_CHECK_REL
+    harness_path = base / HARNESS_REL
+    state_path = base / STATE_REL
     for name, p in (("integration_contract", contract_path),
                     ("contract_check", check_path),
                     ("harness_results", harness_path)):
@@ -146,7 +200,7 @@ def inspect(mount: Path = DEFAULT_MOUNT) -> dict:
         except Exception as exc:
             rec["failures"].append(f"team state unreadable: {type(exc).__name__}: {exc}")
 
-    gate_name, gate = latest_gate(mount)
+    gate_name, gate = latest_gate(base)
     rec["accepted_audit_gate"] = {
         "file": gate_name,
         "gate": (gate or {}).get("gate"),
@@ -157,7 +211,7 @@ def inspect(mount: Path = DEFAULT_MOUNT) -> dict:
     if not contract_path.is_file():
         rec["failures"].append("canonical integration contract is absent; nothing to decide on")
         rec["reason"] = (
-            f"{contract_path} is absent from the mount. No decision is recorded: a mount "
+            f"{contract_path} is absent from {base}. No decision is recorded: a source "
             "without its canonical contract cannot be adopted or declined on evidence."
         )
         return rec

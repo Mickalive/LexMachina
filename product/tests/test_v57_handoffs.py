@@ -131,13 +131,25 @@ def test_evaluation_caveat_is_carried_wherever_the_finding_is_reported():
 # ------------------------------------------------------- adoption decision ---
 
 def test_adoption_decision_is_reachable_against_the_mounted_team(mount_present):
+    """Reachability is the claim; the SOURCE may be the mount or its mirror.
+
+    Cycle 51697308060: the mount alone could not stay reachable, because
+    requirement 18 populates it only for portfolio status=RUN teams while the
+    stop contract requires an accepted charter to leave RUN.  The accepted
+    branch's own sha256-verified mirror is now a second, fail-closed source
+    (``frontier_recall_adoption.inspect()``); see
+    ``test_frontier_adoption_vendored_source.py``.  With NEITHER source the
+    record is still DECISION_NOT_REACHABLE - silence is never a decision.
+    """
     rec = a.inspect()
-    if not mount_present:
-        assert rec["decision"] == "DECISION_NOT_REACHABLE"
-        assert rec["failures"]
+    if rec["decision"] in ("ADOPT", "DECLINE"):
+        assert rec["failures"] == []
+        assert rec.get("decision_source") in ("workflow_mount",
+                                              "vendored_accepted_branch")
         return
-    assert rec["decision"] in ("ADOPT", "DECLINE")
-    assert rec["failures"] == []
+    assert not mount_present
+    assert rec["decision"] == "DECISION_NOT_REACHABLE"
+    assert rec["failures"]
 
 
 def test_adoption_decision_fails_closed_when_the_mount_is_absent(tmp_path):
@@ -157,10 +169,12 @@ def test_adoption_decision_cli_exits_nonzero_without_a_mount(tmp_path):
 
 
 def test_adoption_numbers_are_copied_from_the_contract_not_typed(mount_present):
-    if not mount_present:
-        pytest.skip("frontier mount absent; the numbers cannot be read here")
     rec = a.inspect()
-    contract = json.loads((Path(rec["mount_path"]) / a.CONTRACT_REL).read_text(encoding="utf-8"))
+    if rec["decision"] not in ("ADOPT", "DECLINE"):
+        pytest.skip("neither the mount nor the accepted-branch mirror is reachable here")
+    # read the SAME bytes the decision read, whichever source supplied them
+    src = Path(rec.get("source_path") or rec["mount_path"])
+    contract = json.loads((src / a.CONTRACT_REL).read_text(encoding="utf-8"))
     n = rec["numbers_from_contract"]
     assert n["improved_fr_it_cells"] == contract["measured_outcome"]["improved_fr_it_cells"]
     cost = contract["runtime_cost"]["retrieval_cost"]
@@ -170,12 +184,11 @@ def test_adoption_numbers_are_copied_from_the_contract_not_typed(mount_present):
 
 
 def test_a_decline_names_at_least_one_measured_reason(mount_present):
-    if not mount_present:
-        pytest.skip("frontier mount absent")
     rec = a.inspect()
-    if rec["decision"] == "DECLINE":
-        assert rec["decline_reasons"], "a decline without a reason is silence"
-        assert "Nothing is adopted into product/" in rec["reason"]
+    if rec["decision"] != "DECLINE":
+        pytest.skip(f"decision is {rec['decision']} here, not DECLINE")
+    assert rec["decline_reasons"], "a decline without a reason is silence"
+    assert "Nothing is adopted into product/" in rec["reason"]
 
 
 def test_the_stale_nothing_to_adopt_reason_is_superseded_not_reused():
