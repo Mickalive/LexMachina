@@ -1,0 +1,74 @@
+{
+  "schema": "product-resume-snapshot-diagnosis/1",
+  "generated_at": "2026-12-25T04:15:12Z",
+  "run_id": "51721531872",
+  "resumed_from_run_id": "51717444652",
+  "resumed_from_snapshot_ref": "origin/cycle/core/product/51717444652/team",
+  "resumed_from_snapshot_head": "53e0ace7b6c35d2e561cd59103838a7278d2114b",
+  "resumed_from_diagnosis": "results/product/orchestration/CYCLE_51717444652_resume_diagnosis.json",
+  "orchestration": {
+    "classification": "OPERATIONAL_RESUME_OF_AUDIT_JOB_FAILURE_NO_GATE",
+    "resumed_run": {
+      "run_id": "51717444652",
+      "run_name": "Core product dirV68 repair0",
+      "run_conclusion": "failure",
+      "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+      "failed_step": "Independent audit",
+      "independent_audit_step_seconds": 17.0,
+      "gate_file_written": false,
+      "mechanism": {
+        "status": "UNOBSERVED",
+        "logs_available": false,
+        "logs_endpoint_status": null,
+        "annotations_available": false,
+        "quantum_expired": false,
+        "quantum_seconds": null,
+        "exit_code": null,
+        "claim": "The independent-audit agent process exited non-zero after 2026-12-25T04:03:28Z and before 2026-12-25T04:03:45Z. Job logs are not downloadable without admin rights, so no provider, auth, timeout or token mechanism is claimed."
+      },
+      "product_defect": false,
+      "verdict_written": false
+    }
+  },
+  "durable_delta": {
+    "classification": "COMMITTED_DELTA_VERIFIED_ON_RESUMED_SNAPSHOT",
+    "snapshot_ref": "origin/cycle/core/product/51717444652/team",
+    "snapshot_head": "53e0ace7b6c35d2e561cd59103838a7278d2114b",
+    "predecessor_ref": "origin/cycle/core/product/51710409436/team",
+    "predecessor_head": "8963733fe42f18c0637e02548a2446c32f54c4ba",
+    "meaning": "the resumed snapshot (51717444652) carries a committed delta over its predecessor (51710409436 team); this resume verifies it and makes it audit-ready without restarting from scratch"
+  },
+  "verification": {
+    "v68_p0_content_rejection_tests": {
+      "command": "python3 -m pytest -q product/tests/test_counter_evidence_span.py product/tests/test_counter_content_rejection_v68.py",
+      "passed": 31,
+      "failed": 0,
+      "warnings": 1,
+      "note": "warning is pre-existing sklearn stop_words tokenization warning in existing test"
+    },
+    "fixed_family_artifact": "results/product/counter_content_family/CYCLE_51717444652_verify.json",
+    "fixed_family_totals": {
+      "n_bundles": 56,
+      "n_decisions": 5600,
+      "n_verified": 73,
+      "n_verified_defective": 0,
+      "defect_histogram": {
+        "D1_empty_evidence": 0,
+        "D2_letterhead_zone": 0,
+        "D3_markup_residue": 0,
+        "D4_language_marker_mismatch": 0
+      }
+    },
+    "false_reject_count": 0,
+    "slice_dir": "results/product/offline_slice/20261225T032426Z_v68p0/"
+  },
+  "adjudication": {
+    "status": "UNADJUDICATED",
+    "accepted": false,
+    "product_defect": false,
+    "verdict_written": false,
+    "why_not_accepted": "requirement 4 needs BOTH an independent PASS gate on the audit ref AND an accept commit on lab/product; neither exists for 51717444652 and this resume writes no gate",
+    "next_action": "Hand the preserved 51717444652 snapshot (head 53e0ace7) to independent audit. Do not restart from scratch; do not infer a product regression from the audit-step exit-1."
+  },
+  "claim_ceiling": "This artifact classifies an orchestration outcome and verifies preserved snapshot bytes. It writes no gate, labels no run accepted or rejected, asserts no cause the public snapshot cannot show, and makes no product, legal or serve claim. The v68 P0 content-rejection/filter evidence is carried by the snapshot's own artifacts and is not upgraded by this resume."
+}

@@ -42,7 +42,7 @@
     }
   },
   "continue_recommended": true,
-  "cycle_status": "COMPLETE",
+  "cycle_status": "OPERATIONAL_RESUME_AUDIT_READY",
   "direction_version": 68,
   "evidence_refs": [
     "product/tests/test_server_query_api.py::test_the_shipped_server_boots_in_query_mode_without_the_174k_corpus",
@@ -174,7 +174,12 @@
     "product/static/query.html (canvas tabindex, keydown handler, kbFocusAt/kbStep/kbClearFocus, KB_RING focus stroke in draw, paintTooltip/HOVER_ANCHOR tooltip refactor)",
     "product/verify_query_page.js (section 6c keyboard assertions; page contract 81 assertions)",
     "results/product/offline_slice/20261212T010321Z/rent-default.bundle.json + summary.json (offline slice --verify PASS, page contract 81)",
-    "reports/product/CYCLE_48906470695.md"
+    "reports/product/CYCLE_48906470695.md",
+    "results/product/orchestration/CYCLE_51717444652_team_step_raw.json",
+    "results/product/orchestration/CYCLE_51717444652_resume_diagnosis.json",
+    "results/product/orchestration/CYCLE_51721531872_resume_diagnosis.json",
+    "results/product/counter_content_family/CYCLE_51717444652_verify.json",
+    "results/product/offline_slice/20261225T032426Z_v68p0/summary.json"
   ],
   "evidence_tier": "REPRODUCED",
   "human_gate_ready": false,
@@ -195,7 +200,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "v68 P0 rejection/incumbent leg implemented in product/query/counter_evidence_span.py: content-defective incumbents (frozen D1-D4) are downgraded on span-seam abstention/no-profile/sweep paths; content-sound incumbents preserved. 4 flagship offline slices regenerated (20261225T032426Z_v68p0) and content_family_probe reports fixed-path family D2=0 D3=0 D4=0 D1=0 with false_reject_count=0. Human gate remains closed (both DO-NOT-SERVE orders stand; packet-of-record bars unmet). Next: independent audit should confirm fixed-family defect histogram 0 and no false rejects on confirmed set; then evaluation re-measure on named post-repair family per direction v68 item (2).",
+  "next_recommendation": "Independent audit of preserved snapshot 51717444652 (team head 53e0ace7, v68 P0 content-rejection delta over 8963733f) should confirm fixed-family defect histogram 0 and false_reject_count=0 on its own bytes. This resume did not restart or modify product code; it verified 31 targeted tests pass and recorded the audit-step failure as non-product (exit 1 after 16s, no gate). Human gate remains closed (both DO-NOT-SERVE orders stand; packet-of-record bars unmet). After acceptance, evaluation re-measure on named post-repair family per direction v68 item (2).",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -1081,7 +1086,7 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": "48906470695",
+  "current_cycle_run_id": 51721531872,
   "last_repair_round": 0,
   "last_updated": "2026-12-12T00:00:00Z",
   "cycle_47617844948_cluster_label_legibility": {
@@ -3285,5 +3290,42 @@
         "results/product/counter_content_family/CYCLE_20261225T032508Z.json"
       ]
     }
-  ]
+  ],
+  "operational_resume_51721531872": {
+    "run_id": "51721531872",
+    "lane": "product",
+    "resumed_from_run_id": "51717444652",
+    "resumed_from_snapshot_ref": "origin/cycle/core/product/51717444652/team",
+    "resumed_from_snapshot_head": "53e0ace7b6c35d2e561cd59103838a7278d2114b",
+    "resumed_from_predecessor_head": "8963733fe42f18c0637e02548a2446c32f54c4ba",
+    "diagnosis": "results/product/orchestration/CYCLE_51717444652_resume_diagnosis.json",
+    "resume_diagnosis": "results/product/orchestration/CYCLE_51721531872_resume_diagnosis.json",
+    "raw_snapshot": "results/product/orchestration/CYCLE_51717444652_team_step_raw.json",
+    "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+    "product_defect": false,
+    "verdict_written": false,
+    "team_work_preserved": true,
+    "verification": {
+      "v68_p0_tests": {
+        "passed": 31,
+        "failed": 0,
+        "command": "python3 -m pytest -q product/tests/test_counter_evidence_span.py product/tests/test_counter_content_rejection_v68.py"
+      },
+      "fixed_family_artifact": "results/product/counter_content_family/CYCLE_51717444652_verify.json",
+      "fixed_family_totals": {
+        "n_bundles": 56,
+        "n_decisions": 5600,
+        "n_verified": 73,
+        "n_verified_defective": 0,
+        "defect_histogram": {
+          "D1_empty_evidence": 0,
+          "D2_letterhead_zone": 0,
+          "D3_markup_residue": 0,
+          "D4_language_marker_mismatch": 0
+        }
+      },
+      "false_reject_count": 0
+    },
+    "claim_ceiling": "Operational resume only. No gate written, no run accepted/rejected, no product/legal/serve claim. The preserved 51717444652 snapshot is audit-ready on its own bytes."
+  }
 }
