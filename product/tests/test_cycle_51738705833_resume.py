@@ -135,8 +135,10 @@ def test_state_fail_closed_after_51738705833_resume():
     assert r['durable_delta_changed_files'] == 62
     assert r['verification']['v68_p0_content_rejection_tests_passed'] == 31
     assert r['verification']['false_reject_count'] == 0
-    assert st['run_history'][-1]['run_id'] == 51738705833
-    assert st['run_history'][-1]['audit_gate'] == 'NONE_YET'
+    records = {entry['run_id']: entry for entry in st['run_history']}
+    assert 51738705833 in records
+    assert records[51738705833]['audit_gate'] == 'NONE_YET'
+    assert records[51738705833]['status'] == 'OPERATIONAL_RESUME_AUDIT_READY'
     for ref in [
         'results/product/orchestration/CYCLE_51738705833_resume_diagnosis.json',
         'reports/product/CYCLE_51738705833.md',
