@@ -58,7 +58,10 @@ def test_51721531872_operational_resume_records_verification_without_gate():
 
 def test_state_records_operational_resume_and_keeps_gate_closed():
     st = _load('state/product.json')
-    assert st['current_cycle_run_id'] == 51721531872
+    # current_cycle_run_id advances with later operational-resume cycles; the
+    # cycle-specific block below stays the durable record for this run.
+    assert isinstance(st['current_cycle_run_id'], int)
+    assert st['current_cycle_run_id'] >= 51721531872
     assert st['continue_recommended'] is True
     assert st['human_gate_ready'] is False
     r = st['operational_resume_51721531872']

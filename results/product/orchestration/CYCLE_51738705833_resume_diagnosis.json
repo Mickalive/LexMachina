@@ -1,0 +1,129 @@
+{
+  "schema": "product-resume-snapshot-diagnosis/1",
+  "generated_at": "2026-12-25T06:45:06Z",
+  "run_id": "51738705833",
+  "predecessor_run_id": "51736281332",
+  "raw_snapshot": null,
+  "orchestration": {
+    "schema": "product-audit-step-diagnosis/1",
+    "generated_at": "2026-12-25T06:45:06Z",
+    "run_id": "51738705833",
+    "run_name": "Core product dirV68 repair0",
+    "run_conclusion": "failure",
+    "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+    "team": {
+      "conclusion": "success",
+      "team_snapshot_persisted": true,
+      "team_snapshot_step_conclusion": "success",
+      "failed_step": null,
+      "producer_state_validation_ran": true,
+      "producer_state_validation_step_conclusion": "success",
+      "write_scope_step_ran": true,
+      "write_scope_step_conclusion": "success"
+    },
+    "audit": {
+      "conclusion": "failure",
+      "failed_step": "Independent audit",
+      "failed_step_exit_code": 1,
+      "annotations_message": "Process completed with error: Process completed with exit code 1.",
+      "gate_step": "skipped",
+      "persist_step": "skipped",
+      "audit_ref_present": false,
+      "gate_file_written": false,
+      "job_logs": "UNAVAILABLE_FORBIDDEN_ADMIN_ONLY",
+      "job_logs_status": 403,
+      "independent_audit_mechanism_files": [
+        ".github/workflows/core-lane.yml::audit/Independent audit",
+        ".github/scripts/run-ox-with-retry.sh"
+      ]
+    },
+    "integrate": {
+      "conclusion": "skipped",
+      "why_skipped": "audit job did not succeed, so promotion/repair/block was not dispatched"
+    },
+    "resilience": {
+      "conclusion": "success"
+    },
+    "mechanism_unobserved": true,
+    "meaning": "The public run/jobs API shows the audit job failing inside the 'Independent audit' agent step with exit code 1; the step logs require repository admin rights (403) and no committed raw team/jobs snapshot exists. The immutable audit/commit/push steps were skipped and no audit ref or gate file was written. The underlying provider/auth/agent cause is NOT claimed."
+  },
+  "durable_delta": {
+    "snapshot_ref": "origin/cycle/core/product/51738705833/team",
+    "snapshot_head": "43763ced22bffb015a85d54cf5546bab4b906ce5",
+    "predecessor_ref": "origin/cycle/core/product/51736281332/team",
+    "predecessor_head": "4dc88217756b3f0d9abe7cba76349bcd6d3142c1",
+    "classification": "COMMITTED_DELTA_CACHE_ARTIFACT_ONLY",
+    "changed_files": 62,
+    "non_cache_changed_files": [],
+    "changed_paths_prefix": "results/product/query_cache/",
+    "changed_paths_sample": [
+      "results/product/query_cache/00/0066e2a937f5a693f45d52b8309919277ddd5eb5466f335d6a2c2b00b681c585.json",
+      "results/product/query_cache/00/00a796d96bfd84fd3bc184d9c9ea24f59790fe97fabff6b446c3753af02b4c15.json",
+      "results/product/query_cache/06/066f7d0f95c948965a39088e6bd3f178880335154b62de1fbef382e83ef720ef.json",
+      "results/product/query_cache/08/080355ed39afe076aaa69f371b2ef27ed5cf5b1dffe18084c397217657601b17.json",
+      "results/product/query_cache/0f/0f3c1d89b8a024d40394d5da4e66254b11b38e6d8720d5235f547dd40d9a8c35.json"
+    ],
+    "meaning": "The run 51738705833 team snapshot added no product code, no tests, no reports and no state change: all 62 changed paths versus its predecessor are cached OpenCaseLaw query responses under results/product/query_cache/**. They are cache-artifact noise, not a lane deliverable delta, and must not be cited as product progress. The prior stale-state normalization introduced by run 51734466442 (commit 109b5233) is still present in state/product.json at this snapshot and is repaired by this operational-resume cycle."
+  },
+  "predecessor_chain_note": "After the last operational-resume deliverable (run 51729173412, commit c6b09ad9), runs 51732155630 (c6b09ad9), 51734466442 (109b5233, 116 query_cache files plus a state/product.json rewrite that reverted next_recommendation and left current_cycle_run_id stale at 51721531872), 51736281332 (4dc88217, 17 query_cache files) and 51738705833 (43763ced, 62 query_cache files) each terminated with audit UNADJUDICATED and no gate. None carried a product-code delta.",
+  "adjudication": {
+    "audit": {
+      "audit_ref": "origin/cycle/core/product/51738705833/audit",
+      "audit_ref_present": false,
+      "gate_file_present": false,
+      "gate_verdict": null
+    },
+    "accept": {
+      "accepted_ref_present": false,
+      "accept_commit": null
+    },
+    "accepted": false,
+    "status": "UNADJUDICATED",
+    "product_defect": false,
+    "verdict_written": false,
+    "why_not_accepted": "requirement 4 needs BOTH an independent PASS gate on the audit ref AND an accept commit on lab/product; both halves are absent for this run"
+  },
+  "verification": {
+    "reverified_at": "2026-12-25T06:45:06Z",
+    "v68_p0_content_rejection_tests": {
+      "command": "python3 -m pytest -q product/tests/test_counter_evidence_span.py product/tests/test_counter_content_rejection_v68.py",
+      "passed": 31,
+      "failed": 0,
+      "warnings": 1
+    },
+    "fixed_family_totals": {
+      "n_bundles": 56,
+      "n_decisions": 5600,
+      "n_verified": 73,
+      "n_verified_defective": 0,
+      "defect_histogram": {
+        "D1_empty_evidence": 0,
+        "D2_letterhead_zone": 0,
+        "D3_markup_residue": 0,
+        "D4_language_marker_mismatch": 0
+      }
+    },
+    "false_reject_count": 0,
+    "confirmed_sound_row_still_verified": true,
+    "ordered_work_2_success_rule_met": true,
+    "fixed_family_artifact": "results/product/counter_content_family/CYCLE_51738705833_verify.json",
+    "probe_rerun_for_cycle": true,
+    "v68p0_offline_slice": {
+      "path": "results/product/offline_slice/20261225T032426Z_v68p0/summary.json",
+      "n_bundles": 4,
+      "n_decisions": 400,
+      "n_verified": 9,
+      "n_defective": 0
+    },
+    "historical_population_preserved": {
+      "artifact": "results/product/counter_content_family/CYCLE_51738705833_verify.json",
+      "n_bundles": 98,
+      "n_verified": 80,
+      "n_verified_defective": 75,
+      "note": "pre-fix bundles are preserved as historical evidence; the fixed-path family above is a distinct regenerated population"
+    },
+    "fixed_family_artifact_prior": "results/product/counter_content_family/CYCLE_51717444652_verify.json",
+    "probe_artifact": "results/product/counter_content_family/CYCLE_51738705833_verify.json"
+  },
+  "claim_ceiling": "This artifact classifies an orchestration outcome, a git-ref delta and a re-verification of existing committed product code/tests/probe output. It writes no gate, labels no run accepted or rejected, asserts no audit failure cause the accessible evidence cannot show, and makes no product, legal or serve claim. No frozen gate, rubric, threshold or bar was read, edited or re-tuned."
+}
