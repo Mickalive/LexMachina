@@ -263,3 +263,67 @@ def test_absent_id_diagnosis_pins_head_exclusion_not_a_retrieval_miss():
         assert r["legal_anchor_score"] == 0.0
         assert r["query_similarity"] < 0.04
         assert r["inside_top_n_cut"] is False
+
+def test_v68_abstention_downgrades_defective_incumbent_but_keeps_sound_incumbent():
+    """Direction v68 P0: when the span seam abstains, a content-defective
+    incumbent must not remain counter_evidence_verified=True; a content-sound
+    incumbent must stay verified (abstention is label-gate, not content)."""
+    bundle = {
+        "query": "Kündigung Mietvertrag Eigenbedarf",
+        "provenance": {},
+        "decisions": [
+            {
+                "decision_id": "gr_gerichte_ERZ 2010 25",
+                "language": "de",
+                "counter_status": "CONTRARY",
+                "counter_evidence_verified": True,
+                "counter_evidence": "Kantonsgericht von Graubünden\nTribunal cantonal\nDretgira chantunala\nRef.: Chur, 20. April 2010 Schriftlich mitgeteilt am:",
+                "full_text": "Kantonsgericht von Graubünden\nTribunal cantonal\nDretgira chantunala\nRef.: Chur, 20. April 2010 Schriftlich mitgeteilt am:\n\nUrteil\n\nIn Sachen der Mieterin...",
+                "snippet": "Kantonsgericht von Graubünden",
+                "regeste": "",
+            },
+            {
+                "decision_id": "markup_case",
+                "language": "de",
+                "counter_status": "CONTRARY",
+                "counter_evidence_verified": True,
+                "counter_evidence": "Die <mark>Kündigung</mark> ist ungültig weil der Eigenbedarf nicht nachgewiesen wurde.",
+                "full_text": "Urteil des Gerichts.\n" + (" " * 420) + "Die <mark>Kündigung</mark> ist ungültig weil der Eigenbedarf nicht nachgewiesen wurde. Weitere Erwägungen folgen.",
+                "snippet": "",
+                "regeste": "",
+            },
+            {
+                "decision_id": "bstger_SK.2023.49",
+                "language": "de",
+                "counter_status": "COUNTER_REASONING",
+                "counter_evidence_verified": True,
+                "counter_evidence": "Die Berufung ist unbegründet und das angefochtene Urteil wird bestätigt.",
+                "full_text": "Bundesstrafgericht\n" + ("X" * 450) + "\nErwägungen:\nDie Berufung ist unbegründet und das angefochtene Urteil wird bestätigt. Die Kosten sind dem Beschwerdeführer aufzuerlegen.",
+                "snippet": "Die Berufung ist unbegründet.",
+                "regeste": "",
+            },
+        ],
+    }
+    out = ces.apply_verified_span_selection(bundle, qid="rent-default")
+    by_id = {d["decision_id"]: d for d in out["decisions"]}
+
+    bad = by_id["gr_gerichte_ERZ 2010 25"]
+    assert bad["counter_evidence_verified"] is False
+    assert bad["counter_evidence_unevidenced"] is True
+    assert bad["counter_evidence_unevidenced_reason"] == "d2_letterhead_zone"
+    assert "Kantonsgericht" in bad["counter_evidence"]  # kept for audit
+
+    markup = by_id["markup_case"]
+    assert markup["counter_evidence_verified"] is False
+    assert markup["counter_evidence_unevidenced_reason"] == "d3_markup_residue"
+
+    good = by_id["bstger_SK.2023.49"]
+    assert good["counter_evidence_verified"] is True
+    assert "counter_evidence_unevidenced_reason" not in good
+
+    prov = out["provenance"]["counter_evidence_span"]
+    assert "gr_gerichte_ERZ 2010 25" in prov["downgraded_ids"]
+    assert "markup_case" in prov["downgraded_ids"]
+    assert "bstger_SK.2023.49" not in prov["downgraded_ids"]
+    assert prov["n_downgraded"] >= 2
+

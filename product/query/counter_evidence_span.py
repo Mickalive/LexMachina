@@ -815,13 +815,17 @@ def _content_rejection_sweep(out: dict) -> list[dict[str, Any]]:
     re-scored, no row is dropped and no geometry is touched.  Runs whether or
     not a frozen anchor profile exists, because the content predicates are
     deterministic and need no gate.
+
+    The previous guard ``if d.get("counter_evidence_span"): continue`` is
+    removed: rows that carried a span record through the seam loop must also
+    be checked by the content filter, because the seam's abstention handling
+    may leave defective incumbent evidence unverified when it abstains
+    (direction v68 P0).
     """
     downgrades: list[dict[str, Any]] = []
     for d in out.get("decisions") or []:
         if d.get("counter_evidence_verified") is not True:
             continue
-        if d.get("counter_evidence_span"):
-            continue  # handled by the span-selection loop above
         ev = str(d.get("counter_evidence") or "")
         ok, cf_reason = passes_content_filter(ev, d)
         if ok:
@@ -980,9 +984,16 @@ def apply_verified_span_selection(
             )
             if content_fail:
                 was_verified = d.get("counter_evidence_verified") is True
+                # Use the frozen content-defect reason when available so the
+                # audit record names the defect class (d2/d3/d4/ungrounded)
+                # rather than the span-selection abstention cause.
+                if incumbent_defects:
+                    cf_reason = _DEFECT_REASON.get(incumbent_defects[0], incumbent_defects[0].lower())
+                else:
+                    cf_reason = "incumbent_not_grounded_verbatim"
                 d["counter_evidence_verified"] = False
                 d["counter_evidence_unevidenced"] = True
-                d["counter_evidence_unevidenced_reason"] = sel.reason_code
+                d["counter_evidence_unevidenced_reason"] = cf_reason
                 if was_verified:
                     downgrades.append({
                         "decision_id": str(d.get("decision_id") or ""),
@@ -991,9 +1002,10 @@ def apply_verified_span_selection(
                         "after": {
                             "counter_evidence_verified": False,
                             "counter_status": d.get("counter_status"),
-                            "counter_evidence_unevidenced_reason": sel.reason_code,
+                            "counter_evidence_unevidenced_reason": cf_reason,
                         },
-                        "reason_code": sel.reason_code,
+                        "reason_code": cf_reason,
+                        "span_abstention_reason": sel.reason_code,
                         "defects": incumbent_defects,
                         "incumbent_grounded_in": incumbent_grounded,
                     })
