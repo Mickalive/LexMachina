@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LexMachina — Swiss Case Law Search</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
+           background: #0a0a0f; color: #e0e0e0; overflow: hidden; }
+    #app { display: flex; height: 100vh; }
+    /* Sidebar */
+    #sidebar { width: 340px; background: #12121a; border-right: 1px solid #2a2a3a; display: flex; flex-direction: column; z-index: 10; }
+    #sidebar-header { padding: 16px; border-bottom: 1px solid #2a2a3a; }
+    #sidebar-header h1 { font-size: 18px; color: #7c8aff; font-weight: 600; }
+    #sidebar-header .subtitle { font-size: 11px; color: #666; margin-top: 4px; }
+    #controls { padding: 12px 16px; border-bottom: 1px solid #2a2a3a; }
+    #controls label { font-size: 11px; color: #888; display: block; margin-bottom: 4px; }
+    #controls select, #controls input { width: 100%; padding: 6px 8px; background: #1a1a2a; border: 1px solid #333; border-radius: 4px; color: #e0e0e0; font-size: 12px; margin-bottom: 8px; }
+    #controls select:focus, #controls input:focus { outline: none; border-color: #7c8aff; }
+    #lang-filter { padding: 10px 16px; border-bottom: 1px solid #2a2a3a; }
+    #lang-filter label.title { font-size: 10px; color: #666; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; display: block; }
+    .lang-toggles { display: flex; gap: 6px; flex-wrap: wrap; }
+    .lang-btn { padding: 4px 10px; background: #1a1a2a; border: 1px solid #333; border-radius: 12px; color: #888; cursor: pointer; font-size: 11px; transition: all 0.15s; }
+    .lang-btn:hover { border-color: #7c8aff; color: #e0e0e0; }
+    .lang-btn.active { background: #7c8aff; color: white; border-color: #7c8aff; }
+    .lang-btn .lang-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+    #search-box { padding: 12px 16px; border-bottom: 1px solid #2a2a3a; }
+    #search-box .search-row { display: flex; gap: 6px; }
+    #search-box input { flex: 1; padding: 8px 10px; background: #1a1a2a; border: 1px solid #333; border-radius: 4px; color: #e0e0e0; font-size: 12px; }
+    #search-box input:focus { outline: none; border-color: #7c8aff; }
+    #search-lang { padding: 7px 6px; background: #1a1a2a; border: 1px solid #333; border-radius: 4px; color: #e0e0e0; font-size: 11px; min-width: 68px; }
+    #search-lang:focus { outline: none; border-color: #7c8aff; }
+    #cluster-list { flex: 1; overflow-y: auto; padding: 8px; }
+    .cluster-card { background: #1a1a2a; border: 1px solid #2a2a3a; border-radius: 6px; padding: 10px 12px; margin-bottom: 6px; cursor: pointer; transition: all 0.15s; }
+    .cluster-card:hover { border-color: #7c8aff; background: #1e1e30; }
+    .cluster-card.active { border-color: #7c8aff; background: #1e1e30; }
+    .cluster-card .cluster-header { display: flex; justify-content: space-between; align-items: center; }
+    .cluster-card .cluster-id { font-size: 13px; font-weight: 600; color: #7c8aff; }
+    .cluster-card .cluster-size { font-size: 11px; color: #888; }
+    .cluster-card .cluster-samples { font-size: 11px; color: #999; margin-top: 6px; line-height: 1.4; }
+    .cluster-card .sample-id { color: #aaa; }
+    .cluster-card .cluster-coherence { font-size: 10px; color: #666; margin-top: 4px; padding-top: 4px; border-top: 1px solid #2a2a3a; }
+    .cluster-card .coherence-bar { display: inline-block; height: 4px; border-radius: 2px; margin-right: 2px; vertical-align: middle; }
+    .cluster-card .coherence-warn { color: #ff922b; font-size: 9px; margin-top: 2px; }
+    /* Map area */
+    #map-container { flex: 1; position: relative; }
+    #map-canvas { width: 100%; height: 100%; background: #0d0d14; }
+    /* Stats bar */
+    #stats-bar { position: absolute; bottom: 16px; left: 16px; background: rgba(18, 18, 26, 0.9); border: 1px solid #2a2a3a; border-radius: 6px; padding: 10px 14px; font-size: 11px; color: #888; z-index: 5; }
+    #stats-bar span { color: #7c8aff; font-weight: 600; }
+    /* Decision detail panel */
+    #detail-panel { position: absolute; top: 16px; right: 16px; width: 400px; max-height: calc(100vh - 32px); background: rgba(18, 18, 26, 0.95); border: 1px solid #2a2a3a; border-radius: 8px; overflow-y: auto; z-index: 20; display: none; }
+    #detail-panel.visible { display: block; }
+    #detail-panel .panel-header { padding: 14px 16px; border-bottom: 1px solid #2a2a3a; display: flex; justify-content: space-between; align-items: center; }
+    #detail-panel .panel-header h2 { font-size: 14px; color: #7c8aff; }
+    #detail-panel .close-btn { background: none; border: none; color: #666; cursor: pointer; font-size: 18px; }
+    #detail-panel .close-btn:hover { color: #e0e0e0; }
+    #detail-panel .panel-body { padding: 14px 16px; }
+    #detail-panel .field { margin-bottom: 10x; }
+    #detail-panel .field-label { font-size: 10px; color: #666; text-transform: uppercase; letter-spacing: 0.5px; }
+    #detail-panel .field-value { font-size: 12px; color: #ccc; margin-top: 2px; }
+    #detail-panel .neighbors-list { margin-top: 12px; }
+    #detail-panel .neighbor-item { padding: 6px 0; border-bottom: 1px solid #1a1a2a; font-size: 11px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    #detail-panel .neighbor-item:hover { color: #7c8aff; }
+    #detail-panel .neighbor-dist { color: #666; font-size: 10px; }
+    #detail-panel .neighbor-info { flex: 1; }
+    #detail-panel .neighbor-id { color: #aaa; }
+    #detail-panel .neighbor-meta { color: #666; font-size: 9px; }
+    /* Proximity explanation */
+    .proximity-box { background: #1a1a2a; border: 1px solid #2a2a3a; border-radius: 6px; padding: 10px 12px; margin-top: 8px; }
+    .proximity-box .prox-title { font-size: 11px; font-weight: 600; color: #7c8aff; margin-bottom: 6px; }
+    .proximity-box .prox-score { font-size: 20px; font-weight: 700; color: #e0e0e0; }
+    .proximity-box .prox-score-label { font-size: 9px; color: #666; text-transform: uppercase; }
+    .prox-feature { display: flex; align-items: center; margin: 4px 0; font-size: 10px; }
+    .prox-feature .prox-feat-name { width: 90px; color: #888; }
+    .prox-feature .prox-feat-bar { flex: 1; height: 4px; background: #2a2a3a; border-radius: 2px; margin: 0 8px; position: relative; }
+    .prox-feature .prox-feat-fill { height: 100%; border-radius: 2px; position: absolute; top: 0; left: 0; }
+    .prox-feature .prox-feat-val { width: 30px; text-align: right; color: #999; }
+    .prox-feature .prox-match { color: #51cf66; }
+    .prox-feature .prox-mismatch { color: #ff6b6b; }
+    .prox-warning { background: rgba(255, 146, 43, 0.1); border: 1px solid rgba(255, 146, 43, 0.3); border-radius: 4px; padding: 6px 8px; margin-top: 6px; font-size: 10px; color: #ff922b; }
+    .prox-suggestion { font-size: 10px; color: #666; margin-top: 4px; }
+    .prox-suggestion em { color: #7c8aff; font-style: normal; }
+    /* Zoom controls */
+    #zoom-controls { position: absolute; top: 16px; left: 16px; z-index: 5; display: flex; gap: 4px; }
+    .zoom-btn { padding: 6px 12px; background: rgba(18, 18, 26, 0.9); border: 1px solid #2a2a3a; border-radius: 4px; color: #888; cursor: pointer; font-size: 12px; }
+    .zoom-btn:hover { border-color: #7c8aff; color: #e0e0e0; }
+    .zoom-btn.active { background: #7c8aff; color: white; border-color: #7c8aff; }
+    /* Content state warnings */
+    .pointer-warning { background: rgba(255, 146, 43, 0.2); border: 1px solid rgba(255, 146, 43, 0.4); border-radius: 4px; padding: 8px; margin: 8px 0; font-size: 12px; color: #ff922b; }
+    .content-full { color: #51cf66; font-weight: 600; }
+    .content-regeste { color: #f1c40f; font-weight: 600; }
+    .content-snippet { color: #f39c12; font-weight: 600; }
+    .content-pointer { color: #9aa3ad; font-weight: 600; }
+</style>
+</head>
+<body>
+<aside id="sidebar">
+    <div id="sidebar-header">
+        <h1>LEX / LexMachina</h1>
+        <div class="subtitle">Recherche suisse · réponse sourcée · carte des lignes jurisprudentielles</div>
+    </div>
+    <div id="controls">
+        <label>Résultats</label>
+        <select id="n"><option>100</option><option selected>150</option><option>250</option><option>300</option></select>
+        <label>Filtrer par langue</label>
+        <div id="lang-filter" class="lang-toggles">
+            <button class="lang-btn active" data-lang="all">Toutes</button>
+            <button class="lang-btn" data-lang="de">DE</button>
+            <button class="lang-btn" data-lang="fr">FR</button>
+            <button class="lang-btn" data-lang="it">IT</button>
+        </div>
+        <label>Contre‑autorités</label>
+        <select id="counterFilter">
+            <option value="all">Toutes</option>
+            <option value="counter">Contre-autorités</option>
+            <option value="adversarial">Passe contradictoire</option>
+            <option value="surface">Surface contraire</option>
+            <option value="cited">Citées</option>
+            <option value="outlier">Outliers</option>
+        </select>
+    </div>
+    <div id="search-box">
+        <div class="search-row">
+            <input id="q" placeholder="Posez une question de droit suisse…">
+            <button class="primary" id="run">Rechercher</button>
+        </div>
+        <input id="search-lang" placeholder="Filtrer snippet…">
+    </div>
+    <div id="status">Prêt.</div>
+    <div id="contentCoverage" class="muted"></div>
+    <div id="clusterList" class="muted">—</div>
+</aside>
+<main>
+    <div id="mapWrap">
+        <canvas id="cv" tabindex="0" aria-label="Carte des décisions : flèches pour parcourir les points, Entrée pour ouvrir le détail, Échap pour effacer"></canvas>
+        <div id="tooltip"></div><div id="detail"></div>
+        <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre‑autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante · anneau violet = surface contraire heuristique · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic · survolez un point pour l’aperçu de la preuve · clavier : ← → ↑ ↓ parcourir, Entrée ouvrir le détail, Échap effacer</div>
+        <div id="relationChannel" class="muted"></div>
+    </div>
+    <div id="lexListView" hidden></div>
+</main>
+
+<script>
+const COLORS = ["#2459a8","#d4771d","#27845b","#a83b4b","#6d54a8","#8a653a","#b34d91","#65717f"];
+const UNCLUSTERED_COLOR = "#9aa3ad";
+function colorFor(clusterId){
+  const cid = Number(clusterId);
+  if(!Number.isFinite(cid)||cid<0)return UNCLUSTERED_COLOR;
+  return COLORS[cid%COLORS.length];
+}
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+let BUNDLE = null, PTS = [], RUN_ID = null, VIEW = {scale:1, ox:0, oy:0};
+
+// Render loop — simple point drawing from bundle decisions
+function renderPoints(bundle){
+  if(!bundle) return;
+  const decs = bundle.decisions || [];
+  const clusters = bundle.clusters || [];
+  const nClusters = Math.max(1, bundles.clusters ? bundles.clusters.length : 8);
+  PTS = [];
+  for(let i = 0; i < decs.length; i++){
+    const d = decs[i];
+    const x = Math.max(-1, Math.min(1, d.x || 0));
+    const y = Math.max(-1, Math.min(1, d.y || 0));
+    const cid = d.cluster_id !== undefined ? d.cluster_id : 0;
+    const isOutlier = d.is_outlier !== undefined ? d.is_outlier : (!cid || cid >= nClusters);
+    const clr = colorFor(isOutlier ? null : cid);
+    const size = isOutlier ? 2 : (d.counter_status === "none" ? 3 : 5);
+    PTS.push({x, y, cid, clr, size, decision_id: d.decision_id, counter_status: d.counter_status || "none"});
+  }
+  drawPoints(PTS);
+}
+
+// Draw all points
+function drawPoints(PTS){
+  ctx.clearRect(-1,-1,2,2);
+  for(const p of PTS){
+    ctx.fillStyle = p.clr;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.3)";
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+  }
+  updateStats();
+}
+
+// Update stats bar
+function updateStats(){
+  if(!BUNDLE) return;
+  const decs = BUNDLE.decisions || [];
+  const total = decs.length;
+  const clusters = BUNDLE.clusters || [];
+  const counterCounts = {none:0,cited:0,limiting:0,exception:0,contradictory:0};
+  for(const d of decs){
+    cs = d.counter_status || "none";
+    if(cs in counterCounts) counterCounts[cs]++;
+  }
+  const outlierCount = decs.filter(d => d.is_outlier).length;
+  document.getElementById("stats-bar").innerHTML = 
+    `${total} décisions · ${clusters.length} clusters · ` +
+    `none:${counterCounts.none} cited:${counterCounts.cited} ` +
+    `contour rouge:${counterCounts.limiting+counterCounts.exception} ` +
+    `points:${outlierCount}`;
+}
+
+// Load a bundle and render
+async function loadBundle(query, top_n=150){
+  const resp = await fetch(`/api/query/start?q=${encodeURIComponent(query)}&n=${top_n}`);
+  if(!resp.ok) return alert("Erreur de recherche");
+  BUNDLE = await resp.json();
+  renderPoints(BUNDLE);
+  document.getElementById("contentCoverage").innerHTML = 
+    `Total: ${BUNDLE.decisions.length} | ` +
+    Object.keys(BUNDLE.provenance?.content_coverage||{}).map(k=>`${k}:${BUNDLE.provenance.content_coverage[k]||0}`).join(" | ");
+  document.getElementById("status").textContent = "Carte chargée — cliquer sur un point pour détails";
+}
+
+// Cluster focus: isolate a branch
+function focusCluster(clusterId){
+  if(!BUNDLE) return;
+  const decs = BUNDLE.decisions.filter(d => d.cluster_id == clusterId);
+  // Redraw with only this cluster visible (dim the rest)
+  const orig = PTS.map(p => ({...p}));
+  PTS = decs.map(d => {
+    const x = Math.max(-1,Math.min(1,d.x||0));
+    const y = Math.max(-1,Math.min(1,d.y||0));
+    const cid = d.cluster_id !== undefined ? d.cluster_id : 0;
+    return {x,y,cid:isNaN(cid)?0:cid,clr:colorFor(cid),size:5,decision_id:d.decision_id,counter_status:d.counter_status||"none"};
+  });
+  drawPoints(PTS);
+  // restore after 3s setTimeout
+  setTimeout(()=>{PTS=orig;drawPoints(PTS);},3000);
+}
+
+// Keyboard navigation
+let KB_IDX = null;
+document.getElementById("cv").addEventListener("keydown", function(e){
+  if(!BUNDLE) return;
+  const keys = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1]};
+  const step = 0.1;
+  if(e.key in keys){
+    e.preventDefault();
+    const idx = PTS.findIndex(p => p.decision_id === KB_IDX || (KB_IDX===null && p===PTS[0]));
+    if(e.key === "Home"){ KB_IDX = PTS[0].decision_id; focusCluster(PTS[0].cid); }
+    if(e.key === "End"){ KB_IDX = PTS[PTS.length-1].decision_id; focusCluster(PTS[PTS.length-1].cid); }
+  }
+  if(e.key === "Enter" || e.key === " "){
+    e.preventDefault();
+    if(KB_IDX){
+      openDetail(KB_IDX);
+    }
+  }
+  if(e.key === "Escape"){
+    e.preventDefault();
+    clearSelection();
+  }
+});
+
+function openDetail(decisionId){
+  const d = BUNDLE.decisions.find(x => x.decision_id === decisionId);
+  if(!d) return;
+  const html = `<h2>${d.citation || d.decision_id}</h2><p><b>Court:</b> ${d.court}</p><p><b>Langue:</b> ${d.language}</p><p><b>Extrait:</b> ${d.snippet || d.full_text || "—"}</p>`;
+  document.getElementById("detail").innerHTML = html;
+  document.getElementById("detail").classList.add("visible");
+  KB_IDX = decisionId;
+}
+
+function clearSelection(){
+  document.getElementById("detail").classList.remove("visible");
+  KB_IDX = null;
+}
+
+// Language filter
+document.querySelectorAll(".lang-btn").forEach(b=>{
+  b.addEventListener("click",()=>{
+    document.querySelectorAll(".lang-btn").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    // Filter logic would go here
+  });
+});
+
+// Run search on button click
+document.getElementById("run").addEventListener("click",()=>{
+  const q = document.getElementById("q").value.trim();
+  if(!q) return alert("Entrez une question");
+  loadBundle(q, 150);
+});
+
+// Initial load with fixture query
+document.addEventListener("DOMContentLoaded",()=>{
+  loadBundle("Kündigung Mietvertrag Mietrecht", 150);
+});
+</script>
+</body>
+</html>
