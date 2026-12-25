@@ -174,7 +174,15 @@
     "product/static/query.html (canvas tabindex, keydown handler, kbFocusAt/kbStep/kbClearFocus, KB_RING focus stroke in draw, paintTooltip/HOVER_ANCHOR tooltip refactor)",
     "product/verify_query_page.js (section 6c keyboard assertions; page contract 81 assertions)",
     "results/product/offline_slice/20261212T010321Z/rent-default.bundle.json + summary.json (offline slice --verify PASS, page contract 81)",
-    "reports/product/CYCLE_48906470695.md"
+    "reports/product/CYCLE_48906470695.md",
+    "product/snapshot_base_guard.py (read-only off-base snapshot guard; CLI --snapshot-ref --resumed-run-id --executing-run-id --out)",
+    "product/tests/test_snapshot_base_guard.py (synthetic git-repo classification tests + committed-report cross-check)",
+    "product/tests/test_cycle_51781103631.py",
+    "results/product/orchestration/CYCLE_51780985719_team_step_raw.json (public run/jobs snapshot, logs_endpoint_status 403)",
+    "results/product/orchestration/CYCLE_51780985719_audit_step_diagnosis.json (TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE, mechanism UNOBSERVED)",
+    "results/product/orchestration/CYCLE_51780985719_resume_diagnosis.json (ZERO_DURABLE_DELTA, UNADJUDICATED)",
+    "results/product/orchestration/CYCLE_51781103631_snapshot_base_guard.json (OFF_BASE_MAIN_SNAPSHOT, base_ancestry_ok false, integrable false)",
+    "reports/product/CYCLE_51781103631.md"
   ],
   "evidence_tier": "REPRODUCED",
   "human_gate_ready": false,
@@ -195,7 +203,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 48906470695 (this cycle). WHAT THIS CYCLE DID: made the clickable query map keyboard-accessible end to end. product/static/query.html gives the canvas tabindex=0 + aria-label + legend key hint; a single keydown handler walks drawn points with Arrow keys (wrap, Up/Down row-neighbour), Home/End jump, Enter/Space open the same detail panel as a click (showDetail), Escape unwinds one layer (clearSelection first, then kbClearFocus restoring PRE_KB_STATUS). Focus renders as a solid r=11.5/lw=2.6 KB_RING stroke inside the real draw() (dashed_other==0 frozen-shape respected) plus the SAME preview card as hover: tooltip refactored to paintTooltip()/HOVER_ANCHOR so HOVER_ID||KB_ID share one card; draw() clears raw hover first (accepted 48791442480 byte-contract), prunes KB_ID when the point vanished after PTS rebuild, re-anchors at end; renderBundle resets KB/HOVER state. DISPLAY ONLY: geometry, ranks, cluster ids, selection and the bundle are never mutated by a key. Proof: product/keyboard_nav_probe.js boots the unmodified page via dom_shim + recording context and dispatches real keydown events; all 12 invariants true on results/product/CYCLE_fixture_bundle.json (focus+legend, traverse/wrap/home/end, ring painted, Enter opens panel, Escape layered, hover contract intact, new-bundle reset, geometry identical). Artifact results/product/keyboard_nav/CYCLE_48906470695.json; tests product/tests/test_keyboard_nav_48906470695.py (12, incl. 2 discrimination controls); page contract 81 assertions PASS; offline slice --verify PASS; 145-test map/render, 100-test server/state, 75-test gate batch pass (pre-existing failures A/B-verified at HEAD, disclosed). NEXT CANDIDATE DELTAS (not claims): consume Evaluation conditional full-family re-measure when it lands; live latency/precision leg if budget opens; Frontier mount adoption when /tmp/lex_accepted/frontier carries an artifact. The landed P0 rejection/incumbent leg is not re-diagnosed. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; accepted_run_id stays CYCLE_40284658455/7be4480e (no audit for this run).",
+  "next_recommendation": "Direction v68 / FAST MVP, operational resume cycle 51781103631. WHAT THIS CYCLE DID: diagnosed and repaired the off-base operational-resume chain. Run 51780985719 failed at team step 'Run lane cycle' (~15 s, exit code 1; logs HTTP 403 -> mechanism UNOBSERVED); validation, write-scope, audit and integrate were skipped and the if:always() persist step republished the unchanged tree 8cbf3576 (ZERO_DURABLE_DELTA vs predecessor 51780859328). The persisted snapshot is OFF-BASE: parent a399f228 is a main control commit rather than a descendant of accepted origin/lab/product fe3e1030; it has no state/product.json (validation would exit 68), would overwrite the accepted product tree if integrated, and its 26-path commit modifies out-of-scope results/accepted-state/product.json. This resume therefore reset to the accepted base fe3e1030 and built a new read-only snapshot_base_guard + tests, committed the raw run/jobs snapshot, audit-step diagnosis, resume diagnosis and base-guard report, extended audit_readiness with mechanism kind observed_step_exit_no_logs (profile 51780985719 alias 51781103631), repaired current_cycle_run_id to int 51781103631, and kept every gate flag fail-closed with continue_recommended=true. The v68 P0 rejection/incumbent leg remains LANDED and the 49-bundle fixed-path family remains PUBLISHED unchanged (D2=D3=D4=0, false rejects 0) per accepted evidence; no frozen bar or historical output was edited. Accepted pointer stays CYCLE_40284658455 / 7be4480e (both halves unchanged); this cycle is UNADJUDICATED pending independent audit and promotion. NEXT: independent audit of this snapshot on origin/lab/product base, then promotion if PASS; future operational resumes must check the persisted snapshot descends from the accepted base before resuming.",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -1081,9 +1089,9 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": "48906470695",
+  "current_cycle_run_id": 51781103631,
   "last_repair_round": 0,
-  "last_updated": "2026-12-12T00:00:00Z",
+  "last_updated": "2026-12-25T12:20:00Z",
   "cycle_47617844948_cluster_label_legibility": {
     "run_id": 47617844948,
     "direction_version": 68,
@@ -1275,6 +1283,38 @@
       "audit_gate": "NONE_YET",
       "summary": "Keyboard path to the detail/tooltip affordances on the query map: canvas is a focusable keyboard stop; arrow keys walk drawn points with the same preview card hover gives, Home/End jump, Enter/Space open the same detail panel as a click, Escape unwinds one layer (panel then focus card); focus ring is a solid r=11.5/lw=2.6 stroke painted by the real draw(); tooltip refactored to one paintTooltip with HOVER_ANCHOR keeping the accepted hover byte-contract (draw clears raw hover, prunes KB, re-anchors; renderBundle resets KB/HOVER). Probe artifact results/product/keyboard_nav/CYCLE_48906470695.json (12/12 invariants, 2 discrimination controls); page contract 81 assertions PASS; offline slice --verify PASS. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
       "date": "2026-12-12T00:00:00Z"
+    },
+    {
+      "run_id": 51771071246,
+      "repair_round": 0,
+      "status": "OFF_BASE_SNAPSHOT_CHAIN_ORIGIN",
+      "audit_gate": "NONE_YET",
+      "summary": "Chain origin of the off-base snapshot 8cbf3576: commit 'product cycle 51771071246 repair 0' was committed on top of main control-plane parent a399f228, not on origin/lab/product. Its tree lacks state/product.json (workflow validation would exit 68) and modifies out-of-scope results/accepted-state/product.json. Team job failed at the post-cycle state validation step; audit/integrate skipped. UNADJUDICATED; preserved as evidence only, never integrated.",
+      "date": "2026-12-25T11:13:44Z"
+    },
+    {
+      "run_id": 51780859328,
+      "repair_round": 0,
+      "status": "ZERO_DURABLE_DELTA_OFF_BASE_SNAPSHOT",
+      "audit_gate": "NONE_YET",
+      "summary": "Team ref of run 51780859328 equals 8cbf3576, byte-identical to its predecessor; predecessor of 51780985719 in the resume diagnosis. Off-base snapshot chain; no durable delta. UNADJUDICATED.",
+      "date": "2026-12-25T11:45:00Z"
+    },
+    {
+      "run_id": 51780985719,
+      "repair_round": 0,
+      "status": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+      "audit_gate": "NONE_YET",
+      "summary": "Team job failed at 'Run lane cycle' after ~15 s (public annotation: exit code 1; job logs HTTP 403 -> mechanism UNOBSERVED). State validation, write-scope enforcement, audit and integrate were skipped; if:always() persist republished the unchanged off-base tree 8cbf3576 (ZERO_DURABLE_DELTA against predecessor 51780859328). Base guard classifies the snapshot OFF_BASE_MAIN_SNAPSHOT: parent a399f228 is a main control commit, base_ancestry_ok=false, integrable=false, canonical_state absent (workflow exit 68), commit delta 26 paths including out-of-scope results/accepted-state/product.json, and integration would overwrite the accepted product tree. UNADJUDICATED; no gate or /audit ref.",
+      "date": "2026-12-25T11:55:11Z"
+    },
+    {
+      "run_id": 51781103631,
+      "repair_round": 0,
+      "status": "OPERATIONAL_RESUME_OFFBASE_SNAPSHOT_REPAIR",
+      "audit_gate": "NONE_YET",
+      "summary": "Operational resume of 51780985719 on the accepted base fe3e1030 (working tree reset; no off-base tree integrated). Added read-only product/snapshot_base_guard.py + tests; committed raw run/jobs snapshot, audit-step diagnosis, resume diagnosis and base-guard report for 8cbf3576; extended audit_readiness with observed_step_exit_no_logs profile; repaired current_cycle_run_id to int 51781103631. No product feature delta, no change to frozen bars or v68 P0 evidence. UNADJUDICATED pending independent audit.",
+      "date": "2026-12-25T12:20:00Z"
     }
   ],
   "cycle_40247041354_resume": {
@@ -2275,5 +2315,68 @@
     },
     "claim_ceiling": "Display-state only. No retrieval, legal-usefulness, frozen-bar, serve-verdict or human-gate claim. Pre-existing attribution/test failures disclosed with HEAD A/B evidence, not repaired. The v68 P0 rejection/incumbent leg is not re-diagnosed and the full-family regeneration is not re-run.",
     "date": "2026-12-12T00:00:00Z"
+  },
+  "owner_decision_required": false,
+  "cycle_51781103631_operational_resume": {
+    "run_id": 51781103631,
+    "repair_round": 0,
+    "direction_version": 68,
+    "mode": "OPERATIONAL RESUME from persisted producer snapshot of run 51780985719 (off-base snapshot chain)",
+    "resumed_snapshot": {
+      "run_id": 51780985719,
+      "predecessor_run_id": 51780859328,
+      "chain_origin_run_id": 51771071246,
+      "team_ref_head": "8cbf35769b2320b70162c055896c627cc7070a8b",
+      "snapshot_parent": "a399f228bbed63791dd5c3ba8f4948bf6fcccfe7",
+      "snapshot_parent_subject": "control: refresh free model health 51754866659",
+      "classification": "OFF_BASE_MAIN_SNAPSHOT",
+      "base_ancestry_ok": false,
+      "would_overwrite_accepted_tree": true,
+      "integrable": false,
+      "canonical_state": {
+        "present": false,
+        "workflow_exit_code": 68
+      },
+      "failure": "team job failed at 'Run lane cycle' after ~15 s (exit code 1; job logs HTTP 403 -> mechanism UNOBSERVED); state validation, write-scope enforcement, audit and integrate were skipped; if:always() persist republished the unchanged off-base tree 8cbf3576 (ZERO_DURABLE_DELTA vs predecessor 51780859328)",
+      "snapshot_head": "8cbf35769b2320b70162c055896c627cc7070a8b"
+    },
+    "accepted_base": {
+      "ref": "origin/lab/product",
+      "head": "fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3",
+      "note": "resuming branch operational-resume reset to accepted head before rebuilding the delta"
+    },
+    "diagnosis": {
+      "raw": "results/product/orchestration/CYCLE_51780985719_team_step_raw.json",
+      "audit_step": "results/product/orchestration/CYCLE_51780985719_audit_step_diagnosis.json",
+      "resume": "results/product/orchestration/CYCLE_51780985719_resume_diagnosis.json",
+      "base_guard": "results/product/orchestration/CYCLE_51781103631_snapshot_base_guard.json"
+    },
+    "durable_delta": "ZERO_DURABLE_DELTA (snapshot 8cbf3576 == predecessor 51780859328 team ref; changed_files 0)",
+    "mechanism": {
+      "status": "UNOBSERVED",
+      "logs_available": false,
+      "logs_endpoint_status": 403,
+      "annotations_available": true,
+      "quantum_expired": false,
+      "exit_code": 1,
+      "failed_step": "Run lane cycle",
+      "failed_step_seconds": 15.0
+    },
+    "adjudication": "UNADJUDICATED",
+    "repairs": [
+      "reset working tree/branch operational-resume to accepted origin/lab/product head fe3e1030; off-base snapshot tree preserved as evidence only",
+      "added read-only product/snapshot_base_guard.py and product/tests/test_snapshot_base_guard.py",
+      "committed raw run/jobs snapshot, audit-step diagnosis, resume diagnosis and base-guard report",
+      "extended product/audit_readiness.py with profile 51780985719 alias 51781103631 and mechanism kind observed_step_exit_no_logs",
+      "repaired state attribution: current_cycle_run_id is int 51781103631",
+      "added product/tests/test_cycle_51781103631.py and reports/product/CYCLE_51781103631.md"
+    ],
+    "not_claimed": [
+      "No log-level cause asserted (HTTP 403 requires admin); no provider/auth/timeout mechanism claimed",
+      "No product feature delta this cycle; no change to frozen bars, rubrics, thresholds or v68 P0 family evidence",
+      "No audit gate, no acceptance, no human-gate session; accepted pointer unchanged"
+    ],
+    "report": "reports/product/CYCLE_51781103631.md",
+    "cycle_test": "product/tests/test_cycle_51781103631.py"
   }
 }

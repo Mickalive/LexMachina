@@ -369,6 +369,53 @@ PROFILES: dict[str, dict[str, Any]] = {
                              / "self_minted_gate_40278460732_producer_"
                                "40283048553.QUARANTINED.json",
     },
+    "51780985719": {
+        "resumed_run_id": "51780985719",
+        "predecessor_run_id": "51780859328",
+        "raw": ORCH / "CYCLE_51780985719_team_step_raw.json",
+        "resume_diag": ORCH / "CYCLE_51780985719_resume_diagnosis.json",
+        # The run's lane-cycle step died in ~15 s, so it left no report of its
+        # own.  The last committed producer report on the accepted lineage is
+        # cycle 48906470695's; the report of record for this resume is
+        # CYCLE_51781103631.md.
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_48906470695.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_51781103631.md",
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        # Fifth real failure mode, observed on run 51780985719: the team job
+        # died at the lane-cycle step after ~15 s (public annotation: exit
+        # code 1); the state-validation and write-scope steps were skipped,
+        # audit/integrate were skipped and the if:always() persist step
+        # republished the predecessor's off-base snapshot byte-for-byte.
+        # Job logs are not downloadable without admin rights (HTTP 403), so
+        # the log-level cause is UNOBSERVED and no mechanism is invented; the
+        # snapshot itself is additionally OFF-BASE (see snapshot_base_guard).
+        "mechanism_kind": "observed_step_exit_no_logs",
+        "failed_job": "team",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "failed_step_seconds": 15.0,
+        "delta_kind": "zero",
+        "changed_files": 0,
+        "changed_paths_include": (),
+        "cycle_test": "product/tests/test_cycle_51781103631.py",
+        "state_block": "cycle_51781103631_operational_resume",
+        "snapshot_base_guard": ORCH
+                              / "CYCLE_51781103631_snapshot_base_guard.json",
+        # No new counter-content family this cycle: consume the accepted
+        # fixed-path family pins unchanged (REPORTED-ONLY).
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
+    "51781103631": {"alias_of": "51780985719"},
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -645,6 +692,60 @@ def check_resumed_diagnosis() -> dict[str, Any]:
             problems.append("log_evidence_quantum_marker")
         if not evidence_path.is_file():
             problems.append("lane_cycle_log_evidence_missing")
+    elif mechanism_kind == "observed_step_exit_no_logs":
+        # Fifth real failure mode, observed on run 51780985719: the
+        # lane-cycle step died after ~15 s with a public annotation "Process
+        # completed with exit code 1"; the workflow skipped state validation,
+        # write-scope enforcement, audit and integrate, and the if:always()
+        # persist step republished the predecessor's snapshot byte-for-byte
+        # (ZERO_DURABLE_DELTA).  Job logs require admin rights (HTTP 403), so
+        # the log-level cause is UNOBSERVED; no provider/auth mechanism is
+        # asserted.
+        mechanism = orch.get("mechanism") or {}
+        quantum_seconds = None
+        exit_code = p("exit_code", 1)
+        if mechanism.get("status") != "UNOBSERVED":
+            problems.append("mechanism_status")
+        if mechanism.get("logs_available") is not False:
+            problems.append("logs_available")
+        if mechanism.get("logs_endpoint_status") != 403:
+            problems.append("logs_endpoint_status")
+        if mechanism.get("quantum_expired") is not False:
+            problems.append("quantum_expired")
+        if mechanism.get("annotations_available") is not True:
+            problems.append("annotations_available")
+        if mechanism.get("exit_code") != exit_code:
+            problems.append("exit_code")
+        if (orch.get("team") or {}).get("failed_step") != "Run lane cycle":
+            problems.append("failed_step")
+        if (orch.get("team") or {}).get("team_snapshot_persisted") is not True:
+            problems.append("team_snapshot_persisted")
+        if (orch.get("team") or {}).get("producer_state_validation_ran") is not False:
+            problems.append("producer_state_validation_ran")
+        if (orch.get("team") or {}).get("write_scope_step_ran") is not False:
+            problems.append("write_scope_step_ran")
+        if (orch.get("audit") or {}).get("conclusion") != "skipped":
+            problems.append("audit_conclusion")
+        if (orch.get("audit") or {}).get("gate_file_written") is not False:
+            problems.append("gate_file_written")
+        if (orch.get("integrate") or {}).get("conclusion") != "skipped":
+            problems.append("integrate_conclusion")
+        if raw is not None and raw.is_file():
+            raw_doc = _load(raw)
+            if raw_doc.get("logs_endpoint_status") != 403:
+                problems.append("raw_logs_endpoint_status")
+            team = next((j for j in raw_doc.get("jobs") or []
+                         if j.get("name") == "team"), None)
+            steps = {s.get("name"): s.get("conclusion")
+                     for s in (team or {}).get("steps") or []}
+            if steps.get("Run lane cycle") != "failure":
+                problems.append("raw_lane_cycle_not_failure")
+            if steps.get("Validate active MVP producer state") != "skipped":
+                problems.append("raw_validation_not_skipped")
+            if steps.get("Persist team snapshot") != "success":
+                problems.append("raw_persist_not_success")
+        else:
+            problems.append("raw_snapshot_missing")
     elif mechanism_kind == "observed_scope":
         # Fourth real failure mode, observed on run 40283048553: the
         # lane-cycle agent step SUCCEEDED and the team job died at the
@@ -737,6 +838,14 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                    "rejection observed in the run's own job logs (no work "
                    "quantum reached), team ref carries zero durable delta "
                    "over its predecessor, run unadjudicated")
+    elif mechanism_kind == "observed_step_exit_no_logs":
+        summary = (f"Resumed run {resumed_id}: lane-cycle agent step failed "
+                   "after ~15 s with exit code "
+                   f"{p('exit_code', 1)} (public annotation; job logs HTTP "
+                   "403 -> log-level cause UNOBSERVED), state validation, "
+                   "write-scope enforcement, audit and integrate were "
+                   "skipped, persist published zero durable delta, run "
+                   "unadjudicated")
     elif mechanism_kind == "observed_scope":
         summary = (f"Resumed run {resumed_id}: lane-cycle agent step "
                    "succeeded, team job failed at write-scope enforcement "
@@ -1142,6 +1251,28 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
         c1_artifacts = (
             ([str(raw.relative_to(ROOT))] if raw is not None else [])
             + [str(resume_diag.relative_to(ROOT))])
+    elif mechanism_kind == "observed_step_exit_no_logs":
+        guard_path = (Path(p("snapshot_base_guard"))
+                      if p("snapshot_base_guard") else None)
+        c1_claim = (
+            f"Run {resumed_id}'s lane-cycle agent step failed after "
+            f"{p('failed_step_seconds', 15.0)} s with exit code "
+            f"{p('exit_code', 1)} (public check-run annotation); the workflow's "
+            "state-validation and write-scope steps were skipped, audit and "
+            "integrate were skipped, and the if:always() persist step "
+            "published a snapshot byte-identical to its predecessor "
+            "(ZERO_DURABLE_DELTA). Job logs require admin rights (HTTP 403), "
+            "so the log-level cause is UNOBSERVED and no provider/auth "
+            "mechanism is asserted. The resumed snapshot is additionally "
+            "OFF-BASE: its parent is a main control-plane commit rather than "
+            "a descendant of the accepted lab/product base, so integrating it "
+            "would overwrite the accepted product tree."
+        )
+        c1_artifacts = (
+            ([str(raw.relative_to(ROOT))] if raw is not None else [])
+            + [str(resume_diag.relative_to(ROOT))]
+            + ([str(guard_path.relative_to(ROOT))]
+               if guard_path is not None and guard_path.is_file() else []))
     elif mechanism_kind == "observed":
         c1_claim = (
             f"Run {resumed_id}'s {who} agent ended on the workflow "
