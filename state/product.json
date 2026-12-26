@@ -180,7 +180,13 @@
     "results/product/CYCLE_51875292670_cache_manifest.json",
     "results/product/cache_attribution/CYCLE_51875292670_manifest_rewrite_attribution.json",
     "reports/product/CYCLE_51875292670.md",
-    "product/tests/test_cache_rewrite_attribution.py (12 tests)"
+    "product/tests/test_cache_rewrite_attribution.py (12 tests)",
+    "results/product/orchestration/CYCLE_51880421486_run_jobs_raw.json",
+    "results/product/orchestration/CYCLE_51880421486_resume_diagnosis.json",
+    "product/audit_readiness.py -> results/product/audit_readiness/CYCLE_51880421486_audit_readiness.json",
+    "product/content_family_probe.py -> results/product/counter_content_family/CYCLE_51880421486.json",
+    "product/tests/test_cycle_51880421486.py",
+    "reports/product/CYCLE_51880421486.md"
   ],
   "evidence_tier": "REPRODUCED",
   "human_gate_ready": false,
@@ -201,7 +207,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 51875292670 (operational resume of 51872619908). WHAT THIS CYCLE DID: (1) pinned the orchestration failure of the resumed run from the public Actions API - team job all-green with a real committed delta, audit job 'Independent audit' rc=1 in 16s with no gate/audit ref, so the break is an ox unknown-signature fail-fast in the AUDIT leg, not a producer or product defect (UNADJUDICATED, no gate minted); (2) advanced v68 ordered work (2) with a fresh content-family measurement over NEW bytes: fixed-path family 49->53 bundles (the four December rent-default bundles measured for the first time), 67 verified rows, D2=D3=D4=D1=0, false rejects 0, sound row bstger_SK.2023.49 preserved, success rule met; (3) made the snapshot audit-ready: the full suite's frozen-cache-snapshot test was red on the resumed head (21 committed entries drifted from the in-force snapshot in attributed commits); re-frozen a superseding run-named snapshot the way the test prescribes (--write-snapshot), kept every historical byte, made the re-freeze reason factual for this run, and the 12 cache-attribution tests pass. NEXT: independent audit of this snapshot; then, per v68 ordered work, keep the P0 rejection/incumbent leg's evidence chain fresh (the filter is landed and re-measured clean on 53 bundles; the binding residual for the NEXT cycle is class-level re-measure only after evaluation's conditional protocol, plus live-latency deferral staying recorded). No posture escalation: continue_recommended=true, every fail-closed flag false, no owner question, no serve verdict.",
+  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 51880421486 (operational resume of 51875292670). WHAT THIS CYCLE DID: (1) diagnosed the orchestration/validation failure from the public Actions API raw snapshot (51875292670 team 'Run lane cycle' exited 78 LEX_WORK_QUANTUM_EXPIRED seconds=2700 immediately after committing 612809a3; workflow persisted origin/cycle/core/product/51875292670/team and dispatched this resume; audit and integrate skipped, no gate minted, UNADJUDICATED; earlier audit rc=1 unknown-signature fail-fast chain recorded). (2) Verified the lane deliverable on the preserved snapshot: state contract PASS, 170/170 MVP core tests PASS, offline slice --verify PASS (100 decisions, 8 clusters, 81 page assertions, 4 cited decision ids), content-family probe on run 51880421486 clean on 53 fixed-path bundles / 5300 decisions / 67 verified rows (D2=D3=D4=D1=0, false rejects 0, sound row bstger_SK.2023.49 preserved, packet-v3 success rule met). (3) Made the snapshot audit-ready: added a run profile and raw-snapshot cross-check to product/audit_readiness.py, produced the full dossier results/product/audit_readiness/CYCLE_51880421486_audit_readiness.json, and pinned the run's claims with product/tests/test_cycle_51880421486.py. NEXT: independent audit of this snapshot; then follow the v68 claim ceiling - product-harness 53-bundle clean measurement is reported-only and distinct from any frozen-scorer emission predicate; class-level D2/D3/D4 statements wait on evaluation's conditional protocol; live latency/precision stays deferred. No posture escalation: continue_recommended=true, every fail-closed flag false, no owner question, no serve verdict, accepted pointer unchanged at CYCLE_40284658455 / 7be4480e.",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -1087,9 +1093,9 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": 51875292670,
+  "current_cycle_run_id": 51880421486,
   "last_repair_round": 0,
-  "last_updated": "2026-12-26T01:36:00Z",
+  "last_updated": "2026-12-26T02:10:00Z",
   "cycle_47617844948_cluster_label_legibility": {
     "run_id": 47617844948,
     "direction_version": 68,
@@ -1305,6 +1311,14 @@
       "audit_gate": "NONE_YET",
       "summary": "Operational resume of 51872619908 (snapshot preserved, nothing restarted). (a) Orchestration diagnosis of 51872619908 pinned from the public Actions API: team green, audit 'Independent audit' rc=1 in 16s, no gate/audit ref, integrate skipped; classification ORCHESTRATION_BREAK_AFTER_VALID_PRODUCER_SNAPSHOT (artifact results/product/orchestration/CYCLE_51875292670_resume_diagnosis.json). (b) v68 ordered-work (2) re-measured on NEW bytes: content-family probe now covers 53 fixed-path bundles (49->53, the four December bundles 20261206T065333Z/20261206T083536Z/20261212T010321Z/20261226T003914Z measured for the first time), 5300 decisions, 67 verified rows, 0 verified+defective (D2=D3=D4=D1=0), false rejects on the confirmed set 0, sound row bstger_SK.2023.49 preserved, ordered-work (2) success rule met; historical population (151 bundles) unchanged at D2=44/D3=31/D4=7 (results/product/counter_content_family/CYCLE_51875292670.json). (c) Full-suite audit-readiness repair: test_cache_rewrite_attribution.py::test_the_frozen_snapshot_in_force_matches_the_working_tree was RED on the resumed snapshot (frozen snapshot CYCLE_39799042649 vs committed tree: 21 mismatched entries, git-clean => pre-existing, not session-caused). Fixed the designed way: re-frozen a superseding run-named snapshot results/product/CYCLE_51875292670_cache_manifest.json (1018 entries; drift 626 added / 36 rewritten, every drift attributed to a named commit by --check) plus run artifact results/product/cache_attribution/CYCLE_51875292670_manifest_rewrite_attribution.json; made the snapshot's supersedes.reason state THIS run's factual drift instead of replaying the canned original-supersession text (product/cache_rewrite_attribution.py); the 12 cache-attribution tests now pass; no historical snapshot or manifest byte was deleted or edited. (d) Offline slice --verify re-run (see report). Posture unchanged: continue_recommended=true, all fail-closed flags false, accepted pointer stays CYCLE_40284658455 / 7be4480e.",
       "date": "2026-12-26T01:36:00Z"
+    },
+    {
+      "run_id": 51880421486,
+      "repair_round": 0,
+      "status": "FAST_MVP_QUANTUM_RESUME_AND_AUDIT_READINESS",
+      "audit_gate": "NONE_YET",
+      "summary": "Operational resume of 51875292670 (snapshot 612809a3 preserved, nothing restarted). (a) Public Actions raw snapshot results/product/orchestration/CYCLE_51880421486_run_jobs_raw.json proves team Run lane cycle rc=78 LEX_WORK_QUANTUM_EXPIRED seconds=2700 at 01:54:37Z after the 7-file committed delta; Persist team snapshot succeeded; audit/integrate skipped; no gate/audit ref; diagnosis results/product/orchestration/CYCLE_51880421486_resume_diagnosis.json; UNADJUDICATED. (b) Lane deliverable verified: state_contract PASS, 170/170 MVP core tests, offline_slice --verify PASS (81 assertions), content_family_probe fresh on 53 fixed-path bundles (5300 decisions, 67 verified rows, D2=D3=D4=D1=0, false rejects 0, bstger_SK.2023.49 preserved, ordered-work (2) success rule met), packet-v3 baseline/guarded re-emission reproduced. (c) Audit readiness: product/audit_readiness.py gains profile 51880421486 and raw-snapshot annotation cross-check for mechanism_kind=observed; full dossier CYCLE_51880421486_audit_readiness.json; product/tests/test_cycle_51880421486.py pins the run. Accepted pointer unchanged CYCLE_40284658455 / 7be4480e; posture fail-closed.",
+      "date": "2026-12-26T02:10:00Z"
     }
   ],
   "cycle_40247041354_resume": {
@@ -2381,5 +2395,49 @@
       "no_tests_weakened": true
     },
     "commit": "d978505c"
+  },
+  "cycle_51880421486_operational_resume": {
+    "run_id": 51880421486,
+    "resumed_run_id": 51875292670,
+    "resumed_snapshot_head": "612809a3832d5aff87f7557f135d24835da4fee8",
+    "predecessor_snapshot_head": "1cebc13d36de08aeb971103c9c5496e1152d8c3d",
+    "mode": "operational_resume",
+    "diagnosis_artifact": "results/product/orchestration/CYCLE_51880421486_resume_diagnosis.json",
+    "raw_snapshot_artifact": "results/product/orchestration/CYCLE_51880421486_run_jobs_raw.json",
+    "orchestration_classification": "LANE_CYCLE_WORK_QUANTUM_EXPIRED_VALID_PRODUCER_SNAPSHOT",
+    "observed_exit_code": 78,
+    "observed_quantum_seconds": 2700,
+    "observed_annotation": "LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2624",
+    "preserved_valid_work": [
+      "612809a3 / d978505c (51875292670): 7-file committed delta including 53-bundle content-family measurement, re-frozen cache snapshot and cache_rewrite_attribution.py run-factual reason",
+      "1cebc13d (51872619908): fixture-anchor exposure measurement and resume diagnosis",
+      "972d9d55 (51871273776): regenerated offline-slice bundle 20261226T003914Z and resume diagnoses"
+    ],
+    "substantive_delta": [
+      "product/audit_readiness.py: profile 51880421486 + raw-snapshot annotation cross-check on mechanism_kind=observed",
+      "results/product/orchestration/CYCLE_51880421486_run_jobs_raw.json",
+      "results/product/orchestration/CYCLE_51880421486_resume_diagnosis.json",
+      "results/product/counter_content_family/CYCLE_51880421486.json",
+      "results/product/audit_readiness/CYCLE_51880421486_audit_readiness.json",
+      "product/tests/test_cycle_51880421486.py",
+      "reports/product/CYCLE_51880421486.md",
+      "state/product.json (append-only update)"
+    ],
+    "verification": {
+      "state_contract": "PASS",
+      "mvp_core_tests": "170 passed",
+      "offline_slice_verify": "PASS (100 decisions, 8 clusters, page contract 81 assertions, verdict PASS)",
+      "content_family": "53 fixed-path bundles, 5300 decisions, 67 verified rows, D2=D3=D4=D1=0, false_reject_count=0, sound row bstger_SK.2023.49 preserved, ordered_work_2_success_rule.met=true",
+      "audit_readiness": "full dossier PASS (see artifact); no gate minted"
+    },
+    "posture": {
+      "continue_recommended": true,
+      "human_gate_ready": false,
+      "machine_gate_ready": false,
+      "packet_admitted": false,
+      "ready_for_owner_session": false,
+      "direction_version": 68
+    },
+    "claim_ceiling": "Diagnosis + verification + audit-readiness only. No gate minted, no acceptance claimed, no frozen bar/rubric/threshold/verdict contract edited, no serve verdict, no posture escalation. Product-harness content-family numbers are REPORTED-ONLY and are not a frozen-scorer emission predicate (factory-wide requirement 26)."
   }
 }

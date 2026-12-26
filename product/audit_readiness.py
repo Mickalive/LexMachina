@@ -369,6 +369,43 @@ PROFILES: dict[str, dict[str, Any]] = {
                              / "self_minted_gate_40278460732_producer_"
                                "40283048553.QUARANTINED.json",
     },
+    "51880421486": {
+        "resumed_run_id": "51875292670",
+        "predecessor_run_id": "51872619908",
+        "raw": ORCH / "CYCLE_51880421486_run_jobs_raw.json",
+        "raw_annotation_crosscheck": True,
+        "resume_diag": ORCH / "CYCLE_51880421486_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_51875292670.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_51880421486.md",
+        "classification": "LANE_CYCLE_WORK_QUANTUM_EXPIRED_VALID_PRODUCER_SNAPSHOT",
+        # Fifth observed failure mode: the lane-cycle agent committed its
+        # durable delta (612809a3) and then hit the clean 2700 s work quantum
+        # (exit 78); the workflow persisted the team snapshot and dispatched
+        # this operational resume. The audit leg never ran.
+        "mechanism_kind": "observed",
+        "failed_job": "team",
+        "quantum_seconds": 2700,
+        "exit_code": 78,
+        "changed_files": 7,
+        "changed_paths_include": (
+            "results/product/counter_content_family/CYCLE_51875292670.json",
+            "results/product/CYCLE_51875292670_cache_manifest.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_51880421486.py",
+        "state_block": "cycle_51880421486_operational_resume",
+        "content_family": ROOT / "results" / "product"
+                          / "counter_content_family"
+                          / "CYCLE_51880421486.json",
+        "content_family_expected": {
+            "n_bundles": 53,
+            "n_decisions": 5300,
+            "n_verified": 67,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -600,6 +637,30 @@ def check_resumed_diagnosis() -> dict[str, Any]:
             problems.append("exit_code")
         if (orch.get("audit") or {}).get("gate_file_written") is not False:
             problems.append("gate_file_written")
+        # When a profile opts in with a raw public-API job snapshot,
+        # cross-check the annotation-observed quantum claim against it: a
+        # diagnosis must not assert an exit-78 boundary that the raw job/step
+        # records contradict. Opt-in keeps historical profiles' semantics
+        # (their raw snapshots use older evidence formats) byte-identical.
+        if p("raw_annotation_crosscheck", False) and raw is not None and raw.is_file():
+            raw_doc = _load(raw)
+            team_job = next((j for j in raw_doc.get("jobs") or []
+                             if j.get("name") == "team"), None)
+            steps = {s.get("name"): s.get("conclusion")
+                     for s in (team_job or {}).get("steps") or []}
+            messages = [str(a.get("message") or "")
+                        for a in (team_job or {}).get("annotations") or []]
+            if steps.get("Run lane cycle") != "failure":
+                problems.append("raw_lane_cycle_not_failure")
+            if steps.get("Persist team snapshot") != "success":
+                problems.append("raw_snapshot_not_persisted")
+            if team_job is None or team_job.get("conclusion") != "failure":
+                problems.append("raw_team_job_not_failure")
+            if not any(f"exit code {exit_code}" in m for m in messages):
+                problems.append("raw_exit_code_annotation_missing")
+            if not any(f"LEX_WORK_QUANTUM_EXPIRED seconds={quantum_seconds}"
+                       in m for m in messages):
+                problems.append("raw_quantum_annotation_missing")
     elif mechanism_kind == "observed_log":
         # Third real-world failure mode, observed on runs 40263308953 and
         # 40263483436: the logs endpoint answered HTTP 200, the committed job

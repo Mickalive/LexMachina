@@ -1,0 +1,112 @@
+{
+  "schema": "product-operational-resume-diagnosis/1",
+  "generated_at": "2026-12-26T02:05:00Z",
+  "run_id": "51875292670",
+  "executing_run_id": "51880421486",
+  "predecessor_run_id": "51872619908",
+  "mode": "operational_resume",
+  "orchestration": {
+    "classification": "LANE_CYCLE_WORK_QUANTUM_EXPIRED_VALID_PRODUCER_SNAPSHOT",
+    "source": "public GitHub Actions REST API raw snapshot results/product/orchestration/CYCLE_51880421486_run_jobs_raw.json (GET /actions/runs/51875292670, .../jobs, .../check-runs/<job_id>/annotations); raw job logs require admin rights (HTTP 403) and were not read",
+    "team": {
+      "status": "completed",
+      "conclusion": "failure",
+      "failed_step": "Run lane cycle",
+      "failed_step_started_at": "2026-12-26T01:09:32Z",
+      "failed_step_completed_at": "2026-12-26T01:54:37Z",
+      "failed_step_seconds": 2705,
+      "annotations": [
+        "Process completed with exit code 78.",
+        "Agent quantum ended cleanly; workflow must snapshot and resume rather than hang.",
+        "LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2624"
+      ],
+      "steps_green_before_failure": [
+        "Set up job",
+        "Run actions/checkout@v6",
+        "Validate lane and initialize working base",
+        "Mount accepted peer evidence",
+        "Install Ox/OpenCode",
+        "Clean generated junk",
+        "Persist team snapshot",
+        "Post Run actions/checkout@v6",
+        "Complete job"
+      ],
+      "steps_skipped": [
+        "Validate active MVP producer state",
+        "Enforce lane write scope"
+      ],
+      "snapshot_persisted": true
+    },
+    "audit": {
+      "status": "skipped",
+      "gate_file_written": false,
+      "skipped": true,
+      "audit_ref_present": false,
+      "note": "zero product audit refs exist in origin/cycle/core/product/*/audit (git ls-remote verified this run)"
+    },
+    "integrate": {
+      "status": "skipped"
+    },
+    "resilience": {
+      "status": "success",
+      "effect": "dispatched executing run 51880421486 at 2026-12-26T01:55:02Z"
+    },
+    "mechanism": {
+      "status": "OBSERVED_QUANTUM_EXPIRED",
+      "quantum_expired": true,
+      "quantum_seconds": 2700,
+      "exit_code": 78,
+      "annotation": "LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2624",
+      "classification": "ORCHESTRATION_QUANTUM_BOUNDARY_AFTER_COMMITTED_DELTA",
+      "detail": "The producer committed 612809a3 at 01:54:37Z; the lane-cycle agent hit the 2700 s clean work quantum at 01:54:37Z and exited 78. The workflow then persisted the team snapshot (step 10 success) at origin/cycle/core/product/51875292670/team = 612809a3 and dispatched this operational resume. Not a product defect, not an audit verdict, not a human-gate problem (factory-wide requirement 20 class)."
+    },
+    "validation_failure_chain": {
+      "51871273776": "team green, audit Independent audit rc=1 in 16s (unknown-signature fail-fast, H2), no gate, UNADJUDICATED",
+      "51872619908": "team green, audit Independent audit rc=1 in 16s (unknown-signature fail-fast, H2), no gate, UNADJUDICATED",
+      "51875292670": "team lane-cycle rc=78 LEX_WORK_QUANTUM_EXPIRED seconds=2700 after committing 612809a3; audit and integrate skipped; no gate, UNADJUDICATED",
+      "51880421486": "this operational resume: preserves all valid work, re-verifies the lane deliverable, makes the snapshot audit-ready; no gate minted",
+      "control_plane_hardening": [
+        "H1: core-lane.yml audit step does not export LEX_MODEL_SLOT (team step does) - recorded, never edited (.github/** control-plane scope)",
+        "H2: run-ox-with-retry.sh fail-fasts on an ox rc matching neither NETWORK_RE nor AUTH_RE; first-attempt rc=1 becomes a chain break - recorded, never edited",
+        "H3: 2700 s producer work quantum ends the agent cleanly (rc=78); workflow snapshot-and-resume path is the standing route-around, verified here"
+      ]
+    }
+  },
+  "durable_delta": {
+    "classification": "COMMITTED_DELTA",
+    "snapshot_head": "612809a3832d5aff87f7557f135d24835da4fee8",
+    "predecessor_head": "1cebc13d36de08aeb971103c9c5496e1152d8c3d",
+    "changed_files": 7,
+    "changed_paths_sample": [
+      "product/cache_rewrite_attribution.py",
+      "reports/product/CYCLE_51875292670.md",
+      "results/product/CYCLE_51875292670_cache_manifest.json",
+      "results/product/cache_attribution/CYCLE_51875292670_manifest_rewrite_attribution.json",
+      "results/product/counter_content_family/CYCLE_51875292670.json",
+      "results/product/orchestration/CYCLE_51875292670_resume_diagnosis.json",
+      "state/product.json"
+    ],
+    "note": "7 files committed on 51875292670 (d978505c + 612809a3) over 51872619908 snapshot 1cebc13d: content-family 53-bundle measurement, re-frozen cache manifest + attribution, cache_rewrite_attribution.py run-factual reason, resume diagnosis, state and report. Preserved intact."
+  },
+  "adjudication": {
+    "status": "UNADJUDICATED",
+    "accepted": false,
+    "accepted_pointer": "CYCLE_40284658455 / 7be4480e (unchanged; both halves of requirement 4 checked on lineage, no newer accept commit)"
+  },
+  "verification": {
+    "state_contract": "PASS (python3 product/state_contract.py --check --direction-version 68)",
+    "mvp_core_tests": "170 passed on this environment (Python 3.14.4, numpy 2.5.4, scipy 1.18.1, scikit-learn 1.9.1, pytest 9.1.1)",
+    "content_family": "see results/product/counter_content_family/CYCLE_51880421486.json",
+    "offline_slice": "see reports/product/CYCLE_51880421486.md",
+    "audit_readiness": "see results/product/audit_readiness/CYCLE_51880421486_audit_readiness.json"
+  },
+  "posture": {
+    "continue_recommended": true,
+    "human_gate_ready": false,
+    "machine_gate_ready": false,
+    "packet_admitted": false,
+    "ready_for_owner_session": false,
+    "direction_version": 68
+  },
+  "claim_ceiling": "Diagnosis + verification + audit-readiness only. No gate minted, no acceptance claimed, no frozen bar/rubric/threshold/verdict contract touched, no serve verdict, no posture escalation. Product-harness content-family numbers are reported-only and distinct from any frozen-scorer emission predicate (factory-wide requirement 26)."
+}
