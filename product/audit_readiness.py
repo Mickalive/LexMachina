@@ -409,6 +409,47 @@ PROFILES: dict[str, dict[str, Any]] = {
         },
     },
     "51898676904": {"alias_of": "51893700230"},
+    "51900407849": {
+        "resumed_run_id": "51900407849",
+        "predecessor_run_id": "51898676904",
+        "raw": ORCH / "CYCLE_51900407849_team_step_raw.json",
+        "resume_diag": ORCH / "CYCLE_51900407849_resume_diagnosis.json",
+        "job_logs": ORCH / "CYCLE_51900407849_job_logs.json",
+        # The resumed snapshot 51900407849 committed no report or state of its
+        # own (its 50-file delta is query-cache only); the last committed
+        # report on its lineage is 51898676904's operational-resume report.
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_51893700230.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_51900407849.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        # Fifth observed failure mode: the team job succeeded and its state
+        # validation + write-scope steps passed; the audit job died inside the
+        # agent step on the selected free model's quota with the HTTP-200 job
+        # logs naming the cause.  No gate was written.
+        "mechanism_kind": "observed_audit_log",
+        "log_cause": "FREE_USAGE_LIMIT_REACHED",
+        "delta_kind": "committed",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "changed_files": 50,
+        "changed_paths_include": ("results/product/query_cache/",),
+        "cycle_test": "product/tests/test_cycle_51902163671_resume.py",
+        "state_block": "cycle_51902163671_operational_resume",
+        # No new counter-content family this cycle: consume the accepted
+        # fixed-path family pins unchanged (REPORTED-ONLY).
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
+    "51902163671": {"alias_of": "51900407849"},
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -729,6 +770,73 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                 problems.append("raw_scope_step_not_failure")
         else:
             problems.append("raw_snapshot_missing")
+    elif mechanism_kind == "observed_audit_log":
+        # Fifth real failure mode, observed on run 51900407849 (same shape as
+        # 51892089881): the team job SUCCEEDED and its state-validation and
+        # write-scope steps passed, committing a durable delta; the
+        # independent-audit job then died inside the agent step on the
+        # selected free model's usage quota, with the HTTP-200 job logs
+        # naming the cause.  A quantum or unobserved word would misreport
+        # this run, so the audit-log kind is first-class and cross-checked
+        # against the committed job-log evidence.
+        mechanism = orch.get("mechanism") or {}
+        quantum_seconds = None
+        exit_code = p("exit_code")
+        if mechanism.get("status") != "OBSERVED_LOGS_AVAILABLE_NO_QUANTUM":
+            problems.append("mechanism_status")
+        if mechanism.get("logs_available") is not True:
+            problems.append("logs_available")
+        if mechanism.get("logs_endpoint_status") != 200:
+            problems.append("logs_endpoint_status")
+        if mechanism.get("quantum_expired") is not False:
+            problems.append("quantum_expired")
+        if mechanism.get("exit_code") != exit_code:
+            problems.append("mechanism_exit_code")
+        team = orch.get("team") or {}
+        if team.get("conclusion") != "success":
+            problems.append("team_conclusion")
+        if team.get("producer_state_validation_ran") is not True:
+            problems.append("state_validation_ran")
+        if team.get("write_scope_step_ran") is not True:
+            problems.append("write_scope_ran")
+        audit = orch.get("audit") or {}
+        if audit.get("conclusion") != "failure":
+            problems.append("audit_conclusion")
+        if audit.get("failed_step") != "Independent audit":
+            problems.append("audit_failed_step")
+        if audit.get("gate_file_written") is not False:
+            problems.append("gate_file_written")
+        log_path = Path(p("job_logs"))
+        if not log_path.is_file():
+            problems.append("job_logs_missing")
+            logs: dict[str, Any] = {}
+        else:
+            logs = _load(log_path)
+        if logs:
+            if logs.get("schema") != "product-job-log-evidence/1":
+                problems.append("job_logs_schema")
+            if str(logs.get("run_id")) != str(resumed_id):
+                problems.append("job_logs_run_id")
+            inner = logs.get("innermost_cause") or {}
+            if inner.get("name") != p("log_cause",
+                                      "FREE_USAGE_LIMIT_REACHED"):
+                problems.append("job_logs_cause")
+            if inner.get("job") != "audit":
+                problems.append("job_logs_job")
+            if inner.get("job_conclusion") != "failure":
+                problems.append("job_logs_job_conclusion")
+            jobs = {j.get("job"): j
+                    for j in (logs.get("collection") or {}).get("jobs") or []}
+            if (jobs.get("team") or {}).get("job_conclusion") != "success":
+                problems.append("job_logs_team_conclusion")
+            if (jobs.get("audit") or {}).get("job_conclusion") != "failure":
+                problems.append("job_logs_audit_conclusion")
+            if (jobs.get("integrate") or {}).get("job_conclusion") != "skipped":
+                problems.append("job_logs_integrate_conclusion")
+            team_cause = ((jobs.get("team") or {}).get("classification")
+                          or {}).get("innermost_cause")
+            if team_cause is not None:
+                problems.append("job_logs_team_cause")
     else:
         # Raw-free resume: the public run/jobs snapshot is unavailable. The
         # only honest record is that the mechanism is unobserved; asserting a
@@ -783,6 +891,12 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                    "on a producer-minted auditor-namespace gate file (no "
                    "work quantum reached, audit skipped), durable delta "
                    "present, run unadjudicated")
+    elif mechanism_kind == "observed_audit_log":
+        summary = (f"Resumed run {resumed_id}: team job succeeded and passed "
+                   "state validation + write scope, then the independent-audit "
+                   f"job failed on observed provider quota "
+                   f"({p('log_cause', 'FREE_USAGE_LIMIT_REACHED')}); durable "
+                   "delta present, run unadjudicated")
     else:
         summary = (f"Resumed run {resumed_id}: raw run/jobs snapshot "
                    "unavailable (mechanism unobserved), team ref carries zero "
@@ -793,6 +907,10 @@ def check_resumed_diagnosis() -> dict[str, Any]:
         ev = Path(p("lane_cycle_log_evidence", LANE_CYCLE_LOG_EVIDENCE))
         if ev.is_file():
             evidence.append(str(ev.relative_to(ROOT)))
+    elif mechanism_kind == "observed_audit_log":
+        jl = Path(p("job_logs"))
+        if jl.is_file():
+            evidence.append(str(jl.relative_to(ROOT)))
     return _check(
         "resumed_diagnosis",
         summary,
@@ -1182,6 +1300,27 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
         c1_artifacts = (
             ([str(raw.relative_to(ROOT))] if raw is not None else [])
             + [str(resume_diag.relative_to(ROOT))])
+    elif mechanism_kind == "observed_audit_log":
+        audit_seconds = ((resumed.get("orchestration") or {}).get("audit")
+                         or {}).get("independent_audit_step_seconds")
+        jl_path = Path(p("job_logs")) if p("job_logs") else None
+        c1_claim = (
+            f"Run {resumed_id}'s team job SUCCEEDED and its producer state "
+            "validation and write-scope steps passed, committing a durable "
+            "delta over its predecessor; the independent-audit job then "
+            f"failed inside 'Independent audit' after {audit_seconds} s with "
+            f"{p('log_cause', 'FREE_USAGE_LIMIT_REACHED')} in the run's own "
+            "job logs (logs endpoint HTTP 200) - the selected free model's "
+            "usage quota was exhausted before a verdict could be written. "
+            "No gate file was written and audit/integrate were skipped; "
+            "this is not a product defect. Observed from the run's own job "
+            "records and logs, not inferred."
+        )
+        c1_artifacts = (
+            ([str(raw.relative_to(ROOT))] if raw is not None else [])
+            + [str(resume_diag.relative_to(ROOT))]
+            + ([str(jl_path.relative_to(ROOT))]
+               if jl_path is not None and jl_path.is_file() else []))
     elif mechanism_kind == "observed":
         c1_claim = (
             f"Run {resumed_id}'s {who} agent ended on the workflow "
