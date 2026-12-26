@@ -548,6 +548,50 @@ PROFILES: dict[str, dict[str, Any]] = {
         },
     },
     "51905646307": {"alias_of": "51903862402"},
+    "51914786204": {
+        "resumed_run_id": "51914786204",
+        "predecessor_run_id": "51909824013",
+        "raw": ORCH / "CYCLE_51914786204_team_step_raw.json",
+        "resume_diag": ORCH / "CYCLE_51914786204_resume_diagnosis.json",
+        "job_logs": ORCH / "CYCLE_51914786204_job_logs.json",
+        # Neither 51909824013 nor 51914786204 committed a report or state of
+        # its own; the last committed report on this lineage is the
+        # operational-resume report CYCLE_51903862402.md (written by
+        # 51905646307).  This resume writes CYCLE_51914786204.md.
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_51903862402.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_51914786204.md",
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        # Observed mechanism: the resumed team job's lane-cycle agent hit the
+        # workflow work quantum (2700 s, exit 78); state validation and
+        # write-scope steps were skipped, and the always-run persist step
+        # found nothing to commit.  The team ref is byte-identical to its
+        # predecessor 51909824013's team ref (ZERO_DURABLE_DELTA over 7441ada5),
+        # so no new work reached the snapshot; the snapshot content itself is
+        # 51909824013's 133-file query-cache-only delta over b5b44cef.
+        "mechanism_kind": "observed",
+        "delta_kind": "zero",
+        "failed_job": "team",
+        "quantum_seconds": 2700,
+        "exit_code": 78,
+        "changed_files": 0,
+        "changed_paths_include": (),
+        "cycle_test": "product/tests/test_cycle_51919680384_resume.py",
+        "state_block": "cycle_51919680384_operational_resume",
+        # No new counter-content family this cycle: consume the accepted
+        # fixed-path family pins unchanged (REPORTED-ONLY).
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
+    "51919680384": {"alias_of": "51914786204"},
 }
 
 # Active profile; empty means "the module constants above" (the original

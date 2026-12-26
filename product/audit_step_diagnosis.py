@@ -39,6 +39,13 @@ TEAM_JOB = "team"
 AUDIT_JOB = "audit"
 AUDIT_STEP = "Independent audit"
 QUANTUM_RE = re.compile(r"LEX_WORK_QUANTUM_EXPIRED\s+seconds=(\d+)")
+# The wrapper's own warning annotation is exactly this marker line.  An agent
+# can echo an older marker into its output and the runner may re-emit that text
+# as an annotation; preferring the exact marker keeps ``quantum_message`` on
+# the annotation the workflow itself emitted instead of a quoted prior log.
+QUANTUM_MARKER_RE = re.compile(
+    r"LEX_WORK_QUANTUM_EXPIRED\s+seconds=\d+(?:\s+pid=\d+)?"
+)
 EXIT_CODE_RE = re.compile(r"exit code\s+(\d+)", re.IGNORECASE)
 
 
@@ -97,14 +104,23 @@ def _failure_annotations(snapshot: dict, team: dict, audit: dict,
     quantum_seconds = None
     exit_code = None
     quantum_message = None
+    quantum_matches: list[tuple[str, re.Match[str]]] = []
     for message in messages:
         m = QUANTUM_RE.search(message)
         if m:
-            quantum_seconds = int(m.group(1))
-            quantum_message = message.strip()
+            quantum_matches.append((message, m))
         e = EXIT_CODE_RE.search(message)
         if e and exit_code is None:
             exit_code = int(e.group(1))
+    if quantum_matches:
+        # Prefer the last exact marker annotation (multiple clean markers can
+        # exist when an older retry annotation is retained); only fall back to
+        # quoted/substring matches when no exact marker is present.
+        exact = [x for x in quantum_matches
+                 if QUANTUM_MARKER_RE.fullmatch(x[0].strip())]
+        message, m = (exact or quantum_matches)[-1]
+        quantum_seconds = int(m.group(1))
+        quantum_message = message.strip()
     return {
         "source": (
             "github_actions_check_run_annotations" if messages else "none"
