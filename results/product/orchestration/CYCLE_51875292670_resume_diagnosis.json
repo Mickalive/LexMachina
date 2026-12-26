@@ -1,0 +1,70 @@
+{
+  "schema": "product-operational-resume-diagnosis/1",
+  "generated_at": "2026-12-26T01:37:00Z",
+  "run_id": "51875292670",
+  "resumed_run_id": "51872619908",
+  "mode": "operational_resume",
+  "diagnosis": {
+    "resumed_snapshot_ref": "origin/cycle/core/product/51872619908/team",
+    "resumed_snapshot_ref_present": true,
+    "resumed_snapshot_head": "1cebc13d36de08aeb971103c9c5496e1152d8c3d",
+    "accepted_head": "fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3",
+    "accepted_run_id": "CYCLE_40284658455",
+    "accepted_pointer_note": "accepted_commit stays 7be4480e ('accept product cycle 40284658455'); origin/lab/product tip is fe3e1030, i.e. the last accept commit plus five later unaudited producer commits (47617844948, 47627550928, 47963798138, 48791442480, 48906470695) whose run_history entries read audit_gate NONE_YET. Both halves of requirement 4 were checked; no newer accept commit exists.",
+    "durable_delta_vs_accepted_head": "NON_ZERO_DURABLE_DELTA",
+    "changed_files_vs_accepted_head": [
+      "reports/product/CYCLE_51871273776.md",
+      "results/product/offline_slice/20261226T003914Z/rent-default.bundle.json",
+      "results/product/offline_slice/20261226T003914Z/summary.json",
+      "results/product/orchestration/CYCLE_51871014505_resume_diagnosis.json",
+      "results/product/orchestration/CYCLE_51871273776_resume_diagnosis.json",
+      "reports/product/CYCLE_51872619908.md",
+      "results/product/fixture_anchor_exposure/CYCLE_51872619908.json",
+      "results/product/orchestration/CYCLE_51872619908_resume_diagnosis.json",
+      "product/tests/test_fixture_anchor_exposure_v68.py"
+    ],
+    "orchestration": "ORCHESTRATION_BREAK_AFTER_VALID_PRODUCER_SNAPSHOT",
+    "adjudication": "UNADJUDICATED",
+    "mechanism_observed": true,
+    "mechanism_source": "public GitHub Actions REST API (repo is public): GET /actions/runs/51872619908, /jobs, and check-run annotations. Raw job logs require admin rights (HTTP 403) and were NOT read; every fact below comes from job/step records, annotation messages, git refs, or local recomputation, each named inline.",
+    "failure_chain_of_record": {
+      "run": "51872619908 'Core product dirV68 repair0', workflow_dispatch, created 2026-12-26T00:43:49Z, conclusion=failure",
+      "team_job": "SUCCESS, all 10 steps green 00:44:00Z->01:05:38Z, including 'Validate active MVP producer state', 'Clean generated junk', 'Enforce lane write scope' and 'Persist team snapshot' -> the producer work and its snapshot are workflow-VALIDATED, not merely present",
+      "audit_job": "FAILURE: steps 1-4 green; step 5 'Independent audit' 01:07:09Z->01:07:25Z (16 seconds) exit code 1 (annotation: 'Process completed with exit code 1.'); step 6 'Enforce audit scope and read gate' SKIPPED; step 7 'Persist audit snapshot' SKIPPED",
+      "integrate_job": "SKIPPED (needs audit success)",
+      "resilience_job": "SUCCESS ('Recover failed chain and wake supervisor'), which dispatched this resume run 51875292670 at 01:07:45Z",
+      "requirement4": "no gate file (step that would write results/audit/product/CYCLE_51872619908_GATE.json never ran), no origin/cycle/core/product/51872619908/audit ref (verified by git ls-remote: zero product audit refs exist in the namespace), no accept commit on lab/product"
+    },
+    "mechanism_analysis": {
+      "preflight_ruled_out": "run-ox-with-retry.sh preflight was recomputed this run against origin/main as the audit job would run it: AGENT_CARDS.md carries exactly one '<!-- AGENT_CARD: independent_auditor ' card (status=ACTIVE_AUDITOR, not LEGACY_DISABLED) and all 7 agent files have exactly one card each (validate_registry would return 0); state/model_health.json at audit time (commit 8927d4f0, health run 51873989800) reads healthy=true, resolved_model=opencode/mimo-v2.6-flash-free, 4 healthy models (resolve_model_args would pass). Neither exit 64/65/66 nor exit 76 explains the observed exit 1.",
+      "model_slot_divergence": "core-lane.yml exports LEX_MODEL_SLOT='core:<lane>:v<dirv>:<run>' ONLY in the team step, not in the audit step; the wrapper therefore keys the audit's pool index on the bare GITHUB_RUN_ID. sha256(first 8 hex) % 4 gives: 51872619908 -> index 3 opencode/deepseek-v4.1-flash-free; 51871273776 -> index 3 opencode/deepseek-v4.1-flash-free (both failed product audits); 51873253144 (evaluation audit) -> index 1 opencode/nemotron-3.5-lightning-free (also failed rc=1). Recomputed this run from the committed pool and the committed wrapper logic.",
+      "no_retry_signature": "the annotations for all three failed audit steps contain ONLY 'Process completed with exit code 1.' - no LEX_MODEL_ROTATE and no LEX_MODEL_AUTH_FAILURE lines (contrast evaluation team run 51871290330, whose annotation DOES carry 'LEX_MODEL_AUTH_FAILURE model=opencode/deepseek-v4.1-flash-free' and 'LEX_MODEL_ROTATE ... index=0 pool_size=4'). So AUTH_RE did not match and NETWORK_RE did not match: the wrapper took its fail-fast branch 'OpenCode failed without transient/auth signature (rc=1)' and exited 1 with ZERO retries. This is the precise orchestration defect: an ox failure whose message is outside both regexes converts directly into a chain break.",
+      "not_a_config_defect": "local reproduction this run: opencode v2.6.7 in a fresh origin/main worktree boots '--agent independent_auditor' rc=0 on ALL FOUR pool models (mimo-v2.6-flash-free, nemotron-3.5-lightning-free, big-pickle, deepseek-v4.1-flash-free), each replying to a trivial prompt. The agent card, permissions frontmatter and models are all functional NOW, so the 16-second rc=1 was time/provider dependent, not a committed-tree defect.",
+      "preceding_storm": "the same hour carried a dispatch storm (observed via the public runs list): at least 12 runs 00:08-00:29Z failed with annotation exit 76 'LEX_NO_HEALTHY_FREE_TOOL_MODEL' (model health red before health run 51873989800 passed at 00:56Z), evaluation team run 51871290330 hit the deepseek auth failure above, and evaluation run 51873947997 failed the scope guard with exit 3 'lane crossed protected scope'. Product run 51871014505's team failure is exit 76 (health gate), NOT the zero-delta rc-67 and NOT a scope breach - this corrects the earlier snapshot's 'cannot distinguish rc-67 from producer death' hedge, which is now superseded for that run by the annotation record.",
+      "classification": "ORCHESTRATION_BREAK_AFTER_VALID_PRODUCER_SNAPSHOT: the producer leg completed and was workflow-validated; the AUDIT leg's agent invocation died in 16s on an unrecognized rc=1 with no retry. Not a product defect, not an audit verdict, not a human-gate problem (factory-wide requirement 20 class: provider/tool death is not a verdict)."
+    },
+    "control_plane_hardening_items": [
+      "H1: core-lane.yml audit step does not export LEX_MODEL_SLOT (the team step does), so audit and team resolve different models from different keys; audit selected deepseek-v4.1-flash-free for both failed product audits. .github/** is control-plane scope: recorded here, never edited from this lane.",
+      "H2: run-ox-with-retry.sh treats an ox rc whose log matches neither NETWORK_RE nor AUTH_RE as immediately fatal (exit rc, no rotate, no retry). A first-attempt rc=1 with a provider/tool message outside both regexes (e.g. overload/quota/catalog wording) becomes a chain break. Suggested upstream fix: rotate-and-retry a first-attempt rc=1 once per pool model, and/or extend both regexes with the observed provider error wordings.",
+      "H3: supervisor dispatch storm - roughly 40 core-lane dispatches in the hour 00:08-01:07Z while the model-health gate was red (12x exit 76). The durable stop contract (portfolio .status, factory-wide requirements 13/15) should be checked against this loop; recorded, not edited."
+    ],
+    "meaning": "Run 51872619908 produced a real, workflow-validated producer snapshot (team job all 10 steps green; 4 committed files on origin/cycle/core/product/51872619908/team = 1cebc13d) but the independent audit never started: its agent invocation exited rc=1 after 16 seconds without matching the wrapper's retry signatures, so no gate file, no audit ref and no accept commit exist. The failure is an orchestration/chain break in the AUDIT leg, not a product defect. This resume preserves the snapshot, adds the substantive ordered-work delta and audit-readiness repairs, and does not mint a gate or claim acceptance."
+  },
+  "verification": {
+    "state_contract": "PASS (python3 product/state_contract.py: producer-state check, lane write scope, audit-artifact ownership all PASS)",
+    "content_family_probe_new_bytes": "PASS (python3 product/content_family_probe.py --run-id 51875292670 --direction-version 68 -> results/product/counter_content_family/CYCLE_51875292670.json: fixed-path family 49 -> 53 bundles, the four December bundles 20261206T065333Z / 20261206T083536Z / 20261212T010321Z / 20261226T003914Z measured for the first time; 5300 decisions, 67 verified rows, 0 verified+defective, D2=D3=D4=D1=0, false_reject_count=0, sound row bstger_SK.2023.49 preserved, ordered-work (2) success rule met=true; historical population unchanged at 151 bundles D2=44 / D3=31 / D4=7)",
+    "cache_snapshot_repair": "test_cache_rewrite_attribution.py::test_the_frozen_snapshot_in_force_matches_the_working_tree was RED on the resumed snapshot BEFORE any of this run's writes (frozen snapshot CYCLE_39799042649_cache_manifest.json vs the committed tree: 21 mismatched, 0 missing; git status clean at first observation, so the drift was pre-existing and committed, not session-caused). Repaired the way the test itself prescribes: re-frozen a superseding run-named snapshot results/product/CYCLE_51875292670_cache_manifest.json (1018 entries; drift vs the original 38759730609 manifest = 626 added + 36 rewritten, every entry attributed to a named commit by product/cache_rewrite_attribution.py --check) plus results/product/cache_attribution/CYCLE_51875292670_manifest_rewrite_attribution.json. product/cache_rewrite_attribution.py now writes a run-factual supersedes.reason on re-freeze instead of replaying the canned original-supersession text. No historical snapshot, manifest or cache byte was deleted or edited. The 12 cache-attribution tests pass after the repair.",
+    "offline_slice_verify": "PASS (python3 product/offline_slice.py --verify: verdict PASS, page contract 81 assertions, bundle 20261226T003914Z lineage; the transient scratch bundle 20261226T013413Z was generated by the verify run and removed again so the committed family the probe counted stays at 53 fixed-path bundles)",
+    "full_test_suite": "see reports/product/CYCLE_51875292670.md section 3 for the final count of this run's clean full-suite execution (product/tests, no -x, after the scratch dir was removed)",
+    "existing_slice_intact": true
+  },
+  "posture": {
+    "continue_recommended": true,
+    "human_gate_ready": false,
+    "machine_gate_ready": false,
+    "packet_admitted": false,
+    "ready_for_owner_session": false,
+    "direction_version": 68
+  },
+  "claim_ceiling": "Diagnosis plus reported-only measurement and audit-readiness repair. No gate minted, no acceptance claimed, no frozen bar, rubric, threshold or verdict contract touched, no serve verdict changed, no posture flag moved. The 51872619908 and 51871273776 producer deltas are preserved and now classified from observed job records rather than inference. The content-family numbers are the committed instrument's own output over committed bytes (product harness family, factory-wide requirement 26 keeps it separate from any frozen-scorer emission predicate). Accepted head remains CYCLE_40284658455 / 7be4480e until an independent audit PASS and accept commit land."
+}

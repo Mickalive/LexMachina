@@ -507,6 +507,25 @@ def _main(argv: list[str] | None = None) -> int:
         target = (REPO_ROOT / "results" / "product" /
                   f"CYCLE_{args.run_id}_cache_manifest.json")
         snapshot = snapshot_payload(MANIFEST_PATH)
+        # The canned reason inside snapshot_payload() describes the ORIGINAL
+        # 38759730609 -> 39799042649 supersession.  A re-freeze by a later run
+        # must state ITS OWN factual reason instead of replaying that history,
+        # otherwise the provenance text names commits that are not the drift
+        # this snapshot records (claim-discipline: every published provenance
+        # claim must reproduce from the committed artifact).
+        n_drift = len(snapshot["drift_since_superseded"])
+        kinds: dict[str, int] = {}
+        for d in snapshot["drift_since_superseded"]:
+            kinds[d["kind"]] = kinds.get(d["kind"], 0) + 1
+        kind_txt = ", ".join(f"{k}={v}" for k, v in sorted(kinds.items()))
+        snapshot["supersedes"]["reason"] = (
+            f"re-frozen by run {args.run_id}: since the original 38759730609 "
+            f"manifest was frozen the tree changed by {n_drift} entries "
+            f"({kind_txt}); every entry in drift_since_superseded names the "
+            "commit that changed it (product/cache_rewrite_attribution.py "
+            "--check). The original manifest bytes are unchanged and every "
+            "superseding snapshot is preserved."
+        )
         snapshot["run_id"] = int(args.run_id) if str(args.run_id).isdigit() \
             else args.run_id
         target.write_text(_canonical(snapshot), encoding="utf-8")
