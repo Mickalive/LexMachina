@@ -555,7 +555,15 @@
     "results/evaluation/state_integrity_gate/51889945393_prestate.json",
     "results/evaluation/state_integrity_gate/51889945393.json",
     "results/evaluation/state_integrity_gate/51889945393_selfref_negative.json",
-    "reports/evaluation/OPERATIONAL_RESUME_51886336530_AUDIT_READY.md"
+    "reports/evaluation/OPERATIONAL_RESUME_51886336530_AUDIT_READY.md",
+    "results/evaluation/operational_resume/51891621989.json",
+    "reports/evaluation/OPERATIONAL_RESUME_51889945393_AUDIT_READY.md",
+    "results/evaluation/orchestration/51891621989_preflight_live.json",
+    "results/evaluation/orchestration/51891621989_preflight_final.json",
+    "results/evaluation/state_integrity_gate/51891621989_prestate.json",
+    "results/evaluation/state_integrity_gate/51891621989.json",
+    "tests/evaluation/test_operational_resume_51891621989.py",
+    "evaluation/state_update_51891621989.py"
   ],
   "evidence_refs_resolution": {
     "repaired_in_run": 40153908549,
@@ -635,7 +643,7 @@
       }
     }
   },
-  "next_recommendation": "Cycle 51889945393 is an OPERATIONAL RESUME of the audit-leg-failed producer run 51886336530 (snapshot 9123e6c0 == cycle/core/evaluation/51886336530/team) and does NOT restart the lane. DIAGNOSIS (platform evidence committed under results/evaluation/orchestration/51889945393_*, verdict OPERATIONAL_RESUME_DIAGNOSED_AND_SNAPSHOT_AUDIT_READY): run 51886336530's team job SUCCEEDED with every step success, including 'Validate active MVP producer state', 'Enforce lane write scope' and 'Persist team snapshot' (committed 9123e6c0); its audit job failed at step 5 'Independent audit' only: model pool selected opencode/mimo-v2.6-flash-free (requested opencode/x-preview-f-free), agent emitted 'Error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.' then 'OpenCode failed without transient/auth signature (rc=1)' and '##[error]Process completed with exit code 1'; 'Enforce audit scope and read gate' and 'Persist audit snapshot' were skipped, integrate was skipped, no CYCLE_51886336530_GATE.json and no /audit ref exist, nothing was promoted; the resilience job dispatched this resume from the snapshot (Core finalizer: team=success audit=failure integrate=skipped). Classification AUDIT_LEG_PROVIDER_FREE_USAGE_LIMIT_RC1_UNCLASSIFIED -- the same provider-quota audit-leg rc-1 class first diagnosed by run 51881282084 on run 51879788899: a workflow/provider-quota event on the audit leg -- not a model-quality finding, not an evidence failure, not a validation or write-scope failure (both producer guards PASSED), not a frozen-bar problem, not a human-gate decision; no producer work was discarded. SNAPSHOT VERIFIED COMPLETE (nothing substantive was left unfinished): resume record 30/30, report of record complete with its claim ceiling, state block PENDING_INDEPENDENT_AUDIT, state_integrity_gate ALL_CHECKS_PASS 11/11, lane_suite 88/88, nested refs NESTED_REFS_RESOLVED, write-scope preflight SCOPE_CLEAN, CI pytest-list probe reused disclosing the 6 pre-existing failures. PRESERVED VALID WORK: snapshot delta 432c58d2..9123e6c0 is 20 paths all in scope; the full delta against accepted base ad2568e6 has exactly the two previously quarantined producer-minted auditor-namespace paths out of scope, preserved verbatim and never citable as an audit gate; lab/evaluation is still ad2568e6 (nothing promoted). V68 LANE DELIVERABLE verified by re-hash without re-derivation: item (1) correction of record unchanged (result f57bbb11..., report f4bd0ef8..., CORRECTION_AND_RESUME_CONFIRMED, falsifier not re-run); item (2) stays NOT_YET_DISCRIMINATING (gate d44dd694..., product mount head fe3e1030 unchanged, same commit => same tree => same bytes, P2 full-family regeneration false, P3 packet non-vacuous false) so the conditional re-measure is NOT executed and no synthetic stand-in is used; item (3) standing falsification record unchanged (fd25345b..., not re-run); item (4) the three NON-BLOCKING required fixes of product CYCLE_39965089504_GATE.json (f915bac8...) remain recoverable; item (5) no frozen bar/rubric/threshold/verdict-contract edit, no 174k rerun, no zero-delta re-derivation. No new measurement was taken. CONTROL-PLANE HARDENING ITEMS (recorded, .github/** never edited): (i) AUTH_RE/NETWORK_RE do not match the provider free-usage-limit string, so an independent audit dies with rc=1 without model rotation or retry (first diagnosed on 51879788899, recurred on 51886336530); (ii) the model pool selects a quota-exhausted free model slot (mimo-v2.6-flash-free) for the independent audit; (iii) LEX_REQUIRE_DELTA=1 is exported for every evaluation run so the rc-67 zero-delta guard also applies to verification-only resumes. TEST-ENVIRONMENT DISCLOSURE: the producer image ships without pytest (lane_suite's pytest sub-check is the contracted disclosed SKIP); this cycle did NOT reinstall pytest and reused the committed probe 51881282084_ci_pytest_list_probe.json, whose 6 failures are proven pre-existing on snapshot 8b78f421; they are disclosed, not fixed (fixing pre-existing test failures is new work outside an operational resume). This run is PENDING_INDEPENDENT_AUDIT with accepted_as_evidence=false; accepted_run_id stays 40258497460; continue_recommended=false for this question stands (no same-question successor until Product lands the rejection/incumbent full-family regeneration or the director resolves the standing PIVOT_WITHIN_MISSION choice). Posture fail-closed (packet_admitted/machine_gate_ready/human_gate_ready/ready_for_owner_session/owner_decision_required all false); network use was the read-only GitHub evidence fetch recorded in the resume artifact.",
+  "next_recommendation": "Do not re-dispatch this same-question cycle unless Core Product lands the rejection/incumbent leg and regenerates the full flagship family (P2_full_flagship_family_regenerated AND P3_packet_of_record_non_vacuous on a named post-landing mount), or the director resolves the standing PIVOT_WITHIN_MISSION choice. If the independent audit returns gate=PASS with safe_to_integrate=true for the 51889945393/51891621989 producer snapshot, integrate only; no new measurement. If audit returns REVISE, repair only the cited defect. Preserve the quarantined producer-minted audit pair as non-citable.",
   "metrics_summary": {
     "artifact": "results/evaluation/test_suite_40153908549.json",
     "artifact_sha256": "845622c2acdb06ad8ce9ae129d1f62cab8aa7ce2b191f97069e310cc457bbfd0",
@@ -712,8 +720,8 @@
     },
     "why": "the removal left tests/evaluation/test_disclosure_provenance_crosscheck.py failing with KeyError 'open_items' on the pinned text-sha convention test; this is a byte-exact restoration of frozen-pinned content, not a re-wording."
   },
-  "evidence_refs_n": 550,
-  "github_run": 51889945393,
+  "evidence_refs_n": 558,
+  "github_run": 51891621989,
   "proposed_run_id": 51889945393,
   "audit_status": "PENDING_INDEPENDENT_AUDIT",
   "resumed_run_id": 40232590665,
@@ -5991,5 +5999,34 @@
     ],
     "generated_at_utc": "2026-12-26T03:31:03Z",
     "claim_ceiling": "State bookkeeping only; not a measurement."
+  },
+  "prior_next_recommendation_before_51891621989": "Cycle 51889945393 is an OPERATIONAL RESUME of the audit-leg-failed producer run 51886336530 (snapshot 9123e6c0 == cycle/core/evaluation/51886336530/team) and does NOT restart the lane. DIAGNOSIS (platform evidence committed under results/evaluation/orchestration/51889945393_*, verdict OPERATIONAL_RESUME_DIAGNOSED_AND_SNAPSHOT_AUDIT_READY): run 51886336530's team job SUCCEEDED with every step success, including 'Validate active MVP producer state', 'Enforce lane write scope' and 'Persist team snapshot' (committed 9123e6c0); its audit job failed at step 5 'Independent audit' only: model pool selected opencode/mimo-v2.6-flash-free (requested opencode/x-preview-f-free), agent emitted 'Error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.' then 'OpenCode failed without transient/auth signature (rc=1)' and '##[error]Process completed with exit code 1'; 'Enforce audit scope and read gate' and 'Persist audit snapshot' were skipped, integrate was skipped, no CYCLE_51886336530_GATE.json and no /audit ref exist, nothing was promoted; the resilience job dispatched this resume from the snapshot (Core finalizer: team=success audit=failure integrate=skipped). Classification AUDIT_LEG_PROVIDER_FREE_USAGE_LIMIT_RC1_UNCLASSIFIED -- the same provider-quota audit-leg rc-1 class first diagnosed by run 51881282084 on run 51879788899: a workflow/provider-quota event on the audit leg -- not a model-quality finding, not an evidence failure, not a validation or write-scope failure (both producer guards PASSED), not a frozen-bar problem, not a human-gate decision; no producer work was discarded. SNAPSHOT VERIFIED COMPLETE (nothing substantive was left unfinished): resume record 30/30, report of record complete with its claim ceiling, state block PENDING_INDEPENDENT_AUDIT, state_integrity_gate ALL_CHECKS_PASS 11/11, lane_suite 88/88, nested refs NESTED_REFS_RESOLVED, write-scope preflight SCOPE_CLEAN, CI pytest-list probe reused disclosing the 6 pre-existing failures. PRESERVED VALID WORK: snapshot delta 432c58d2..9123e6c0 is 20 paths all in scope; the full delta against accepted base ad2568e6 has exactly the two previously quarantined producer-minted auditor-namespace paths out of scope, preserved verbatim and never citable as an audit gate; lab/evaluation is still ad2568e6 (nothing promoted). V68 LANE DELIVERABLE verified by re-hash without re-derivation: item (1) correction of record unchanged (result f57bbb11..., report f4bd0ef8..., CORRECTION_AND_RESUME_CONFIRMED, falsifier not re-run); item (2) stays NOT_YET_DISCRIMINATING (gate d44dd694..., product mount head fe3e1030 unchanged, same commit => same tree => same bytes, P2 full-family regeneration false, P3 packet non-vacuous false) so the conditional re-measure is NOT executed and no synthetic stand-in is used; item (3) standing falsification record unchanged (fd25345b..., not re-run); item (4) the three NON-BLOCKING required fixes of product CYCLE_39965089504_GATE.json (f915bac8...) remain recoverable; item (5) no frozen bar/rubric/threshold/verdict-contract edit, no 174k rerun, no zero-delta re-derivation. No new measurement was taken. CONTROL-PLANE HARDENING ITEMS (recorded, .github/** never edited): (i) AUTH_RE/NETWORK_RE do not match the provider free-usage-limit string, so an independent audit dies with rc=1 without model rotation or retry (first diagnosed on 51879788899, recurred on 51886336530); (ii) the model pool selects a quota-exhausted free model slot (mimo-v2.6-flash-free) for the independent audit; (iii) LEX_REQUIRE_DELTA=1 is exported for every evaluation run so the rc-67 zero-delta guard also applies to verification-only resumes. TEST-ENVIRONMENT DISCLOSURE: the producer image ships without pytest (lane_suite's pytest sub-check is the contracted disclosed SKIP); this cycle did NOT reinstall pytest and reused the committed probe 51881282084_ci_pytest_list_probe.json, whose 6 failures are proven pre-existing on snapshot 8b78f421; they are disclosed, not fixed (fixing pre-existing test failures is new work outside an operational resume). This run is PENDING_INDEPENDENT_AUDIT with accepted_as_evidence=false; accepted_run_id stays 40258497460; continue_recommended=false for this question stands (no same-question successor until Product lands the rejection/incumbent full-family regeneration or the director resolves the standing PIVOT_WITHIN_MISSION choice). Posture fail-closed (packet_admitted/machine_gate_ready/human_gate_ready/ready_for_owner_session/owner_decision_required all false); network use was the read-only GitHub evidence fetch recorded in the resume artifact.",
+  "operational_resume_51891621989": {
+    "run_id": 51891621989,
+    "resumed_run_id": 51889945393,
+    "resumed_snapshot_commit": "edbb32b2bace929c68b2ec665cc47907bb0c50a2",
+    "status": "AUDIT_READY_PRODUCER_SNAPSHOT",
+    "accepted_as_evidence": false,
+    "diagnosis": {
+      "failure_class": "AUDIT_LEG_NON_PROMOTING_TERMINAL_STATE_UNCONFIRMED_CAUSE_OBSERVABLES_ONLY",
+      "observable": [
+        "team snapshot ref exists for 51889945393 (edbb32b2)",
+        "no audit ref for 51889945393",
+        "no CYCLE_51889945393_GATE.json / report",
+        "origin/lab/evaluation not promoted (still ad2568e6)",
+        "this run dispatched as operational resume from the team snapshot"
+      ],
+      "platform_logs_available": false,
+      "platform_logs_unavailable_reason": "GitHub API 403 rate limit (unauthenticated); no GH_TOKEN/GITHUB_TOKEN; gh not authenticated",
+      "consistent_prior_pattern_unconfirmed": "AUDIT_LEG_PROVIDER_FREE_USAGE_LIMIT_RC1_UNCLASSIFIED (runs 51879788899, 51886336530)"
+    },
+    "deliverable_verification": {
+      "item1_correction_of_record": "CONFIRMED_UNCHANGED_BY_SHA256",
+      "item2_gate": "NOT_YET_DISCRIMINATING_UNCHANGED",
+      "item3_standing_falsifier": "UNCHANGED_NOT_RERUN",
+      "item4_three_non_blocking_fixes": "RECOVERABLE_REPORTED_ONLY",
+      "item5_no_rerun_no_frozen_edit": "CONFIRMED"
+    },
+    "claim_ceiling": "Operational-resume diagnosis bounded to observable git/filesystem evidence (platform logs unavailable). No product measurement, no bar movement, no serve verdict, no acceptance."
   }
 }
