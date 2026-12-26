@@ -27,8 +27,11 @@ This test pins the resume's claims fail-closed:
   preserved byte-for-byte;
 * job-log attribution names WORK_QUANTUM_EXPIRED on the failed team job and
   never attributes a cause to a green job;
-* audit-readiness profile ``51914786204`` (alias ``51919680384``) and the
-  dossier fail closed and consume the accepted fixed-path family unchanged;
+* audit-readiness profile ``51914786204`` and the dossier fail closed and
+  consume the accepted fixed-path family unchanged (its provisional
+  ``51919680384`` alias is superseded by run 51921996670, which promoted that
+  run to its own real profile once it had snapshot facts -- see the assertion
+  below);
 * state attribution names the executing run, preserves historical blocks and
   the accepted pointer, and keeps the fail-closed posture unchanged.
 """
@@ -352,10 +355,29 @@ def test_audit_readiness_profile_and_dossier_fail_closed():
     from product import audit_readiness as ar
     prof = ar.select_profile(RESUMED_RUN_ID)
     assert "alias_of" not in ar.PROFILES[RESUMED_RUN_ID]
-    assert ar.PROFILES[EXECUTING_RUN_ID] == {"alias_of": RESUMED_RUN_ID}
-    alias = ar.select_profile(EXECUTING_RUN_ID)
-    assert alias["resumed_run_id"] == RESUMED_RUN_ID
-    assert alias["predecessor_run_id"] == PREDECESSOR_RUN_ID
+    # SUPERSEDED BY RUN 51921996670 (disclosed, not silently rewritten): when
+    # this test was written, EXECUTING_RUN_ID (51919680384) had no snapshot
+    # facts of its own and was registered as {"alias_of": RESUMED_RUN_ID}.
+    # Its team job subsequently succeeded end to end and persisted 0bc2b780,
+    # so 51919680384 is now itself a resumed snapshot that needs a dossier
+    # carrying ITS OWN observed facts (audit job provider-quota failure, 15
+    # committed files).  Publishing that dossier from RESUMED_RUN_ID's profile
+    # would label 51914786204's team-quantum claims with 51919680384's id --
+    # exactly the wrong-run defect select_profile() fails closed against -- so
+    # the alias is replaced by a real profile.  Every measurement claim of this
+    # test (quantum expiry, zero durable delta, job-log attribution, dossier
+    # content family, posture, accepted pointer) is unchanged.
+    assert "alias_of" not in ar.PROFILES[EXECUTING_RUN_ID]
+    promoted = ar.select_profile(EXECUTING_RUN_ID)
+    assert promoted["resumed_run_id"] == EXECUTING_RUN_ID
+    assert promoted["predecessor_run_id"] == RESUMED_RUN_ID
+    assert promoted["classification"] == (
+        "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE")
+    assert promoted["mechanism_kind"] == "observed_audit_log"
+    assert promoted["log_cause"] == "FREE_USAGE_LIMIT_REACHED"
+    assert promoted["delta_kind"] == "committed"
+    assert promoted["changed_files"] == 15
+    assert promoted["cycle_test"] == "product/tests/test_cycle_51921996670_resume.py"
     assert prof["classification"] == (
         "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE")
     assert prof["mechanism_kind"] == "observed"

@@ -591,7 +591,69 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
-    "51919680384": {"alias_of": "51914786204"},
+    "51919680384": {
+        # Run 51919680384 was the EXECUTING run of the previous resume and was
+        # registered as an alias of 51914786204 while it had no snapshot facts
+        # of its own.  Its team job then succeeded end to end (state validation
+        # and write scope green, 1053 s inside the 2700 s quantum) and the
+        # persist step committed 0bc2b780, so 51919680384 is now itself a
+        # persisted snapshot with its OWN observed facts.  Keeping the alias
+        # would publish 51914786204's team-quantum claims under this run's id
+        # (the exact wrong-run defect select_profile() fails closed against),
+        # so the alias is superseded by the real profile below.
+        "resumed_run_id": "51919680384",
+        "predecessor_run_id": "51914786204",
+        "raw": ORCH / "CYCLE_51919680384_team_step_raw.json",
+        "resume_diag": ORCH / "CYCLE_51919680384_resume_diagnosis.json",
+        "job_logs": ORCH / "CYCLE_51919680384_job_logs.json",
+        # The resumed snapshot 51919680384 is the prior operational resume
+        # (15-file delta over 7441ada5: the 51914786204 report, dossier and
+        # orchestration evidence, the annotation-selection fix, the resume
+        # cycle test, the served fixture slice and the state update).  Its
+        # committed report is the last report on this lineage; this resume
+        # writes CYCLE_51919680384.md.
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_51914786204.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_51919680384.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        # Observed failure mode: the team job SUCCEEDED (1053 s inside a 2700 s
+        # quantum) with state validation and write scope green, committing 15
+        # durable files; the independent-audit job then died inside
+        # 'Independent audit' after 16 s with FREE_USAGE_LIMIT_REACHED in its
+        # HTTP-200 job log (selected free model opencode/big-pickle, wrapper
+        # rc=1).  No gate was written, so no audit ref exists and the run stays
+        # UNADJUDICATED.
+        "mechanism_kind": "observed_audit_log",
+        "log_cause": "FREE_USAGE_LIMIT_REACHED",
+        "delta_kind": "committed",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "changed_files": 15,
+        "changed_paths_include": (
+            "product/audit_readiness.py",
+            "product/tests/test_cycle_51919680384_resume.py",
+            "reports/product/CYCLE_51914786204.md",
+            "results/product/audit_readiness/CYCLE_51914786204_audit_readiness.json",
+            "results/product/orchestration/CYCLE_51914786204_resume_diagnosis.json",
+            "results/product/server_slice/51914786204/summary.json",
+            "state/product.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_51921996670_resume.py",
+        "state_block": "cycle_51921996670_operational_resume",
+        # No new counter-content family this cycle: consume the accepted
+        # fixed-path family pins unchanged (REPORTED-ONLY).
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
