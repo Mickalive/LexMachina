@@ -369,6 +369,46 @@ PROFILES: dict[str, dict[str, Any]] = {
                              / "self_minted_gate_40278460732_producer_"
                                "40283048553.QUARANTINED.json",
     },
+    "51893700230": {
+        "resumed_run_id": "51893700230",
+        "predecessor_run_id": "51892089881",
+        "raw": ORCH / "CYCLE_51893700230_team_step_raw.json",
+        "resume_diag": ORCH / "CYCLE_51893700230_resume_diagnosis.json",
+        # The last committed report on the resumed snapshot's lineage is the
+        # operational-resume report of 51887008168 (written by 51892089881);
+        # the failed snapshot 51893700230 committed no report of its own.
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_51887008168.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_51893700230.md",
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed",
+        "delta_kind": "committed",
+        "failed_job": "team",
+        "quantum_seconds": 2700,
+        "exit_code": 78,
+        "changed_files": 12,
+        "changed_paths_include": (
+            "product/job_log_evidence.py",
+            "results/product/orchestration/",
+            "results/product/server_slice/51893700230/",
+            "state/product.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_51898676904_resume.py",
+        "state_block": "cycle_51898676904_operational_resume",
+        # No new counter-content family this cycle: consume the accepted
+        # fixed-path family pins unchanged (REPORTED-ONLY).
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
+    "51898676904": {"alias_of": "51893700230"},
 }
 
 # Active profile; empty means "the module constants above" (the original

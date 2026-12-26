@@ -80,13 +80,58 @@ RAW_SCHEMA = "github-actions-run-jobs-snapshot/1"
 
 #: The workflow's own error/warning annotation prefix, in both the raw form the
 #: wrapper echoes (``::error::X``) and the form the runner rewrites it to
-#: (``##[error]X``).  Wrapper-emitted markers MUST carry it: the agents'
-#: stdout is full of quoted history (run 51892089881's team log literally
-#: contains the sentence "(``LEX_ZERO_DELTA_REPAIR``, exit 67; ...)"), and a
-#: bare substring match would classify a producer that succeeded as a producer
-#: the delta guard rejected.  Opencode's own stderr and the pool-selection line
+#: (``##[error]X``).  Wrapper-emitted markers MUST carry it at the START of the
+#: line payload (the Actions timestamp is stripped first): the agents' stdout
+#: is full of quoted history (run 51892089881's team log literally contains
+#: the sentence "(``LEX_ZERO_DELTA_REPAIR``, exit 67; ...)"), and run
+#: 51893700230's team log printed the wrapper's own shell source with lines
+#: like ``228:  echo "::warning::LEX_MODEL_AUTH_FAILURE ..." >&2``.  A bare
+#: substring match classified that SUCCEEDFUL producer as a rejected one; the
+#: anchored prefix plus quoted-line filter in :func:`classify_log` keeps the
+#: classification honest.  Opencode's own stderr and the pool-selection line
 #: carry no prefix and are matched without it.
-_WF = r"(?:##\[(?:error|warning)\]|::(?:error|warning)::)\s*"
+_WF = r"^(?:##\[(?:error|warning)\]|::(?:error|warning)::)\s*"
+
+#: The runner prefixes every downloaded log line with an RFC3339 timestamp.
+#: Lines that quote ANOTHER log line (the agent inspecting prior runs) carry a
+#: second timestamp and/or a ``<line-number>:`` prefix; those are evidence the
+#: agent printed, not this job's own terminal markers.  This was measured on
+#: run 51893700230: its team log quoted the failed audit of 51892089881 as
+#: ``271:2026-12-26T03:59:04.7740221Z Error: Free usage limit reached...``
+#: while the real end of the job was ``##[warning]LEX_WORK_QUANTUM_EXPIRED``.
+_ACTIONS_TS_RE = re.compile(
+    r"^\ufeff?\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z ?"
+)
+_EMBEDDED_TS_RE = re.compile(
+    r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z"
+)
+_QUOTED_LINE_PREFIX_RE = re.compile(r"^\s*\d+:")
+
+
+def _line_payload(line: str) -> str:
+    """The line with the runner's own leading timestamp removed."""
+    return _ACTIONS_TS_RE.sub("", line, count=1).lstrip("\ufeff \t")
+
+
+def _is_quoted_evidence(line: str) -> bool:
+    """True when a log line quotes another log line rather than this job.
+
+    A downloaded Actions log line may legitimately contain agent output.  When
+    the agent prints a fetched log (or the wrapper source), the quoted lines
+    carry either a ``<n>:`` prefix or a second embedded RFC3339 timestamp.
+    Those must never be classified as THIS job's failure signature.
+    """
+    body = _line_payload(line)
+    if _QUOTED_LINE_PREFIX_RE.match(body):
+        return True
+    if _EMBEDDED_TS_RE.search(body):
+        return True
+    # A diff/source echo can split a quoted marker onto its own line while the
+    # line still carries the source literal escape (``\n")[``) or a markdown
+    # quote prefix.  A runner annotation is a plain message, not source code.
+    if "\\n" in body or body.startswith(("+", "-", "```")):
+        return True
+    return False
 
 #: Lower depth = closer to the actual failure.  A provider/quota line printed by
 #: opencode is INNERMOST; the wrapper's own "failed without signature" line is
@@ -383,36 +428,52 @@ def classify_log(text: str) -> dict:
     the line itself, truncated) and names the INNERMOST one by depth.  An empty
     text matches nothing and reports ``innermost_cause: None`` rather than a
     default cause: absence of a signature is not a cause.
+
+    Quoted evidence is skipped: agent output that prints a fetched prior log
+    carries a ``<line-number>:`` prefix or an embedded timestamp, and must not
+    be mistaken for this job's own failure.  For each signature the LAST
+    occurrence is kept, because a job's terminal annotations and exit line are
+    emitted at the end after any quoted history the agent printed.
     """
     matches: list[dict] = []
+    lines = text.splitlines()
     for sig in SIGNATURES:
         pattern = re.compile(sig["pattern"])
-        for number, line in enumerate(text.splitlines(), start=1):
+        chosen: dict | None = None
+        for number, raw_line in enumerate(lines, start=1):
+            if _is_quoted_evidence(raw_line):
+                continue
+            line = _line_payload(raw_line)
             found = pattern.search(line)
             if not found:
                 continue
             groups = {k: v for k, v in found.groupdict().items() if v is not None}
-            matches.append({
+            chosen = {
                 "name": sig["name"],
                 "depth": sig["depth"],
                 "kind": sig["kind"],
                 "meaning": sig["meaning"],
                 "not": sig["not"],
                 "line_number": number,
-                "line": line.strip()[:400],
+                "line": raw_line.strip()[:400],
                 "groups": groups,
-            })
-            break  # first occurrence of each signature is the informative one
+            }
+        if chosen is not None:
+            matches.append(chosen)
 
     context: list[dict] = []
     for sig in CONTEXT_SIGNATURES:
-        found = re.search(sig["pattern"], text)
-        if found:
-            context.append({
-                "name": sig["name"],
-                "groups": {k: v for k, v in found.groupdict().items()
-                           if v is not None},
-            })
+        pattern = re.compile(sig["pattern"])
+        chosen_groups: dict | None = None
+        for raw_line in lines:
+            if _is_quoted_evidence(raw_line):
+                continue
+            found = pattern.search(_line_payload(raw_line))
+            if found:
+                chosen_groups = {k: v for k, v in found.groupdict().items()
+                                 if v is not None}
+        if chosen_groups is not None:
+            context.append({"name": sig["name"], "groups": chosen_groups})
 
     matches.sort(key=lambda m: (m["depth"], m["line_number"]))
     innermost = matches[0] if matches else None

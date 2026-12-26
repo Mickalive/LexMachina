@@ -174,7 +174,13 @@
     "product/static/query.html (canvas tabindex, keydown handler, kbFocusAt/kbStep/kbClearFocus, KB_RING focus stroke in draw, paintTooltip/HOVER_ANCHOR tooltip refactor)",
     "product/verify_query_page.js (section 6c keyboard assertions; page contract 81 assertions)",
     "results/product/offline_slice/20261212T010321Z/rent-default.bundle.json + summary.json (offline slice --verify PASS, page contract 81)",
-    "reports/product/CYCLE_48906470695.md"
+    "reports/product/CYCLE_48906470695.md",
+    "results/product/orchestration/CYCLE_51893700230_resume_diagnosis.json + CYCLE_51893700230_team_step_raw.json + CYCLE_51893700230_job_logs.json (observed team-job quantum expiry: LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2397, exit 78, 2705 s; 12-file durable delta over e3d6e115)",
+    "product/job_log_evidence.py + product/tests/test_job_log_evidence.py (31 passed; classifier ignores quoted prior-log lines/embedded timestamps/source echoes; regenerated 51893700230 job log -> WORK_QUANTUM_EXPIRED)",
+    "product/tests/test_cycle_51898676904_resume.py (9 passed)",
+    "product/audit_readiness.py PROFILES['51893700230'] + alias 51898676904; results/product/audit_readiness/CYCLE_51893700230_audit_readiness.json (PASS)",
+    "reports/product/CYCLE_51893700230.md",
+    "state/product.json cycle_51898676904_operational_resume + run_history chain 51892089881/51893700230/51898676904"
   ],
   "evidence_tier": "REPRODUCED",
   "human_gate_ready": false,
@@ -195,7 +201,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 48906470695 (this cycle). WHAT THIS CYCLE DID: made the clickable query map keyboard-accessible end to end. product/static/query.html gives the canvas tabindex=0 + aria-label + legend key hint; a single keydown handler walks drawn points with Arrow keys (wrap, Up/Down row-neighbour), Home/End jump, Enter/Space open the same detail panel as a click (showDetail), Escape unwinds one layer (clearSelection first, then kbClearFocus restoring PRE_KB_STATUS). Focus renders as a solid r=11.5/lw=2.6 KB_RING stroke inside the real draw() (dashed_other==0 frozen-shape respected) plus the SAME preview card as hover: tooltip refactored to paintTooltip()/HOVER_ANCHOR so HOVER_ID||KB_ID share one card; draw() clears raw hover first (accepted 48791442480 byte-contract), prunes KB_ID when the point vanished after PTS rebuild, re-anchors at end; renderBundle resets KB/HOVER state. DISPLAY ONLY: geometry, ranks, cluster ids, selection and the bundle are never mutated by a key. Proof: product/keyboard_nav_probe.js boots the unmodified page via dom_shim + recording context and dispatches real keydown events; all 12 invariants true on results/product/CYCLE_fixture_bundle.json (focus+legend, traverse/wrap/home/end, ring painted, Enter opens panel, Escape layered, hover contract intact, new-bundle reset, geometry identical). Artifact results/product/keyboard_nav/CYCLE_48906470695.json; tests product/tests/test_keyboard_nav_48906470695.py (12, incl. 2 discrimination controls); page contract 81 assertions PASS; offline slice --verify PASS; 145-test map/render, 100-test server/state, 75-test gate batch pass (pre-existing failures A/B-verified at HEAD, disclosed). NEXT CANDIDATE DELTAS (not claims): consume Evaluation conditional full-family re-measure when it lands; live latency/precision leg if budget opens; Frontier mount adoption when /tmp/lex_accepted/frontier carries an artifact. The landed P0 rejection/incumbent leg is not re-diagnosed. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; accepted_run_id stays CYCLE_40284658455/7be4480e (no audit for this run).",
+  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 51898676904 (OPERATIONAL RESUME of failed snapshot 51893700230; UNADJUDICATED pending independent audit). WHAT THIS CYCLE DID: preserved snapshot 8fec86e8 (12-file delta over e3d6e115: product/job_log_evidence.py + tests, orchestration evidence for 51887008168/51892089881, test-delta attribution, fixture server_slice/51893700230 PASS); diagnosed the team job's failure as the workflow work quantum (LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2397, exit 78 after 2705 s; state validation/write-scope steps skipped; audit/integrate skipped) from the public run/jobs snapshot and HTTP-200 job logs; hardened product/job_log_evidence.py to ignore quoted prior-log lines, embedded timestamps and diff/source echoes that had falsely classified the team log as FREE_USAGE_LIMIT_REACHED, and regenerated the job-log evidence to WORK_QUANTUM_EXPIRED (5 new regression tests, 31 total); added report, cycle test and audit-readiness profile/dossier for snapshot 51893700230 (alias 51898676904); repaired state attribution to the executing run and recorded the chain 51892089881 (audit job provider-quota failure) -> 51893700230 (quantum expiry after committed delta) -> 51898676904; preserved the historical cycle_39891382087_vertical_slice_delivery block verbatim. ACCEPTED POINTER unchanged at CYCLE_40284658455 / 7be4480e (both halves verified); all fail-closed flags FALSE, continue_recommended TRUE; zero external spend; no frozen bar scored. NEXT: run the independent audit on the accumulated snapshot using results/product/audit_readiness/CYCLE_51893700230_audit_readiness.json; do not restart or re-diagnose the preserved work.",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -1081,9 +1087,9 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": "48906470695",
+  "current_cycle_run_id": "51898676904",
   "last_repair_round": 0,
-  "last_updated": "2026-12-12T00:00:00Z",
+  "last_updated": "2026-12-26T04:59:31Z",
   "cycle_47617844948_cluster_label_legibility": {
     "run_id": 47617844948,
     "direction_version": 68,
@@ -1275,6 +1281,35 @@
       "audit_gate": "NONE_YET",
       "summary": "Keyboard path to the detail/tooltip affordances on the query map: canvas is a focusable keyboard stop; arrow keys walk drawn points with the same preview card hover gives, Home/End jump, Enter/Space open the same detail panel as a click, Escape unwinds one layer (panel then focus card); focus ring is a solid r=11.5/lw=2.6 stroke painted by the real draw(); tooltip refactored to one paintTooltip with HOVER_ANCHOR keeping the accepted hover byte-contract (draw clears raw hover, prunes KB, re-anchors; renderBundle resets KB/HOVER). Probe artifact results/product/keyboard_nav/CYCLE_48906470695.json (12/12 invariants, 2 discrimination controls); page contract 81 assertions PASS; offline slice --verify PASS. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
       "date": "2026-12-12T00:00:00Z"
+    },
+    {
+      "run_id": "51892089881",
+      "repair_round": 0,
+      "status": "AUDIT_JOB_FAILED_PROVIDER_QUOTA",
+      "audit_gate": "NONE",
+      "summary": "Operational resume of snapshot 51887008168 (team ref 2303bb38). Team job succeeded and producer state validation/write-scope passed; team ref e3d6e115 committed report reports/product/CYCLE_51887008168.md + resume diagnosis for 51887008168. Independent audit job failed in 16.9 s (exit 1); job logs (HTTP 200) show 'Error: Free usage limit reached' (provider quota), no gate was written and audit/integrate were skipped. UNADJUDICATED.",
+      "report": "reports/product/CYCLE_51887008168.md",
+      "diagnosis": "results/product/orchestration/CYCLE_51892089881_resume_diagnosis.json",
+      "date": "2026-12-26T04:29:46Z"
+    },
+    {
+      "run_id": "51893700230",
+      "repair_round": 0,
+      "status": "QUANTUM_EXPIRED_AFTER_COMMITTED_DELTA",
+      "audit_gate": "NONE",
+      "summary": "Producer cycle resuming snapshot e3d6e115. Committed 12-file delta 8fec86e8 (product/job_log_evidence.py + 26 tests, orchestration evidence for 51887008168/51892089881, test-delta attribution, fixture server_slice/51893700230 PASS, state rewrite) then inside 'Run lane cycle' hit LEX_WORK_QUANTUM_EXPIRED seconds=2700 (exit 78) after 2705 s. State validation and write-scope steps skipped; always-run persist published the tree; audit/integrate skipped; no report or dossier was written before expiry. UNADJUDICATED.",
+      "diagnosis": "results/product/orchestration/CYCLE_51893700230_resume_diagnosis.json",
+      "date": "2026-12-26T04:52:51Z"
+    },
+    {
+      "run_id": "51898676904",
+      "repair_round": 0,
+      "status": "OPERATIONAL_RESUME_AUDIT_READINESS_REPAIR",
+      "audit_gate": "NONE_YET",
+      "summary": "Operational resume of snapshot 51893700230 (this run). Preserved the snapshot delta; diagnosed team-job work-quantum expiry (2700 s, exit 78, 2705 s) from the public run/jobs record and HTTP-200 job logs; hardened product/job_log_evidence.py against quoted prior-log lines/embedded timestamps/diff-source echoes (fixing a FREE_USAGE_LIMIT_REACHED misread) and regenerated the job-log evidence to WORK_QUANTUM_EXPIRED pid=2397; added report, cycle test and audit-readiness profile/dossier; repaired state attribution to the executing run and appended chain history; accepted pointer CYCLE_40284658455/7be4480e unchanged; posture fail-closed. UNADJUDICATED pending independent audit.",
+      "report": "reports/product/CYCLE_51893700230.md",
+      "diagnosis": "results/product/orchestration/CYCLE_51893700230_resume_diagnosis.json",
+      "date": "2026-12-26T04:59:31Z"
     }
   ],
   "cycle_40247041354_resume": {
@@ -2350,5 +2385,68 @@
       "the 169 pre-existing full-suite failures are disclosed, not repaired"
     ],
     "claim_ceiling": "A runnable cached-evidence cycle: it warms missing detail bodies, fixes the replay budget that prevented their use, and re-measures counter-surface coverage with all invariants holding. It scores no frozen bar, evaluates no answer quality, asserts no legal label and makes no gate-readiness claim."
+  },
+  "cycle_51898676904_operational_resume": {
+    "schema": "product-operational-resume/1",
+    "run_id": 51898676904,
+    "repair_round": 0,
+    "direction_version": 68,
+    "mode": "OPERATIONAL RESUME from persisted producer snapshot of run 51893700230; snapshot delta preserved, orchestration failure diagnosed and snapshot made audit-ready",
+    "resumed_snapshot": {
+      "run_id": 51893700230,
+      "team_ref_head": "8fec86e8aec367196a1f90fa4766bb4d9e119c58",
+      "predecessor_run_id": 51892089881,
+      "predecessor_head": "e3d6e115dd8a851d258ffbeecf084e8df67d6d9a",
+      "delta_files": 12,
+      "failure": "team job 'Run lane cycle' hit LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2397 (exit 78) after 2705 s; state validation and write-scope steps skipped; always-run persist published 8fec86e8; audit/integrate skipped"
+    },
+    "orchestration_of_record": {
+      "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+      "mechanism": "OBSERVED_QUANTUM_EXPIRED",
+      "quantum_seconds": 2700,
+      "exit_code": 78,
+      "failed_job": "team",
+      "failed_step": "Run lane cycle",
+      "failed_step_seconds": 2705.0,
+      "audit_integrate": "skipped; no gate file written",
+      "audit_ref_present": false,
+      "accepted": false,
+      "adjudication": "UNADJUDICATED"
+    },
+    "diagnosis": "results/product/orchestration/CYCLE_51893700230_resume_diagnosis.json",
+    "raw_snapshot": "results/product/orchestration/CYCLE_51893700230_team_step_raw.json",
+    "job_logs": "results/product/orchestration/CYCLE_51893700230_job_logs.json",
+    "log_classifier_hardening": "product/job_log_evidence.py classify_log now strips the runner timestamp, skips quoted evidence (<line-number>: prefixes, embedded RFC3339 timestamps, diff/source echoes) and keeps the last occurrence; 5 regression tests added; CYCLE_51893700230_job_logs.json regenerated -> WORK_QUANTUM_EXPIRED pid=2397 (previously misread FREE_USAGE_LIMIT_REACHED from a quoted prior-audit line)",
+    "preserved_snapshot_delta": [
+      "commit 8fec86e8 over e3d6e115: 12 files, 12025 insertions",
+      "product/job_log_evidence.py + product/tests/test_job_log_evidence.py (26 tests at snapshot)",
+      "results/product/orchestration evidence for 51887008168 and 51892089881",
+      "results/product/regression/CYCLE_51893700230_test_delta_attribution.json (committed-range delta 0; working tree +26 attributed to test_job_log_evidence.py)",
+      "results/product/server_slice/51893700230/ fixture-mode PASS (100 decisions, 8 clusters, answer ready, 2 cited, geometry preserved)",
+      "state/product.json rewrite with historical cycle_39891382087_vertical_slice_delivery (v63) appended; preserved verbatim append-only"
+    ],
+    "corrections": [
+      "current_cycle_run_id set to executing run 51898676904 (snapshot state was stale at 48906470695)",
+      "run_history records 51892089881 (audit job provider-quota failure), 51893700230 (team lane-cycle quantum expiry after committed delta), 51898676904 (this resume)",
+      "accepted pointer stays CYCLE_40284658455 / 7be4480ed3ca623b77ea082404ca3b5b7ac5ee83 (both halves verified by state_contract)",
+      "historical cycle_39891382087_vertical_slice_delivery block preserved verbatim; not re-attributed"
+    ],
+    "audit_readiness_profile": "product/audit_readiness.py PROFILES['51893700230'] with alias 51898676904",
+    "audit_readiness_dossier": "results/product/audit_readiness/CYCLE_51893700230_audit_readiness.json",
+    "cycle_test": "product/tests/test_cycle_51898676904_resume.py",
+    "report": "reports/product/CYCLE_51893700230.md",
+    "remaining_workflow_gap": "fresh runner lacks numpy/sklearn/pytest because .github/workflows/core-lane.yml installs no product/requirements-query.txt; recorded as control-plane item, never edited from a lane",
+    "posture": {
+      "continue_recommended": true,
+      "human_gate_ready": false,
+      "machine_gate_ready": false,
+      "packet_admitted": false,
+      "ready_for_owner_session": false
+    },
+    "bundle_bytes_written": false,
+    "frozen_bar_scored": false,
+    "external_spend": "zero",
+    "posture_unchanged": true,
+    "claim_ceiling": "Orchestration diagnosis and audit-readiness evidence only. No retrieval, legal-usefulness, frozen-bar, serve-verdict, acceptance, audit-verdict or human-gate claim."
   }
 }

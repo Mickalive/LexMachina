@@ -158,6 +158,89 @@ def test_depth_order_prefers_the_innermost_layer_and_publishes_both() -> None:
 
 
 # --------------------------------------------------------------------------
+# quoted history / wrapper source echoed by the agent (resume 51898676904)
+# --------------------------------------------------------------------------
+
+# Real lines from the team log of run 51893700230 (job 160440853692):
+# the agent was building this classifier and printed (a) the failed prior
+# audit log of run 51892089881 through the GitHub API, (b) the wrapper source
+# with its marker echoes, and (c) the previous team's terminal annotation.
+# None of those is this job's failure; the last two lines ARE its own.
+QUOTED_HISTORY_EXCERPT = """\
+2026-12-26T04:08:17.9942393Z 271:2026-12-26T03:59:04.7740221Z Error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.
+2026-12-26T04:08:17.9943027Z 272:2026-12-26T03:59:16.7946746Z OpenCode failed without transient/auth signature (rc=1)
+2026-12-26T04:13:21.0681407Z 216:      if [[ "$cur" == "$START_HEAD" && -z "$delta" ]]; then echo "::error::LEX_ZERO_DELTA_REPAIR"; exit 67; fi
+2026-12-26T04:13:21.0683018Z 228:    echo "::warning::LEX_MODEL_AUTH_FAILURE model=${failed_model:-unknown}; quarantining for this run" >&2
+2026-12-26T04:13:40.7636233Z ##[warning]LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2546
+2026-12-26T04:46:16.0323237Z ##[warning]LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2397
+2026-12-26T04:46:18.0740269Z ##[error]Process completed with exit code 78.
+"""
+
+
+def test_quoted_prior_log_and_wrapper_source_never_classify_the_job() -> None:
+    """Regression: run 51893700230's own team log was misread as quota death.
+
+    The producer printed the audit log of 51892089881 (which really did die on
+    ``Free usage limit reached``) and the wrapper source.  A substring/line
+    scan named FREE_USAGE_LIMIT_REACHED as the innermost cause of a job that
+    actually ended on ``LEX_WORK_QUANTUM_EXPIRED``.  Quoted evidence carries a
+    ``<line-number>:`` prefix or an embedded timestamp and must be ignored.
+    """
+    quoted_only = QUOTED_HISTORY_EXCERPT.splitlines()[:4]
+    verdict = jle.classify_log("\n".join(quoted_only) + "\n")
+    assert verdict["matched_any"] is False
+    assert verdict["innermost_cause"] is None
+
+
+def test_diff_fragment_quoting_a_marker_literal_is_not_a_cause() -> None:
+    # Real line 5269 of run 51893700230's team log: the agent's diff of its own
+    # test file was wrapped so the assert string with an escaped newline began
+    # with the marker text.  It is source code, not a wrapper exit.
+    text = (
+        '2026-12-26T04:26:59.4805564Z ##[error]LEX_ZERO_DELTA_REPAIR\\n")[\n'
+        '2026-12-26T04:46:16.0323237Z ##[warning]LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2397\n'
+        '2026-12-26T04:46:18.0740269Z ##[error]Process completed with exit code 78.\n'
+    )
+    verdict = jle.classify_log(text)
+    assert [m["name"] for m in verdict["signatures"]] == ["WORK_QUANTUM_EXPIRED"]
+    assert verdict["innermost_cause"] == "WORK_QUANTUM_EXPIRED"
+
+
+def test_quoted_evidence_does_not_mask_the_real_terminal_quantum_marker() -> None:
+    verdict = jle.classify_log(QUOTED_HISTORY_EXCERPT)
+    assert [m["name"] for m in verdict["signatures"]] == ["WORK_QUANTUM_EXPIRED"]
+    assert verdict["innermost_cause"] == "WORK_QUANTUM_EXPIRED"
+    # The quoted prior team marker (pid 2546) appears earlier; the terminal
+    # marker for THIS job is pid 2397 and is the one that must be published.
+    assert "pid=2397" in verdict["innermost_evidence"]
+    assert "pid=2546" not in verdict["innermost_evidence"]
+    quantum = next(m for m in verdict["signatures"]
+                   if m["name"] == "WORK_QUANTUM_EXPIRED")
+    assert quantum["groups"]["seconds"] == "2700"
+    contexts = {c["name"]: c["groups"] for c in verdict["context"]}
+    assert contexts["EXIT_CODE_ANNOTATION"]["rc"] == "78"
+
+
+def test_json_quoted_evidence_with_embedded_timestamp_is_not_a_cause() -> None:
+    text = (
+        '2026-12-26T04:25:30.3981923Z  "evidence": "2026-12-26T03:59:04.7740221Z '
+        'Error: Free usage limit reached. Connect a provider or subscribe",\n'
+    )
+    assert jle.classify_log(text)["matched_any"] is False
+
+
+def test_real_provider_quota_line_still_classifies_after_the_quote_guard() -> None:
+    text = (
+        "2026-12-26T03:59:04.7740221Z Error: Free usage limit reached. "
+        "Connect a provider or subscribe to OpenCode Go to keep going, "
+        "or switch models.\n"
+    )
+    verdict = jle.classify_log(text)
+    assert verdict["innermost_cause"] == "FREE_USAGE_LIMIT_REACHED"
+    assert verdict["innermost_kind"] == "provider_quota"
+
+
+# --------------------------------------------------------------------------
 # HTTP status handling: an unavailable log is a gap, never a cause
 # --------------------------------------------------------------------------
 
