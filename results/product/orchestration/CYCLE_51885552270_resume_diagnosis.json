@@ -1,0 +1,120 @@
+{
+  "schema": "product-operational-resume-diagnosis/1",
+  "generated_at": "2026-12-26T03:10:00Z",
+  "run_id": "51884479809",
+  "executing_run_id": "51885552270",
+  "predecessor_run_id": "51880421486",
+  "mode": "operational_resume",
+  "orchestration": {
+    "classification": "LANE_CYCLE_ZERO_DELTA_GUARD_TRIGGERED_NO_OP_RESUME",
+    "source": "public GitHub Actions REST API raw snapshot results/product/orchestration/CYCLE_51885552270_run_jobs_raw.json (GET /actions/runs/51884479809, .../jobs, .../check-runs/<job_id>/annotations); snapshot refs via git ls-remote --heads origin; raw job logs require admin rights (HTTP 403) and were not read",
+    "team": {
+      "status": "completed",
+      "conclusion": "failure",
+      "failed_step": "Run lane cycle",
+      "failed_step_started_at": "2026-12-26T02:34:06Z",
+      "failed_step_completed_at": "2026-12-26T02:42:08Z",
+      "failed_step_seconds": 482,
+      "annotations": [
+        "Process completed with exit code 67.",
+        "LEX_ZERO_DELTA_REPAIR"
+      ],
+      "steps_green_before_failure": [
+        "Set up job",
+        "Run actions/checkout@v6",
+        "Validate lane and initialize working base",
+        "Mount accepted peer evidence",
+        "Install Ox/OpenCode"
+      ],
+      "steps_skipped": [
+        "Validate active MVP producer state",
+        "Enforce lane write scope"
+      ],
+      "snapshot_persisted": true,
+      "persist_step": {
+        "started_at": "2026-12-26T02:42:08Z",
+        "completed_at": "2026-12-26T02:42:13Z",
+        "conclusion": "success"
+      },
+      "snapshot_ref": "1a819ab305ed820d85ad2bcf86a68b040e023a52",
+      "predecessor_snapshot_ref": "1a819ab305ed820d85ad2bcf86a68b040e023a52",
+      "snapshot_byte_identical_to_predecessor": true
+    },
+    "audit": {
+      "status": "skipped",
+      "gate_file_written": false,
+      "skipped": true,
+      "audit_ref_present": false,
+      "note": "no product audit ref exists for run 51884479809 and no gate file was minted; the run never reached an independent audit"
+    },
+    "integrate": {
+      "status": "skipped",
+      "skipped": true
+    },
+    "resilience": {
+      "status": "success",
+      "started_at": "2026-12-26T02:42:21Z",
+      "completed_at": "2026-12-26T02:42:30Z",
+      "effect": "recovered the failed chain and woke the supervisor; dispatched executing run 51885552270"
+    },
+    "mechanism": {
+      "status": "OBSERVED_ZERO_DELTA_REPAIR_GUARD",
+      "quantum_expired": false,
+      "exit_code": 67,
+      "lane_cycle_step_conclusion": "failure",
+      "annotation": "LEX_ZERO_DELTA_REPAIR",
+      "classification": "ORCHESTRATION_REQUIRED_DELTA_GUARD_ON_NO_OP_PRODUCER",
+      "detail": "The lane was dispatched as an operational resume with LEX_REQUIRE_DELTA=1 (also exported for repair intent by core-lane.yml). The producer agent exited 'Run lane cycle' after 482 s without committing or leaving any worktree change, so .github/scripts/run-ox-with-retry.sh found HEAD unchanged and 'git status --porcelain' empty and exited 67 with annotation LEX_ZERO_DELTA_REPAIR. Step 10 'Persist team snapshot' succeeded but published a ref byte-identical to predecessor 51880421486 (1a819ab3). Audit and integrate were skipped. This is a fail-closed orchestration validation failure, not a product defect, not an audit verdict, and not a human-gate problem (factory-wide requirement 20).",
+      "detail_refs": [
+        ".github/scripts/run-ox-with-retry.sh:92 (LEX_REQUIRE_DELTA=1 => REPAIR_INTENT=true)",
+        ".github/scripts/run-ox-with-retry.sh:108 (exit 67 ::error::LEX_ZERO_DELTA_REPAIR when HEAD unchanged and worktree clean)",
+        ".github/workflows/core-lane.yml (operational-resume mode exports LEX_REQUIRE_DELTA=1)"
+      ]
+    },
+    "validation_failure_chain": {
+      "51871273776": "team green, audit Independent audit rc=1 in 16s (unknown-signature fail-fast, H2), no gate, UNADJUDICATED",
+      "51872619908": "team green, audit Independent audit rc=1 in 16s (unknown-signature fail-fast, H2), no gate, UNADJUDICATED",
+      "51875292670": "team lane-cycle rc=78 LEX_WORK_QUANTUM_EXPIRED seconds=2700 after committing 612809a3; audit and integrate skipped; no gate, UNADJUDICATED",
+      "51880421486": "operational resume of 51875292670: preserved 7-file delta, verified deliverable, made snapshot audit-ready, committed 1a819ab3; team job SUCCESS, audit job FAILED at Independent audit (rc=1 in 17s, no gate), integrate skipped; UNADJUDICATED",
+      "51884479809": "this resumed run: released zero durable delta; required-delta guard exited 67 LEX_ZERO_DELTA_REPAIR with snapshot byte-identical to 51880421486 (1a819ab3); audit and integrate skipped; UNADJUDICATED",
+      "51885552270": "this operational resume: preserves all valid work from 51880421486 (1a819ab3) and 51875292670 (612809a3), diagnoses the zero-delta guard failure, adds a new runnable query-map search/filter delta with tests, re-verifies the deliverable and makes the snapshot audit-ready; no gate minted",
+      "control_plane_hardening": [
+        "H1: core-lane.yml audit step does not export LEX_MODEL_SLOT (team step does) - recorded, never edited (.github/** control-plane scope)",
+        "H2: run-ox-with-retry.sh fail-fasts on an ox rc matching neither NETWORK_RE nor AUTH_RE; first-attempt rc=1 becomes a chain break - recorded, never edited",
+        "H3: 2700 s producer work quantum ends the agent cleanly (rc=78); workflow snapshot-and-resume path is the standing route-around",
+        "H4: LEX_REQUIRE_DELTA=1 turns a no-op operational resume into a hard rc=67 LEX_ZERO_DELTA_REPAIR; the workflow still persists a byte-identical snapshot and resilience redispatches - recorded, never edited"
+      ]
+    },
+    "failed_step": "Run lane cycle"
+  },
+  "durable_delta": {
+    "classification": "ZERO_DURABLE_DELTA",
+    "snapshot_head": "1a819ab305ed820d85ad2bcf86a68b040e023a52",
+    "predecessor_head": "1a819ab305ed820d85ad2bcf86a68b040e023a52",
+    "changed_files": 0,
+    "changed_paths_sample": [],
+    "note": "Run 51884479809 committed nothing and changed no tracked/untracked file; its team ref equals its predecessor 51880421486 team ref at 1a819ab3. Valid completed work from 51880421486 (1a819ab3: audit_readiness profile + raw cross-check, 53-bundle content-family measurement, resume diagnosis/raw snapshot, cycle test, state update, report) and 51875292670 (612809a3), 51872619908 (1cebc13d), 51871273776 (972d9d55) is preserved intact this cycle."
+  },
+  "adjudication": {
+    "status": "UNADJUDICATED",
+    "accepted": false,
+    "accepted_pointer": "CYCLE_40284658455 / 7be4480e (unchanged; both halves of requirement 4 checked on lineage, no newer accept commit)"
+  },
+  "verification": {
+    "state_contract": "PASS (python3 product/state_contract.py --check --direction-version 68)",
+    "mvp_core_tests": "170 passed on this environment (plus cycle test)",
+    "offline_slice": "PASS (python3 product/offline_slice.py --verify)",
+    "content_family": "see results/product/counter_content_family/CYCLE_51885552270.json",
+    "map_filter_probe": "see results/product/map_filter/CYCLE_51885552270.json",
+    "audit_readiness": "see results/product/audit_readiness/CYCLE_51885552270_audit_readiness.json"
+  },
+  "posture": {
+    "continue_recommended": true,
+    "human_gate_ready": false,
+    "machine_gate_ready": false,
+    "packet_admitted": false,
+    "ready_for_owner_session": false,
+    "direction_version": 68
+  },
+  "claim_ceiling": "Diagnosis + verification + audit-readiness only. No gate minted, no acceptance claimed, no frozen bar/rubric/threshold/verdict contract touched, no serve verdict, no posture escalation. Product-harness content-family numbers are reported-only and distinct from any frozen-scorer emission predicate (factory-wide requirement 26)."
+}

@@ -406,6 +406,41 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    "51885552270": {
+        "resumed_run_id": "51884479809",
+        "predecessor_run_id": "51880421486",
+        "raw": ORCH / "CYCLE_51885552270_run_jobs_raw.json",
+        "raw_annotation_crosscheck": True,
+        "resume_diag": ORCH / "CYCLE_51885552270_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_51880421486.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_51885552270.md",
+        "classification": "LANE_CYCLE_ZERO_DELTA_GUARD_TRIGGERED_NO_OP_RESUME",
+        # Sixth observed failure mode: the producer agent exited 0 without
+        # committing or leaving any worktree change (team snapshot byte-identical
+        # to predecessor 51880421486), so the workflow's LEX_REQUIRE_DELTA=1
+        # wrapper exited 67 LEX_ZERO_DELTA_REPAIR. Audit and integrate skipped.
+        "mechanism_kind": "observed_zero_delta",
+        "delta_kind": "zero",
+        "failed_job": "team",
+        "quantum_seconds": None,
+        "exit_code": 67,
+        "changed_files": 0,
+        "changed_paths_include": (),
+        "cycle_test": "product/tests/test_cycle_51885552270.py",
+        "state_block": "cycle_51885552270_operational_resume",
+        "content_family": ROOT / "results" / "product"
+                          / "counter_content_family"
+                          / "CYCLE_51885552270.json",
+        "content_family_expected": {
+            "n_bundles": 53,
+            "n_decisions": 5300,
+            "n_verified": 67,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -706,6 +741,69 @@ def check_resumed_diagnosis() -> dict[str, Any]:
             problems.append("log_evidence_quantum_marker")
         if not evidence_path.is_file():
             problems.append("lane_cycle_log_evidence_missing")
+    elif mechanism_kind == "observed_zero_delta":
+        # Sixth real failure mode, observed on run 51884479809: the producer
+        # agent exited cleanly without committing or leaving a worktree change,
+        # so the workflow's required-delta guard exited 67
+        # (LEX_ZERO_DELTA_REPAIR) and the snapshot stayed byte-identical to its
+        # predecessor's. The guard is the validation failure; no product defect
+        # is implied and no audit ever ran.
+        mechanism = orch.get("mechanism") or {}
+        quantum_seconds = None
+        exit_code = p("exit_code", 67)
+        if mechanism.get("status") != "OBSERVED_ZERO_DELTA_REPAIR_GUARD":
+            problems.append("mechanism_status")
+        if mechanism.get("quantum_expired") is not False:
+            problems.append("quantum_expired")
+        if mechanism.get("exit_code") != exit_code:
+            problems.append("exit_code")
+        if mechanism.get("lane_cycle_step_conclusion") != "failure":
+            problems.append("lane_cycle_step_conclusion")
+        if not str(mechanism.get("annotation") or "").startswith(
+                "LEX_ZERO_DELTA_REPAIR"):
+            problems.append("annotation")
+        if orch.get("failed_step") != "Run lane cycle":
+            problems.append("failed_step")
+        if (orch.get("audit") or {}).get("gate_file_written") is not False:
+            problems.append("gate_file_written")
+        if (orch.get("audit") or {}).get("skipped") is not True:
+            problems.append("audit_not_skipped")
+        if (orch.get("integrate") or {}).get("skipped") is not True:
+            problems.append("integrate_not_skipped")
+        if raw is not None and raw.is_file():
+            raw_doc = _load(raw)
+            team = next((j for j in raw_doc.get("jobs") or []
+                         if j.get("name") == "team"), None)
+            steps = {s.get("name"): s.get("conclusion")
+                     for s in (team or {}).get("steps") or []}
+            messages = [str(a.get("message") or "")
+                        for a in (team or {}).get("annotations") or []]
+            if (team or {}).get("conclusion") != "failure":
+                problems.append("raw_team_job_not_failure")
+            if steps.get("Run lane cycle") != "failure":
+                problems.append("raw_lane_cycle_not_failure")
+            if steps.get("Persist team snapshot") != "success":
+                problems.append("raw_snapshot_not_persisted")
+            if not any(f"exit code {exit_code}" in m for m in messages):
+                problems.append("raw_exit_code_annotation_missing")
+            if not any("LEX_ZERO_DELTA_REPAIR" in m for m in messages):
+                problems.append("raw_zero_delta_annotation_missing")
+            for job_name in ("audit", "integrate"):
+                job = next((j for j in raw_doc.get("jobs") or []
+                            if j.get("name") == job_name), None)
+                if job is None or job.get("conclusion") != "skipped":
+                    problems.append(f"raw_{job_name}_not_skipped")
+            refs = raw_doc.get("snapshot_refs") or {}
+            resumed_ref = refs.get(
+                f"refs/heads/cycle/core/product/{resumed_id}/team")
+            pred_ref = refs.get(
+                f"refs/heads/cycle/core/product/{predecessor}/team")
+            if not resumed_ref or not pred_ref:
+                problems.append("raw_snapshot_refs_missing")
+            elif resumed_ref != pred_ref:
+                problems.append("raw_snapshot_refs_changed")
+        else:
+            problems.append("raw_snapshot_missing")
     elif mechanism_kind == "observed_scope":
         # Fourth real failure mode, observed on run 40283048553: the
         # lane-cycle agent step SUCCEEDED and the team job died at the
@@ -798,6 +896,11 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                    "rejection observed in the run's own job logs (no work "
                    "quantum reached), team ref carries zero durable delta "
                    "over its predecessor, run unadjudicated")
+    elif mechanism_kind == "observed_zero_delta":
+        summary = (f"Resumed run {resumed_id}: producer exited with zero durable "
+                   "delta (team ref byte-identical to predecessor) and the "
+                   "required-delta guard exited 67 LEX_ZERO_DELTA_REPAIR; audit "
+                   "and integrate skipped, run unadjudicated")
     elif mechanism_kind == "observed_scope":
         summary = (f"Resumed run {resumed_id}: lane-cycle agent step "
                    "succeeded, team job failed at write-scope enforcement "
@@ -1182,6 +1285,21 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
             + [str(resume_diag.relative_to(ROOT))]
             + ([str(log_ev_path.relative_to(ROOT))]
                if log_ev_path.is_file() else []))
+    elif mechanism_kind == "observed_zero_delta":
+        c1_claim = (
+            f"Run {resumed_id}'s team job exited at 'Run lane cycle' with "
+            f"exit code {p('exit_code', 67)} (LEX_ZERO_DELTA_REPAIR): the "
+            "producer left HEAD and the worktree unchanged relative to "
+            f"predecessor {predecessor}'s snapshot, so the workflow's "
+            "required-delta validation failed closed and persisted a "
+            "byte-identical snapshot; audit and integrate were skipped and no "
+            "gate exists. Observed from the public check-run annotations and "
+            "team snapshot refs, not inferred; no work quantum expired and no "
+            "product defect is implied by this validation failure."
+        )
+        c1_artifacts = (
+            ([str(raw.relative_to(ROOT))] if raw is not None else [])
+            + [str(resume_diag.relative_to(ROOT))])
     elif mechanism_kind == "observed_scope":
         c1_claim = (
             f"Run {resumed_id}'s lane-cycle agent step SUCCEEDED ("
