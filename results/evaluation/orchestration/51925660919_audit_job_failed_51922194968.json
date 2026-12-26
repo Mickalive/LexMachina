@@ -1,0 +1,84 @@
+{
+  "conclusion": "failure",
+  "exit_code_1_lines": [
+    "2026-12-26T09:04:16.3043818Z ##[error]Process completed with exit code 1."
+  ],
+  "failing_step": "Independent audit (step 5)",
+  "fetched_at_utc": "2026-12-26T09:06:35Z",
+  "integrate_job_conclusion": "skipped",
+  "integrate_job_status": "completed",
+  "job_id": 160542411688,
+  "job_name": "audit",
+  "model_pool_lines": [
+    "2026-12-26T09:04:01.2511452Z LEX_MODEL_POOL size=4 slot=51922194968 requested=opencode/x-preview-f-free selected=opencode/nemotron-3.5-lightning-free index=1"
+  ],
+  "opencode_rc1_lines": [
+    "2026-12-26T09:04:16.2696531Z OpenCode failed without transient/auth signature (rc=1)"
+  ],
+  "persist_audit_snapshot_step": "skipped",
+  "provider_quota_lines": [
+    "2026-12-26T09:04:05.7556515Z \u001b[91m\u001b[1mError: \u001b[0mFree usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models."
+  ],
+  "source": "GET https://api.github.com/repos/Mickalive/LexMachina/actions/runs/51922194968/jobs",
+  "status": "completed",
+  "step_file": "audit/5_Independent audit.txt",
+  "step_file_exists_in_archive": true,
+  "steps": [
+    {
+      "conclusion": "success",
+      "name": "Set up job",
+      "number": 1,
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Run actions/checkout@v6",
+      "number": 2,
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Checkout accepted base and mount team",
+      "number": 3,
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Install Ox/OpenCode",
+      "number": 4,
+      "status": "completed"
+    },
+    {
+      "conclusion": "failure",
+      "name": "Independent audit",
+      "number": 5,
+      "status": "completed"
+    },
+    {
+      "conclusion": "skipped",
+      "name": "Enforce audit scope and read gate",
+      "number": 6,
+      "status": "completed"
+    },
+    {
+      "conclusion": "skipped",
+      "name": "Persist audit snapshot",
+      "number": 7,
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Post Run actions/checkout@v6",
+      "number": 14,
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Complete job",
+      "number": 15,
+      "status": "completed"
+    }
+  ],
+  "why": "the audit job reached step 5 'Independent audit' and the selected free provider model returned a quota error ('Free usage limit reached'), the OpenCode process exited rc=1 ('OpenCode failed without transient/auth signature (rc=1)') and the step ended with 'Process completed with exit code 1'; steps 6/7 (write scope and persist audit snapshot) were skipped and integrate was skipped, so no audit gate/report/ref exists and nothing was promoted",
+  "write_gate_step": "skipped"
+}

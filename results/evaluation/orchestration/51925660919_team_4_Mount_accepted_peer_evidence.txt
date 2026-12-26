@@ -1,0 +1,36 @@
+﻿2026-12-26T08:32:36.0784748Z ##[group]Run set -euo pipefail
+2026-12-26T08:32:36.0785159Z [36;1mset -euo pipefail[0m
+2026-12-26T08:32:36.0785523Z [36;1mrm -rf /tmp/lex_accepted; mkdir -p /tmp/lex_accepted[0m
+2026-12-26T08:32:36.0785905Z [36;1mcase "$LANE" in[0m
+2026-12-26T08:32:36.0786190Z [36;1m  product) PEERS=() ;;[0m
+2026-12-26T08:32:36.0786505Z [36;1m  evaluation) PEERS=(product) ;;[0m
+2026-12-26T08:32:36.0786954Z [36;1m  *) PEERS=(corpus legal-distance fractal-map evaluation product) ;;[0m
+2026-12-26T08:32:36.0787380Z [36;1mesac[0m
+2026-12-26T08:32:36.0787640Z [36;1mfor peer in "${PEERS[@]}"; do[0m
+2026-12-26T08:32:36.0787980Z [36;1m  [[ "$peer" == "$LANE" ]] && continue[0m
+2026-12-26T08:32:36.0788343Z [36;1m  br="lab/$peer"[0m
+2026-12-26T08:32:36.0788788Z [36;1m  if git ls-remote --exit-code --heads origin "refs/heads/$br" >/dev/null 2>&1; then[0m
+2026-12-26T08:32:36.0789376Z [36;1m    git fetch --depth=1 origin "$br:refs/remotes/origin/$br"[0m
+2026-12-26T08:32:36.0789899Z [36;1m    git worktree add --detach "/tmp/lex_accepted/$peer" "origin/$br" || true[0m
+2026-12-26T08:32:36.0864158Z [36;1m  fi[0m
+2026-12-26T08:32:36.0864574Z [36;1mdone[0m
+2026-12-26T08:32:36.0865255Z [36;1mmkdir -p /tmp/lex_accepted/frontier[0m
+2026-12-26T08:32:36.0866103Z [36;1mif [[ "$LANE" == product || "$LANE" == evaluation ]]; then[0m
+2026-12-26T08:32:36.0867405Z [36;1m  git show origin/main:state/frontier_portfolio.json | jq -r '.teams[] | select(.status=="RUN" or .status=="PROMOTE") | .team_id' | while read -r team; do[0m
+2026-12-26T08:32:36.0868611Z [36;1m    [[ -n "$team" ]] || continue[0m
+2026-12-26T08:32:36.0869185Z [36;1m    ref="refs/heads/lab/frontier/$team"[0m
+2026-12-26T08:32:36.0870062Z [36;1m    if git ls-remote --exit-code --heads origin "$ref" >/dev/null 2>&1; then[0m
+2026-12-26T08:32:36.0871082Z [36;1m      git fetch --depth=1 origin "$ref:refs/remotes/origin/lab/frontier/$team"[0m
+2026-12-26T08:32:36.0872568Z [36;1m      git worktree add --detach "/tmp/lex_accepted/frontier/$team" "origin/lab/frontier/$team" || true[0m
+2026-12-26T08:32:36.0873561Z [36;1m    fi[0m
+2026-12-26T08:32:36.0874024Z [36;1m  done[0m
+2026-12-26T08:32:36.0874439Z [36;1mfi[0m
+2026-12-26T08:32:36.0915354Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-26T08:32:36.0915768Z env:
+2026-12-26T08:32:36.0916033Z   LEX_MODEL: opencode/x-preview-f-free
+2026-12-26T08:32:36.0916358Z   LANE: evaluation
+2026-12-26T08:32:36.0916612Z ##[endgroup]
+2026-12-26T08:32:40.5174489Z From https://github.com/Mickalive/LexMachina
+2026-12-26T08:32:40.5175619Z  * [new branch]        lab/product -> origin/lab/product
+2026-12-26T08:32:40.5206709Z Preparing worktree (detached HEAD fe3e1030)
+2026-12-26T08:32:41.1239335Z HEAD is now at fe3e1030 product cycle 48906470695: keyboard path to detail/tooltip affordances on query map
