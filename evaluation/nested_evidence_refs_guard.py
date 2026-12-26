@@ -88,11 +88,38 @@ DISCLOSURE_PARENT_KEYS = {
     "required_fixes_source",
 }
 
+# ANCESTOR keys (run 51874691823).  Matching only the LAST path segment would
+# require adding dangerously generic names such as `from` or `audit_report`,
+# which would silently disclose any future broken pointer nested under them.
+# Instead the disclosure is keyed on the SELF-LABELING CONTAINER, which is what
+# actually says "this value is a historical pointer":
+#   * `superseded_value_disposition.audit_report`  -> the accepted-run advance
+#     disclosure: "the superseded run's audit report was X" (run 40153908549,
+#     whose snapshot branch 2c450be2 is no longer on any ref);
+#   * `relocated_not_deleted.from`                 -> the provenance disclosure
+#     "relocated byte-for-byte FROM X, never deleted" (same path);
+#   * `prior_broken_snapshot.*`                    -> run 51871290330's own
+#     disclosure of the out-of-scope artifacts of an earlier broken snapshot.
+# None of these is a current state pointer; each is evidence of hygiene work.
+# The pre-change measurement is preserved verbatim in
+# results/evaluation/orchestration/51874691823_nested_evidence_refs_before_
+# disclosure_keyset.json (2 UNRESOLVED, both the CYCLE_40153908549.md path,
+# which was ALREADY unresolved on the accepted base state of this run).
+DISCLOSURE_ANCESTOR_KEYS = {
+    "superseded_value_disposition",
+    "relocated_not_deleted",
+    "prior_broken_snapshot",
+}
+
+
+def _segments(json_path: str) -> list[str]:
+    import re as _re
+    return [s for s in _re.split(r"\.|\[\d+\]", json_path) if s]
+
 
 def _parent_key(json_path: str) -> str:
     """Last key segment of a json path, ignoring list indices."""
-    import re as _re
-    segs = [s for s in _re.split(r"\.|\[\d+\]", json_path) if s]
+    segs = _segments(json_path)
     return segs[-1] if segs else ""
 
 
@@ -137,8 +164,11 @@ def walk_state(node, path: str, hits: list[dict],
         if not _REF_RE.match(token):
             return
         status = classify_and_resolve(token, self_output_token)
-        if status == "UNRESOLVED" and _parent_key(path) in DISCLOSURE_PARENT_KEYS:
-            status = "DISCLOSED_HISTORICAL_REF"
+        if status == "UNRESOLVED":
+            segs = _segments(path)
+            if _parent_key(path) in DISCLOSURE_PARENT_KEYS or any(
+                    s in DISCLOSURE_ANCESTOR_KEYS for s in segs[:-1]):
+                status = "DISCLOSED_HISTORICAL_REF"
         annotated = node.strip() != token
         hits.append({
             "json_path": path,

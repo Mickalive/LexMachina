@@ -1,0 +1,267 @@
+{
+  "chain_context": {
+    "51871290330": "team failed at 'Run lane cycle' (agent/wrapper), audit skipped",
+    "51873253144": "team succeeded, audit job failed at 'Independent audit' (platform/model failure, no gate written) - NOT a verdict",
+    "51873947997": "team failed at 'Enforce lane write scope' (this diagnosis), audit+integrate skipped, resilience dispatched the resume"
+  },
+  "checks": [
+    {
+      "detail": {
+        "failed_steps": [
+          "Enforce lane write scope"
+        ],
+        "team_conclusion": "failure"
+      },
+      "id": "D1_team_failed_at_write_scope",
+      "pass": true
+    },
+    {
+      "detail": {
+        "audit": "skipped",
+        "integrate": "skipped"
+      },
+      "id": "D2_audit_and_integrate_skipped",
+      "pass": true
+    },
+    {
+      "detail": {
+        "expected": [
+          "reports/audit/evaluation/CYCLE_51873947997.md",
+          "results/audit/evaluation/CYCLE_51873947997_GATE.json"
+        ],
+        "guard_named": [
+          "reports/audit/evaluation/CYCLE_51873947997.md",
+          "results/audit/evaluation/CYCLE_51873947997_GATE.json"
+        ],
+        "log_bytes": 467102,
+        "log_sha256": "f9a87018f037890d993d52e98d126e44cb61dc68dc93817444ce7a434ea76c4d"
+      },
+      "id": "D3_guard_named_exactly_the_two_minted_paths",
+      "pass": true
+    },
+    {
+      "detail": {
+        "expected": "Operational recovery dispatched from snapshot cycle/core/evaluation/51873947997/team",
+        "log_sha256": "05b1235bce133270140673173f7f19fcd73e410fe03f1756478bf5b9a5e796c2",
+        "observed": [
+          "echo \"Core finalizer: team=$TEAM_RESULT audit=$AUDIT_RESULT integrate=$INTEGRATE_RESULT\"",
+          "echo \"Operational recovery dispatched from snapshot $SNAP\"",
+          "echo \"Operational recovery dispatched fresh because no producer snapshot survived.\"",
+          "Core finalizer: team=failure audit=skipped integrate=skipped",
+          "Operational recovery dispatched from snapshot cycle/core/evaluation/51873947997/team"
+        ]
+      },
+      "id": "D4_resume_dispatched_from_this_snapshot",
+      "pass": true
+    },
+    {
+      "detail": {
+        "added": [
+          "reports/audit/evaluation/CYCLE_51873947997.md",
+          "results/audit/evaluation/CYCLE_51873947997_GATE.json"
+        ]
+      },
+      "id": "D5_snapshot_commit_adds_exactly_the_two_minted_paths",
+      "pass": true
+    },
+    {
+      "detail": {
+        "n_delta_paths": 20,
+        "note": "committed out-of-scope paths are invisible to the git-status guard but WOULD be pushed to lab/evaluation by a PASS promote",
+        "out_of_scope": [
+          "reports/audit/evaluation/CYCLE_51873947997.md",
+          "results/audit/evaluation/CYCLE_51873947997_GATE.json"
+        ]
+      },
+      "id": "D6_snapshot_delta_vs_accepted_base_out_of_scope_list",
+      "pass": true
+    },
+    {
+      "detail": {
+        "lsremote_stdout": "",
+        "ref": "cycle/core/evaluation/51873947997/audit"
+      },
+      "id": "Q1_no_audit_ref_for_failed_run",
+      "pass": true
+    },
+    {
+      "detail": {
+        "author": "lex-evaluation-team",
+        "commit": "6ef4679cfa55ce0bf7844f94e502c3ffa1121f2b",
+        "subject": "evaluation cycle 51873947997 repair 0"
+      },
+      "id": "Q2_minted_artifacts_authored_by_producer",
+      "pass": true
+    },
+    {
+      "detail": {
+        "reports/audit/evaluation/CYCLE_51873947997.md": true,
+        "results/audit/evaluation/CYCLE_51873947997_GATE.json": true
+      },
+      "id": "Q3_minted_artifacts_preserved_verbatim_not_deleted",
+      "pass": true
+    },
+    {
+      "detail": {
+        "accepted_run_id": 40258497460,
+        "cited": false,
+        "cited_locations": [],
+        "rule": "a gate file with no /audit ref and a producer author confers no acceptance; naming it as a quarantined/offending path is required disclosure, naming it as a gate is a citation"
+      },
+      "id": "Q4_state_does_not_cite_the_minted_gate_as_an_audit",
+      "pass": true
+    },
+    {
+      "detail": {
+        "correction_report": {
+          "expected": "f4bd0ef87c55307a06452e092e70090abd35b4bbcabf1581990b32ba5ba2ba86",
+          "match": true,
+          "observed": "f4bd0ef87c55307a06452e092e70090abd35b4bbcabf1581990b32ba5ba2ba86",
+          "path": "reports/evaluation/CORRECTION_OF_RECORD_51871290330.md"
+        },
+        "correction_result": {
+          "expected": "f57bbb11df6a058eb45927a46ede88162c610a4d2da4571425e51bd0f2370c11",
+          "match": true,
+          "observed": "f57bbb11df6a058eb45927a46ede88162c610a4d2da4571425e51bd0f2370c11",
+          "path": "results/evaluation/v68_correction_of_record/51871290330.json"
+        },
+        "item2_gate": {
+          "expected": "d44dd6949823df51c9c0b359211b14d74f5d7b9c4ae8376006a5da7fe9f8f2d7",
+          "match": true,
+          "observed": "d44dd6949823df51c9c0b359211b14d74f5d7b9c4ae8376006a5da7fe9f8f2d7",
+          "path": "results/evaluation/v68_item2_precondition_gate/50370939399.json"
+        },
+        "standing_falsifier": {
+          "expected": "fd25345b02da6658edbd5ed8722c69c9b3c7dbbc22e7856740cfdd421c5c4592",
+          "match": true,
+          "observed": "fd25345b02da6658edbd5ed8722c69c9b3c7dbbc22e7856740cfdd421c5c4592",
+          "path": "results/evaluation/fast_mvp_current_head_ca_falsifier/40105794124.json"
+        }
+      },
+      "id": "V1_pinned_deliverable_artifacts_unchanged",
+      "pass": true
+    },
+    {
+      "detail": {
+        "claims": "8/8",
+        "controls": "6/6",
+        "falsifier_reexecuted": false,
+        "verdict": "CORRECTION_AND_RESUME_CONFIRMED"
+      },
+      "id": "V2_item1_correction_verdict_still_confirmed",
+      "pass": true
+    },
+    {
+      "detail": {
+        "mount_head_observed": "fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3",
+        "mount_head_pinned_by_gate": "fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3",
+        "preconditions": {
+          "P1_rejection_incumbent_leg_landed": true,
+          "P2_full_flagship_family_regenerated": false,
+          "P3_packet_of_record_non_vacuous": false,
+          "decision_rule": "EXECUTE_ITEM2 iff P1 AND P2 AND P3; otherwise NOT_YET_DISCRIMINATING. No synthetic stand-in is substituted and the standing falsification is never re-run by this gate."
+        },
+        "same_commit_same_tree_same_bytes": true,
+        "set_relation": {
+          "server/served": 1
+        },
+        "state_pin": "fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3",
+        "verdict": "NOT_YET_DISCRIMINATING"
+      },
+      "id": "V3_item2_gate_carried_forward_on_unchanged_mount",
+      "pass": true
+    },
+    {
+      "detail": {
+        "standing_record": "results/evaluation/fast_mvp_current_head_ca_falsifier/40105794124.json",
+        "unexpected_new_measurement_artifacts": []
+      },
+      "id": "V4_no_falsifier_or_probe_rerun_by_this_cycle",
+      "pass": true
+    },
+    {
+      "detail": {
+        "all_non_blocking": true,
+        "gate_sha256": "f915bac807af988c840c6911738d646e5f794ab16261c63df85d278d227509ef",
+        "n_required_fixes": 3
+      },
+      "id": "V5_item4_three_non_blocking_fixes_recoverable",
+      "pass": true
+    },
+    {
+      "detail": {
+        "n_violations": 0,
+        "returncode": 0,
+        "verdict": "SCOPE_CLEAN",
+        "violations": [],
+        "workflow_rule_current": true
+      },
+      "id": "P1_write_scope_preflight_clean",
+      "pass": true
+    },
+    {
+      "detail": {
+        "cycle_status": "COMPLETE",
+        "direction_version": 68
+      },
+      "id": "S1_state_satisfies_workflow_validate_step",
+      "pass": true
+    }
+  ],
+  "claim_ceiling": "Operational-resume diagnosis, quarantine and deliverable verification only. It measures no product quality, moves no bar, issues no serve verdict and adds no acceptance: the minted gate confers nothing and this run is PENDING_INDEPENDENT_AUDIT.",
+  "direction_version": 68,
+  "exit_code": 0,
+  "failed_checks": [],
+  "failure_class": {
+    "mechanism": "the producer wrote results/audit/evaluation/CYCLE_51873947997_GATE.json and reports/audit/evaluation/CYCLE_51873947997.md; the team job's 'Enforce lane write scope' step rejects any uncommitted path outside evaluation/*, tests/evaluation/*, results/evaluation/*, reports/evaluation/*, state/evaluation.json, data/evaluation/* and exits 3; 'Persist team snapshot' runs under if: always() so the snapshot survived, while audit (needs team==success) and integrate were skipped",
+    "name": "PRODUCER_MINTED_AUDITOR_NAMESPACE_ARTIFACTS",
+    "not": "not a model/provider failure, not an evidence failure, not a frozen-bar problem and not a human-gate decision",
+    "same_class_recorded_before": [
+      "product run 40283048553 (producer minted results/audit/product/CYCLE_40278460732_GATE.json)",
+      "evaluation run 40167904552 (reports/audit/evaluation/CYCLE_40153908549.md)"
+    ]
+  },
+  "generated_at_utc": "2026-12-26T01:48:33Z",
+  "lane": "evaluation",
+  "n_checks": 17,
+  "n_failed": 0,
+  "n_passed": 17,
+  "network_calls": 9,
+  "no_bar_movement": true,
+  "no_frozen_edits": true,
+  "no_universal_174k_benchmarks": true,
+  "posture": {
+    "human_gate_ready": false,
+    "machine_gate_ready": false,
+    "owner_decision_required": false,
+    "packet_admitted": false,
+    "ready_for_owner_session": false
+  },
+  "preserved_valid_work": {
+    "accepted_base": "ad2568e62a43b13ba5f1f9f095377daaac462c4b",
+    "commits_not_on_accepted_base": [
+      "caa9a53b (run 51871290330): v68 ordered item (1) correction of record",
+      "384494cd (run 51873253144): item-(2) hypothesis pin update",
+      "6ef4679c (run 51873947997): the two minted audit artifacts only"
+    ],
+    "restart_avoided": true,
+    "snapshot_commit": "6ef4679cfa55ce0bf7844f94e502c3ffa1121f2b"
+  },
+  "quarantine": {
+    "audit_ref_exists": false,
+    "authored_by": "producer commit 6ef4679cfa55ce0bf7844f94e502c3ffa1121f2b (lex-evaluation-team)",
+    "deleted": false,
+    "disposition": "PRESERVED_VERBATIM_APPEND_ONLY_NON_PROMOTING",
+    "independent_audit_provenance": false,
+    "may_be_cited_as_audit_gate": false,
+    "paths": [
+      "results/audit/evaluation/CYCLE_51873947997_GATE.json",
+      "reports/audit/evaluation/CYCLE_51873947997.md"
+    ]
+  },
+  "resumed_run_id": 51873947997,
+  "run_id": 51874691823,
+  "schema": "lex-evaluation-operational-resume/1",
+  "serve_verdict_issued": false,
+  "verdict": "OPERATIONAL_RESUME_DIAGNOSED_AND_SNAPSHOT_AUDIT_READY"
+}
