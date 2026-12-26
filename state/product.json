@@ -2331,6 +2331,55 @@
       "packet_admitted": false,
       "ready_for_owner_session": false,
       "direction_version": 68
-    }
+    },
+    "full_suite_verification": {
+      "command": "python3 -m pytest -q product/tests -p no:cacheprovider (no -x, clean tree, after transient scratch bundle removal)",
+      "this_tree": {
+        "ref": "d978505c",
+        "failed": 209,
+        "passed": 1563,
+        "skipped": 23,
+        "seconds": 370.5
+      },
+      "baseline_base_ref": {
+        "ref": "1cebc13d",
+        "failed": 216,
+        "passed": 1556,
+        "skipped": 23,
+        "seconds": 375.07,
+        "worktree": "/tmp/opencode/basecheck",
+        "log": "/tmp/opencode/pytest_base_1cebc13d.log"
+      },
+      "net": "-7 failed / +7 passed vs the base ref",
+      "fixed_by_this_cycle": [
+        "test_cache_rewrite_attribution.py::test_the_frozen_snapshot_in_force_matches_the_working_tree",
+        "test_cache_rewrite_attribution.py::test_the_published_attributions_all_verify_together",
+        "test_cycle_40200882831.py::test_state_records_this_resume_and_stays_fail_closed",
+        "test_cycle_40217792931.py::test_state_records_this_resume_and_stays_fail_closed",
+        "test_cycle_40263666190_resume.py::test_current_report_and_state_are_honest",
+        "test_cycle_40269774540_repair.py::test_state_current_pointer_is_the_executing_repair_run",
+        "test_cycle_40284658455.py::test_state_attributes_the_executing_run_not_the_resumed_snapshot",
+        "test_cycle_47617844948.py::test_posture_flags_are_fail_closed"
+      ],
+      "fixed_root_causes": {
+        "cache": "in-force frozen cache snapshot was 21 entries stale vs the committed tree; re-frozen superseding snapshot CYCLE_51875292670_cache_manifest.json",
+        "state": "state/product.json carried current_cycle_run_id as the STRING '48906470695' on ref 1cebc13d; six contract tests assert isinstance(..., int); this cycle wrote the executing run id 51875292670 as an int (measured on the base worktree: AssertionError: where False = isinstance('48906470695', int))"
+      },
+      "transient_new_failure": {
+        "test": "test_cycle_40234815780.py::test_this_repair_touched_no_frozen_baseline_data_or_committed_bundle",
+        "cause": "ran while this cycle's report/artifact writes were still uncommitted",
+        "resolution": "passes on the committed tree (1 passed in 0.05s after d978505c)"
+      },
+      "still_red_pre_existing": [
+        "test_report_artifact_arithmetic.py::test_every_live_slice_report_cites_its_artifact_s_own_count",
+        "test_report_artifact_arithmetic.py::test_measured_scope_is_published_not_aspirational (measured 21 pairs vs published 19; stale disclosure on the base tree; this report cites 0 live_slice artifact names, measured)",
+        "test_report_artifact_arithmetic.py::test_warm_cache_report_and_state_agree_with_the_artifact (KeyError cycle_39891382087_vertical_slice_delivery; key absent on ref 1cebc13d too, verified via git show)"
+      ],
+      "structural_note": "the largest failure blocks (test_cycle_33035450227.py 60x, test_product.py 22x, representation/scale tests) require generated runtime map data under product/results/fractal_map/ that is NOT committed: git ls-files product/results/fractal_map returns 1 file on this branch and on the base ref, so get_available_representations() returns []. Environment/data-dependent, pre-existing, not session-caused.",
+      "gate_relevant_suites": "state_contract PASS; offline_slice --verify PASS (81 assertions); cache-attribution 12/12; targeted v68 counter/fixture tests green",
+      "ci_note": "core-lane.yml does not invoke pytest (verified by grep: Run lane cycle / scope guard / persist only); no CI gate asserted or minted",
+      "no_tests_weakened": true
+    },
+    "commit": "d978505c"
   }
 }
