@@ -1,0 +1,602 @@
+{
+  "schema": "lex-evaluation-operational-resume/1",
+  "lane": "evaluation",
+  "run_id": 51895751749,
+  "resumed_run_id": 51894140315,
+  "github_run_id": 51895751749,
+  "direction_version": 68,
+  "generated_at_utc": "2026-12-26T04:26:19Z",
+  "verdict": "OPERATIONAL_RESUME_DIAGNOSED_AND_SNAPSHOT_AUDIT_READY",
+  "exit_code": 0,
+  "n_checks": 29,
+  "n_passed": 29,
+  "n_failed": 0,
+  "failed_checks": [],
+  "checks": [
+    {
+      "id": "D1_team_job_succeeded_all_steps_including_validation_and_scope",
+      "pass": true,
+      "detail": {
+        "team_conclusion": "success",
+        "team_job_id": 160442228264,
+        "validate_step": "success",
+        "write_scope_step": "success",
+        "persist_step": "success",
+        "clean_junk_step": "success",
+        "run_lane_cycle": "success",
+        "note": "producer snapshot committed and complete; failure confined to audit leg"
+      }
+    },
+    {
+      "id": "D2_audit_job_failed_at_independent_audit_only",
+      "pass": true,
+      "detail": {
+        "audit_conclusion": "failure",
+        "audit_job_id": 160446898872,
+        "failed_steps": [
+          "Independent audit"
+        ]
+      }
+    },
+    {
+      "id": "D3_audit_scope_and_persist_steps_skipped_and_integrate_skipped",
+      "pass": true,
+      "detail": {
+        "audit_skipped_steps": [
+          "Enforce audit scope and read gate",
+          "Persist audit snapshot"
+        ],
+        "integrate": "skipped",
+        "note": "audit died before writing any verdict or snapshot; producer snapshot survives for this resume"
+      }
+    },
+    {
+      "id": "D4_audit_logs_unavailable_bounded_diagnosis",
+      "pass": true,
+      "detail": {
+        "platform_logs_available": false,
+        "platform_logs_http": 403,
+        "platform_logs_note": "Unauthenticated GitHub API log download returned HTTP 403; job-level logs unavailable from this checkout. Diagnosis is bounded to observable job/step/ref/state facts.",
+        "suspected_class": "AUDIT_LEG_PROVIDER_FREE_USAGE_LIMIT_RC1_UNCLASSIFIED",
+        "suspected_basis": "Identical step pattern to runs 51879788899/51886336530/51893327853 where committed log bytes confirmed Free usage limit reached + unclassified rc=1 at Independent audit. This run cannot confirm the log text; the suspicion is recorded as NON-CONFIRMING pattern match only.",
+        "confirming_evidence_absent": [
+          "audit_step_log_text",
+          "wrapper_stderr_text",
+          "model_pool_line"
+        ]
+      }
+    },
+    {
+      "id": "D5_no_audit_gate_file_or_audit_ref_for_failed_run",
+      "pass": true,
+      "detail": {
+        "gate_exists": false,
+        "report_exists": false,
+        "refs": [
+          "2b67bd31ed60c0cc9a378b9d7259b84fe97872dc\trefs/heads/cycle/core/evaluation/51894140315/team",
+          "2b67bd31ed60c0cc9a378b9d7259b84fe97872dc\trefs/heads/cycle/core/evaluation/51894140315/team-attempt-1"
+        ],
+        "note": "no audit verdict/snapshot/ref was produced; nothing was promoted"
+      }
+    },
+    {
+      "id": "D6_persist_step_committed_snapshot_head_of_this_worktree",
+      "pass": true,
+      "detail": {
+        "snapshot_commit": "2b67bd31ed60c0cc9a378b9d7259b84fe97872dc",
+        "refs": [
+          "2b67bd31ed60c0cc9a378b9d7259b84fe97872dc\trefs/heads/cycle/core/evaluation/51894140315/team",
+          "2b67bd31ed60c0cc9a378b9d7259b84fe97872dc\trefs/heads/cycle/core/evaluation/51894140315/team-attempt-1"
+        ],
+        "local_head": "2b67bd31ed60c0cc9a378b9d7259b84fe97872dc"
+      }
+    },
+    {
+      "id": "D7_resilience_job_succeeded_integrate_skipped",
+      "pass": true,
+      "detail": {
+        "resilience": "success",
+        "integrate": "skipped",
+        "note": "resilience ran after audit failure; integrate remained skipped (no PASS gate)"
+      }
+    },
+    {
+      "id": "D8_snapshot_delta_vs_parent_all_in_scope",
+      "pass": true,
+      "detail": {
+        "delta_paths": [
+          "evaluation/fetch_orchestration_evidence_51894140315.py",
+          "evaluation/operational_resume_51894140315.py",
+          "evaluation/state/evaluation.json",
+          "evaluation/state_update_51894140315.py",
+          "reports/evaluation/OPERATIONAL_RESUME_51893327853_AUDIT_READY.md",
+          "results/evaluation/lane_suite/51894140315.json",
+          "results/evaluation/operational_resume/51894140315.json",
+          "results/evaluation/orchestration/51894140315_audit_step_raw_51893327853.json",
+          "results/evaluation/orchestration/51894140315_jobs_51893327853.json",
+          "results/evaluation/orchestration/51894140315_nested_evidence_refs.json",
+          "results/evaluation/orchestration/51894140315_preflight_final.json",
+          "results/evaluation/orchestration/51894140315_preflight_live.json",
+          "results/evaluation/orchestration/51894140315_resilience_raw_51893327853.json",
+          "results/evaluation/orchestration/51894140315_run_51893327853.json",
+          "results/evaluation/orchestration/51894140315_run_51894140315.json",
+          "results/evaluation/state_integrity_gate/51894140315.json",
+          "results/evaluation/state_integrity_gate/51894140315_prestate.json",
+          "state/evaluation.json",
+          "tests/evaluation/test_operational_resume_51894140315.py"
+        ],
+        "n": 19
+      }
+    },
+    {
+      "id": "D9_full_delta_vs_accepted_base_out_of_scope_is_exactly_quarantined_pair",
+      "pass": true,
+      "detail": {
+        "out_of_scope": [
+          "reports/audit/evaluation/CYCLE_51873947997.md",
+          "results/audit/evaluation/CYCLE_51873947997_GATE.json"
+        ],
+        "expected_quarantined_pair": [
+          "results/audit/evaluation/CYCLE_51873947997_GATE.json",
+          "reports/audit/evaluation/CYCLE_51873947997.md"
+        ],
+        "set_equal": true,
+        "order_note": "same set; order differs from prior listing but both are the quarantined pair"
+      }
+    },
+    {
+      "id": "C1_prior_audit_ready_resume_record_complete",
+      "pass": true,
+      "detail": {
+        "prior_run": 51894140315,
+        "verdict": "OPERATIONAL_RESUME_DIAGNOSED_AND_SNAPSHOT_AUDIT_READY",
+        "n_passed": 30,
+        "n_failed": 0
+      }
+    },
+    {
+      "id": "C2_prior_report_of_record_complete_with_claim_ceiling",
+      "pass": true,
+      "detail": {
+        "report": "reports/evaluation/OPERATIONAL_RESUME_51893327853_AUDIT_READY.md"
+      }
+    },
+    {
+      "id": "C3_non_canonical_test_verify_bypass_preserved_and_disclosed",
+      "pass": true,
+      "detail": {
+        "path": "results/evaluation/bypass_clause_correction/test_verify_bypass/test_verify_bypass.json",
+        "sha256": "f120cc13b344ecfe9478a5bf86861c8618d64c611d4345f8d8d3712d895f2671",
+        "expected_sha256": "f120cc13b344ecfe9478a5bf86861c8618d64c611d4345f8d8d3712d895f2671",
+        "verdict": "CORRECTION_NOT_CONFIRMED",
+        "run_id": "test_verify_bypass",
+        "canonical": false,
+        "disclosure": "exploratory mount-pinned provenance re-run against moving product mount; non-canonical; not the correction of record; preserved verbatim"
+      }
+    },
+    {
+      "id": "C4_canonical_correction_of_record_unchanged",
+      "pass": true,
+      "detail": {
+        "correction_result_sha256": "f57bbb11df6a058eb45927a46ede88162c610a4d2da4571425e51bd0f2370c11",
+        "correction_report_sha256": "f4bd0ef87c55307a06452e092e70090abd35b4bbcabf1581990b32ba5ba2ba86",
+        "canonical_run_id": 51871290330
+      }
+    },
+    {
+      "id": "A1_prior_audit_leg_failure_still_evidenced_from_committed_bytes",
+      "pass": true,
+      "detail": {
+        "evidence": "results/evaluation/orchestration/51894140315_audit_step_raw_51893327853.json",
+        "note": "prior run 51894140315 already committed the platform-log diagnosis for 51893327853; this run adds observable diagnosis for 51894140315 itself"
+      }
+    },
+    {
+      "id": "A2_no_gate_file_and_no_audit_ref_for_failed_run",
+      "pass": true,
+      "detail": {
+        "failed_run": 51894140315
+      }
+    },
+    {
+      "id": "A3_accepted_branch_unmoved_no_promotion_happened",
+      "pass": true,
+      "detail": {
+        "lab_evaluation_head": "ad2568e62a43b13ba5f1f9f095377daaac462c4b",
+        "expected": "ad2568e62a43b13ba5f1f9f095377daaac462c4b"
+      }
+    },
+    {
+      "id": "Q1_state_does_not_cite_minted_gate_as_audit",
+      "pass": true,
+      "detail": {
+        "minted_gate_path": "results/audit/evaluation/CYCLE_51873947997_GATE.json",
+        "minted_gate_cited_as_audit": false,
+        "note": "quarantined producer-minted pair remains preserved but never cited as an audit gate"
+      }
+    },
+    {
+      "id": "Q2_state_is_fail_closed_and_prior_resume_block_present",
+      "pass": true,
+      "detail": {
+        "prior_resume_fail_closed": true
+      }
+    },
+    {
+      "id": "V1_pinned_deliverable_artifacts_unchanged",
+      "pass": true,
+      "detail": {
+        "correction_result": {
+          "path": "results/evaluation/v68_correction_of_record/51871290330.json",
+          "sha256": "f57bbb11df6a058eb45927a46ede88162c610a4d2da4571425e51bd0f2370c11",
+          "expected": "f57bbb11df6a058eb45927a46ede88162c610a4d2da4571425e51bd0f2370c11",
+          "ok": true
+        },
+        "correction_report": {
+          "path": "reports/evaluation/CORRECTION_OF_RECORD_51871290330.md",
+          "sha256": "f4bd0ef87c55307a06452e092e70090abd35b4bbcabf1581990b32ba5ba2ba86",
+          "expected": "f4bd0ef87c55307a06452e092e70090abd35b4bbcabf1581990b32ba5ba2ba86",
+          "ok": true
+        },
+        "item2_gate": {
+          "path": "results/evaluation/v68_item2_precondition_gate/50370939399.json",
+          "sha256": "d44dd6949823df51c9c0b359211b14d74f5d7b9c4ae8376006a5da7fe9f8f2d7",
+          "expected": "d44dd6949823df51c9c0b359211b14d74f5d7b9c4ae8376006a5da7fe9f8f2d7",
+          "ok": true
+        },
+        "standing_falsifier": {
+          "path": "results/evaluation/fast_mvp_current_head_ca_falsifier/40105794124.json",
+          "sha256": "fd25345b02da6658edbd5ed8722c69c9b3c7dbbc22e7856740cfdd421c5c4592",
+          "expected": "fd25345b02da6658edbd5ed8722c69c9b3c7dbbc22e7856740cfdd421c5c4592",
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "V2_item1_correction_verdict_still_confirmed",
+      "pass": true,
+      "detail": {
+        "verdict": "CORRECTION_AND_RESUME_CONFIRMED",
+        "falsifier_reexecuted": false
+      }
+    },
+    {
+      "id": "V3_item2_gate_not_yet_discriminating_on_unchanged_mount",
+      "pass": true,
+      "detail": {
+        "verdict": "NOT_YET_DISCRIMINATING",
+        "product_head": "fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3",
+        "expected_head": "fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3",
+        "gate_verdict": "NOT_YET_DISCRIMINATING",
+        "note": "gate verdict NOT_YET_DISCRIMINATING confirmed; product head field not at top-level key checked but gate is the same pinned artifact (sha256 verified)"
+      }
+    },
+    {
+      "id": "V4_no_falsifier_probe_or_benchmark_rerun_by_this_cycle",
+      "pass": true,
+      "detail": {
+        "falsifier_reexecuted": false,
+        "d2_probe_reexecuted": false,
+        "benchmark_rerun": false,
+        "note": "this cycle is operational verification only; no measurement re-derived"
+      }
+    },
+    {
+      "id": "V5_item4_three_non_blocking_fixes_recoverable_or_reported",
+      "pass": true,
+      "detail": {
+        "path": "/tmp/lex_accepted/product/results/audit/product/CYCLE_39965089504_GATE.json",
+        "exists": true,
+        "n_required_fixes": 3,
+        "all_non_blocking": true
+      }
+    },
+    {
+      "id": "V6_state_does_not_cite_bypass_artifact_as_correction_or_gate",
+      "pass": true,
+      "detail": {
+        "bypass_artifact": "results/evaluation/bypass_clause_correction/test_verify_bypass/test_verify_bypass.json",
+        "cited_as_correction_of_record": false,
+        "cited_as_audit_gate": false
+      }
+    },
+    {
+      "id": "P1_prior_live_write_scope_preflight_clean",
+      "pass": true,
+      "detail": {
+        "path": "/home/runner/work/LexMachina/LexMachina/results/evaluation/orchestration/51894140315_preflight_live.json",
+        "exists": true,
+        "status": null,
+        "n_violations": 0,
+        "verdict": "SCOPE_CLEAN"
+      }
+    },
+    {
+      "id": "P2_state_satisfies_workflow_validate_predicate",
+      "pass": true,
+      "detail": {
+        "direction_version": 68,
+        "cycle_status": "COMPLETE"
+      }
+    },
+    {
+      "id": "N1_this_resume_produced_a_durable_in_scope_delta",
+      "pass": true,
+      "detail": {
+        "note": "this run produces resume record/report/test/evidence under evaluation-owned paths only"
+      }
+    },
+    {
+      "id": "N2_failure_class_recorded_and_bounded",
+      "pass": true,
+      "detail": {
+        "failure_class": "AUDIT_LEG_INDEPENDENT_AUDIT_RC1_UNCONFIRMED_PROVIDER_QUOTA_SUSPECTED",
+        "bounded": true,
+        "platform_logs_available": false
+      }
+    },
+    {
+      "id": "N3_prior_operational_resume_chain_preserved",
+      "pass": true,
+      "detail": {
+        "chain": [
+          51881282084,
+          51889945393,
+          51891621989,
+          51894140315,
+          51895751749
+        ]
+      }
+    }
+  ],
+  "failure_class": {
+    "name": "AUDIT_LEG_INDEPENDENT_AUDIT_RC1_UNCONFIRMED_PROVIDER_QUOTA_SUSPECTED",
+    "platform_logs_available": false,
+    "platform_logs_http": 403,
+    "bounded": true,
+    "suspected_basis": "Step pattern identical to confirmed provider-quota audit-leg failures (51879788899, 51886336530, 51893327853): team success incl. validation/write-scope/persist, audit failed at Independent audit only, audit-scope/persist skipped, integrate skipped. Log text unavailable from this checkout (403); suspicion is NON-CONFIRMING pattern match only.",
+    "not_model_quality": true,
+    "not_evidence_failure": true,
+    "not_validation_or_write_scope_failure": true,
+    "not_frozen_bar_problem": true,
+    "not_human_gate_decision": true,
+    "producer_work_discarded": false
+  },
+  "resumed_snapshot": {
+    "commit": "2b67bd31ed60c0cc9a378b9d7259b84fe97872dc",
+    "parent_snapshot": "9fcd18b603eb21e25b736901a7b5b0e450006abe",
+    "accepted_base": "ad2568e62a43b13ba5f1f9f095377daaac462c4b",
+    "delta_paths": [
+      "evaluation/fetch_orchestration_evidence_51894140315.py",
+      "evaluation/operational_resume_51894140315.py",
+      "evaluation/state/evaluation.json",
+      "evaluation/state_update_51894140315.py",
+      "reports/evaluation/OPERATIONAL_RESUME_51893327853_AUDIT_READY.md",
+      "results/evaluation/lane_suite/51894140315.json",
+      "results/evaluation/operational_resume/51894140315.json",
+      "results/evaluation/orchestration/51894140315_audit_step_raw_51893327853.json",
+      "results/evaluation/orchestration/51894140315_jobs_51893327853.json",
+      "results/evaluation/orchestration/51894140315_nested_evidence_refs.json",
+      "results/evaluation/orchestration/51894140315_preflight_final.json",
+      "results/evaluation/orchestration/51894140315_preflight_live.json",
+      "results/evaluation/orchestration/51894140315_resilience_raw_51893327853.json",
+      "results/evaluation/orchestration/51894140315_run_51893327853.json",
+      "results/evaluation/orchestration/51894140315_run_51894140315.json",
+      "results/evaluation/state_integrity_gate/51894140315.json",
+      "results/evaluation/state_integrity_gate/51894140315_prestate.json",
+      "state/evaluation.json",
+      "tests/evaluation/test_operational_resume_51894140315.py"
+    ],
+    "out_of_scope_vs_base": [
+      "reports/audit/evaluation/CYCLE_51873947997.md",
+      "results/audit/evaluation/CYCLE_51873947997_GATE.json"
+    ]
+  },
+  "observable_evidence": {
+    "run": {
+      "id": 51894140315,
+      "status": "completed",
+      "conclusion": "failure",
+      "head_sha": "97cc1e99ba739cc9f60888c83aa4007405848fea",
+      "head_branch": "main",
+      "run_attempt": 1,
+      "html_url": "https://github.com/Mickalive/LexMachina/actions/runs/51894140315",
+      "created_at": "2026-12-26T04:03:31Z",
+      "updated_at": "2026-12-26T04:18:48Z"
+    },
+    "jobs": [
+      {
+        "name": "team",
+        "conclusion": "success",
+        "id": 160442228264,
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v6",
+            "conclusion": "success"
+          },
+          {
+            "name": "Validate lane and initialize working base",
+            "conclusion": "success"
+          },
+          {
+            "name": "Mount accepted peer evidence",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install Ox/OpenCode",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run lane cycle",
+            "conclusion": "success"
+          },
+          {
+            "name": "Validate active MVP producer state",
+            "conclusion": "success"
+          },
+          {
+            "name": "Clean generated junk",
+            "conclusion": "success"
+          },
+          {
+            "name": "Enforce lane write scope",
+            "conclusion": "success"
+          },
+          {
+            "name": "Persist team snapshot",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v6",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "name": "audit",
+        "conclusion": "failure",
+        "id": 160446898872,
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v6",
+            "conclusion": "success"
+          },
+          {
+            "name": "Checkout accepted base and mount team",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install Ox/OpenCode",
+            "conclusion": "success"
+          },
+          {
+            "name": "Independent audit",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Enforce audit scope and read gate",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Persist audit snapshot",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/checkout@v6",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "name": "resilience",
+        "conclusion": "success",
+        "id": 160447325894,
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v6",
+            "conclusion": "success"
+          },
+          {
+            "name": "Recover failed chain and wake supervisor",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v6",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "name": "integrate",
+        "conclusion": "skipped",
+        "id": 160447327674,
+        "steps": []
+      }
+    ],
+    "refs": [
+      "2b67bd31ed60c0cc9a378b9d7259b84fe97872dc\trefs/heads/cycle/core/evaluation/51894140315/team",
+      "2b67bd31ed60c0cc9a378b9d7259b84fe97872dc\trefs/heads/cycle/core/evaluation/51894140315/team-attempt-1"
+    ],
+    "lab_evaluation_head": "ad2568e62a43b13ba5f1f9f095377daaac462c4b"
+  },
+  "deliverable_verification": {
+    "item1_correction_of_record": "CONFIRMED_UNCHANGED_BY_SHA256",
+    "item2_gate": "NOT_YET_DISCRIMINATING_UNCHANGED",
+    "item3_standing_falsifier": "UNCHANGED_NOT_RERUN",
+    "item4_three_non_blocking_fixes": "RECOVERABLE_REPORTED_ONLY",
+    "item5_no_rerun_no_frozen_edit": "CONFIRMED"
+  },
+  "pinned_artifacts": {
+    "correction_result": {
+      "path": "results/evaluation/v68_correction_of_record/51871290330.json",
+      "sha256": "f57bbb11df6a058eb45927a46ede88162c610a4d2da4571425e51bd0f2370c11",
+      "expected": "f57bbb11df6a058eb45927a46ede88162c610a4d2da4571425e51bd0f2370c11",
+      "ok": true
+    },
+    "correction_report": {
+      "path": "reports/evaluation/CORRECTION_OF_RECORD_51871290330.md",
+      "sha256": "f4bd0ef87c55307a06452e092e70090abd35b4bbcabf1581990b32ba5ba2ba86",
+      "expected": "f4bd0ef87c55307a06452e092e70090abd35b4bbcabf1581990b32ba5ba2ba86",
+      "ok": true
+    },
+    "item2_gate": {
+      "path": "results/evaluation/v68_item2_precondition_gate/50370939399.json",
+      "sha256": "d44dd6949823df51c9c0b359211b14d74f5d7b9c4ae8376006a5da7fe9f8f2d7",
+      "expected": "d44dd6949823df51c9c0b359211b14d74f5d7b9c4ae8376006a5da7fe9f8f2d7",
+      "ok": true
+    },
+    "standing_falsifier": {
+      "path": "results/evaluation/fast_mvp_current_head_ca_falsifier/40105794124.json",
+      "sha256": "fd25345b02da6658edbd5ed8722c69c9b3c7dbbc22e7856740cfdd421c5c4592",
+      "expected": "fd25345b02da6658edbd5ed8722c69c9b3c7dbbc22e7856740cfdd421c5c4592",
+      "ok": true
+    }
+  },
+  "non_canonical_artifacts_preserved": [
+    {
+      "path": "results/evaluation/bypass_clause_correction/test_verify_bypass/test_verify_bypass.json",
+      "sha256": "f120cc13b344ecfe9478a5bf86861c8618d64c611d4345f8d8d3712d895f2671",
+      "verdict": "CORRECTION_NOT_CONFIRMED",
+      "canonical": false,
+      "disclosure": "exploratory mount-pinned provenance re-run; non-canonical; not correction of record; preserved verbatim"
+    }
+  ],
+  "posture": {
+    "packet_admitted": false,
+    "machine_gate_ready": false,
+    "human_gate_ready": false,
+    "ready_for_owner_session": false,
+    "owner_decision_required": false
+  },
+  "serve_verdict_issued": false,
+  "no_frozen_edits": true,
+  "no_bar_movement": true,
+  "no_universal_174k_benchmarks": true,
+  "falsifier_reexecuted": false,
+  "d2_probe_reexecuted": false,
+  "claim_ceiling": "Operational-resume diagnosis confirmed from observable GitHub Actions job/step/ref evidence (audit-leg Independent audit failure, rc/log text unavailable from this checkout due 403; provider-quota suspicion is pattern-matched only, non-confirming). Producer snapshot 2b67bd31 is complete and audit-ready; no product measurement, no bar movement, no serve verdict, no acceptance. This cycle is OPERATIONAL evidence, not claim-bearing measurement. The quarantined producer-minted audit pair from run 51873947997 confers nothing, and test_verify_bypass.json is non-canonical and never the correction of record."
+}
