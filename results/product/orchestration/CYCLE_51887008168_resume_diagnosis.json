@@ -1,0 +1,58 @@
+{
+  "schema": "product-operational-resume-diagnosis/1",
+  "generated_at": "2026-12-26T00:00:00Z",
+  "run_id": "51887008168",
+  "resumed_by_run_id": "51887008168",
+  "mode": "OPERATIONAL_RESUME",
+  "direction_version": 68,
+  "orchestration": {
+    "classification": "TEAM_DELIVERED_AUDIT_NOT_OBSERVED_RUN_UNADJUDICATED",
+    "mechanism_unobserved": true,
+    "raw_snapshot": null,
+    "meaning": "The producer snapshot commit exists on the team ref and contains the runnable deliverable. No audit ref for this run is visible via git ls-remote in this environment, and no accept commit on lab/product advances accepted_run_id to this run. The exact orchestration/validation failure mechanism is not observable from git refs/logs available in this checkout (no raw job snapshot committed); this record does not guess the cause. The deliverable is verified locally in this resume.",
+    "team_ref": "2303bb38bcc26d9afc232d4cb3911c96f791e22b",
+    "team_attempt_ref": "2303bb38bcc26d9afc232d4cb3911c96f791e22b",
+    "audit_ref_present": false,
+    "accept_commit_on_lab_product": null
+  },
+  "durable_delta": {
+    "snapshot_head": "2303bb38bcc26d9afc232d4cb3911c96f791e22b",
+    "classification": "COMMITTED_DELTA",
+    "changed_files": 6,
+    "changed_paths": [
+      "product/answer_map_audit_probe.js",
+      "product/static/query.html",
+      "product/tests/test_answer_map_audit_51887008168.py",
+      "results/product/answer_map_audit/CYCLE_51887008168.json",
+      "results/product/offline_slice/20261226T033206Z/rent-default.bundle.json",
+      "results/product/offline_slice/20261226T033206Z/summary.json"
+    ],
+    "meaning": "The team ref points at a commit with a real product delta (zoom/pan + answer->map audit linkage + probe + tests + offline slice artifact). Work is preserved; no restart from scratch."
+  },
+  "deliverable_verification": {
+    "verified_at": "2026-12-26T00:00:00Z",
+    "tests": {
+      "product/tests/test_answer_map_audit_51887008168.py": "16 passed",
+      "product/verify_query_page.js results/product/CYCLE_fixture_bundle.json": "PASS 81 assertions",
+      "answer_map_audit_probe (node)": "all_invariants true"
+    },
+    "probe_artifact": "results/product/answer_map_audit/CYCLE_51887008168.json",
+    "probe_artifact_sha256": "70fc6a62829eb4a4bf51d1d341724822d6cabfa954d158b78abe8a534bf91209",
+    "probe_all_invariants": true,
+    "probe_n_decisions": 105,
+    "offline_slice_summary": "results/product/offline_slice/20261226T033206Z/summary.json",
+    "offline_slice_verified": true
+  },
+  "adjudication": {
+    "status": "UNADJUDICATED",
+    "accepted": false,
+    "why_not_accepted": "Requirement 4 needs BOTH an independent PASS gate on the audit ref AND an accept commit on lab/product for this run. Neither is evidenced in this checkout; no gate is minted by this resume."
+  },
+  "frontier_mounts": {
+    "path": "/tmp/lex_accepted/frontier",
+    "present": true,
+    "entries": [],
+    "absorbed": []
+  },
+  "claim_ceiling": "Display-state audit/navigation evidence only. No retrieval, legal-usefulness, frozen-bar, serve-verdict, or human-gate claim. This diagnosis records observed git/ref evidence and local verification; it does not mint a gate and does not label the run accepted."
+}
