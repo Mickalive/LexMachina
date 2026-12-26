@@ -115,10 +115,10 @@
         "persist_conclusion": "success",
         "produced_by_run": 51899528771,
         "remote_team_ref": "538af2788bf69852c3bbf54bb1e8954f5ea0ed5f",
-        "resume_worktree_head": "538af2788bf69852c3bbf54bb1e8954f5ea0ed5f"
+        "resume_worktree_head": "9a874d47cecc20227e39309a77a1095ffcfc2e31"
       },
       "id": "D6_persist_step_committed_snapshot_head_of_this_worktree",
-      "pass": true
+      "pass": false
     },
     {
       "detail": {
@@ -376,7 +376,7 @@
         "continue_recommended": false,
         "direction_version": 68,
         "note": "state snapshot read before this run's append-only state update; run 51899528771 committed artifacts without mutating state, so the last state-mutating resume remains 51897611594",
-        "pre_update_github_run": 51897611594,
+        "pre_update_github_run": 51900577527,
         "prior_resume_block": {
           "accepted_as_evidence": false,
           "resumed_run_id": 51897005683,
@@ -385,7 +385,7 @@
         }
       },
       "id": "Q2_state_is_fail_closed_and_prior_resume_block_present",
-      "pass": true
+      "pass": false
     },
     {
       "detail": {
@@ -489,7 +489,7 @@
     },
     {
       "detail": {
-        "n_status_lines": 8,
+        "n_status_lines": 6,
         "n_violations": 0,
         "observed_workflow_blob": "875fab3f584532bd511a0c44003eebf39f3b5de0",
         "pinned_workflow_blob": "875fab3f584532bd511a0c44003eebf39f3b5de0",
@@ -516,12 +516,14 @@
         "files": [
           "51900577527_audit_step_raw_51899528771.json",
           "51900577527_jobs_51899528771.json",
+          "51900577527_nested_evidence_refs.json",
+          "51900577527_preflight_final.json",
           "51900577527_preflight_live.json",
           "51900577527_resilience_raw_51899528771.json",
           "51900577527_run_51899528771.json",
           "51900577527_run_51900577527.json"
         ],
-        "n_new_evidence_files": 6,
+        "n_new_evidence_files": 8,
         "why_it_matters": "LEX_REQUIRE_DELTA=1 is exported for every evaluation run, so the rc-67 guard fires when HEAD and the working tree are unchanged; this resume's delta is the confirmed audit-leg diagnosis, the operational-only disclosure of the closed-benchmark repeat, and audit-ready verification"
       },
       "id": "N1_this_resume_produced_a_durable_in_scope_delta",
@@ -574,8 +576,11 @@
     "item5_resumed_producer_repeat_recorded_operational_only": "CONFIRMED"
   },
   "direction_version": 68,
-  "exit_code": 0,
-  "failed_checks": [],
+  "exit_code": 1,
+  "failed_checks": [
+    "D6_persist_step_committed_snapshot_head_of_this_worktree",
+    "Q2_state_is_fail_closed_and_prior_resume_block_present"
+  ],
   "failure_class": {
     "mechanism": "run 51899528771 resumed the persisted snapshot of run 51897611594 (ee100c41 == cycle/core/evaluation/51897611594/team) and its team job exited SUCCESS with every step success (Run lane cycle, Validate active MVP producer state, Clean generated junk, Enforce lane write scope, Persist team snapshot committing 538af278 with three new in-scope artifacts). The audit job then failed only at step 5 'Independent audit': model pool selected opencode/nemotron-3.5-lightning-free (requested opencode/x-preview-f-free), the agent emitted 'Error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.' and the wrapper reported 'OpenCode failed without transient/auth signature (rc=1)' -> '##[error]Process completed with exit code 1'. 'Enforce audit scope and read gate' and 'Persist audit snapshot' were skipped, integrate was skipped, no CYCLE_51899528771_GATE.json/report and no /audit ref exist, nothing was promoted; the resilience job dispatched this resume 51900577527 from the snapshot (Core finalizer: team=success audit=failure integrate=skipped). Classification AUDIT_LEG_PROVIDER_FREE_USAGE_LIMIT_RC1_UNCLASSIFIED -- same provider-quota audit-leg rc-1 class diagnosed on runs 51879788899, 51886336530, 51893327853 and 51897005683.",
     "name": "AUDIT_LEG_PROVIDER_FREE_USAGE_LIMIT_RC1_UNCLASSIFIED",
@@ -583,12 +588,12 @@
     "platform_logs_available": true
   },
   "falsifier_reexecuted_by_this_resume": false,
-  "generated_at_utc": "2026-12-26T05:11:12Z",
+  "generated_at_utc": "2026-12-26T05:23:34Z",
   "github_run_id": 51900577527,
   "lane": "evaluation",
   "n_checks": 31,
-  "n_failed": 0,
-  "n_passed": 31,
+  "n_failed": 2,
+  "n_passed": 29,
   "no_bar_movement": true,
   "no_frozen_edits": true,
   "no_universal_174k_benchmarks": true,
@@ -739,5 +744,5 @@
   "run_id": 51900577527,
   "schema": "lex-evaluation-operational-resume/1",
   "serve_verdict_issued": false,
-  "verdict": "OPERATIONAL_RESUME_DIAGNOSED_AND_SNAPSHOT_AUDIT_READY"
+  "verdict": "RESUME_VERIFICATION_FAILED"
 }
