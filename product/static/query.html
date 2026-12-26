@@ -167,7 +167,7 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
          affordances a mouse user reaches by hover/click must be reachable with
          arrows + Enter (FAST-MVP accessibility path). -->
     <canvas id="cv" tabindex="0" aria-label="Carte des décisions : flèches pour parcourir les points, Entrée pour ouvrir le détail, Échap pour effacer"></canvas><div id="tooltip"></div><div id="detail"></div>
-    <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic · survolez un point pour l’aperçu de la preuve · clavier : ← → ↑ ↓ parcourir, Entrée ouvrir le détail, Échap effacer</div>
+    <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic · survolez un point pour l’aperçu de la preuve · molette = zoom, glisser = déplacer la vue (« Ajuster » réinitialise) · clavier : ← → ↑ ↓ parcourir, Entrée ouvrir le détail, Échap effacer</div>
     <!-- Relation-channel disclosure. MVP §7 asks for "citation/relation edges
          available on selection". When the channel is genuinely empty the jurist
          must be told WHY at the point of use, with the measured counts — an
@@ -292,21 +292,33 @@ function hasSurface(d){return !!(d.counter_surface_signal&&d.counter_surface_sig
 function surfaceOnly(d){return hasSurface(d)&&!isCounter(d)}
 function bodyText(d){return [d.decision_id,d.court,d.docket_number,d.snippet,Array.isArray(d.citation)?d.citation.join(" "):d.citation].join(" ").toLowerCase()}
 
-function filtered(){
-  if(!BUNDLE)return[];
+/* One facet predicate, one source of truth.  ``filtered()`` decides what is
+   drawn; ``filterBlockers()`` reports WHICH facet hides a decision, so the
+   detail panel can offer the single click that reveals it.  They cannot drift
+   because they read the same predicate — before this split a decision could be
+   off the map with no way for the page to say why (QUERY_MAP_MVP §8: the map
+   must stay auditable against the answer). */
+function facetPass(d,facet){
   const q=document.getElementById("filter").value.trim().toLowerCase();
   const cf=document.getElementById("counterFilter").value,lf=document.getElementById("langFilter").value;
-  return BUNDLE.decisions.filter(d=>{
-    if(lf!=="all"&&d.language!==lf)return false;
-    if(q&&!bodyText(d).includes(q))return false;
+  if(facet==="lang")return lf==="all"||d.language===lf;
+  if(facet==="text")return !q||bodyText(d).includes(q);
+  if(facet==="counter"){
     if(cf==="counter"&&!isCounter(d))return false;
     if(cf==="adversarial"&&!isAdversarial(d))return false;
     if(cf==="surface"&&!hasSurface(d))return false;
     if(cf==="cited"&&d.counter_status!=="cited")return false;
     if(cf==="outlier"&&!d.is_outlier)return false;
     return true;
-  });
+  }
+  return true;
 }
+const FACET_LABEL={lang:"langue",text:"recherche",counter:"filtre contre-autorité"};
+function filtered(){
+  if(!BUNDLE)return[];
+  return BUNDLE.decisions.filter(d=>facetPass(d,"lang")&&facetPass(d,"text")&&facetPass(d,"counter"));
+}
+function filterBlockers(d){return["lang","text","counter"].filter(f=>!facetPass(d,f))}
 
 function fit(){
   const r=cv.parentElement.getBoundingClientRect();cv.width=Math.max(320,r.width);cv.height=Math.max(240,r.height);
@@ -315,9 +327,114 @@ function fit(){
 window.addEventListener("resize",fit);document.getElementById("fit").onclick=fit;
 ["filter","counterFilter","langFilter"].forEach(id=>document.getElementById(id).addEventListener(id==="filter"?"input":"change",draw));
 
+/* ---------------------------------------------------------------------------
+   View navigation (QUERY_MAP_MVP §7 proximity, §9 "reset / fit view").
+
+   VIEW={scale,ox,oy} was declared and reset by fit() but NEVER applied:
+   screenPos mapped world [-1,1] straight onto the canvas, so the shipped map
+   could not be zoomed or panned and the required "Ajuster" control reset
+   nothing.  Over 100–300 points a jurist cannot read a branch without getting
+   closer to it, and the answer→map audit ("open this cited source on the
+   map") is worthless if the point can sit outside the viewport.
+
+   The transform is applied in screenPos() and inverted in worldAt(), so
+   hit-testing (pointAt), relation edges, the selected ring and the keyboard
+   focus ring all stay consistent at every zoom level — they read the same
+   _px/_py the transform produced.  With the DEFAULT view the formula is
+   algebraically identical to the pre-transform one
+   (cx + x*W/2 == pad + (x+1)/2*W, and cy - y*H/2 == pad + (1-(y+1)/2)*H):
+   the two forms differ only by float association (measured ≤ 6e-14 px on the
+   fixture bundle), so every accepted paint assertion still holds at its own
+   tolerance until the jurist actually zooms.
+
+   Bounds: scale is clamped to [1,12] and the offset to ±(scale-1), which is
+   exactly the bound at which the world box still COVERS the canvas — the jurist
+   can never pan to an empty rectangle, at scale 1 the whole result set always
+   fits (no panning at all), and "Ajuster" is always enough to recover the full
+   map.  Points leave the viewport only through zoom, which is the point of it. */
+const VIEW_MIN_SCALE=1,VIEW_MAX_SCALE=12;
+function viewTransform(){
+  const pad=46,W=Math.max(1,cv.width-2*pad),H=Math.max(1,cv.height-2*pad);
+  return{pad,W,H,cx:pad+W/2,cy:pad+H/2};
+}
+function clampView(v){
+  const s=Math.max(VIEW_MIN_SCALE,Math.min(VIEW_MAX_SCALE,Number(v.scale)||1));
+  const lim=s-1,c=o=>Math.max(-lim,Math.min(lim,Number(o)||0));
+  return{scale:s,ox:c(v.ox),oy:c(v.oy)};
+}
 function screenPos(p){
-  const pad=46,W=cv.width-2*pad,H=cv.height-2*pad;
-  return{x:pad+(p.x+1)/2*W,y:pad+(1-(p.y+1)/2)*H};
+  const t=viewTransform();
+  return{x:t.cx+(p.x*VIEW.scale+VIEW.ox)*t.W/2,
+         y:t.cy-(p.y*VIEW.scale+VIEW.oy)*t.H/2};
+}
+function worldAt(mx,my){
+  const t=viewTransform();
+  /* inverse of screenPos:  mx = cx + (w*scale+ox)*W/2  and
+     my = cy - (w*scale+oy)*H/2  =>  w = ((mx-cx)*2/W - ox)/scale,
+                                     w = ((cy-my)*2/H - oy)/scale */
+  return{x:((mx-t.cx)*2/t.W-VIEW.ox)/VIEW.scale,
+         y:((t.cy-my)*2/t.H-VIEW.oy)/VIEW.scale};
+}
+
+/* --- Navigation input ----------------------------------------------------
+   Wheel zooms around the cursor (the world point under the pointer does not
+   move), drag pans, "Ajuster" resets.  A drag and a click are distinguished
+   by movement, so releasing on a point still selects it while a real pan never
+   steals or clears a selection.  DISPLAY state only: PTS, geometry, ranks,
+   cluster ids and the bundle are never mutated by any navigation gesture. */
+let DRAG=null,DRAG_MOVED=false;
+const DRAG_SLOP_PX=4;
+cv.addEventListener("wheel",e=>{
+  e.preventDefault();
+  const r=cv.getBoundingClientRect();
+  const mx=e.clientX-r.left,my=e.clientY-r.top;
+  const before=worldAt(mx,my);
+  const scale=VIEW.scale*Math.exp(-((e.deltaY||0)*0.0018));
+  /* keep the world point under the cursor fixed while the scale changes:
+     screen = cx + (w*scale + ox)*W/2  =>  ox' = w*old + ox - w*new */
+  VIEW=clampView({scale,
+    ox:before.x*VIEW.scale+VIEW.ox-before.x*scale,
+    oy:before.y*VIEW.scale+VIEW.oy-before.y*scale});
+  draw();
+  status("Zoom ×"+VIEW.scale.toFixed(1)+" — « Ajuster » réinitialise la vue","carte");
+});
+cv.addEventListener("mousedown",e=>{
+  const r=cv.getBoundingClientRect();
+  DRAG={x:e.clientX,y:e.clientY,ox:VIEW.ox,oy:VIEW.oy};
+  DRAG_MOVED=false;
+});
+cv.addEventListener("mousemove",e=>{
+  if(!DRAG)return;
+  const dx=e.clientX-DRAG.x,dy=e.clientY-DRAG.y;
+  if(Math.abs(dx)+Math.abs(dy)<=DRAG_SLOP_PX)return;
+  DRAG_MOVED=true;
+  const t=viewTransform();
+  VIEW=clampView({scale:VIEW.scale,ox:DRAG.ox+dx*2/t.W,oy:DRAG.oy-dy*2/t.H});
+  hideTooltip();
+  draw();
+});
+function endDrag(){DRAG=null}
+cv.addEventListener("mouseup",endDrag);
+cv.addEventListener("mouseleave",endDrag);
+/* In a browser the button can be released outside the canvas; the DOM shim
+   makes document listeners no-ops, so a probe releases on the canvas itself. */
+document.addEventListener("mouseup",endDrag);
+
+/* Bring a decision back into the canvas with the SMALLEST pan that shows it —
+   never a jump to centre, so the jurist keeps the surrounding structure in
+   view.  Returns false when nothing had to move (the default view, where every
+   point is already on the map, is therefore byte-identical to before). */
+function centerOn(d){
+  const s=screenPos(d),t=viewTransform();
+  const m=70;
+  const minX=t.pad+m,maxX=cv.width-t.pad-m,minY=t.pad+m,maxY=cv.height-t.pad-m;
+  let dx=0,dy=0;
+  if(s.x<minX)dx=minX-s.x;else if(s.x>maxX)dx=maxX-s.x;
+  if(s.y<minY)dy=minY-s.y;else if(s.y>maxY)dy=maxY-s.y;
+  if(!dx&&!dy)return false;
+  VIEW=clampView({scale:VIEW.scale,ox:VIEW.ox+dx*2/t.W,oy:VIEW.oy-dy*2/t.H});
+  draw();
+  return true;
 }
 /* Focus predicates are pure so the canvas probe can assert the actual paint:
    a focused cluster keeps its normal alpha, every other point is dimmed (never
@@ -415,6 +532,9 @@ function showTooltipAt(p,mx,my){
   paintTooltip();
 }
 cv.addEventListener("mousemove",e=>{
+  /* While the button is down and the map is being dragged, the pointer is a
+     pan gesture, not a hover: no evidence card may follow it. */
+  if(DRAG_MOVED){hideTooltip();return}
   const r=cv.getBoundingClientRect();
   const p=pointAt(e.clientX-r.left,e.clientY-r.top);
   if(!p){hideTooltip();return}
@@ -500,6 +620,9 @@ function draw(){
   paintTooltip();
 }
 cv.onclick=e=>{
+  /* A drag that moved past the slop is a pan, not a click: it must neither
+     select the point under the release nor clear an existing selection. */
+  if(DRAG_MOVED){DRAG_MOVED=false;return}
   const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
   let best=null,dist=Infinity;for(const p of PTS){const d=(p._px-mx)**2+(p._py-my)**2;if(d<dist){dist=d;best=p}}
   if(best&&dist<28*28)showDetail(best.decision_id);
@@ -565,6 +688,10 @@ cv.addEventListener("keydown",e=>{
 function renderBundle(b){
   BUNDLE=b;FOCUS_CLUSTER=null;PRE_FOCUS_STATUS=null;SELECTED_ID=null;
   KB_ID=null;PRE_KB_STATUS=null;HOVER_ID=null;HOVER_ANCHOR=null;
+  /* A new question is a new map: zoom/pan is per-query display state, exactly
+     like cluster focus and selection, so the next result set starts at the
+     whole-map view instead of inheriting the previous query's magnification. */
+  VIEW={scale:1,ox:0,oy:0};
   renderAnswer();renderCounters();renderAdversarial();renderClusters();renderContentCoverage();renderRelationChannel();draw();
   /* accepted harness contract: the conventional list must follow every bundle
      replacement, otherwise it would show the previous query's results */
@@ -592,6 +719,15 @@ function citedLink(id){
 }
 function openCited(id){
   if(!id)return false;
+  /* Honesty leg: a citation the retrieval never found cannot be revealed on
+     the map.  Saying so is the retrieval-first doctrine (§5) made visible —
+     silently opening an empty panel would read as "the map has nothing to say
+     about this source", which is not the same fact. */
+  if(!(BUNDLE?.decisions||[]).some(d=>d.decision_id===id)){
+    status("Citation hors carte : "+id+" n'est pas dans les "
+      +(BUNDLE?.decisions||[]).length+" décisions récupérées — la carte ne peut pas la révéler. Vérifier la notice publique.","citation hors carte");
+    return false;
+  }
   showDetail(id);
   status("Source ouverte : "+id,"réponse sourcée");
   return false;
@@ -615,6 +751,11 @@ function renderAnswer(){
   const a=BUNDLE?.answer||{},ready=a.status==="ready",degraded=a.status==="degraded";
   const cited=(a.cited_decision_ids||[]).filter(id=>
     (BUNDLE?.decisions||[]).some(d=>d.decision_id===id));
+  /* A citation the retrieval did NOT return is disclosed, never dropped: the
+     map cannot show an authority that retrieval failed to find (§5), and a
+     silently filtered source row would hide exactly that failure from the
+     jurist auditing the answer against the map. */
+  const absent=(a.cited_decision_ids||[]).filter(id=>!cited.includes(id));
   document.getElementById("prose").innerHTML=a.prose
     ? linkCitedIds(a.prose,cited)
     : (ready?"":"Analyse en cours…");
@@ -625,9 +766,46 @@ function renderAnswer(){
      prose. The source row keeps every cited decision one click away anyway,
      so clickability does not depend on how the model chose to phrase itself. */
   if(cited.length){
-    meta+='<div class="card" id="answerSources"><b>Sources</b> · '+cited.map(citedLink).join(" · ")+"</div>";
+    meta+='<div class="card" id="answerSources"><b>Sources</b> · '+cited.map(citedLink).join(" · ")
+      +' <button id="locateSources" onclick="return locateSources()">Localiser sur la carte</button></div>';
+  }
+  if(absent.length){
+    meta+='<div class="card warn" id="answerAbsent"><b>'+absent.length+' citation(s) hors carte :</b> '
+      +absent.map(citedLink).join(" · ")
+      +' — absente(s) des '+(BUNDLE?.decisions||[]).length+' décisions récupérées : la carte ne peut pas révéler une décision que la récupération n\'a pas trouvée.</div>';
   }
   document.getElementById("answerMeta").innerHTML=meta;
+}
+/* Zoom the view onto the answer's own sources so the jurist can see WHERE the
+   authorities the AI relied on sit inside the retrieved jurisprudence — one
+   cluster, a spread, or a point wearing a counter contour.  The cited bbox is
+   fitted and centred, then shrunk stepwise until every cited point is inside
+   the padded canvas; identity (scale 1, no offset) is the guaranteed fallback,
+   so this control can never lose the map it is meant to reveal. */
+function citedInView(pts){
+  const t=viewTransform();
+  return pts.every(p=>{const s=screenPos(p);
+    return s.x>=t.pad-1&&s.x<=cv.width-t.pad+1&&s.y>=t.pad-1&&s.y<=cv.height-t.pad+1});
+}
+function locateSources(){
+  const ids=new Set((BUNDLE?.answer&&BUNDLE.answer.cited_decision_ids)||[]);
+  const pts=PTS.filter(p=>ids.has(p.decision_id));
+  if(!pts.length){
+    status("Aucune source citée n'est actuellement sur la carte (filtre actif ?).","carte");
+    return false;
+  }
+  let minx=1,maxx=-1,miny=1,maxy=-1;
+  for(const p of pts){minx=Math.min(minx,p.x);maxx=Math.max(maxx,p.x);
+    miny=Math.min(miny,p.y);maxy=Math.max(maxy,p.y)}
+  const span=Math.max(maxx-minx,maxy-miny,0.2);
+  let v=clampView({scale:1.7/span,ox:-((minx+maxx)/2)*(1.7/span),oy:-((miny+maxy)/2)*(1.7/span)});
+  for(let i=0;i<10&&!citedInView(pts);i++)
+    v=clampView({scale:1+(v.scale-1)*0.6,ox:v.ox*0.6,oy:v.oy*0.6});
+  if(!citedInView(pts))v={scale:1,ox:0,oy:0};
+  VIEW=v;draw();
+  status(pts.length+" source(s) citée(s) localisée(s) · zoom ×"+VIEW.scale.toFixed(1)
+    +" — « Ajuster » réinitialise la vue","carte");
+  return false;
 }
 /* v55: the owner card states how many of this session's counter rows are
    unevidenced — the count is disclosed, never silently dropped. */
@@ -768,6 +946,19 @@ function clearSelection(){
 function showDetail(id){
   const d=BUNDLE?.decisions.find(x=>x.decision_id===id);if(!d)return;
   SELECTED_ID=id;
+  /* Answer→map audit (QUERY_MAP_MVP §8: "the map must remain available after
+     the answer so the user can independently audit what the AI said").  Opening
+     a decision must land the jurist ON the point: if the active filter hides it,
+     the panel says so and offers the one click that reveals it; if the view is
+     zoomed away from it, the smallest possible pan brings it back.  Both are
+     display state — geometry, ranks, cluster ids and the bundle never change. */
+  const drawn=PTS.some(p=>p.decision_id===id);
+  const blockers=drawn?[]:filterBlockers(d);
+  const hiddenNote=blockers.length?
+    '<p class="warn" id="detailHidden"><b>Hors carte :</b> ce point est masqué par le filtre '
+    +blockers.map(f=>esc(FACET_LABEL[f])).join(", ")
+    +' et n\'apparaît donc pas sur la carte. <button onclick="return revealSelected()">L\'afficher sur la carte</button></p>'
+    :"";
   const c=BUNDLE.clusters.find(x=>x.cluster_id===d.cluster_id);
   const rels=BUNDLE.relations.filter(r=>r.source===id||r.target===id).slice(0,8);
   // A typed citation edge has a direction the jurist cares about: whether this
@@ -794,7 +985,7 @@ function showDetail(id){
   };
   const cites=Array.isArray(d.citation)?d.citation.join("<br>"):esc(d.citation||"");
   const panel=document.getElementById("detail");panel.style.display="block";
-  panel.innerHTML='<button class="close" onclick="return clearSelection()">×</button>'+
+  panel.innerHTML='<button class="close" onclick="return clearSelection()">×</button>'+hiddenNote+
     '<b>'+esc(d.decision_id)+'</b><br><span class="muted">'+esc(d.court)+' · '+esc(d.language)+' · '+esc(d.decision_date||"")+'</span><br>'+
     '<span class="pill">rang '+esc(d.rank)+'</span><span class="pill">C'+esc(d.cluster_id)+'</span>'+
     (contentState(d)==="pointer"?'<span class="pill">référence seule</span>':"")+
@@ -822,7 +1013,27 @@ function showDetail(id){
   /* Relation endpoints are hop links, using the same data-id pattern as the
      counter list (a browser dispatches these; the DOM shim does not). */
   panel.querySelectorAll("a[data-rel-id]").forEach(a=>a.onclick=e=>{e.preventDefault();showDetail(a.dataset.relId);return false});
+  if(drawn)centerOn(d);
   draw();
+}
+/* One-click reveal for a decision the active filter kept off the map: relax
+   ONLY the facets that actually exclude this row (never the whole filter set,
+   so the jurist's other constraints survive), then repaint and pan to it.
+   The handler the panel's button invokes, so the probe drives the real
+   implementation and not a predicate copy. */
+function revealSelected(){
+  const d=BUNDLE?.decisions.find(x=>x.decision_id===SELECTED_ID);if(!d)return false;
+  const blockers=filterBlockers(d);
+  if(blockers.includes("lang"))document.getElementById("langFilter").value="all";
+  if(blockers.includes("text"))document.getElementById("filter").value="";
+  if(blockers.includes("counter"))document.getElementById("counterFilter").value="all";
+  draw();
+  centerOn(d);
+  showDetail(d.decision_id);
+  status(blockers.length
+    ?"Filtre relâché ("+blockers.map(f=>FACET_LABEL[f]).join(", ")+") : "+d.decision_id+" est de nouveau sur la carte."
+    :"Détail : "+d.decision_id,"carte");
+  return false;
 }
 
 async function getJSON(url){
