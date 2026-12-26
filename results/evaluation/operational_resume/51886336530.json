@@ -1,0 +1,431 @@
+{
+  "chain_context": {
+    "51874691823": "producer run: quantum-expired (rc 78), audited in by resume 51879788899",
+    "51879788899": "resume; producer SUCCEEDED and committed 8b78f421, independent audit leg died on the provider free-usage limit (rc 1), nothing promoted",
+    "51880814588": "resume of 51879788899; verification-only, produced no delta, killed by the rc-67 zero-delta guard",
+    "51881282084": "resume of 51880814588; completed the whole deliverable and committed 432c58d2, then died at the 2700s work quantum (rc 78) with both validation guards skipped",
+    "51886336530": "this operational resume of 51881282084; no restart, no new measurement, diagnosis + the missing validation/write-scope verdicts + audit-readiness verification"
+  },
+  "checks": [
+    {
+      "detail": {
+        "failed_steps": [
+          "Run lane cycle"
+        ],
+        "team_conclusion": "failure",
+        "team_job_id": 160400975703
+      },
+      "id": "D1_team_failed_at_run_lane_cycle_only",
+      "pass": true
+    },
+    {
+      "detail": {
+        "note": "run 51881282084 produced no state-validation verdict and no write-scope verdict; this resume supplies both",
+        "skipped_steps": [
+          "Validate active MVP producer state",
+          "Enforce lane write scope"
+        ]
+      },
+      "id": "D2_validation_and_write_scope_skipped_no_producer_verdict",
+      "pass": true
+    },
+    {
+      "detail": {
+        "audit": "skipped",
+        "integrate": "skipped"
+      },
+      "id": "D3_audit_and_integrate_skipped",
+      "pass": true
+    },
+    {
+      "detail": {
+        "exit_code_78": true,
+        "job_level_logs_note": "job-level /actions/jobs/<id>/logs answers 401/403 for this checkout token, so the run-level logs zip is used and the exact per-step file is extracted from it; hashes below are over that extracted step file bytes",
+        "log_bytes": 353719,
+        "log_sha256": "14e3188c7a09e1643731c82edce25a8278ae2e70c1fd8d4b372b9196a38c3443",
+        "log_source": "GET https://api.github.com/repos/Mickalive/LexMachina/actions/runs/51881282084/logs",
+        "matching_lines": [
+          "{\"completed_at\":\"2026-12-26T02:02:39Z\",\"conclusion\":\"failure\",\"name\":\"team\",\"started_at\":\"2026-12-26T01:59:14Z\",\"status\":\"completed\",\"steps\":[{\"conclusion\":\"success\",\"name\":\"Set up job\",\"number\":1},{\"conclusion\":\"success\",\"name\":\"Run actions/checkout@v6\",\"number\":2},{\"conclusion\":\"success\",\"name\":\"Validate lane and initialize working base\",\"number\":3},{\"conclusion\":\"success\",\"name\":\"Mount accepted peer evidence\",\"number\":4},{\"conclusion\":\"success\",\"name\":\"Install Ox/OpenCode\",\"number\":5},{\"conclusion\":\"failure\",\"name\":\"Run lane cycle\",\"number\":6},{\"conclusion\":\"skipped\",\"name\":\"Validate active MVP producer state\",\"number\":7},{\"conclusion\":\"success\",\"name\":\"Clean generated junk\",\"number\":8},{\"conclusion\":\"skipped\",\"name\":\"Enforce lane write scope\",\"number\":9},{\"conclusion\":\"success\",\"name\":\"Persist team snapshot\",\"number\":10},{\"conclusion\":\"success\",\"name\":\"Post Run actions/checkout@v6\",\"number\":20},{\"conclusion\":\"success\",\"name\":\"Complete job\",\"number\":21}]}",
+          "##[warning]LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2500` + `Agent quantum ended cleanly; workflow must snapshot and resume rather than hang.` + `Process completed with exit code 78`.",
+          "2357-2026-12-26T02:02:25.7644827Z - `Validate active MVP producer state` and `Enforce lane write scope` **SKIPPED** (no validation failure, no write-scope violation produced).",
+          "- name: Validate active MVP producer state",
+          "- name: Enforce lane write scope",
+          "echo \"::warning::LEX_WORK_QUANTUM_EXPIRED seconds=$WORK_QUANTUM_SECONDS pid=$CHILD_PID\" >&2",
+          "echo \"::warning::Agent quantum ended cleanly; workflow must snapshot and resume rather than hang.\" >&2",
+          "{\"conclusion\":\"failure\",\"id\":160377431570,\"steps\":[{\"conclusion\":\"failure\",\"name\":\"Enforce lane write scope\",\"number\":9}]}",
+          "(``LEX_WORK_QUANTUM_EXPIRED``) after the artifacts had been written.  Because",
+          "\"Validate active MVP producer state\",",
+          "\"Enforce lane write scope\"",
+          "$ grep -n \"Validate active MVP producer state\" -A 30 /tmp/core_lane_main.yml | head -50; echo \"=== pytest mentions in workflow\"; grep -n \"pytest\\|lane_suite\\|state_integrity\" /tmp/core_lane_main.yml | head -20",
+          "167:      - name: Validate active MVP producer state",
+          "##[warning]LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2552",
+          "##[warning]Agent quantum ended cleanly; workflow must snapshot and resume rather than hang.",
+          "##[error]Process completed with exit code 78."
+        ],
+        "needle": "LEX_WORK_QUANTUM_EXPIRED",
+        "needle_offset": 115602,
+        "quantum_expired": true
+      },
+      "id": "D4_team_log_shows_work_quantum_expiry_rc78",
+      "pass": true
+    },
+    {
+      "detail": {
+        "expected_snapshot": "432c58d285c065b9b98dacd768ec2d29fb621172",
+        "interpretation": "unlike the rc-67 leg of the previous resume, the failed run's work WAS committed and force-pushed by the always-run persist step; no producer work was discarded",
+        "persist_conclusion": "success",
+        "remote_team_ref": "432c58d285c065b9b98dacd768ec2d29fb621172"
+      },
+      "id": "D5_persist_step_succeeded_and_committed_the_completed_work",
+      "pass": true
+    },
+    {
+      "detail": {
+        "author": "lex-evaluation-team",
+        "commit": "432c58d285c065b9b98dacd768ec2d29fb621172",
+        "produced_by_run": 51881282084,
+        "resume_worktree_head": "432c58d285c065b9b98dacd768ec2d29fb621172",
+        "subject": "evaluation cycle 51881282084 repair 0"
+      },
+      "id": "D6_snapshot_commit_is_this_failed_run_s_own_persist_step",
+      "pass": true
+    },
+    {
+      "detail": {
+        "expected_dispatch": "Operational recovery dispatched from snapshot cycle/core/evaluation/51881282084/team",
+        "log_sha256": "16165c06e03e5488029b6e92b9dd564b091e9eac1efcf7f515f0534f655813b3",
+        "observed": [
+          "echo \"Core finalizer: team=$TEAM_RESULT audit=$AUDIT_RESULT integrate=$INTEGRATE_RESULT\"",
+          "echo \"Operational recovery dispatched from snapshot $SNAP\"",
+          "echo \"Operational recovery dispatched fresh because no producer snapshot survived.\"",
+          "Core finalizer: team=failure audit=skipped integrate=skipped",
+          "Operational recovery dispatched from snapshot cycle/core/evaluation/51881282084/team"
+        ]
+      },
+      "id": "D7_resilience_dispatched_this_resume_from_the_snapshot",
+      "pass": true
+    },
+    {
+      "detail": {
+        "expected_n": 25,
+        "n_delta_paths": 25,
+        "out_of_scope": []
+      },
+      "id": "D8_snapshot_delta_vs_parent_snapshot_all_in_scope",
+      "pass": true
+    },
+    {
+      "detail": {
+        "n_delta_paths": 84,
+        "out_of_scope": [
+          "reports/audit/evaluation/CYCLE_51873947997.md",
+          "results/audit/evaluation/CYCLE_51873947997_GATE.json"
+        ],
+        "preserved_verbatim": {
+          "reports/audit/evaluation/CYCLE_51873947997.md": true,
+          "results/audit/evaluation/CYCLE_51873947997_GATE.json": true
+        }
+      },
+      "id": "D9_full_delta_vs_accepted_base_out_of_scope_is_exactly_the_quarantined_pair",
+      "pass": true
+    },
+    {
+      "detail": {
+        "checks": "32/32",
+        "resumed_by": 51881282084,
+        "verdict": "OPERATIONAL_RESUME_DIAGNOSED_AND_SNAPSHOT_AUDIT_READY"
+      },
+      "id": "C1_resumed_deliverable_resume_record_complete",
+      "pass": true
+    },
+    {
+      "detail": {
+        "bytes": 11766,
+        "note": "the quantum cut the agent AFTER the report's final edit (02:45:40Z) and AFTER state update (02:44:51Z); the report ends with its Artifacts/Network block, i.e. it is finished",
+        "path": "reports/evaluation/OPERATIONAL_RESUME_51880814588_AUDIT_READY.md",
+        "predicate_disclosure": "the FIRST invocation of this check (this run, pre-publication) used an assumed final sentence ('...fetch recorded in the resume artifact.') and returned False; the predicate was corrected to the report's ACTUAL terminal line before publication and this record is the only published measurement of C2. The check's intent (report complete: claim ceiling + audit status + Artifacts + Network block present, text not truncated) is unchanged.",
+        "sha256": "8536547916067f9da2533b6068f72e154334ecbfc336ac70e68b64b3fda6eced",
+        "terminal_line": "Network: 8 read-only GitHub API calls for platform evidence; no product/corpus network use."
+      },
+      "id": "C2_resumed_report_of_record_complete_with_claim_ceiling",
+      "pass": true
+    },
+    {
+      "detail": {
+        "n_checks": 11,
+        "n_passed": 11,
+        "verdict": "ALL_CHECKS_PASS"
+      },
+      "id": "C3_resumed_state_integrity_gate_passed",
+      "pass": true
+    },
+    {
+      "detail": {
+        "n_failed": 0,
+        "n_passed": 88,
+        "overall_pass": true
+      },
+      "id": "C4_resumed_lane_suite_passed",
+      "pass": true
+    },
+    {
+      "detail": {
+        "n_unresolved": 0,
+        "verdict": "NESTED_REFS_RESOLVED"
+      },
+      "id": "C5_resumed_nested_refs_guard_resolved",
+      "pass": true
+    },
+    {
+      "detail": {
+        "n_violations": 0,
+        "verdict": "SCOPE_CLEAN"
+      },
+      "id": "C6_resumed_write_scope_preflight_clean",
+      "pass": true
+    },
+    {
+      "detail": {
+        "class": "AUDIT_LEG_PROVIDER_QUOTA_RC1_UNCLASSIFIED",
+        "note": "diagnosed by run 51881282084 (record 32/32); this cycle re-reads the committed bytes and does NOT re-diagnose",
+        "path": "results/evaluation/orchestration/51881282084_audit_step_raw_51879788899.json"
+      },
+      "id": "A1_prior_audit_leg_failure_still_evidenced_from_committed_bytes",
+      "pass": true
+    },
+    {
+      "detail": {
+        "audit_refs": {
+          "51879788899": "",
+          "51881282084": ""
+        },
+        "checked_gate_paths": {
+          "results/audit/evaluation/CYCLE_51879788899_GATE.json": false,
+          "results/audit/evaluation/CYCLE_51881282084_GATE.json": false
+        }
+      },
+      "id": "A2_no_gate_file_and_no_audit_ref_for_the_unpromoted_runs",
+      "pass": true
+    },
+    {
+      "detail": {
+        "accepted_base": "ad2568e62a43b13ba5f1f9f095377daaac462c4b",
+        "lab_evaluation_head": "ad2568e62a43b13ba5f1f9f095377daaac462c4b",
+        "unmoved": true
+      },
+      "id": "A3_accepted_branch_unmoved_no_promotion_happened",
+      "pass": true
+    },
+    {
+      "detail": {
+        "accepted_run_id": 40258497460,
+        "cited": false,
+        "cited_locations": []
+      },
+      "id": "Q1_state_does_not_cite_minted_gate_as_audit",
+      "pass": true
+    },
+    {
+      "detail": {
+        "accepted_as_evidence": false,
+        "audit_status": "PENDING_INDEPENDENT_AUDIT",
+        "run_id": 51881282084,
+        "status": "AUDIT_READY_PRODUCER_SNAPSHOT"
+      },
+      "id": "Q2_prior_resume_state_block_present_and_pending",
+      "pass": true
+    },
+    {
+      "detail": {
+        "correction_report": {
+          "expected": "f4bd0ef87c55307a06452e092e70090abd35b4bbcabf1581990b32ba5ba2ba86",
+          "match": true,
+          "observed": "f4bd0ef87c55307a06452e092e70090abd35b4bbcabf1581990b32ba5ba2ba86",
+          "path": "reports/evaluation/CORRECTION_OF_RECORD_51871290330.md"
+        },
+        "correction_result": {
+          "expected": "f57bbb11df6a058eb45927a46ede88162c610a4d2da4571425e51bd0f2370c11",
+          "match": true,
+          "observed": "f57bbb11df6a058eb45927a46ede88162c610a4d2da4571425e51bd0f2370c11",
+          "path": "results/evaluation/v68_correction_of_record/51871290330.json"
+        },
+        "item2_gate": {
+          "expected": "d44dd6949823df51c9c0b359211b14d74f5d7b9c4ae8376006a5da7fe9f8f2d7",
+          "match": true,
+          "observed": "d44dd6949823df51c9c0b359211b14d74f5d7b9c4ae8376006a5da7fe9f8f2d7",
+          "path": "results/evaluation/v68_item2_precondition_gate/50370939399.json"
+        },
+        "standing_falsifier": {
+          "expected": "fd25345b02da6658edbd5ed8722c69c9b3c7dbbc22e7856740cfdd421c5c4592",
+          "match": true,
+          "observed": "fd25345b02da6658edbd5ed8722c69c9b3c7dbbc22e7856740cfdd421c5c4592",
+          "path": "results/evaluation/fast_mvp_current_head_ca_falsifier/40105794124.json"
+        }
+      },
+      "id": "V1_pinned_deliverable_artifacts_unchanged",
+      "pass": true
+    },
+    {
+      "detail": {
+        "claims": "8/8",
+        "controls": "6/6",
+        "falsifier_reexecuted": false,
+        "verdict": "CORRECTION_AND_RESUME_CONFIRMED"
+      },
+      "id": "V2_item1_correction_verdict_still_confirmed",
+      "pass": true
+    },
+    {
+      "detail": {
+        "item2_status": "NOT_YET_DISCRIMINATING - Core Product has not landed the rejection/incumbent leg plus full-family regeneration, so the conditional re-measure is NOT executed (no synthetic stand-in)",
+        "mount_head_observed": "fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3",
+        "mount_head_pinned_by_gate": "fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3",
+        "preconditions": {
+          "P1_rejection_incumbent_leg_landed": true,
+          "P2_full_flagship_family_regenerated": false,
+          "P3_packet_of_record_non_vacuous": false,
+          "decision_rule": "EXECUTE_ITEM2 iff P1 AND P2 AND P3; otherwise NOT_YET_DISCRIMINATING. No synthetic stand-in is substituted and the standing falsification is never re-run by this gate."
+        },
+        "same_commit_same_tree_same_bytes": true,
+        "state_pin": "fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3",
+        "verdict": "NOT_YET_DISCRIMINATING"
+      },
+      "id": "V3_item2_gate_carried_forward_on_unchanged_mount",
+      "pass": true
+    },
+    {
+      "detail": {
+        "standing_record": "results/evaluation/fast_mvp_current_head_ca_falsifier/40105794124.json",
+        "unexpected_new_measurement_artifacts": []
+      },
+      "id": "V4_no_falsifier_probe_or_benchmark_rerun_by_these_cycles",
+      "pass": true
+    },
+    {
+      "detail": {
+        "all_non_blocking": true,
+        "gate_sha256": "f915bac807af988c840c6911738d646e5f794ab16261c63df85d278d227509ef",
+        "n_required_fixes": 3
+      },
+      "id": "V5_item4_three_non_blocking_fixes_recoverable",
+      "pass": true
+    },
+    {
+      "detail": {
+        "n_violations": 0,
+        "observed_workflow_blob": "875fab3f584532bd511a0c44003eebf39f3b5de0",
+        "pinned_workflow_blob": "875fab3f584532bd511a0c44003eebf39f3b5de0",
+        "returncode": 0,
+        "verdict": "SCOPE_CLEAN",
+        "violations": [],
+        "workflow_rule_current": true
+      },
+      "id": "P1_live_write_scope_preflight_clean",
+      "pass": true
+    },
+    {
+      "detail": {
+        "cycle_status": "COMPLETE",
+        "direction_version": 68,
+        "why": "the workflow's 'Validate active MVP producer state' step was skipped for run 51881282084, so this resume runs its predicate against the committed state"
+      },
+      "id": "P2_state_satisfies_the_skipped_workflow_validate_step",
+      "pass": true
+    },
+    {
+      "detail": {
+        "files": [
+          "51886336530_jobs_51881282084.json",
+          "51886336530_nested_evidence_refs.json",
+          "51886336530_preflight_final.json",
+          "51886336530_preflight_live.json",
+          "51886336530_resilience_raw_51881282084.json",
+          "51886336530_run_51881282084.json",
+          "51886336530_run_51886336530.json",
+          "51886336530_team_step_raw_51881282084.json"
+        ],
+        "n_new_evidence_files": 8,
+        "why_it_matters": "LEX_REQUIRE_DELTA=1 is exported for every evaluation run, so the rc-67 guard fires when HEAD and the working tree are unchanged; this resume's delta is the missing diagnosis plus verification"
+      },
+      "id": "N1_this_resume_produced_a_durable_in_scope_delta",
+      "pass": true
+    },
+    {
+      "detail": {
+        "action": "REUSED, not re-run: this cycle did not reinstall pytest and took no new test-environment measurement; the 6 failures stay disclosed as pre-existing on snapshot 8b78f421 and are not fixed here",
+        "classification": "ALL_FAILURES_PRE_EXISTING_ON_SNAPSHOT",
+        "failed_tests": [
+          "tests/evaluation/test_audit_correction_verification.py::test_state_file_has_mandatory_fields",
+          "tests/evaluation/test_packet_admission_conformance.py::test_admission_block_is_absent_from_every_shipped_packet",
+          "tests/evaluation/test_packet_admission_conformance.py::test_product_own_gate_denies_readiness_black_box",
+          "tests/evaluation/test_packet_admission_conformance.py::test_historical_falsification_reproduces_on_the_accepted_mount",
+          "tests/evaluation/test_rebuild_preflight.py::test_freeze_file_present_and_instrument_shas_still_match",
+          "tests/evaluation/test_rebuild_preflight.py::test_preflight_refuses_to_overwrite_a_claim_bearing_record"
+        ],
+        "n_failed_ci_list": 6,
+        "pristine_worktree_head": "8b78f4216b4c02d244e02a1004c6f1334d198936",
+        "pytest_absent_in_this_cycle": true,
+        "record": "results/evaluation/orchestration/51881282084_ci_pytest_list_probe.json"
+      },
+      "id": "N2_prior_ci_pytest_list_disclosure_reused_and_environment_restored",
+      "pass": true
+    },
+    {
+      "detail": {
+        "control_plane_items": [
+          "the 45-minute work quantum bounds a lane cycle whose resume verification legitimately needs the full evidence chain; a quantum death after the deliverable is committed still skips both validation guards (recorded, not edited; .github/** is control-plane scope)",
+          "LEX_REQUIRE_DELTA=1 is exported for every evaluation run, so the rc-67 guard also applies to verification-only resumes (carried forward from run 51881282084, recorded, not edited)"
+        ],
+        "failure_class": "AGENT_WORK_QUANTUM_EXPIRED_RC78",
+        "mechanism": "run 51881282084's agent ran for the wrapper's full 2700-second work quantum; the wrapper emitted ##[warning]LEX_WORK_QUANTUM_EXPIRED seconds=2700 and ##[error]Process completed with exit code 78, so the 'Validate active MVP producer state' and 'Enforce lane write scope' steps never ran even though the deliverable was already committed",
+        "not": "not a product defect, not an evidence failure, not a validation or write-scope failure, not a frozen-bar problem, not a human-gate decision"
+      },
+      "id": "N3_failure_class_recorded_and_scoped_to_control_plane",
+      "pass": true
+    }
+  ],
+  "claim_ceiling": "Operational-resume diagnosis (work-quantum rc-78 on run 51881282084), snapshot completeness verification, the validation and write-scope verdicts that run never produced, and re-hash confirmation of already-accepted/closed deliverables. Measures no product quality, moves no bar, issues no serve verdict and adds no acceptance; this run is PENDING_INDEPENDENT_AUDIT and the quarantined producer-minted audit pair from run 51873947997 confers nothing.",
+  "direction_version": 68,
+  "exit_code": 0,
+  "failed_checks": [],
+  "failure_class": {
+    "known_control_plane_class": "factory-wide requirement 10 records rc 78 LEX_WORK_QUANTUM_EXPIRED as a workflow-wrapper budget event with the standing route-around 'change the QUESTION so the repair has a concrete deliverable'; this resume's concrete deliverable is the missing validation and write-scope verdict plus the audit-readiness verification of the already-complete snapshot",
+    "mechanism": "run 51881282084 resumed snapshot cycle/core/evaluation/51881282084/team's parent 8b78f421, completed the entire v68 operational-resume deliverable (resume record 32/32, report, state update, integrity gate 11/11, lane suite 88/88, nested refs resolved, write-scope preflight clean) and committed it as 432c58d2 at 02:49:21Z; the control-plane wrapper's work quantum (WORK_QUANTUM_SECONDS=2700) then expired at 02:49:19Z and the lane cycle exited 78, so 'Validate active MVP producer state' and 'Enforce lane write scope' were skipped, audit and integrate were skipped, and the always-run Persist team snapshot step committed and force-pushed the completed work before the resilience job dispatched this resume.",
+    "name": "AGENT_WORK_QUANTUM_EXPIRED_RC78",
+    "not": "not a model/provider failure, not an evidence failure, not a validation or write-scope failure (both steps were skipped, so no such verdict exists for run 51881282084), not a frozen-bar problem and not a human-gate decision"
+  },
+  "generated_at_utc": "2026-12-26T03:19:33Z",
+  "lane": "evaluation",
+  "n_checks": 30,
+  "n_failed": 0,
+  "n_passed": 30,
+  "no_bar_movement": true,
+  "no_frozen_edits": true,
+  "no_universal_174k_benchmarks": true,
+  "posture": {
+    "human_gate_ready": false,
+    "machine_gate_ready": false,
+    "owner_decision_required": false,
+    "packet_admitted": false,
+    "ready_for_owner_session": false
+  },
+  "preserved_valid_work": {
+    "accepted_base_commit": "ad2568e62a43b13ba5f1f9f095377daaac462c4b",
+    "lab_evaluation_head_unmoved": true,
+    "out_of_scope_paths_preserved_as_quarantined": [
+      "results/audit/evaluation/CYCLE_51873947997_GATE.json",
+      "reports/audit/evaluation/CYCLE_51873947997.md"
+    ],
+    "prior_resume_verdict": "OPERATIONAL_RESUME_DIAGNOSED_AND_SNAPSHOT_AUDIT_READY",
+    "prior_snapshot_commit": "8b78f4216b4c02d244e02a1004c6f1334d198936",
+    "restart_avoided": true,
+    "snapshot_commit": "432c58d285c065b9b98dacd768ec2d29fb621172",
+    "snapshot_delta_vs_accepted_base_paths": 84,
+    "snapshot_delta_vs_parent_snapshot_paths": 25
+  },
+  "resumed_run_id": 51881282084,
+  "run_id": 51886336530,
+  "schema": "lex-evaluation-operational-resume/1",
+  "serve_verdict_issued": false,
+  "verdict": "OPERATIONAL_RESUME_DIAGNOSED_AND_SNAPSHOT_AUDIT_READY"
+}

@@ -519,7 +519,25 @@
     "results/evaluation/state_integrity_gate/51881282084.json",
     "reports/evaluation/OPERATIONAL_RESUME_51880814588_AUDIT_READY.md",
     "evaluation/ci_pytest_list_probe_51881282084.py",
-    "results/evaluation/orchestration/51881282084_ci_pytest_list_probe.json"
+    "results/evaluation/orchestration/51881282084_ci_pytest_list_probe.json",
+    "evaluation/fetch_orchestration_evidence_51886336530.py",
+    "evaluation/operational_resume_51886336530.py",
+    "evaluation/state_update_51886336530.py",
+    "tests/evaluation/test_operational_resume_51886336530.py",
+    "results/evaluation/orchestration/51886336530_run_51881282084.json",
+    "results/evaluation/orchestration/51886336530_run_51886336530.json",
+    "results/evaluation/orchestration/51886336530_jobs_51881282084.json",
+    "results/evaluation/orchestration/51886336530_team_step_raw_51881282084.json",
+    "results/evaluation/orchestration/51886336530_resilience_raw_51881282084.json",
+    "results/evaluation/orchestration/51886336530_preflight_live.json",
+    "results/evaluation/orchestration/51886336530_preflight_final.json",
+    "results/evaluation/orchestration/51886336530_nested_evidence_refs.json",
+    "results/evaluation/operational_resume/51886336530.json",
+    "results/evaluation/lane_suite/51886336530.json",
+    "results/evaluation/state_integrity_gate/51886336530_prestate.json",
+    "results/evaluation/state_integrity_gate/51886336530.json",
+    "reports/evaluation/OPERATIONAL_RESUME_51881282084_AUDIT_READY.md",
+    "results/evaluation/state_integrity_gate/51886336530_selfref_negative.json"
   ],
   "evidence_refs_resolution": {
     "repaired_in_run": 40153908549,
@@ -599,7 +617,7 @@
       }
     }
   },
-  "next_recommendation": "Cycle 51881282084 is an OPERATIONAL RESUME of the operationally failed producer run 51880814588 (snapshot 8b78f421 == cycle/core/evaluation/51880814588/team) and does NOT restart the lane. DIAGNOSIS LEG 1 (platform evidence committed under results/evaluation/orchestration/51881282084_*, verdict OPERATIONAL_RESUME_DIAGNOSED_AND_SNAPSHOT_AUDIT_READY, 32/32 checks): the team job of 51880814588 failed at 'Run lane cycle' with exit 67 and '##[error]LEX_ZERO_DELTA_REPAIR' -- the control-plane wrapper exports LEX_REQUIRE_DELTA=1 for every evaluation run, so REPAIR_INTENT=true and its delta guard compares HEAD and `git status --porcelain` with their step-start values; both were unchanged because the resumed snapshot ALREADY contained the complete deliverable committed by run 51879788899. 'Validate active MVP producer state' and 'Enforce lane write scope' were SKIPPED (no validation verdict and no write-scope verdict exist for that run), audit and integrate were SKIPPED, Persist team snapshot reported 'nothing to commit, working tree clean' and force-pushed the parent head, and the resilience job dispatched this resume. Classification ZERO_DELTA_GUARD_ON_ALREADY_COMMITTED_DELIVERABLE: not a model/provider failure, not an evidence failure, not a validation/write-scope failure, not a frozen-bar problem, not a human-gate decision; no producer work was discarded. DIAGNOSIS LEG 2 (the reason the snapshot is still unaudited after a SUCCESSFUL producer run): run 51879788899's team job succeeded and committed 8b78f421, but its 'Independent audit' step failed with 'Free usage limit reached' and 'OpenCode failed without transient/auth signature (rc=1)'; neither AUTH_RE nor NETWORK_RE read from origin/main:.github/scripts/run-ox-with-retry.sh matches that string (checked in the resume record), so the wrapper neither rotated the model nor retried; no CYCLE_51879788899_GATE.json and no /audit ref exist and lab/evaluation is still ad2568e6, i.e. nothing was promoted. Both legs are control-plane scope (.github/** recorded, not edited) and are filed as two concrete hardening items. PRESERVED VALID WORK: snapshot delta 71d14f10..8b78f421 is 18 paths all in scope; the full delta against accepted base ad2568e6 has exactly the two previously quarantined producer-minted auditor-namespace paths out of scope, preserved verbatim and never citable as an audit gate; the prior resume's instruments still pass (resume 25/25, state_integrity_gate ALL_CHECKS_PASS 11/11, lane_suite 88/88, nested refs resolved, write-scope preflight clean), and this run's own lane_suite is PASS 88/89 (1 disclosed skip: pytest absent) with state_integrity_gate ALL_CHECKS_PASS 11/11. V68 LANE DELIVERABLE verified by re-hash without re-derivation: item (1) correction of record unchanged (result f57bbb11..., report f4bd0ef8..., CORRECTION_AND_RESUME_CONFIRMED, falsifier not re-run); item (2) stays NOT_YET_DISCRIMINATING (gate d44dd694..., product mount head fe3e1030 unchanged, same commit => same tree => same bytes, P2 full-family regeneration false and P3 packet non-vacuous false); item (3) standing falsification record unchanged (fd25345b..., not re-run); item (4) the three NON-BLOCKING required fixes of product CYCLE_39965089504_GATE.json (f915bac8...) remain recoverable and are quoted in the report; item (5) no frozen bar/rubric/threshold/verdict-contract edit, no 174k rerun, no zero-delta re-derivation. No new measurement was taken. This run is PENDING_INDEPENDENT_AUDIT with accepted_as_evidence=false; accepted_run_id stays 40258497460; continue_recommended=false for this question stands (no same-question successor until Product lands the rejection/incumbent full-family regeneration or the director resolves the standing PIVOT_WITHIN_MISSION choice). Posture fail-closed (packet_admitted/machine_gate_ready/human_gate_ready/ready_for_owner_session/owner_decision_required all false); network use was the single read-only GitHub evidence fetch recorded in the resume artifact. TEST-ENVIRONMENT DISCLOSURE: the producer image ships without pytest (lane_suite's pytest sub-check is the contracted disclosed SKIP), but pytest was temporarily installed during this resume's diagnosis, which made the lane_suite CI file list executable and revealed 6 failing tests out of 297 (1 test_audit_correction_verification, 3 test_packet_admission_conformance, 2 test_rebuild_preflight); the probe record results/evaluation/orchestration/51881282084_ci_pytest_list_probe.json re-ran the failing files on a pristine detached worktree of snapshot 8b78f421 and reproduced the IDENTICAL failing set, so all 6 are PRE_EXISTING_ON_SNAPSHOT and none was introduced by this run. pytest was then uninstalled to restore the contracted environment; the failures are disclosed, not fixed (fixing pre-existing test failures is new work outside an operational resume), no frozen bar/rubric/threshold/verdict contract was touched and no product measurement was taken.",
+  "next_recommendation": "Cycle 51886336530 is an OPERATIONAL RESUME of the operationally failed producer run 51881282084 (snapshot 432c58d2 == cycle/core/evaluation/51881282084/team) and does NOT restart the lane. DIAGNOSIS (platform evidence committed under results/evaluation/orchestration/51886336530_*, verdict OPERATIONAL_RESUME_DIAGNOSED_AND_SNAPSHOT_AUDIT_READY): the team job of 51881282084 failed at 'Run lane cycle' with exit 78 after '##[warning]LEX_WORK_QUANTUM_EXPIRED seconds=2700' -- the control-plane wrapper's 45-minute work quantum expired while the agent was wrapping up a deliverable that was ALREADY COMPLETE AND ALREADY COMMITTED (432c58d2, Persist team snapshot SUCCESS at 02:49:21Z). 'Validate active MVP producer state' and 'Enforce lane write scope' were SKIPPED, so that run produced no validation verdict and no write-scope verdict; audit and integrate were SKIPPED and no /audit ref exists; the resilience job dispatched this resume from the snapshot. Classification AGENT_WORK_QUANTUM_EXPIRED_RC78: a workflow-wrapper budget event -- not a model/provider failure, not an evidence failure, not a validation or write-scope failure, not a frozen-bar problem, not a human-gate decision; no producer work was discarded. SNAPSHOT VERIFIED COMPLETE (nothing substantive was left unfinished): resume record 32/32, report of record complete with its claim ceiling, state block PENDING_INDEPENDENT_AUDIT, state_integrity_gate ALL_CHECKS_PASS 11/11, lane_suite 88/88, nested refs NESTED_REFS_RESOLVED, write-scope preflight SCOPE_CLEAN, CI pytest-list probe disclosing the 6 pre-existing failures. THIS CYCLE SUPPLIES THE TWO SKIPPED VERDICTS: state predicate (direction_version 68, cycle_status COMPLETE) and a live write-scope preflight (SCOPE_CLEAN), plus the audit-readiness verification below. PRESERVED VALID WORK: snapshot delta 8b78f421..432c58d2 is 25 paths all in scope; the full delta against accepted base ad2568e6 has exactly the two previously quarantined producer-minted auditor-namespace paths out of scope, preserved verbatim and never citable as an audit gate; lab/evaluation is still ad2568e6 (nothing promoted). V68 LANE DELIVERABLE verified by re-hash without re-derivation: item (1) correction of record unchanged (result f57bbb11..., report f4bd0ef8..., CORRECTION_AND_RESUME_CONFIRMED, falsifier not re-run); item (2) stays NOT_YET_DISCRIMINATING (gate d44dd694..., product mount head fe3e1030 unchanged, same commit => same tree => same bytes, P2 full-family regeneration false, P3 packet non-vacuous false) so the conditional re-measure is NOT executed and no synthetic stand-in is used; item (3) standing falsification record unchanged (fd25345b..., not re-run); item (4) the three NON-BLOCKING required fixes of product CYCLE_39965089504_GATE.json (f915bac8...) remain recoverable and are quoted in the report; item (5) no frozen bar/rubric/threshold/verdict-contract edit, no 174k rerun, no zero-delta re-derivation. No new measurement was taken. CONTROL-PLANE HARDENING ITEMS (recorded, .github/** never edited): (i) the 45-minute work quantum skips both validation guards on a cycle whose deliverable is already committed; (ii) LEX_REQUIRE_DELTA=1 is exported for every evaluation run so the rc-67 guard also applies to verification-only resumes; (iii) AUTH_RE/NETWORK_RE do not match the provider free-usage-limit string, so an independent audit can die with rc=1 without rotation (leg diagnosed by run 51881282084, re-read here from committed bytes). TEST-ENVIRONMENT DISCLOSURE: the producer image ships without pytest (lane_suite's pytest sub-check is the contracted disclosed SKIP); this cycle did NOT reinstall pytest and reused the committed probe 51881282084_ci_pytest_list_probe.json, whose 6 failures are proven pre-existing on snapshot 8b78f421; they are disclosed, not fixed (fixing pre-existing test failures is new work outside an operational resume). This run is PENDING_INDEPENDENT_AUDIT with accepted_as_evidence=false; accepted_run_id stays 40258497460; continue_recommended=false for this question stands (no same-question successor until Product lands the rejection/incumbent full-family regeneration or the director resolves the standing PIVOT_WITHIN_MISSION choice). Posture fail-closed (packet_admitted/machine_gate_ready/human_gate_ready/ready_for_owner_session/owner_decision_required all false); network use was the read-only GitHub evidence fetch recorded in the resume artifact.",
   "metrics_summary": {
     "artifact": "results/evaluation/test_suite_40153908549.json",
     "artifact_sha256": "845622c2acdb06ad8ce9ae129d1f62cab8aa7ce2b191f97069e310cc457bbfd0",
@@ -676,9 +694,9 @@
     },
     "why": "the removal left tests/evaluation/test_disclosure_provenance_crosscheck.py failing with KeyError 'open_items' on the pinned text-sha convention test; this is a byte-exact restoration of frozen-pinned content, not a re-wording."
   },
-  "evidence_refs_n": 514,
-  "github_run": 51881282084,
-  "proposed_run_id": 51881282084,
+  "evidence_refs_n": 532,
+  "github_run": 51886336530,
+  "proposed_run_id": 51886336530,
   "audit_status": "PENDING_INDEPENDENT_AUDIT",
   "resumed_run_id": 40232590665,
   "pin_drift_fix": {
@@ -5587,6 +5605,189 @@
       }
     ],
     "generated_at_utc": "2026-12-26T02:44:51Z",
+    "claim_ceiling": "State bookkeeping only; not a measurement."
+  },
+  "prior_next_recommendation_before_51886336530": "Cycle 51881282084 is an OPERATIONAL RESUME of the operationally failed producer run 51880814588 (snapshot 8b78f421 == cycle/core/evaluation/51880814588/team) and does NOT restart the lane. DIAGNOSIS LEG 1 (platform evidence committed under results/evaluation/orchestration/51881282084_*, verdict OPERATIONAL_RESUME_DIAGNOSED_AND_SNAPSHOT_AUDIT_READY, 32/32 checks): the team job of 51880814588 failed at 'Run lane cycle' with exit 67 and '##[error]LEX_ZERO_DELTA_REPAIR' -- the control-plane wrapper exports LEX_REQUIRE_DELTA=1 for every evaluation run, so REPAIR_INTENT=true and its delta guard compares HEAD and `git status --porcelain` with their step-start values; both were unchanged because the resumed snapshot ALREADY contained the complete deliverable committed by run 51879788899. 'Validate active MVP producer state' and 'Enforce lane write scope' were SKIPPED (no validation verdict and no write-scope verdict exist for that run), audit and integrate were SKIPPED, Persist team snapshot reported 'nothing to commit, working tree clean' and force-pushed the parent head, and the resilience job dispatched this resume. Classification ZERO_DELTA_GUARD_ON_ALREADY_COMMITTED_DELIVERABLE: not a model/provider failure, not an evidence failure, not a validation/write-scope failure, not a frozen-bar problem, not a human-gate decision; no producer work was discarded. DIAGNOSIS LEG 2 (the reason the snapshot is still unaudited after a SUCCESSFUL producer run): run 51879788899's team job succeeded and committed 8b78f421, but its 'Independent audit' step failed with 'Free usage limit reached' and 'OpenCode failed without transient/auth signature (rc=1)'; neither AUTH_RE nor NETWORK_RE read from origin/main:.github/scripts/run-ox-with-retry.sh matches that string (checked in the resume record), so the wrapper neither rotated the model nor retried; no CYCLE_51879788899_GATE.json and no /audit ref exist and lab/evaluation is still ad2568e6, i.e. nothing was promoted. Both legs are control-plane scope (.github/** recorded, not edited) and are filed as two concrete hardening items. PRESERVED VALID WORK: snapshot delta 71d14f10..8b78f421 is 18 paths all in scope; the full delta against accepted base ad2568e6 has exactly the two previously quarantined producer-minted auditor-namespace paths out of scope, preserved verbatim and never citable as an audit gate; the prior resume's instruments still pass (resume 25/25, state_integrity_gate ALL_CHECKS_PASS 11/11, lane_suite 88/88, nested refs resolved, write-scope preflight clean), and this run's own lane_suite is PASS 88/89 (1 disclosed skip: pytest absent) with state_integrity_gate ALL_CHECKS_PASS 11/11. V68 LANE DELIVERABLE verified by re-hash without re-derivation: item (1) correction of record unchanged (result f57bbb11..., report f4bd0ef8..., CORRECTION_AND_RESUME_CONFIRMED, falsifier not re-run); item (2) stays NOT_YET_DISCRIMINATING (gate d44dd694..., product mount head fe3e1030 unchanged, same commit => same tree => same bytes, P2 full-family regeneration false and P3 packet non-vacuous false); item (3) standing falsification record unchanged (fd25345b..., not re-run); item (4) the three NON-BLOCKING required fixes of product CYCLE_39965089504_GATE.json (f915bac8...) remain recoverable and are quoted in the report; item (5) no frozen bar/rubric/threshold/verdict-contract edit, no 174k rerun, no zero-delta re-derivation. No new measurement was taken. This run is PENDING_INDEPENDENT_AUDIT with accepted_as_evidence=false; accepted_run_id stays 40258497460; continue_recommended=false for this question stands (no same-question successor until Product lands the rejection/incumbent full-family regeneration or the director resolves the standing PIVOT_WITHIN_MISSION choice). Posture fail-closed (packet_admitted/machine_gate_ready/human_gate_ready/ready_for_owner_session/owner_decision_required all false); network use was the single read-only GitHub evidence fetch recorded in the resume artifact. TEST-ENVIRONMENT DISCLOSURE: the producer image ships without pytest (lane_suite's pytest sub-check is the contracted disclosed SKIP), but pytest was temporarily installed during this resume's diagnosis, which made the lane_suite CI file list executable and revealed 6 failing tests out of 297 (1 test_audit_correction_verification, 3 test_packet_admission_conformance, 2 test_rebuild_preflight); the probe record results/evaluation/orchestration/51881282084_ci_pytest_list_probe.json re-ran the failing files on a pristine detached worktree of snapshot 8b78f421 and reproduced the IDENTICAL failing set, so all 6 are PRE_EXISTING_ON_SNAPSHOT and none was introduced by this run. pytest was then uninstalled to restore the contracted environment; the failures are disclosed, not fixed (fixing pre-existing test failures is new work outside an operational resume), no frozen bar/rubric/threshold/verdict contract was touched and no product measurement was taken.",
+  "operational_resume_51886336530": {
+    "schema": "lex-evaluation-operational-resume-state/1",
+    "lane": "evaluation",
+    "run_id": 51886336530,
+    "resumed_run_id": 51881282084,
+    "direction_version": 68,
+    "audit_status": "PENDING_INDEPENDENT_AUDIT",
+    "pending_independent_audit": true,
+    "accepted_as_evidence": false,
+    "accepted_base_commit": "ad2568e62a43b13ba5f1f9f095377daaac462c4b",
+    "prior_snapshot_commit": "8b78f4216b4c02d244e02a1004c6f1334d198936",
+    "snapshot_commit": "432c58d285c065b9b98dacd768ec2d29fb621172",
+    "status": "AUDIT_READY_PRODUCER_SNAPSHOT",
+    "what": "Operational resume of the operationally failed producer run 51881282084. Valid completed work was preserved (no restart); the work-quantum rc-78 orchestration failure was diagnosed from committed platform evidence; the two validation/write-scope verdicts that run never produced were supplied; the v68 lane deliverable was verified by re-hash rather than re-derived; no new measurement was taken.",
+    "diagnosis": {
+      "path": "results/evaluation/operational_resume/51886336530.json",
+      "verdict": "OPERATIONAL_RESUME_DIAGNOSED_AND_SNAPSHOT_AUDIT_READY",
+      "failure_class": "AGENT_WORK_QUANTUM_EXPIRED_RC78",
+      "failing_step": "Run lane cycle (exit 78)",
+      "wrapper_signal": "##[warning]LEX_WORK_QUANTUM_EXPIRED seconds=2700",
+      "validation_step_skipped": true,
+      "write_scope_step_skipped": true,
+      "validation_verdict_supplied_by_this_run": true,
+      "write_scope_verdict_supplied_by_this_run": true,
+      "audit_skipped": true,
+      "integrate_skipped": true,
+      "audit_ref_exists": false,
+      "producer_work_discarded": false,
+      "deliverable_was_already_complete": true,
+      "coupled_leg": {
+        "run_id": 51879788899,
+        "failure_class": "AUDIT_LEG_PROVIDER_QUOTA_RC1_UNCLASSIFIED",
+        "diagnosed_by_run": 51881282084,
+        "re_read_from_committed_bytes_by_this_run": true,
+        "gate_file_exists": false,
+        "audit_ref_exists": false,
+        "promoted": false
+      }
+    },
+    "platform_evidence": [
+      "results/evaluation/orchestration/51886336530_run_51881282084.json",
+      "results/evaluation/orchestration/51886336530_run_51886336530.json",
+      "results/evaluation/orchestration/51886336530_jobs_51881282084.json",
+      "results/evaluation/orchestration/51886336530_team_step_raw_51881282084.json",
+      "results/evaluation/orchestration/51886336530_resilience_raw_51881282084.json"
+    ],
+    "control_plane_hardening_items": [
+      "The 45-minute work quantum (WORK_QUANTUM_SECONDS=2700) expires a lane cycle whose deliverable is already committed and then SKIPS both 'Validate active MVP producer state' and 'Enforce lane write scope'; recorded, not edited (.github/** is control-plane scope).",
+      "LEX_REQUIRE_DELTA=1 is exported for every evaluation run, so the rc-67 'zero-delta repair' guard also fires on verification-only operational resumes; recorded, not edited.",
+      "AUTH_RE and NETWORK_RE do not match the provider free-usage-limit string, so an independent audit can die with rc=1 without model rotation or retry; recorded, not edited."
+    ],
+    "preserved_valid_work": {
+      "snapshot_delta_vs_parent_snapshot_paths": 25,
+      "snapshot_delta_vs_parent_snapshot_all_in_scope": true,
+      "quarantined_out_of_scope_pair_preserved": [
+        "reports/audit/evaluation/CYCLE_51873947997.md",
+        "results/audit/evaluation/CYCLE_51873947997_GATE.json"
+      ],
+      "quarantine_conferred_no_acceptance": true,
+      "lab_evaluation_head_unmoved": "ad2568e62a43b13ba5f1f9f095377daaac462c4b",
+      "prior_resume_verdict": "OPERATIONAL_RESUME_DIAGNOSED_AND_SNAPSHOT_AUDIT_READY",
+      "prior_resume_checks": "32/32",
+      "prior_state_integrity_gate": "ALL_CHECKS_PASS 11/11",
+      "prior_lane_suite": "88/88",
+      "prior_nested_refs_guard": "NESTED_REFS_RESOLVED",
+      "prior_write_scope_preflight": "SCOPE_CLEAN",
+      "v68_item_1_correction_of_record": {
+        "run_id": 51871290330,
+        "verdict": "CORRECTION_AND_RESUME_CONFIRMED",
+        "result_path": "results/evaluation/v68_correction_of_record/51871290330.json",
+        "result_sha256": "f57bbb11df6a058eb45927a46ede88162c610a4d2da4571425e51bd0f2370c11",
+        "report_path": "reports/evaluation/CORRECTION_OF_RECORD_51871290330.md",
+        "report_sha256": "f4bd0ef87c55307a06452e092e70090abd35b4bbcabf1581990b32ba5ba2ba86",
+        "falsifier_reexecuted": false,
+        "reverified_by_this_run": true
+      },
+      "item_2_gate_carried_forward": {
+        "path": "results/evaluation/v68_item2_precondition_gate/50370939399.json",
+        "sha256": "d44dd6949823df51c9c0b359211b14d74f5d7b9c4ae8376006a5da7fe9f8f2d7",
+        "verdict": "NOT_YET_DISCRIMINATING",
+        "product_mount_head_pinned": "fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3",
+        "product_mount_head_observed": "fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3",
+        "reexecuted_by_this_run": false,
+        "reason_not_reexecuted": "mount head unchanged, so same commit => same tree => same bytes; direction v68 item (5) forbids a zero-delta re-derivation while item (2) is NOT_YET_DISCRIMINATING"
+      },
+      "standing_falsification_record": {
+        "path": "results/evaluation/fast_mvp_current_head_ca_falsifier/40105794124.json",
+        "sha256": "fd25345b02da6658edbd5ed8722c69c9b3c7dbbc22e7856740cfdd421c5c4592",
+        "verdict": "SOUND_COUNTER_ROW_PRESENT",
+        "packet_of_record": "39319405429",
+        "reexecuted_by_this_run": false
+      },
+      "item_4_three_non_blocking_fixes": {
+        "source_gate_path": "/tmp/lex_accepted/product/results/audit/product/CYCLE_39965089504_GATE.json",
+        "source_gate_sha256": "f915bac807af988c840c6911738d646e5f794ab16261c63df85d278d227509ef",
+        "n_required_fixes": 3,
+        "all_non_blocking": true,
+        "quoted_in_report": true
+      }
+    },
+    "this_cycle_verification": {
+      "supplied_validation_verdict": "state direction_version 68 / cycle_status COMPLETE (the step the failed run skipped)",
+      "supplied_write_scope_verdict": "SCOPE_CLEAN (live preflight, replaying the workflow's Enforce lane write scope case rule)",
+      "resume_record": "verdict OPERATIONAL_RESUME_DIAGNOSED_AND_SNAPSHOT_AUDIT_READY",
+      "no_new_measurement": true
+    },
+    "test_environment_disclosure": {
+      "record": "results/evaluation/orchestration/51881282084_ci_pytest_list_probe.json",
+      "reused_not_rerun": true,
+      "pytest_installed_by_this_run": false,
+      "n_failed_pre_existing": 6,
+      "pristine_snapshot_reproduction": "ALL_FAILURES_PRE_EXISTING_ON_SNAPSHOT",
+      "pristine_worktree_head": "8b78f4216b4c02d244e02a1004c6f1334d198936",
+      "action": "disclosed, not fixed (fixing pre-existing test failures is new work outside an operational resume)"
+    },
+    "report": "reports/evaluation/OPERATIONAL_RESUME_51881282084_AUDIT_READY.md",
+    "network_calls": 5,
+    "no_frozen_edit": true,
+    "no_174k_benchmark_rerun": true,
+    "claim_ceiling": "Operational-resume diagnosis (work-quantum rc-78), the two skipped validation/write-scope verdicts, snapshot completeness verification and write-scope preflight only; no product measurement, no bar movement, no serve verdict, no acceptance."
+  },
+  "state_update_51886336530": {
+    "schema": "lex-evaluation-state-update/1",
+    "lane": "evaluation",
+    "run_id": 51886336530,
+    "claim_bearing_run": 51886336530,
+    "operational_only": true,
+    "direction_version": 68,
+    "audit_status": "PENDING_INDEPENDENT_AUDIT",
+    "pending_independent_audit": true,
+    "accepted_as_evidence": false,
+    "accepted_run_id_unchanged": 40258497460,
+    "github_run": 51886336530,
+    "proposed_run_id": 51886336530,
+    "cycle_status": "COMPLETE",
+    "continue_recommended": false,
+    "appended_evidence_refs": [
+      "evaluation/fetch_orchestration_evidence_51886336530.py",
+      "evaluation/operational_resume_51886336530.py",
+      "evaluation/state_update_51886336530.py",
+      "tests/evaluation/test_operational_resume_51886336530.py",
+      "results/evaluation/orchestration/51886336530_run_51881282084.json",
+      "results/evaluation/orchestration/51886336530_run_51886336530.json",
+      "results/evaluation/orchestration/51886336530_jobs_51881282084.json",
+      "results/evaluation/orchestration/51886336530_team_step_raw_51881282084.json",
+      "results/evaluation/orchestration/51886336530_resilience_raw_51881282084.json",
+      "results/evaluation/orchestration/51886336530_preflight_live.json",
+      "results/evaluation/orchestration/51886336530_preflight_final.json",
+      "results/evaluation/orchestration/51886336530_nested_evidence_refs.json",
+      "results/evaluation/operational_resume/51886336530.json",
+      "results/evaluation/lane_suite/51886336530.json",
+      "results/evaluation/state_integrity_gate/51886336530_prestate.json",
+      "results/evaluation/state_integrity_gate/51886336530.json",
+      "results/evaluation/state_integrity_gate/51886336530_selfref_negative.json",
+      "reports/evaluation/OPERATIONAL_RESUME_51881282084_AUDIT_READY.md"
+    ],
+    "evidence_refs_n_after": 532,
+    "state_hygiene_edits": [
+      {
+        "key": "next_recommendation",
+        "preserved_at": "prior_next_recommendation_before_51886336530",
+        "reason": "append-only: the superseded recommendation is kept verbatim, never silently rewritten"
+      },
+      {
+        "key": "github_run / proposed_run_id",
+        "preserved_at": "every operational_resume_<run> block (e.g. operational_resume_51881282084.github_run) and prior_next_recommendation_before_51886336530",
+        "reason": "mutable run-pointer keys naming the cycle that last touched the file; updated by every cycle by contract. Not claim-bearing: the claim-bearing history lives in the per-run blocks, all preserved."
+      },
+      {
+        "key": "evidence_refs_n",
+        "preserved_at": "n/a (monotone counter, grows append-only)",
+        "reason": "recomputed from the appended refs; no ref was ever removed (verified: every historical ref still resolves)"
+      },
+      {
+        "key": "audit_status / current_cycle_audit_status / pending_independent_audit / accepted_as_evidence / cycle_status / direction_version",
+        "preserved_at": "per-run blocks (operational_resume_<run>.audit_status) and the prior_next_recommendation text",
+        "reason": "fail-closed posture keys re-asserted to their standing values (PENDING_INDEPENDENT_AUDIT / false / COMPLETE / 68); no verdict was flipped and no prior value differed"
+      }
+    ],
+    "generated_at_utc": "2026-12-26T03:19:30Z",
     "claim_ceiling": "State bookkeeping only; not a measurement."
   }
 }
