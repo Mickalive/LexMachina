@@ -1,0 +1,45 @@
+﻿2026-12-26T07:36:40.3837799Z ##[group]Run set -euo pipefail
+2026-12-26T07:36:40.3839627Z [36;1mset -euo pipefail[0m
+2026-12-26T07:36:40.3842187Z [36;1mecho "Core finalizer: team=$TEAM_RESULT audit=$AUDIT_RESULT integrate=$INTEGRATE_RESULT"[0m
+2026-12-26T07:36:40.3845947Z [36;1mCURRENT_DIRV=$(jq -r '.version // -1' state/factory_direction.json 2>/dev/null || echo -1)[0m
+2026-12-26T07:36:40.3848869Z [36;1m[0m
+2026-12-26T07:36:40.3849992Z [36;1mif [[ "$DIRV" != "$CURRENT_DIRV" ]]; then[0m
+2026-12-26T07:36:40.3852588Z [36;1m  echo "Run direction v$DIRV is superseded by current v$CURRENT_DIRV; no stale recovery will be dispatched."[0m
+2026-12-26T07:36:40.3858112Z [36;1melif [[ "$TEAM_RESULT" != success || "$AUDIT_RESULT" == failure || "$AUDIT_RESULT" == cancelled || "$INTEGRATE_RESULT" == failure || "$INTEGRATE_RESULT" == cancelled ]]; then[0m
+2026-12-26T07:36:40.3861831Z [36;1m  PREFIX="Core ${LANE} dirV${DIRV} "[0m
+2026-12-26T07:36:40.3865491Z [36;1m  OTHER_ACTIVE=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow core-lane.yml --limit 100 --json databaseId,displayTitle,status \[0m
+2026-12-26T07:36:40.3872466Z [36;1m    | jq --arg p "$PREFIX" --arg self "$GITHUB_RUN_ID" '[.[] | select((.databaseId|tostring)!=$self) | select(.displayTitle|startswith($p)) | select(.status=="queued" or .status=="in_progress" or .status=="requested" or .status=="waiting" or .status=="pending")] | length')[0m
+2026-12-26T07:36:40.3878370Z [36;1m  if (( OTHER_ACTIVE > 0 )); then[0m
+2026-12-26T07:36:40.3880832Z [36;1m    echo "Same-generation ${LANE} work is already active/queued; skipping duplicate recovery."[0m
+2026-12-26T07:36:40.3883328Z [36;1m  else[0m
+2026-12-26T07:36:40.3885531Z [36;1m  SNAP="cycle/core/${LANE}/${GITHUB_RUN_ID}/team"[0m
+2026-12-26T07:36:40.3888111Z [36;1m  if git ls-remote --exit-code --heads origin "refs/heads/$SNAP" >/dev/null 2>&1; then[0m
+2026-12-26T07:36:40.3891306Z [36;1m    gh workflow run core-lane.yml --repo "$GITHUB_REPOSITORY" --ref main \[0m
+2026-12-26T07:36:40.3894698Z [36;1m      -f lane="$LANE" -f direction_version="$DIRV" -f resume_from_run_id="$GITHUB_RUN_ID" -f repair_round="$ROUND"[0m
+2026-12-26T07:36:40.3897600Z [36;1m    echo "Operational recovery dispatched from snapshot $SNAP"[0m
+2026-12-26T07:36:40.3899894Z [36;1m  else[0m
+2026-12-26T07:36:40.3902200Z [36;1m    gh workflow run core-lane.yml --repo "$GITHUB_REPOSITORY" --ref main \[0m
+2026-12-26T07:36:40.3905197Z [36;1m      -f lane="$LANE" -f direction_version="$DIRV" -f repair_round="$ROUND"[0m
+2026-12-26T07:36:40.3908333Z [36;1m    echo "Operational recovery dispatched fresh because no producer snapshot survived."[0m
+2026-12-26T07:36:40.3910521Z [36;1m  fi[0m
+2026-12-26T07:36:40.3911686Z [36;1m  fi[0m
+2026-12-26T07:36:40.3912768Z [36;1mfi[0m
+2026-12-26T07:36:40.3913684Z [36;1m[0m
+2026-12-26T07:36:40.3915876Z [36;1mgh workflow run factory-supervisor.yml --repo "$GITHUB_REPOSITORY" --ref main[0m
+2026-12-26T07:36:40.3918426Z [36;1mecho "Supervisor explicitly awakened."[0m
+2026-12-26T07:36:40.3968432Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-26T07:36:40.3970842Z env:
+2026-12-26T07:36:40.3971983Z   LEX_MODEL: opencode/x-preview-f-free
+2026-12-26T07:36:40.3986144Z   GH_TOKEN: ***
+2026-12-26T07:36:40.3987191Z   LANE: evaluation
+2026-12-26T07:36:40.3988172Z   DIRV: 68
+2026-12-26T07:36:40.3989071Z   ROUND: 0
+2026-12-26T07:36:40.3989974Z   TEAM_RESULT: failure
+2026-12-26T07:36:40.3991017Z   AUDIT_RESULT: skipped
+2026-12-26T07:36:40.3992440Z   INTEGRATE_RESULT: skipped
+2026-12-26T07:36:40.3993802Z ##[endgroup]
+2026-12-26T07:36:40.4100299Z Core finalizer: team=failure audit=skipped integrate=skipped
+2026-12-26T07:36:44.6043061Z https://github.com/Mickalive/LexMachina/actions/runs/51916444765
+2026-12-26T07:36:44.6070426Z Operational recovery dispatched from snapshot cycle/core/evaluation/51911582052/team
+2026-12-26T07:36:45.8049201Z https://github.com/Mickalive/LexMachina/actions/runs/51916446766
+2026-12-26T07:36:45.8075347Z Supervisor explicitly awakened.

@@ -1,0 +1,50 @@
+﻿2026-12-26T06:50:35.3479890Z ##[group]Run set -euo pipefail
+2026-12-26T06:50:35.3481366Z [36;1mset -euo pipefail[0m
+2026-12-26T06:50:35.3483994Z [36;1mcase "$LANE" in corpus|legal-distance|fractal-map|evaluation|product) ;; *) echo "::error::invalid lane $LANE"; exit 2;; esac[0m
+2026-12-26T06:50:35.3487570Z [36;1mCURRENT_DIRV=$(jq -r '.version // -1' state/factory_direction.json)[0m
+2026-12-26T06:50:35.3489566Z [36;1mif [[ "$DIRV" != "$CURRENT_DIRV" ]]; then[0m
+2026-12-26T06:50:35.3492107Z [36;1m  echo "::warning::Superseded Core dispatch: requested direction v$DIRV, current direction v$CURRENT_DIRV"[0m
+2026-12-26T06:50:35.3494677Z [36;1m  exit 86[0m
+2026-12-26T06:50:35.3495701Z [36;1mfi[0m
+2026-12-26T06:50:35.3497852Z [36;1m[[ -z "$REPAIR_FROM" || -z "$RESUME_FROM" ]] || { echo "::error::repair_from and resume_from are mutually exclusive"; exit 2; }[0m
+2026-12-26T06:50:35.3500328Z [36;1m[0m
+2026-12-26T06:50:35.3501341Z [36;1mif [[ -n "$REPAIR_FROM" ]]; then[0m
+2026-12-26T06:50:35.3502883Z [36;1m  TEAM="cycle/core/${LANE}/${REPAIR_FROM}/team"[0m
+2026-12-26T06:50:35.3504767Z [36;1m  AUDIT="cycle/core/${LANE}/${REPAIR_FROM}/audit"[0m
+2026-12-26T06:50:35.3507110Z [36;1m  git fetch origin "$TEAM:refs/remotes/origin/$TEAM" "$AUDIT:refs/remotes/origin/$AUDIT"[0m
+2026-12-26T06:50:35.3509425Z [36;1m  git switch -C repair-base "origin/$TEAM"[0m
+2026-12-26T06:50:35.3511335Z [36;1m  git worktree add --detach /tmp/lex_prior_audit "origin/$AUDIT"[0m
+2026-12-26T06:50:35.3513218Z [36;1melif [[ -n "$RESUME_FROM" ]]; then[0m
+2026-12-26T06:50:35.3515044Z [36;1m  TEAM="cycle/core/${LANE}/${RESUME_FROM}/team"[0m
+2026-12-26T06:50:35.3516843Z [36;1m  git fetch origin "$TEAM:refs/remotes/origin/$TEAM"[0m
+2026-12-26T06:50:35.3518680Z [36;1m  git switch -C operational-resume "origin/$TEAM"[0m
+2026-12-26T06:50:35.3521116Z [36;1m  echo "Resuming persisted producer snapshot from operationally failed run $RESUME_FROM"[0m
+2026-12-26T06:50:35.3523310Z [36;1melse[0m
+2026-12-26T06:50:35.3524415Z [36;1m  BR="lab/$LANE"[0m
+2026-12-26T06:50:35.3526252Z [36;1m  if git ls-remote --exit-code --heads origin "refs/heads/$BR" >/dev/null 2>&1; then[0m
+2026-12-26T06:50:35.3528464Z [36;1m    git fetch origin "$BR:refs/remotes/origin/$BR"[0m
+2026-12-26T06:50:35.3530031Z [36;1m    git switch -C "$BR" "origin/$BR"[0m
+2026-12-26T06:50:35.3531311Z [36;1m  else[0m
+2026-12-26T06:50:35.3532359Z [36;1m    git switch -C "$BR" origin/main[0m
+2026-12-26T06:50:35.3534044Z [36;1m    mkdir -p "results/$LANE" "reports/$LANE" "tests/$LANE" state[0m
+2026-12-26T06:50:35.3537949Z [36;1m    printf '{"lane":"%s","evidence_tier":"UNTESTED","cycle_status":"INITIALIZED","continue_recommended":true,"accepted_run_id":null,"accepted_commit":null}\n' "$LANE" > "state/$LANE.json"[0m
+2026-12-26T06:50:35.3541573Z [36;1m    git config user.name "lex-bootstrap"[0m
+2026-12-26T06:50:35.3543322Z [36;1m    git config user.email "lex-bootstrap@autonomous.local"[0m
+2026-12-26T06:50:35.3545703Z [36;1m    git add "results/$LANE" "reports/$LANE" "tests/$LANE" "state/$LANE.json" || true[0m
+2026-12-26T06:50:35.3548059Z [36;1m    git commit -m "bootstrap $LANE lane" || true[0m
+2026-12-26T06:50:35.3549671Z [36;1m    git push origin "HEAD:refs/heads/$BR"[0m
+2026-12-26T06:50:35.3551041Z [36;1m  fi[0m
+2026-12-26T06:50:35.3551944Z [36;1mfi[0m
+2026-12-26T06:50:35.3595240Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-26T06:50:35.3596802Z env:
+2026-12-26T06:50:35.3597753Z   LEX_MODEL: opencode/x-preview-f-free
+2026-12-26T06:50:35.3599015Z   LANE: evaluation
+2026-12-26T06:50:35.3599964Z   DIRV: 68
+2026-12-26T06:50:35.3600837Z   REPAIR_FROM: 
+2026-12-26T06:50:35.3601792Z   RESUME_FROM: 51911082237
+2026-12-26T06:50:35.3602834Z ##[endgroup]
+2026-12-26T06:51:11.2478461Z From https://github.com/Mickalive/LexMachina
+2026-12-26T06:51:11.2479582Z  * [new branch]        cycle/core/evaluation/51911082237/team -> origin/cycle/core/evaluation/51911082237/team
+2026-12-26T06:51:11.6625183Z Switched to a new branch 'operational-resume'
+2026-12-26T06:51:11.6627259Z branch 'operational-resume' set up to track 'origin/cycle/core/evaluation/51911082237/team'.
+2026-12-26T06:51:11.6674691Z Resuming persisted producer snapshot from operationally failed run 51911082237
