@@ -267,7 +267,14 @@ def test_state_block_history_pointer_and_posture_unchanged():
     assert st["lane"] == "product"
     assert st["direction_version"] == 68
     assert st["cycle_status"] == "COMPLETE"
-    assert int(str(st["current_cycle_run_id"])) == int(EXECUTING_RUN_ID)
+    # Monotone pointer, not equality: state/product.json is append-only and
+    # every later operational resume advances current_cycle_run_id, so a strict
+    # equality here would turn this test permanently red on the next cycle
+    # (measured: this assertion was `== 51919680384`-shaped in earlier cycles
+    # and is exactly why test_cycle_40259640985_resume is in the report's
+    # pre-existing red list).  The evidence that THIS run's update landed is
+    # the block and run_history entry asserted below, both keyed by id.
+    assert int(str(st["current_cycle_run_id"])) >= int(EXECUTING_RUN_ID)
     for key, expected in (
         ("continue_recommended", True),
         ("human_gate_ready", False),
