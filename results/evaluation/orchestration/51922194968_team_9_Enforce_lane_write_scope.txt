@@ -1,0 +1,24 @@
+﻿2026-12-26T08:30:19.0960846Z ##[group]Run set -euo pipefail
+2026-12-26T08:30:19.0961115Z [36;1mset -euo pipefail[0m
+2026-12-26T08:30:19.0961310Z [36;1mcase "$LANE" in[0m
+2026-12-26T08:30:19.0961506Z [36;1m  corpus) CODE='corpus' ;;[0m
+2026-12-26T08:30:19.0961751Z [36;1m  legal-distance) CODE='legal_distance' ;;[0m
+2026-12-26T08:30:19.0962017Z [36;1m  fractal-map) CODE='fractal_map' ;;[0m
+2026-12-26T08:30:19.0962258Z [36;1m  evaluation) CODE='evaluation' ;;[0m
+2026-12-26T08:30:19.0962492Z [36;1m  product) CODE='product' ;;[0m
+2026-12-26T08:30:19.0962698Z [36;1mesac[0m
+2026-12-26T08:30:19.0962852Z [36;1mBAD=""[0m
+2026-12-26T08:30:19.0963024Z [36;1mwhile IFS= read -r line; do[0m
+2026-12-26T08:30:19.0963230Z [36;1m  p="${line:3}"[0m
+2026-12-26T08:30:19.0963424Z [36;1m  case "$p" in[0m
+2026-12-26T08:30:19.0963756Z [36;1m    "$CODE"/*|"tests/$LANE"/*|"results/$LANE"/*|"reports/$LANE"/*|"state/$LANE.json"|"data/$LANE"/*|"") ;;[0m
+2026-12-26T08:30:19.0964237Z [36;1m    requirements.txt|pyproject.toml|uv.lock) [[ "$LANE" == product ]] || BAD+="$p\n" ;;[0m
+2026-12-26T08:30:19.0964815Z [36;1m    *) BAD+="$p\n" ;;[0m
+2026-12-26T08:30:19.0965013Z [36;1m  esac[0m
+2026-12-26T08:30:19.0965196Z [36;1mdone < <(git status --porcelain -uall)[0m
+2026-12-26T08:30:19.0965546Z [36;1mif [[ -n "$BAD" ]]; then echo -e "::error::lane crossed protected scope:\n$BAD"; exit 3; fi[0m
+2026-12-26T08:30:19.0994900Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-26T08:30:19.0995164Z env:
+2026-12-26T08:30:19.0995339Z   LEX_MODEL: opencode/x-preview-f-free
+2026-12-26T08:30:19.0995564Z   LANE: evaluation
+2026-12-26T08:30:19.0995733Z ##[endgroup]

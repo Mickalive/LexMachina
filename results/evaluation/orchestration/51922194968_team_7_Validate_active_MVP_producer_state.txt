@@ -1,0 +1,18 @@
+﻿2026-12-26T08:30:19.0495512Z ##[group]Run set -euo pipefail
+2026-12-26T08:30:19.0495792Z [36;1mset -euo pipefail[0m
+2026-12-26T08:30:19.0495993Z [36;1mSTATE="state/${LANE}.json"[0m
+2026-12-26T08:30:19.0496272Z [36;1mtest -s "$STATE" || { echo "::error::Missing $STATE"; exit 68; }[0m
+2026-12-26T08:30:19.0496575Z [36;1mjq -e --argjson dirv "$DIRV" '[0m
+2026-12-26T08:30:19.0496815Z [36;1m  (.direction_version // -1) == $dirv and[0m
+2026-12-26T08:30:19.0497089Z [36;1m  (.cycle_status // "INITIALIZED") != "INITIALIZED"[0m
+2026-12-26T08:30:19.0497339Z [36;1m' "$STATE" >/dev/null || {[0m
+2026-12-26T08:30:19.0497624Z [36;1m  echo "::error::$LANE producer did not update state for direction v$DIRV"[0m
+2026-12-26T08:30:19.0497927Z [36;1m  cat "$STATE" || true[0m
+2026-12-26T08:30:19.0498138Z [36;1m  exit 69[0m
+2026-12-26T08:30:19.0498301Z [36;1m}[0m
+2026-12-26T08:30:19.0530764Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-26T08:30:19.0531045Z env:
+2026-12-26T08:30:19.0531237Z   LEX_MODEL: opencode/x-preview-f-free
+2026-12-26T08:30:19.0531497Z   LANE: evaluation
+2026-12-26T08:30:19.0531663Z   DIRV: 68
+2026-12-26T08:30:19.0531815Z ##[endgroup]

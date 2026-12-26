@@ -45,9 +45,16 @@ MOUNTS = [Path("/tmp/lex_accepted/product"), Path("/tmp/lex_accepted/frontier")]
 # Historical refs the state itself DISCLOSES as known-unresolvable (dangling
 # preserved for provenance, never deleted). Matching is by exact path string.
 DISCLOSED_KNOWN_UNRESOLVABLE = {
-    # none currently claimed at top level; nested disclosure fields carry
-    # these inside evidence_index_defects_inherited_not_charged /
-    # evidence_index_repair_40040574595 blocks which are self-labelling.
+    # Run 51922194968 (operational resume of 51921296925) discovered this
+    # dangling pointer in the prior append-only state block
+    # operational_resume_51916444765.prior_deliverable.prior_resume_record:
+    # 51911082237 was a zero-delta rc-67 resumed run and no own operational
+    # resume JSON with its run-id name was ever produced (the record of the
+    # resuming run is 51911582052.json). The prior pointer is preserved
+    # verbatim (never edited) and explicitly disclosed in the 51922194968
+    # state block; it is a known historical dangling pointer, not a current
+    # evidence ref.
+    "results/evaluation/operational_resume/51911082237.json",
 }
 
 # HISTORICAL disclosure only. These two paths were cited by the producer-authored
