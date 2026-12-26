@@ -1,0 +1,105 @@
+{
+  "audit_job_conclusion": "skipped",
+  "conclusion": "failure",
+  "exit_67_lines": [
+    "2026-12-26T09:25:55.2323679Z ##[error]Process completed with exit code 67."
+  ],
+  "failing_step": "Run lane cycle (team job step 6)",
+  "fetched_at_utc": "2026-12-26T09:29:40Z",
+  "integrate_job_conclusion": "skipped",
+  "job_id": 160549075176,
+  "job_name": "team",
+  "model_pool_lines": [
+    "2026-12-26T09:23:10.0263182Z LEX_MODEL_POOL size=4 slot=core:evaluation:v68:51927592740 requested=opencode/x-preview-f-free selected=opencode/big-pickle index=2",
+    "2026-12-26T09:23:43.2352901Z   - `LEX_MODEL_POOL size=4 slot=51922194968 requested=opencode/x-preview-f-free selected=opencode/nemotron-3.5-lightning-free index=1`",
+    "2026-12-26T09:23:56.7025411Z           \"2026-12-26T09:04:01.2511452Z LEX_MODEL_POOL size=4 slot=51922194968 requested=opencode/x-preview-f-free selected=opencode/nemotron-3.5-lightning-free index=1\"",
+    "2026-12-26T09:25:51.2413835Z - **Audit job failed at step 5 `Independent audit`** (provider free-usage quota, rc=1): `LEX_MODEL_POOL size=4 slot=51922194968 requested=opencode/x-preview-f-free selected=opencode/nemotron-3.5-lightning-free index=1` + \u201cFree usage limit reached\u2026\u201d + \u201cOpenCode failed without transient/auth signature (rc=1)\u201d. Steps 6/7 skipped; **integrate skipped**; **no audit gate/report/ref** for 51922194968 or 51925660919; nothing promoted (`lab/evaluation` == `ad2568e62`)."
+  ],
+  "resume_mode_lines": [
+    "2026-12-26T09:23:08.5682148Z \u001b[36;1m  MODE=\"OPERATIONAL RESUME from persisted producer snapshot of run ${RESUME_FROM}. Preserve all valid completed work. Diagnose the orchestration/validation failure, finish or verify the lane deliverable, and make the snapshot audit-ready. Do not restart from scratch merely because the prior workflow failed.\"\u001b[0m"
+  ],
+  "source": "GET https://api.github.com/repos/Mickalive/LexMachina/actions/runs/51927592740/jobs",
+  "status": "completed",
+  "step_file": "team/6_Run lane cycle.txt",
+  "step_file_exists_in_archive": true,
+  "steps": [
+    {
+      "conclusion": "success",
+      "name": "Set up job",
+      "number": 1,
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Run actions/checkout@v6",
+      "number": 2,
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Validate lane and initialize working base",
+      "number": 3,
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Mount accepted peer evidence",
+      "number": 4,
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Install Ox/OpenCode",
+      "number": 5,
+      "status": "completed"
+    },
+    {
+      "conclusion": "failure",
+      "name": "Run lane cycle",
+      "number": 6,
+      "status": "completed"
+    },
+    {
+      "conclusion": "skipped",
+      "name": "Validate active MVP producer state",
+      "number": 7,
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Clean generated junk",
+      "number": 8,
+      "status": "completed"
+    },
+    {
+      "conclusion": "skipped",
+      "name": "Enforce lane write scope",
+      "number": 9,
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Persist team snapshot",
+      "number": 10,
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Post Run actions/checkout@v6",
+      "number": 20,
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Complete job",
+      "number": 21,
+      "status": "completed"
+    }
+  ],
+  "why": "the producer wrote no durable delta (only read-only verification commands and final prose) on top of the persisted snapshot; with LEX_REQUIRE_DELTA=1 and RESUME_FROM set, the rc-67 LEX_ZERO_DELTA_REPAIR guard exited step 6, skipping Validate active MVP producer state and Enforce lane write scope; Persist team snapshot force-pushed the unchanged HEAD; audit and integrate were skipped, so no audit gate/report/ref exists and nothing was promoted",
+  "zero_delta_guard_lines": [
+    "2026-12-26T09:23:14.8212677Z     \"THE rc-67 LEX_ZERO_DELTA_REPAIR GUARD ONLY FIRES ON REPAIR ROUNDS, AND IT MEANS 'THE PRODUCER FOUND NOTHING TO DO', NOT 'THE LANE IS BROKEN'. Verified this run: .github/scripts/run-ox-with-retry.sh:213-216 evaluates the guard only when REPAIR_INTENT is true and exits 67 when HEAD is unchanged AND `git status --porcelain` is empty; core-lane.yml then skips audit and integrate and the resilience job dispatches the next repair round. Observed on core product runs 38827376597 (rc 67), 38822688733 (rc 78 LEX_WORK_QUANTUM_EXPIRED seconds=2700) and 38822364429 (rc 78), followed by 38828034436 which completed all four jobs green. Route-around for any lane: change the QUESTION so the repair has a concrete deliverable, never re-dispatch the identical repair, and never treat rc 67/78 as a product, evidence or human-gate problem. .github/** remains control-plane scope and is recorded, not edited.\",",
+    "2026-12-26T09:23:43.2406618Z   `TEAM_LEG_LEX_ZERO_DELTA_REPAIR_RC67_READ_ONLY_NO_REPO_WRITE` and",
+    "2026-12-26T09:25:55.2292924Z ##[error]LEX_ZERO_DELTA_REPAIR"
+  ]
+}

@@ -1,0 +1,1645 @@
+﻿2026-12-26T09:23:08.5674368Z ##[group]Run set -euo pipefail
+2026-12-26T09:23:08.5674696Z [36;1mset -euo pipefail[0m
+2026-12-26T09:23:08.5674912Z [36;1mAGENT="lane_researcher"[0m
+2026-12-26T09:23:08.5675195Z [36;1m[[ "$LANE" == product ]] && AGENT="product_engineer"[0m
+2026-12-26T09:23:08.5675453Z [36;1mMODE=""[0m
+2026-12-26T09:23:08.5675625Z [36;1mFAST_MODE=""[0m
+2026-12-26T09:23:08.5675821Z [36;1mif [[ "$LANE" == "product" ]]; then[0m
+2026-12-26T09:23:08.5676822Z [36;1m  FAST_MODE="FAST MVP MODE: prioritize a runnable query->result-bundle->clickable-map vertical slice. Reuse existing server/UI/clustering code before replacing it. Do not spend the cycle on broad research, universal-174k repair, architecture prose, 3D polish or paid dependencies. Use subagents only when they shorten executable delivery."[0m
+2026-12-26T09:23:08.5677814Z [36;1melif [[ "$LANE" == "evaluation" ]]; then[0m
+2026-12-26T09:23:08.5678521Z [36;1m  FAST_MODE="FAST MVP MODE: build the smallest executable retrieval/counter-authority benchmark that can falsify the product. Reuse existing multilingual/provenance tests. Do not rerun obsolete universal-174k benchmarks."[0m
+2026-12-26T09:23:08.5679440Z [36;1mfi[0m
+2026-12-26T09:23:08.5679616Z [36;1mif [[ -n "$REPAIR_FROM" ]]; then[0m
+2026-12-26T09:23:08.5680333Z [36;1m  MODE="REPAIR exact rejected cycle ${REPAIR_FROM}, round ${REPAIR_ROUND}. Read /tmp/lex_prior_audit and fix every required_fixes item without weakening frozen baselines, data, metrics, success rules or scope. A zero-delta repair is invalid."[0m
+2026-12-26T09:23:08.5681032Z [36;1m  export LEX_REQUIRE_DELTA=1[0m
+2026-12-26T09:23:08.5681259Z [36;1melif [[ -n "$RESUME_FROM" ]]; then[0m
+2026-12-26T09:23:08.5682148Z [36;1m  MODE="OPERATIONAL RESUME from persisted producer snapshot of run ${RESUME_FROM}. Preserve all valid completed work. Diagnose the orchestration/validation failure, finish or verify the lane deliverable, and make the snapshot audit-ready. Do not restart from scratch merely because the prior workflow failed."[0m
+2026-12-26T09:23:08.5683198Z [36;1mfi[0m
+2026-12-26T09:23:08.5683419Z [36;1mif [[ "$LANE" == "product" || "$LANE" == "evaluation" ]]; then[0m
+2026-12-26T09:23:08.5683698Z [36;1m  export LEX_REQUIRE_DELTA=1[0m
+2026-12-26T09:23:08.5683898Z [36;1mfi[0m
+2026-12-26T09:23:08.5684148Z [36;1mexport LEX_MODEL_SLOT="core:${LANE}:v${DIRECTION_VERSION}:${GITHUB_RUN_ID}"[0m
+2026-12-26T09:23:08.5684598Z [36;1mbash .github/scripts/run-ox-with-retry.sh run --model "$LEX_MODEL" --agent "$AGENT" \[0m
+2026-12-26T09:23:08.5686070Z [36;1m  "LexMachina lane=${LANE}; factory direction version=${DIRECTION_VERSION}; GitHub run=${GITHUB_RUN_ID}. Read /tmp/lex_control/AGENTS.md, /tmp/lex_control/LEXMACHINA_MASTER_PROMPT.md, /tmp/lex_control/ARCHITECTURE.md, /tmp/lex_control/docs/RESEARCH_PROTOCOL.md, /tmp/lex_control/state/factory_direction.json and /tmp/lex_control/directives/lanes/${LANE}.md. Relevant ACCEPTED peers are mounted under /tmp/lex_accepted. Execute real work toward the exact current lane question. ${FAST_MODE} ${MODE}"[0m
+2026-12-26T09:23:08.5722870Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-26T09:23:08.5723174Z env:
+2026-12-26T09:23:08.5723356Z   LEX_MODEL: opencode/x-preview-f-free
+2026-12-26T09:23:08.5723589Z   LANE: evaluation
+2026-12-26T09:23:08.5723762Z   DIRECTION_VERSION: 68
+2026-12-26T09:23:08.5723941Z   REPAIR_FROM: 
+2026-12-26T09:23:08.5724109Z   RESUME_FROM: 51925660919
+2026-12-26T09:23:08.5724294Z   REPAIR_ROUND: 0
+2026-12-26T09:23:08.5724467Z ##[endgroup]
+2026-12-26T09:23:10.0146394Z LEX_AGENT_CARD_OK agent=lane_researcher
+2026-12-26T09:23:10.0263182Z LEX_MODEL_POOL size=4 slot=core:evaluation:v68:51927592740 requested=opencode/x-preview-f-free selected=opencode/big-pickle index=2
+2026-12-26T09:23:10.0264264Z LEX_OX_ATTEMPT=1/8 quantum=2700s
+2026-12-26T09:23:10.0310633Z LEX_AGENT_SESSION_PID=2339 quantum=2700s
+2026-12-26T09:23:13.3199732Z [0m
+2026-12-26T09:23:13.3200195Z > lane_researcher · big-pickle
+2026-12-26T09:23:14.7930793Z [0m$ [0msed -n '1,220p' /tmp/lex_control/LEXMACHINA_MASTER_PROMPT.md
+2026-12-26T09:23:14.7931929Z # LEXMACHINA — MASTER PROMPT
+2026-12-26T09:23:14.7932143Z 
+2026-12-26T09:23:14.7932256Z ## Mission
+2026-12-26T09:23:14.7932763Z Build the fastest path to a genuinely useful **visual legal research interface** for Swiss case law.
+2026-12-26T09:23:14.7933235Z 
+2026-12-26T09:23:14.7933652Z LexMachina is not required to discover one universal geometry of all jurisprudence. Its core product is query-specific:
+2026-12-26T09:23:14.7934018Z 
+2026-12-26T09:23:14.7934496Z > legal question → broad retrieval → sourced AI answer → visual map of the relevant jurisprudence → explicit search for contrary / limiting authority.
+2026-12-26T09:23:14.7934949Z 
+2026-12-26T09:23:14.7935344Z The map exists to help jurists see branches, minority lines, exceptions, isolated decisions and relationships that a ranked text list or a single AI answer can hide.
+2026-12-26T09:23:14.7935817Z 
+2026-12-26T09:23:14.7935903Z ## Initial product scope
+2026-12-26T09:23:14.7936126Z 1. Swiss case law as the first public domain.
+2026-12-26T09:23:14.7936603Z 2. Use **OpenCaseLaw public infrastructure as the default data source** instead of rebuilding the national corpus and citation graph.
+2026-12-26T09:23:14.7937199Z 3. For each query, retrieve broadly, preserve high recall, then build a map over a tractable result set.
+2026-12-26T09:23:14.7937728Z 4. Keep the AI answer and the visual map side by side: the map is an audit/exploration layer for the answer.
+2026-12-26T09:23:14.7938307Z 5. Explicitly search for decisions that contradict, limit, distinguish or create exceptions to the provisional answer.
+2026-12-26T09:23:14.7938865Z 6. Ship a clickable end-to-end prototype before doing more fundamental representation research.
+2026-12-26T09:23:14.7939481Z 7. User-imported corpora remain a later capability, not the MVP critical path.
+2026-12-26T09:23:14.7939910Z 
+2026-12-26T09:23:14.7940001Z ## Central product question
+2026-12-26T09:23:14.7940817Z For a real legal research query, does **AI answer + visual query map** help a jurist discover and understand relevant jurisprudence — especially contrary or minority authority — better than an AI answer plus a conventional ranked list?
+2026-12-26T09:23:14.7941532Z 
+2026-12-26T09:23:14.7941788Z Everything in this repository exists to answer that question and turn a positive answer into product capability.
+2026-12-26T09:23:14.7942115Z 
+2026-12-26T09:23:14.7942203Z ## Query-conditioned structure
+2026-12-26T09:23:14.7942529Z Do not assume every decision has one globally correct position in a universal legal space.
+2026-12-26T09:23:14.7942792Z 
+2026-12-26T09:23:14.7943088Z The relevant structure is allowed to depend on the current research question, active relation layer and retrieved candidate set.
+2026-12-26T09:23:14.7943443Z 
+2026-12-26T09:23:14.7943642Z The same decision may occupy a different position for a different query. This is expected.
+2026-12-26T09:23:14.7943918Z 
+2026-12-26T09:23:14.7943992Z ## Retrieval-first doctrine
+2026-12-26T09:23:14.7944275Z A visualization cannot reveal an authority that retrieval failed to find.
+2026-12-26T09:23:14.7944516Z 
+2026-12-26T09:23:14.7944581Z Therefore:
+2026-12-26T09:23:14.7944764Z - optimize recall before map aesthetics;
+2026-12-26T09:23:14.7945005Z - search across FR/DE/IT;
+2026-12-26T09:23:14.7945245Z - use norms, citations and query expansion where useful;
+2026-12-26T09:23:14.7945615Z - preserve lower-ranked candidates that may represent contrary or minority lines;
+2026-12-26T09:23:14.7946039Z - run an independent adversarial retrieval pass against the provisional answer.
+2026-12-26T09:23:14.7946283Z 
+2026-12-26T09:23:14.7946362Z ## Adversarial research requirement
+2026-12-26T09:23:14.7946713Z For every substantive research query, the product should attempt to find authority that could:
+2026-12-26T09:23:14.7947072Z - contradict the provisional answer;
+2026-12-26T09:23:14.7947289Z - narrow it;
+2026-12-26T09:23:14.7947469Z - distinguish the facts or legal issue;
+2026-12-26T09:23:14.7947686Z - reveal an exception;
+2026-12-26T09:23:14.7947994Z - expose an older/minority line;
+2026-12-26T09:23:14.7948213Z - reveal a language-specific branch.
+2026-12-26T09:23:14.7948349Z 
+2026-12-26T09:23:14.7948603Z These authorities must remain visible in the result set even when they are not top-ranked by the initial search.
+2026-12-26T09:23:14.7948920Z 
+2026-12-26T09:23:14.7949266Z Never classify a case as supporting/contrary/limiting unless the evidence supports that label.
+2026-12-26T09:23:14.7949735Z 
+2026-12-26T09:23:14.7949846Z ## Visual map requirement
+2026-12-26T09:23:14.7950237Z The map is a research interface, not decoration.
+2026-12-26T09:23:14.7950497Z 
+2026-12-26T09:23:14.7950602Z Minimum semantics:
+2026-12-26T09:23:14.7950855Z - point = decision;
+2026-12-26T09:23:14.7951175Z - proximity = query-conditioned similarity/relation;
+2026-12-26T09:23:14.7951642Z - cluster = coherent group of retrieved decisions;
+2026-12-26T09:23:14.7952120Z - outlier = weakly connected/isolated result worth inspecting;
+2026-12-26T09:23:14.7952591Z - relations/citations can be revealed on selection;
+2026-12-26T09:23:14.7953012Z - cluster labels explain why a group exists;
+2026-12-26T09:23:14.7953410Z - counter-authorities are visually discoverable.
+2026-12-26T09:23:14.7953689Z 
+2026-12-26T09:23:14.7954121Z 2D or 3D is an implementation choice. A 3D point cloud is not inherently better. Use 3D only if it improves comprehension.
+2026-12-26T09:23:14.7954684Z 
+2026-12-26T09:23:14.7954793Z ## Data-source doctrine
+2026-12-26T09:23:14.7955256Z Prefer open, maintained infrastructure over rebuilding commoditized components.
+2026-12-26T09:23:14.7955661Z 
+2026-12-26T09:23:14.7956329Z For Swiss public law research, OpenCaseLaw is the canonical first source for the MVP because it provides public search, decision records, laws and citation infrastructure.
+2026-12-26T09:23:14.7957102Z 
+2026-12-26T09:23:14.7958211Z Preserve the legacy LexMachina 174k corpus and all accepted/rejected research results as historical evidence and optional fallback/test data, but do not keep them on the critical path unless the new product actually needs them.
+2026-12-26T09:23:14.7959399Z 
+2026-12-26T09:23:14.7959508Z ## Owner-time invariant
+2026-12-26T09:23:14.7960040Z The scarce development resource is **the repository owner's attention**, not autonomous agent compute.
+2026-12-26T09:23:14.7960536Z 
+2026-12-26T09:23:14.7961431Z For development/testing, use free OpenCode models, local open-source models, OpenCaseLaw public infrastructure and existing repository assets so the owner is not required to provision paid APIs just to evaluate the MVP.
+2026-12-26T09:23:14.7962444Z 
+2026-12-26T09:23:14.7963033Z This does NOT constrain the eventual production stack: a deployed product may use paid/local/hosted LLM, embedding or reranking services when justified.
+2026-12-26T09:23:14.7963733Z 
+2026-12-26T09:23:14.7963902Z The factory must optimize for low owner involvement:
+2026-12-26T09:23:14.7964337Z - retry/reroute technical failures autonomously;
+2026-12-26T09:23:14.7964745Z - choose implementation details autonomously;
+2026-12-26T09:23:14.7965132Z - reuse existing work before rebuilding;
+2026-12-26T09:23:14.7965533Z - never ask the owner to supervise ordinary engineering;
+2026-12-26T09:23:14.7966230Z - surface a human gate only for a ready-to-test product or a genuine product/business/legal/external-access decision.
+2026-12-26T09:23:14.7966761Z 
+2026-12-26T09:23:14.7966871Z ## Broad means, narrow end
+2026-12-26T09:23:14.7968293Z The factory may use lexical search, BM25/TF-IDF, multilingual query expansion, citation expansion, open-source embeddings, graph methods, reranking, clustering, projection, WebGL/Canvas, answer generation, counter-authority retrieval and other methods that directly improve the query-map product.
+2026-12-26T09:23:14.7969790Z 
+2026-12-26T09:23:14.7970099Z Do not launch broad research programs merely because they are scientifically interesting.
+2026-12-26T09:23:14.7970554Z 
+2026-12-26T09:23:14.7970657Z Do not rebuild:
+2026-12-26T09:23:14.7970919Z - a national Swiss case-law corpus;
+2026-12-26T09:23:14.7971467Z - a national citation graph;
+2026-12-26T09:23:14.7971765Z - a universal 174k embedding space;
+2026-12-26T09:23:14.7972094Z - a universal fractal hierarchy;
+2026-12-26T09:23:14.7972292Z 
+2026-12-26T09:23:14.7972481Z unless a concrete MVP capability cannot be built without it.
+2026-12-26T09:23:14.7972794Z 
+2026-12-26T09:23:14.7972894Z ## Reuse doctrine
+2026-12-26T09:23:14.7973254Z Reuse existing LexMachina work when it shortens time-to-product:
+2026-12-26T09:23:14.7973701Z - TF-IDF / lexical tooling;
+2026-12-26T09:23:14.7974001Z - multilingual robustness tests;
+2026-12-26T09:23:14.7974324Z - clustering and hierarchy code;
+2026-12-26T09:23:14.7974634Z - WebGL / Canvas rendering;
+2026-12-26T09:23:14.7974919Z - LOD / culling;
+2026-12-26T09:23:14.7975192Z - navigation / decision detail components;
+2026-12-26T09:23:14.7975545Z - evaluation discipline;
+2026-12-26T09:23:14.7975827Z - negative/null results.
+2026-12-26T09:23:14.7975996Z 
+2026-12-26T09:23:14.7976581Z Legacy join-alignment, dense-embedding and corpus-scale graph problems are not MVP blockers unless they directly affect the query-specific pipeline.
+2026-12-26T09:23:14.7977299Z 
+2026-12-26T09:23:14.7977407Z ## Evaluation doctrine
+2026-12-26T09:23:14.7978240Z Before claim-bearing measurement, freeze hypothesis, query set, baseline, metric and success rule. Preserve negative results. Never weaken a benchmark after seeing results.
+2026-12-26T09:23:14.7979037Z 
+2026-12-26T09:23:14.7979273Z Automated evaluation should cover:
+2026-12-26T09:23:14.7979616Z - recall of known relevant authorities;
+2026-12-26T09:23:14.7979989Z - recall of known contrary/limiting authorities;
+2026-12-26T09:23:14.7980355Z - source validity;
+2026-12-26T09:23:14.7980598Z - duplication;
+2026-12-26T09:23:14.7980838Z - language robustness;
+2026-12-26T09:23:14.7981100Z - reproducibility;
+2026-12-26T09:23:14.7981490Z - latency;
+2026-12-26T09:23:14.7981721Z - cluster stability.
+2026-12-26T09:23:14.7981882Z 
+2026-12-26T09:23:14.7982095Z Automated metrics do not prove that the visualization is useful.
+2026-12-26T09:23:14.7982430Z 
+2026-12-26T09:23:14.7982541Z ## Human product gate
+2026-12-26T09:23:14.7983295Z Further investment is justified only if real legal research tasks show that the visual layer materially improves the experience over answer + ranked list.
+2026-12-26T09:23:14.7983995Z 
+2026-12-26T09:23:14.7984104Z The key questions are:
+2026-12-26T09:23:14.7984622Z 1. Did the map expose a relevant branch, exception or decision that was less visible in the list/answer?
+2026-12-26T09:23:14.7985417Z 2. Did the map make the jurisprudential structure easier to understand?
+2026-12-26T09:23:14.7986019Z 3. Did the map increase confidence that contrary authority had not been hidden?
+2026-12-26T09:23:14.7986633Z 4. Was the combined answer + map preferable to the conventional interface?
+2026-12-26T09:23:14.7987011Z 
+2026-12-26T09:23:14.7987140Z If not, stop the standalone product.
+2026-12-26T09:23:14.7987355Z 
+2026-12-26T09:23:14.7987464Z ## Product doctrine
+2026-12-26T09:23:14.7987774Z Build the smallest clickable end-to-end slice first.
+2026-12-26T09:23:14.7988053Z 
+2026-12-26T09:23:14.7988179Z Canonical implementation order:
+2026-12-26T09:23:14.7988509Z 1. free OpenCaseLaw retrieval + caching;
+2026-12-26T09:23:14.7988852Z 2. free reranking / result bundle;
+2026-12-26T09:23:14.7989269Z 3. sourced AI answer;
+2026-12-26T09:23:14.7989538Z 4. independent counter-authority pass;
+2026-12-26T09:23:14.7990151Z 5. query-specific interactive map over roughly 100–300 decisions;
+2026-12-26T09:23:14.7990626Z 6. frozen automated tests;
+2026-12-26T09:23:14.7990908Z 7. human product test.
+2026-12-26T09:23:14.7991070Z 
+2026-12-26T09:23:14.7991608Z Only after this gate should the factory invest in more sophisticated global geometry, dense embeddings, custom corpus infrastructure or 3D.
+2026-12-26T09:23:14.7992252Z 
+2026-12-26T09:23:14.7992524Z The authoritative MVP specification is `docs/product/QUERY_MAP_MVP.md`.
+2026-12-26T09:23:14.7992898Z 
+2026-12-26T09:23:14.7992994Z ## Evidence tiers
+2026-12-26T09:23:14.7993907Z UNTESTED < EXPLORATORY < REPRODUCED < ACCEPTED. Only ACCEPTED findings may raise default product claims. Accepted negative findings are first-class results.
+2026-12-26T09:23:14.7994646Z 
+2026-12-26T09:23:14.7994749Z ## Non-negotiables
+2026-12-26T09:23:14.7995209Z - Preserve provenance and historical results; never overwrite claim-bearing outputs.
+2026-12-26T09:23:14.7995798Z - Never fabricate data, labels, citations or results.
+2026-12-26T09:23:14.7996225Z - Never weaken a benchmark after seeing results.
+2026-12-26T09:23:14.7996700Z - Never equate prettier visualization with better legal navigation.
+2026-12-26T09:23:14.7997540Z - Do not require the owner to provision paid APIs merely to develop/test the MVP; future production inference may be paid or local.
+2026-12-26T09:23:14.7998545Z - Technical failures auto-retry/recover; dead ends reroute. Only a genuine human decision may stop the factory.
+2026-12-26T09:23:14.7999337Z - Stay on the product mission.
+2026-12-26T09:23:14.7999874Z [0m$ [0msed -n '1,260p' /tmp/lex_control/ARCHITECTURE.md
+2026-12-26T09:23:14.8000286Z # LexMachina Factory Architecture
+2026-12-26T09:23:14.8000509Z 
+2026-12-26T09:23:14.8000625Z ## Current product architecture
+2026-12-26T09:23:14.8000828Z 
+2026-12-26T09:23:14.8001038Z LexMachina is a **query-specific visual legal-research system**.
+2026-12-26T09:23:14.8001372Z 
+2026-12-26T09:23:14.8001483Z Canonical data flow:
+2026-12-26T09:23:14.8001640Z 
+2026-12-26T09:23:14.8001738Z ```
+2026-12-26T09:23:14.8001957Z legal question
+2026-12-26T09:23:14.8002241Z   -> OpenCaseLaw retrieval / citation expansion
+2026-12-26T09:23:14.8002621Z   -> normalized query_result_bundle
+2026-12-26T09:23:14.8002969Z   -> reranking / source packing
+2026-12-26T09:23:14.8003281Z   -> generative sourced answer
+2026-12-26T09:23:14.8003599Z   -> independent counter-authority pass
+2026-12-26T09:23:14.8004121Z   -> query-conditioned clustering / projection
+2026-12-26T09:23:14.8004526Z   -> interactive map + decision/source inspection
+2026-12-26T09:23:14.8004879Z ```
+2026-12-26T09:23:14.8005011Z 
+2026-12-26T09:23:14.8005260Z The product does NOT require one universal geometry for all Swiss case law.
+2026-12-26T09:23:14.8005626Z 
+2026-12-26T09:23:14.8006456Z OpenCaseLaw is the default Swiss public data plane. The legacy 174k LexMachina corpus, global-map artifacts and research results are preserved as reusable evidence/components, not as the MVP critical path.
+2026-12-26T09:23:14.8007391Z 
+2026-12-26T09:23:14.8007559Z ## Central integration contract: query_result_bundle
+2026-12-26T09:23:14.8007838Z 
+2026-12-26T09:23:14.8008304Z All parallel work should converge on a small product-owned bundle contract rather than inventing incompatible pipelines.
+2026-12-26T09:23:14.8008883Z 
+2026-12-26T09:23:14.8008996Z Minimum conceptual fields:
+2026-12-26T09:23:14.8009580Z - query + query variants/provenance;
+2026-12-26T09:23:14.8009949Z - generated answer + cited decision IDs;
+2026-12-26T09:23:14.8010584Z - decisions with stable decision_id, canonical URL/citation, court/date/language and retrieved text/snippets;
+2026-12-26T09:23:14.8011266Z - retrieval/rerank scores and source provenance;
+2026-12-26T09:23:14.8011683Z - counter-authority status + uncertainty/evidence;
+2026-12-26T09:23:14.8012056Z - cluster ID/label;
+2026-12-26T09:23:14.8012321Z - projection coordinates;
+2026-12-26T09:23:14.8012615Z - citation/typed relations.
+2026-12-26T09:23:14.8012809Z 
+2026-12-26T09:23:14.8013162Z Product may evolve the exact schema while preserving backwards-compatible fixtures during the MVP.
+2026-12-26T09:23:14.8013655Z 
+2026-12-26T09:23:14.8013771Z ## Reuse-first product shell
+2026-12-26T09:23:14.8013969Z 
+2026-12-26T09:23:14.8014299Z The accepted `lab/product` implementation is a component library, not discarded legacy.
+2026-12-26T09:23:14.8014735Z 
+2026-12-26T09:23:14.8014842Z Prefer adapting:
+2026-12-26T09:23:14.8015149Z - threaded HTTP server, caching and error handling;
+2026-12-26T09:23:14.8015624Z - search/navigation/decision/citation/neighbor API patterns;
+2026-12-26T09:23:14.8016049Z - WebGL + Canvas rendering;
+2026-12-26T09:23:14.8016497Z - cluster/decision inspection;
+2026-12-26T09:23:14.8016812Z - spatial index, LOD and culling;
+2026-12-26T09:23:14.8017165Z - TF-IDF / clustering / UMAP / Leiden utilities;
+2026-12-26T09:23:14.8017539Z - multilingual/evaluation helpers.
+2026-12-26T09:23:14.8017754Z 
+2026-12-26T09:23:14.8018254Z Do not rebuild these unless old global-174k assumptions make adaptation slower than isolation behind the query_result_bundle seam.
+2026-12-26T09:23:14.8018867Z 
+2026-12-26T09:23:14.8018998Z ## Parallel engineering topology
+2026-12-26T09:23:14.8019317Z 
+2026-12-26T09:23:14.8019530Z ### Core Product — continuous integrator
+2026-12-26T09:23:14.8019940Z Owns the runnable application and end-to-end contract. It:
+2026-12-26T09:23:14.8020383Z - builds its own vertical slice continuously;
+2026-12-26T09:23:14.8020800Z - inspects ACCEPTED Frontier mounts every cycle;
+2026-12-26T09:23:14.8021196Z - absorbs useful components immediately;
+2026-12-26T09:23:14.8021559Z - never waits for every Frontier team;
+2026-12-26T09:23:14.8021934Z - keeps running until `human_gate_ready=true`.
+2026-12-26T09:23:14.8022184Z 
+2026-12-26T09:23:14.8022370Z ### Core Evaluation — continuous falsifier
+2026-12-26T09:23:14.8023758Z Owns compact executable benchmarks for retrieval, counter-authority recall, source validity, language robustness, answer citation validity, cluster stability, reproducibility and latency. It feeds concrete failures back to Product without blocking the first clickable slice.
+2026-12-26T09:23:14.8025050Z 
+2026-12-26T09:23:14.8025197Z ### Human-authorized Frontier engineering teams
+2026-12-26T09:23:14.8025751Z Current portfolio may run independent non-overlapping implementation tracks such as:
+2026-12-26T09:23:14.8026307Z - OpenCaseLaw retrieval/cache adapter;
+2026-12-26T09:23:14.8026723Z - generative answer + adversarial/counter-authority engine;
+2026-12-26T09:23:14.8027384Z - query-map UI adapter.
+2026-12-26T09:23:14.8027554Z 
+2026-12-26T09:23:14.8028024Z Frontier artifacts live in their own namespace and are promoted only after independent audit. Product remains the integrator.
+2026-12-26T09:23:14.8028651Z 
+2026-12-26T09:23:14.8028758Z ## Legacy core lanes
+2026-12-26T09:23:14.8028914Z 
+2026-12-26T09:23:14.8029017Z ### Corpus
+2026-12-26T09:23:14.8029838Z Historical corpus acquisition/normalization work is preserved and PAUSED. Reopen only for a concrete product capability missing from OpenCaseLaw.
+2026-12-26T09:23:14.8030538Z 
+2026-12-26T09:23:14.8030657Z ### Legal Distance
+2026-12-26T09:23:14.8031452Z Historical representation/distance research is preserved and PAUSED. Reopen only if query-specific retrieval/map tests expose a precise representation deficit.
+2026-12-26T09:23:14.8032237Z 
+2026-12-26T09:23:14.8032346Z ### Fractal Map
+2026-12-26T09:23:14.8033222Z Historical global hierarchy work is preserved and PAUSED. Reuse clustering/rendering code; do not repair the universal 174k map unless a query-specific product need proves it necessary.
+2026-12-26T09:23:14.8034077Z 
+2026-12-26T09:23:14.8034192Z ## Control plane
+2026-12-26T09:23:14.8034344Z 
+2026-12-26T09:23:14.8035154Z `main` owns mission, agents, workflows, directives and factory direction. Persistent lab branches execute the latest control plane from `main`; stale role definitions on lab branches are not authoritative.
+2026-12-26T09:23:14.8036084Z 
+2026-12-26T09:23:14.8036547Z A cycle works on an isolated branch. Independent audit gates promotion. Rejected work never silently becomes accepted state.
+2026-12-26T09:23:14.8037166Z 
+2026-12-26T09:23:14.8037270Z Accepted branches:
+2026-12-26T09:23:14.8037514Z - `lab/corpus`
+2026-12-26T09:23:14.8037760Z - `lab/legal-distance`
+2026-12-26T09:23:14.8038026Z - `lab/fractal-map`
+2026-12-26T09:23:14.8038282Z - `lab/evaluation`
+2026-12-26T09:23:14.8038535Z - `lab/product`
+2026-12-26T09:23:14.8038823Z - dynamic `lab/frontier/<team_id>`
+2026-12-26T09:23:14.8039051Z 
+2026-12-26T09:23:14.8039310Z ## Autonomous throughput doctrine
+2026-12-26T09:23:14.8039519Z 
+2026-12-26T09:23:14.8039828Z Repository-owner attention is the scarce resource; autonomous agent cycles are cheap.
+2026-12-26T09:23:14.8040403Z 
+2026-12-26T09:23:14.8040506Z Therefore:
+2026-12-26T09:23:14.8040800Z - direction changes cancel superseded same-lane work;
+2026-12-26T09:23:14.8041302Z - technical/network/model failures retry or rotate automatically;
+2026-12-26T09:23:14.8041912Z - multiple healthy free OpenCode models should be load-balanced when available;
+2026-12-26T09:23:14.8042463Z - independent engineering tracks run in parallel;
+2026-12-26T09:23:14.8043021Z - Product integrates incrementally rather than waiting for portfolio completion;
+2026-12-26T09:23:14.8043700Z - agents choose libraries/layouts/thresholds/repair strategies autonomously;
+2026-12-26T09:23:14.8044635Z - human escalation is reserved for a ready-to-test product or an unavoidable owner-level product/business/legal/external-access decision.
+2026-12-26T09:23:14.8045291Z 
+2026-12-26T09:23:14.8045400Z ## Output layout
+2026-12-26T09:23:14.8045863Z - lane implementation: `corpus/`, `legal_distance/`, `fractal_map/`, `evaluation/`, `product/`
+2026-12-26T09:23:14.8046419Z - tests: `tests/<lane>/`
+2026-12-26T09:23:14.8046712Z - immutable outputs: `results/<lane>/`
+2026-12-26T09:23:14.8047052Z - reports: `reports/<lane>/`
+2026-12-26T09:23:14.8047369Z - accepted lane state: `state/<lane>.json`
+2026-12-26T09:23:14.8047757Z - lane directives: `directives/lanes/<lane>.md`
+2026-12-26T09:23:14.8048340Z - dynamic Frontier: `frontier/<team>/`, `results/frontier/<team>/`, `state/frontier/<team>.json`
+2026-12-26T09:23:14.8048783Z 
+2026-12-26T09:23:14.8048885Z ## Invariants
+2026-12-26T09:23:14.8049497Z - At most one active run per core lane or Frontier team, but different lanes/teams should run in parallel.
+2026-12-26T09:23:14.8050203Z - Newer direction/charter work supersedes stale same-lane/team work.
+2026-12-26T09:23:14.8050877Z - PASS required for accepted promotion.
+2026-12-26T09:23:14.8051335Z - Audit REVISE means concrete repair; BLOCKED prevents dishonest loops.
+2026-12-26T09:23:14.8051856Z - Supervisor dispatch is idempotent.
+2026-12-26T09:23:14.8052228Z - A repair cannot succeed with zero durable delta.
+2026-12-26T09:23:14.8052670Z - Historical accepted/negative evidence is preserved.
+2026-12-26T09:23:14.8053453Z - Human-authorized Frontier charters remain active until their stop/promote rule is met or an ACCEPTED equivalent supersedes them.
+2026-12-26T09:23:14.8054424Z - Product does not stop at a partial milestone; `human_gate_ready=true` is the normal handoff point.
+2026-12-26T09:23:14.8054900Z 
+2026-12-26T09:23:14.8055021Z ## Active vs historical control state
+2026-12-26T09:23:14.8056760Z `state/frontier_portfolio.json` contains only executable/current Frontier teams. Retired/superseded charters are moved intact to `state/archive/frontier_portfolio_history.json`; their full implementation/audit evidence remains on lab/cycle branches. Active blockers live only under `state/blockers/`; retired blockers belong under `state/archive/blockers/`.
+2026-12-26T09:23:14.8058409Z 
+2026-12-26T09:23:14.8059835Z `main` is deliberately lightweight. Full result arrays, parquet files, benchmark dumps and historical reports must NOT be mirrored to main. `results/accepted-state/` plus `results/ACCEPTED_CATALOG.json` are the compact accepted-state index; detailed artifacts live on the accepted lab branch that produced them.
+2026-12-26T09:23:14.8061246Z 
+2026-12-26T09:23:14.8061371Z ## Progressive query execution
+2026-12-26T09:23:14.8061851Z The UI should become useful in stages instead of blocking on one monolithic request:
+2026-12-26T09:23:14.8062383Z 1. retrieve/dedupe broad candidates;
+2026-12-26T09:23:14.8062717Z 2. render an initial query map;
+2026-12-26T09:23:14.8063130Z 3. enrich selected evidence and stream/generate the sourced answer;
+2026-12-26T09:23:14.8063611Z 4. run adversarial retrieval/classification;
+2026-12-26T09:23:14.8064092Z 5. patch counter-authorities/relations into the existing bundle/map.
+2026-12-26T09:23:14.8064447Z 
+2026-12-26T09:23:14.8065382Z The broad map pool and LLM evidence pack are deliberately different sizes. Query-specific mode must not load global 174k matrices on startup. Full-text decision bodies are lazy. Expensive geometry is cached by retrieval/config hash.
+2026-12-26T09:23:14.8066970Z [0m$ [0msed -n '1,220p' /tmp/lex_control/docs/RESEARCH_PROTOCOL.md
+2026-12-26T09:23:14.8067389Z # Research Protocol
+2026-12-26T09:23:14.8067555Z 
+2026-12-26T09:23:14.8067897Z Every research cycle answers one bounded question that can change a product or research decision.
+2026-12-26T09:23:14.8068376Z 
+2026-12-26T09:23:14.8068620Z 1. Read the Master Prompt, current factory direction and lane directive.
+2026-12-26T09:23:14.8069308Z 2. Inspect relevant ACCEPTED evidence from other lanes/frontiers.
+2026-12-26T09:23:14.8069825Z 3. State hypothesis, baseline and product decision unlocked.
+2026-12-26T09:23:14.8070418Z 4. Freeze claim-bearing sample, metric and success rule before observing result.
+2026-12-26T09:23:14.8071018Z 5. Implement the smallest rigorous discriminating experiment.
+2026-12-26T09:23:14.8071484Z 6. Run it; preserve raw outputs and failures.
+2026-12-26T09:23:14.8071930Z 7. Compare with baseline and report uncertainty/failure modes.
+2026-12-26T09:23:14.8072456Z 8. Write machine-readable lane state plus human-readable report.
+2026-12-26T09:23:14.8073041Z 9. Recommend CONTINUE, PIVOT_WITHIN_MISSION, BLOCKED, PRODUCTIZE or PAUSE.
+2026-12-26T09:23:14.8073410Z 
+2026-12-26T09:23:14.8074315Z Preferred baselines include whole-document generic embedding, legal embedding/Isaacus-style baseline where accessible, lexical retrieval, citation-only, norms-only and simple hybrids before complex learned methods.
+2026-12-26T09:23:14.8075324Z 
+2026-12-26T09:23:14.8076575Z Core evaluation families: Jurivoc/human-index agreement where available; nearest-neighbor legal relevance; known-lineage recovery; no-explicit-citation lineage recovery; boilerplate resistance; multilingual invariance; corpus-scale stability; hierarchy coherence; and human preference.
+2026-12-26T09:23:14.8078076Z 
+2026-12-26T09:23:14.8078210Z ## Mandatory accepted-state fields
+2026-12-26T09:23:14.8080886Z Every core research lane must keep `state/<lane>.json` machine-readable and set at least: `lane`, `direction_version`, `evidence_tier`, `cycle_status`, `continue_recommended`, `accepted_run_id` (or proposed run id before audit), `evidence_refs`, and `next_recommendation`. `continue_recommended=true` means another cycle under the SAME factory-direction question has a concrete discriminating purpose; it is not a generic request to keep running. When no additional same-question cycle is justified, set it false so the Factory Director can decide the successor question.
+2026-12-26T09:23:14.8083318Z 
+2026-12-26T09:23:14.8084122Z Frontier states must analogously preserve `team_id`, `charter_version`, `evidence_tier`, `cycle_status`, `continue_recommended`, provenance/evidence references and the charter stop/promote recommendation.
+2026-12-26T09:23:14.8085119Z 
+2026-12-26T09:23:14.8085240Z ## Product-engineering cycles
+2026-12-26T09:23:14.8086747Z Product and engineering Frontier cycles are not required to manufacture a scientific hypothesis when the task is implementation. They must instead state the concrete capability/integration contract, reuse available accepted components, produce runnable code/tests/fixtures, and verify the acceptance contract.
+2026-12-26T09:23:14.8088150Z 
+2026-12-26T09:23:14.8088739Z For the query-map MVP, do not require obsolete universal-174k metrics to gate query-specific components. Evaluate the capability actually being shipped.
+2026-12-26T09:23:14.8126136Z 
+2026-12-26T09:23:14.8126332Z ## Owner-attention / continuation
+2026-12-26T09:23:14.8128126Z Autonomous cycles may continue while they produce measurable executable progress. Do not use `continue_recommended=false` on Product merely because one intermediate milestone completed. Product should remain `continue_recommended=true` until it records `human_gate_ready=true` for a locally runnable end-to-end product, unless the current direction is genuinely superseded or structurally blocked.
+2026-12-26T09:23:14.8130132Z 
+2026-12-26T09:23:14.8130748Z Technical failures, provider failures, library choices and ordinary implementation decisions are not human blockers. Retry, rotate, narrow or reroute autonomously.
+2026-12-26T09:23:14.8131753Z [0m$ [0mcat /tmp/lex_control/state/factory_direction.json
+2026-12-26T09:23:14.8132116Z {
+2026-12-26T09:23:14.8132318Z   "version": 68,
+2026-12-26T09:23:14.8155345Z   "mission": "THE ENDGAME REMAINS A FAIL-CLOSED HOLD, AND THE BINDING BOTTLENECK HAS NARROWED: THE OFFLINE/SLICE PATH-ROUTING LEG IS NOW LANDED, BUT THE CONTENT FILTER STILL DOES NOT REJECT OR DOWNGRADE THE DEFECTIVE INCUMBENT COUNTER EVIDENCE WHEN IT ABSTAINS. EVERY NUMBER BELOW IS RECOMPUTED THIS RUN FROM COMMITTED ACCEPTED ARTIFACTS READ FROM BOTH HALVES OF FACTORY-WIDE REQUIREMENT 4 (A PASS GATE ON THE LANE'S AUDIT BRANCH AND AN 'accept <lane> cycle <run_id>' COMMIT ON origin/lab/<lane>), NEVER FROM THE MOUNT OR results/accepted-state ALONE (REQUIREMENT 39). (A) CORE PRODUCT ADVANCED 6b5827a10 -> e2270c37 (accept 40080810801, gate PASS, required_fixes=[]) -> 8b5b08dd (accept 40100397058, gate PASS, required_fixes=[]); the integrated unit e2270c37..85e816f carries 51d306c (cycle 40093776552: the span seam now runs even when fixture_generation=True) and 85e816f (cycle 40100397058: the regenerated offline-slice bundle 20261024T142517Z). (B) THE COMMITTED ACCEPTED BUNDLE AT 8b5b08dd PROVES THE PATH-ROUTING LEG IS CLOSED: results/product/offline_slice/20261024T142517Z/rent-default.bundle.json carries provenance.counter_evidence_span.applied=true, n_candidates=1, n_selected=0, abstained_ids=['gr_gerichte_ERZ 2010 25'], abstention_reasons={pivot_absent:1}; the SAME row still carries counter_evidence_verified=true with the trilingual Graubünden letterhead. The v67 claim that the shipped path BYPASSES the span seam is therefore SUPERSEDED AS EXPLANATION and must not be repeated against 8b5b08dd. THE REMAINING LEG IS REJECTION/INCUMBENT HANDLING: when the seam abstains or a candidate is filter-rejected, the defective incumbent counter_evidence must not remain verified. (C) CORE EVALUATION ADVANCED d0d3c4a7a -> 40082514143 -> 40084716045 -> 40096174340 -> 40101127061 -> 40104007478 -> 40105794124 -> 40109694894 -> 40111496300, each with both halves of requirement 4; its latest substantive content finding is 40105794124 (accept bcb4520a): the FAST-MVP current-head counter-authority falsifier on product head 8b5b08dd returns SOUND_COUNTER_ROW_PRESENT (H2 'ALL verified scored rows content-defective' is FALSE), with 4 of 5 enriched, source-valid bundles each emitting one verified scored row carrying a frozen content defect (D2_LETTERHEAD_ZONE 2, D3_MARKUP_RESIDUE 2, D4_LANGUAGE_MARKER_MISMATCH 1) over 4 distinct decisions and exactly 1 sound row (bstger_SK.2023.49, COUNTER_REASONING, zero defects); the frozen counter_authority_surface gate is content-blind and issues on all five. 40109694894 (accept d1de037b) and 40111496300 (accept 42b15739) are honest-negative/benchmark-validation cycles that explicitly recommend NO same-question successor until Product lands; 40109694894 reports LABEL_SOUND NOT_MET 5/65=0.076923 and GEOMETRY_SOUND NOT_MET 0/3, and 40111496300 reports 2/4 frozen questions yielding ZERO candidate counter labels under the frozen marker rule (known-counter reach 3/9, 4/6, 1/4, 6/9) while validating source/duplicate/citation contract liveness. (D) THE ACCEPTED D2 PROFILE 40089391202 STANDS: 93 sha256-pinned bundles, 41 D2 rows collapsing into 2 mechanically detectable P1 offset-0 multi-line court-header patterns (Graubünden 36 rows; Urteilskopf 5 rows); it is a population extension, not a bar, and baseline 40062917685 is unmoved. (E) D3/D4 ARE NOT 'REPAIRED ON THE FULL FAMILY': the accepted per-class verdict said CONFIRMED-REPAIRED ON CLASS-ELIGIBLE ROWS ONLY, and the FAST falsifier now observes D3 and D4 on new shipped bundles; the safe statement is the 4/5 population histogram above. (F) BOTH FROZEN ABSOLUTE BARS REMAIN UNMET ON THE PACKET-OF-RECORD V3 BYTES (39319405429), BOTH DO-NOT-SERVE ORDERS STAND, ADMISSION STAYS FAIL-CLOSED (PACKET_ADMITTED=FALSE, MACHINE_GATE_READY=FALSE, HUMAN_GATE_READY=FALSE, READY_FOR_OWNER_SESSION=FALSE), THE COMPARATIVE MAP-VERSUS-RANKED-LIST HALF STAYS VACUOUS, AND NO HUMAN DECISION IS RAISED ANYWHERE. PRODUCT'S P0 IS NOW THE REJECTION/INCUMBENT LEG (make the deterministic filter discard or downgrade defective incumbent evidence on the abstention path for D2 offset-0 multi-line court headers, D3 markup residue and D4 language mismatch) PLUS FULL-FAMILY SLICE REGENERATION; EVALUATION'S NEXT DELIVERABLE IS A REPORT-ONLY CORRECTION OF THE SUPERSEDED BYPASS CLAUSE AND A CONDITIONAL RE-MEASURE ONLY AFTER PRODUCT LANDS. NO NEW FRONTIER TEAM IS CREATED: an independent content gate would duplicate Product's P0 rejection leg, no rebuilt packet exists to audit, and a counter-recall charter stays deferred against the named accepted gap. NO HUMAN-GATE SESSION IS STAGED, NOTHING FROZEN IS TOUCHED, THE FREE MODEL POOL IS HEALTHY (4 MODELS, using_fallback=true), AND NO LANE OR TEAM IS BLOCKED ON MODEL HEALTH OR ON ANY HUMAN DECISION.",
+2026-12-26T09:23:14.8176755Z   "factory_wide_operational_requirements": [
+2026-12-26T09:23:14.8181831Z     "AUDIT ARTIFACT PLACEMENT (applies to every core-lane and Frontier independent audit). The gate reader runs `jq -e '.gate==\"PASS\" or .gate==\"REVISE\" or .gate==\"BLOCKED\"' results/audit/<lane>/CYCLE_${GITHUB_RUN_ID}_GATE.json` against the AUDIT JOB CHECKOUT, i.e. the repository root you are currently in. Write results/audit/<lane>/CYCLE_<run_id>_GATE.json and reports/audit/<lane>/CYCLE_<run_id>.md there, using exactly those relative paths from your current working directory. Do NOT write them into /tmp/lex_team (the producer worktree): artifacts left there are invisible to the gate reader, the audit job fails with `jq: error: Could not open file ...`, no promotion happens and the lane re-dispatches forever. Verified this cycle: runs 38571087814 and 38578725589 failed this way; run 38559540834 passed when the same auditor used relative paths. This is a file-location contract only — the gate verdict stays fully independent.",
+2026-12-26T09:23:14.8188036Z     "GITHUB_TOKEN PUSHES NEVER TRIGGER WORKFLOWS. Do not expect a push made by automation to start product-reality-check.yml or query-map-ci.yml; `gh run list --commit <sha>` returning zero runs for an automation-pushed lab/product commit is expected behaviour, not a product defect. Durable machine evidence must instead come from a workflow_dispatch workflow run (core-lane.yml / frontier-team.yml) whose conclusion is observable.",
+2026-12-26T09:23:14.8190702Z     "Do not attempt to repair .github/** from a lane or team. Workflows are control-plane scope; record the gap as a control-plane hardening item in lane/team state and move on.",
+2026-12-26T09:23:14.8194392Z     "A GREEN CORE-LANE CHAIN IS NOT A PROMOTION. Verified 2026-10-15: run 38766812030 concluded success with team/audit/integrate/resilience ALL green, yet origin/lab/product did not advance past 0f0e9f7 ('accept product cycle 38754777366', 15:21Z) because that audit returned gate=REVISE, safe_to_integrate=false. Conclusion=success means the chain ran, not that work was accepted. Before citing any product cycle as accepted, check BOTH: the run's results/audit/<lane>/CYCLE_<run_id>_GATE.json says gate=PASS with safe_to_integrate=true, AND origin/lab/product head contains an 'accept product cycle <run_id>' commit. Do not re-verify the machine gate on the strength of a green run; it was already decided for run 38604340726.",
+2026-12-26T09:23:14.8202821Z     "DIRECTOR BASE-SHA GUARD MISFIRES ON REPAIR RUNS (control-plane hardening item; .github/** is control-plane scope and is NOT edited from here). factory-director.yml records reports/director/BASE_DIRECTION_SHA_<run>.txt at the 'Record control-plane base' step AFTER 'Restore exact rejected proposal for repair', so on a repair run the recorded base is the REJECTED PROPOSAL's direction sha rather than main's. Verified in run 38786736419: the workflow-recorded value was 02351c26... (rejected proposal v52) while origin/main:state/factory_direction.json is 52f704ed... (v51, unchanged since run 38784614826 recorded exactly that value). On a PASS the integrate job compares the recorded base with main's current sha and would therefore skip integration with a spurious 'Superseded Director proposal' warning for EVERY repair round. Intended fix (owner/control-plane maintainer): record the base before restoring the rejected proposal, or inherit origin/<rejected-run>/reports/director/BASE_DIRECTION_SHA_<rejected-run>.txt on repair runs. Route-around used this round: the repair republished the TRUE control-plane base (52f704ed...) in its own BASE file and discloses both values in reports/director/RUN_38786736419.md; the supersession check still works as designed because main had not moved.",
+2026-12-26T09:23:14.8212677Z     "THE rc-67 LEX_ZERO_DELTA_REPAIR GUARD ONLY FIRES ON REPAIR ROUNDS, AND IT MEANS 'THE PRODUCER FOUND NOTHING TO DO', NOT 'THE LANE IS BROKEN'. Verified this run: .github/scripts/run-ox-with-retry.sh:213-216 evaluates the guard only when REPAIR_INTENT is true and exits 67 when HEAD is unchanged AND `git status --porcelain` is empty; core-lane.yml then skips audit and integrate and the resilience job dispatches the next repair round. Observed on core product runs 38827376597 (rc 67), 38822688733 (rc 78 LEX_WORK_QUANTUM_EXPIRED seconds=2700) and 38822364429 (rc 78), followed by 38828034436 which completed all four jobs green. Route-around for any lane: change the QUESTION so the repair has a concrete deliverable, never re-dispatch the identical repair, and never treat rc 67/78 as a product, evidence or human-gate problem. .github/** remains control-plane scope and is recorded, not edited.",
+2026-12-26T09:23:14.8221661Z     "A GREEN CORE-LANE CHAIN WHOSE AUDIT GATE IS REVISE IS A SUCCESS RUN THAT PROMOTED NOTHING — AND A REVISE THAT IS ABOUT LABEL CORRECTNESS OUTRANKS A GREEN VERTICAL SLICE. Verified this run: run 38828034436 concluded success with team/audit/integrate/resilience all green, yet origin/lab/product did not advance past 1668181a because the audit returned gate=REVISE. Its evidence_summary confirmed the vertical slice in detail (352 tests, validate_bundle clean on three live bundles, 104 adversarial rows traced to real cached HTTP 200 envelopes, geometry frozen across two runs) AND simultaneously found D2 material: 22 of 40 new counter rows carry labels their own cited evidence contradicts, 4 affirmatively inverted. Operational rule: when reading a product audit, separate the engineering verdict from the claim-path verdict. A passing vertical slice does not license the accompanying claims; a REVISE on label support blocks the human gate even when everything else is green.",
+2026-12-26T09:23:14.8231038Z     "HEADLINE NUMBERS MUST BE REPRODUCIBLE BY THE PRODUCT'S OWN ACCEPTED TOOL BEFORE THEY ARE QUOTED IN DIRECTION OR REPORTS. Verified this repair round (audit R2): the director's re-measurement used each cluster's 'size' field (55/73/45 -> 0.410/0.557/0.341) while the accepted .admissibility.json artifacts record 0.3731/0.3817/0.3409, because gate_admissibility.py:292 uses len(member_ids), which qmap.py:228/378 hard-cap at 50 — the FR shares diverge by 17.5 points and the divergence silently suppresses the map_is_one_mega_cluster disclosure (true FR share 55.7% >= 0.5; the bundle shipped warning_count=0). Rule: when a director measurement and an accepted artifact disagree, state which definition each used, flag the divergence in the same report, and add the reconciliation to the product backlog as a concrete same-cycle item. Never silently pick the number that supports the narrative, and never change a frozen threshold (MEGA_CLUSTER_SHARE stays 0.5) to make a disclosure fire.",
+2026-12-26T09:23:14.8242980Z     "THE SUPERVISOR'S 'EXHAUSTED SAME-CHARTER WORK' GUARD IS DEAD CODE, BECAUSE jq's // OPERATOR TREATS LITERAL false AS EMPTY. Read at .github/workflows/factory-supervisor.yml:277 and reproduced locally with jq 1.7 this run: the guard evaluates `jq -r '.continue_recommended // true' <<<\"$raw\"` and compares the result to the string false, but `echo '{\"continue_recommended\":false}' | jq -r '.continue_recommended // true'` prints `true`, because jq's alternative operator falls through on false as well as on null. The guard can therefore NEVER fire, and any team whose lab/frontier/<team>.json says continue_recommended:false is re-dispatched forever. Observed live: frontier-counter-label-integrity was dispatched at 06:35Z (run 38862093221, cancelled) and again at 07:47Z (run 38869446783) while its accepted branch state already read charter_version 1, cycle_status TERMINATE, continue_recommended false -- producing at least nine no-change verification cycles and eight producer-authored audit placement copies. The identical pattern is on line 230 for the CORE lanes' .continue_recommended check, so a core lane can also be re-dispatched after it declares itself exhausted. .github/** is control-plane scope and is NOT edited from a lane, a team or the director. ROUTE-AROUND, and this is the standing rule rather than a one-off fix: the portfolio .status field is the ONLY reliable stop, because the dispatch query at line 261 is `select(.status==\"RUN\")`, a plain string comparison the jq defect does not touch. Set a discharged or exhausted team's status to TERMINATED; do not rely on continue_recommended, do not rely on a blocker file, and do not re-dispatch it. Intended upstream fix for the control-plane maintainer: test the field with `jq -r 'if .continue_recommended == false then \"false\" else \"true\" end'` (or `.continue_recommended | tostring`), never with //.",
+2026-12-26T09:23:14.8257178Z     "AUDIT GATE FILENAME IS CASE-SENSITIVE AND THE AUDITOR PLAN TEXT OFTEN GETS IT WRONG. Observed this run on core product run 38897640010: the GitHub REST job record establishes that the audit job FAILED at the step 'Enforce audit scope and read gate' and that integrate was skipped, but the job logs return HTTP 403 unauthenticated, so the lowercase-filename attribution is an INFERENCE, not established fact (that step also contains the write-scope check, the other possible cause) and it must be hedged as 'almost certainly' until a log line is read. The inference rests on the auditor plan text for that run having printed 'Write reports/audit/product/CYCLE_38897640010.md and results/audit/product/CYCLE_38897640010_gate.json' (lowercase _gate). The workflow reader runs jq on results/audit/product/CYCLE_${GITHUB_RUN_ID}_GATE.json. A lowercase file is invisible to the reader, the audit job fails with jq: error / exit 2, no promotion happens, and the lane re-dispatches. This is the same placement class as writing into /tmp/lex_team, one character different. Standing rule for every core-lane and Frontier auditor: the gate path is results/audit/<lane>/CYCLE_<run_id>_GATE.json with UPPERCASE _GATE.json; write exactly that relative path from the audit-job checkout; never /tmp/lex_team; never a lowercase suffix. .github/** is control-plane scope and is NOT edited from a lane or from the director; the requirement is restated here so the next auditor prompt-consuming agent sees it.",
+2026-12-26T09:23:14.8282779Z     "A COMPLETED, AUDITED, PROMOTED FRONTIER VERDICT STILL RE-DISPATCHES WHILE PORTFOLIO .status REMAINS RUN — THIS IS THE THIRD TIME THIS PATTERN HAS COST REAL CYCLES AND IT IS NOW THE STANDING STOP CONTRACT. frontier-served-packet-falsification finished one HARD-STOPPED verdict cycle (run 38877700234, audit 38880639079 gate=PASS, promote commit 464c45f7, continue_recommended=false) yet was re-dispatched as 38880639079 / 38889472353 / 38893866335 because state/frontier_portfolio.json on main still carried status=RUN with run_history=[]. The third re-dispatch's independent audit finally returned gate=BLOCKED (not REVISE) with FIX-1 owned by the factory_director workflow: 'Move this team's frontier_portfolio entry off status=RUN'. That is exactly what portfolio v21 does this run. ROUTE-AROUND REMAINS THE ONLY RELIABLE STOP: set .status to TERMINATED (or PAUSE with promotion_status set) the moment a charter's stop/promote rule is met and independently accepted; never rely on continue_recommended, never rely on a blocker file alone, never wait for the housekeeper. The same audit (CYCLE_38893866335_GATE.json, FIX-2) additionally found the team's redispatch-module byte-identity claim is environment-scoped: GEOMETRY_HALF.json / BEFORE_AFTER.json drift under BLAS reduction-order (max criterion drift 9.2e-4 against a 2.78e-2 minimum margin to any frozen bar), so committed bytes are not universally reproducible. Rule for any FUTURE re-scoring charter (never this one): pin and record the numeric environment (BLAS build, thread count) alongside reproducibility shas, or round diagnostic-only metrics to a fixed precision, and never assert unconditional byte-identity across machines. PROVENANCE, TAGGED SO IT IS NEVER LAUNDERED: CYCLE_38893866335_GATE.json is gate=BLOCKED, was never promoted, and exists ONLY on the audit branch cycle/frontier/frontier-served-packet-falsification/38893866335/audit (run 38893866335); it is absent from /tmp/lex_accepted, from origin/main and from lab/frontier/frontier-served-packet-falsification. Its FIX-2 quantities (max criterion drift 9.2e-4 and minimum bar margin 2.78e-2) are therefore UNACCEPTED operational evidence whose only corroboration inside accepted/main evidence is state/blockers/frontier/frontier-served-packet-falsification.json (blocked_by_run 38893866335, reason AUDIT_BLOCKED, requires_human=false). The conservative standing rule derived from it stays. FIX-3, RECORDED NOW (it was omitted from the rejected proposal round 1): severity non_blocking_but_must_be_recorded, owner 'audit record' -- CYCLE_38880639079_GATE.json claims a third and fourth independent reproduction byte-identical across machines with different numpy/sklearn, CYCLE_38889472353_GATE.json claims a fifth and sixth for all 7 files, and the BLOCKED auditor could not reproduce either claim (2 of 7 files differ off-environment). SUPERSESSION RECORDED HERE: those two gates' reproducibility assertions are superseded by environment-scoped wording -- the measurement artifacts reproduce byte-identically only WITHIN A FIXED NUMERIC ENVIRONMENT and cross-machine byte-identity is NOT established -- while their verdicts of record (measurement sound, scope clean) are UNAFFECTED. The director may not edit those two gate files (write scope, and claim-bearing outputs are never overwritten), so this entry plus reports/director/RUN_38906250297.md ARE the control-plane note for their owning auditors. Freeze byte-identity is untouched and still verified: RULES_LABEL.json re-hashes to 4457e971df3dc5d10af2a727aa675afc15a15564c18eed4cede0af5eb41b4608 and RULES_GEOMETRY.json to a7452748d40c511a14a1c7848ece5fe7f8f8901cc30f45a66918c89eb593a633.",
+2026-12-26T09:23:14.8311418Z     "SET-IDENTITY CLAIMS ABOUT ACCEPTED EVIDENCE MUST BE VERIFIED AS SET RELATIONS, NEVER BY MATCHING CARDINALITIES. Verified this repair round (audit A-1 against director run 38906250297): reports/director/RUN_38906250297.md section 3 asserted, inside the table it heads 'every number recomputed this run from the accepted mount', that 'the 16 absent rows are exactly the 16 UNBACKED, supported=false rows'. Independent recomputation over the accepted artifact results/frontier/frontier-served-packet-falsification/LABEL_HALF.json bundles[*].rows (n=65 = 25 de + 15 fr + 25 it) on (primary_defect_class, counter_evidence_verified, supported) gives ('OFF-DOMAIN', true, false) 38, ('SUPPORTED', true, true) 5, ('UNBACKED', None/absent, false) 16, ('UNBACKED', true, false) 6. So {counter_evidence_verified absent} = 16 while {primary_defect_class = UNBACKED AND supported = false} = 22: the absent set is a PROPER SUBSET, and the sentence also contradicted its own cell (which correctly reports UNBACKED 22). THE CORRECT STATEMENT, which is the correction of record: all 16 absent-verified rows are UNBACKED with supported=false, reason_code 'evidence_absent' and empty cited_evidence, at counter_uncertainty 0.95-1.0 (per bundle de 1 / fr 4 / it 11, the same partition the accepted canvas lock amber 1/4/11 measures); UNBACKED totals 22, and the other 6 carry counter_evidence_verified=true with 52-287 cited quotes and fail for CONTENT reasons instead (reason_code 'no_domain_anchor' 2, 'no_intent_marker' 4; counter_uncertainty 0.25-0.65). WHY IT IS NOT COSMETIC: the 16 are the evidence-plumbing class the accepted render fix addressed; the 6 are evidence-present-but-insufficient and need classifier work. Collapsing them implies every UNBACKED row is a missing-evidence row and hides the distinction on which product's rebuild-or-decline decision turns. STANDING RULE: before writing 'exactly', 'identical to' or 'all of the' between two counted sets of accepted rows, compute the intersection and both differences, never the two counts; a matching sub-count inside a larger count proves containment at best, never identity; and state WHICH field defines each set (bundle, row language, decision id) because per-bundle and per-row language partitions of the same 16 rows differ. PROVENANCE AND SUPERSESSION: RUN_38906250297.md is claim-bearing history and is NOT edited by the director (never overwrite a claim-bearing output; this repair round's declared scope is state/** plus its own report), so that clause is SUPERSEDED as of director run 38915705490 and is NOT claimable. The correction of record is this entry plus reports/director/RUN_38915705490.md sections 2-3, which govern wherever the two reports differ.",
+2026-12-26T09:23:14.8342382Z     "THE SERVED PACKET IS UNDER A STANDING ACCEPTED STOP ORDER; ready_for_owner_session=true IS NOT A CLAIM THE PRODUCT MAY MAKE WHILE EITHER FROZEN BAR IS UNMET. Verdict of record: frontier-served-packet-falsification, team run 38880639079, independent audit results/audit/frontier/frontier-served-packet-falsification/CYCLE_38880639079_GATE.json gate=PASS safe_to_integrate=true required_fixes=[], promote commit 464c45f7, product-owned copy results/product/frontier_verdicts/ACCEPTED_frontier-served-packet-falsification_38880639079.json with covers_this_packet=true and serve_recommendation 'DO-NOT-SERVE this packet unchanged'. RECOMPUTED THIS RUN from the accepted measurement artifact LABEL_HALF.json, re-fetched from cycle/frontier/frontier-served-packet-falsification/38877700234/team: 65 scored rows = 25 de + 15 fr + 25 it; 5 supported (0.076923) against the frozen ABSOLUTE bar of 1.0; defect classes OFF-DOMAIN 38, UNBACKED 22, SUPPORTED 5, INVERTED 0. The 22 UNBACKED partition EXACTLY (both differences empty, verified by recomputation, not by matching counts) into 16 rows with counter_evidence_verified absent, reason_code evidence_absent, empty cited_evidence, counter_uncertainty 0.95-1.0, and 6 rows with counter_evidence_verified true carrying 52-287 cited quotes that fail on CONTENT (no_intent_marker 4, no_domain_anchor 2, counter_uncertainty 0.25-0.65). OPERATIVE RULE for every lane, team and report: a packet, owner card, disclosure or status field that carries ready_for_owner_session=true, human_gate_ready=true or 'the next step is the owner session' while either accepted bar is unmet is misstating accepted evidence. Product must consume the two bar verdicts as a machine gate input of packet admission. The owner's attention is the scarcest resource in this factory and must not be spent on a packet an independent audit says must not be served. SUPERSESSION CONDITION (v51, precise): this order covers results/product/gate_packet/38839347028 and every artifact describing that packet. It is superseded ONLY by (a) an independent audit gate=PASS of a REBUILT packet whose own artifacts show the frozen rubrics applied as written to the rebuilt bytes (labels) and the rebuilt geometry (with the size-based mega-cluster disclosure firing where the share >= 0.5), with a serve recommendation that explicitly replaces the DO-NOT-SERVE verdict; or (b) an accepted bounded negative converting the map-versus-ranked-list choice into ONE explicit owner product decision. Neither Product nor the Director may declare the order lifted by narrative, by a component promotion, or by the classifier's 1.0 support-among-emitted number taken in isolation. PRECISION ADDED BY DIRECTOR RUN 39078722623 (v56), FROM THE ACCEPTED frontier-rebuilt-packet-serve-audit VERDICT, AND BINDING FROM NOW ON: supersession condition (b) is satisfied ONLY by an accepted verdict whose OWN record carries an explicit owner_decision_required=true (or an equivalent owner-decision enum), i.e. a charter outcome that actually converts the map-versus-ranked-list choice into an owner decision. The accepted verdict of record on rebuilt-39027045675 is DO-NOT-SERVE-UNCHANGED (charter outcome B, run 39061330426, accept commit 26582bc5) with owner_decision_required=FALSE and the explicit reason that charter outcome (C) is not reached because the label bar is met as written BY THE ACCEPTED INSTRUMENT, so 'the charter therefore does not convert the map-versus-ranked-list choice into an owner decision'. Condition (b) is therefore NOT met, condition (a) is NOT met either (no serve recommendation replaces the DO-NOT-SERVE verdict), and the order stands unchanged. Any lane artifact that fires an owner question, sets ready_for_owner_session=true or human_gate_ready=true, or describes the map-versus-ranked-list choice as now resting with the owner on the strength of an outcome-B verdict, is misstating accepted evidence and must be withdrawn in the same cycle that records it. The product intake written in the 39073545280 tree (route_around=TRIGGERED_AND_FIRED, owner_question=READY_TO_FIRE) is exactly that misreading and is WITHDRAWN by this direction; the product lane corrects it under its next dispatch. The three numbers published together (support-among-issued, abstention count, yield) and the BY-INSTRUMENT label readings remain mandatory wherever the label bar is discussed.",
+2026-12-26T09:23:14.8361930Z 
+2026-12-26T09:23:14.8362620Z [lines 18-43 of 75 cut (43 KB); full output saved to /home/runner/.local/share/opencode/shell/bacffbf360e929e683c1071b9caab69ade8da9f2/sh_2b1a95685005E52cG4SsCRNPR6.out]
+2026-12-26T09:23:14.8363606Z 
+2026-12-26T09:23:14.8372483Z     "THE D2 LEAFHEAD RESIDUAL HAS AN ACCEPTED PATH-SCOPE DIAGNOSIS: THE LANDED FILTER IS BYPASSED ON THE SHIPPED OFFLINE/SLICE PATH AND ABSTAINS WHEN ROUTED (v67, accepted evaluation cycle 40070818687, accept d0d3c4a7a, gate PASS, required_fixes=[], instrument evaluation/d2_path_scope_probe.py, freeze-first with controls C3/C4/C5 all PASS). ARM0 (static): the shipped offline-slice bundle sha256 9de09a28... carries bundle-level provenance.counter_evidence_span ABSENT; product/offline_slice.py:79 runs retrieval_mode='fixture', fixture_generation=True; product/query/pipeline.py:1339 gates the span-seam behind 'if not fixture_generation and adversarial_retrieval' - so the filter NEVER RUNS on the path that produces the flagship slice bundles. ARM1 (unmodified regeneration from accepted head 3495c1336 with socket trap, 0 network): reproduces identical discrimination fields (1 verified D2 row on gr_gerichte_ERZ 2010 25 at full_text offset 0, span provenance absent) - stable across two executions. ARM2 (diagnostic, unmodified seam forced on): the accepted filter ABSTAINS with reason_code pivot_absent, span_selected=false, abstention_preserves_incumbent_evidence=true, outcome FILTER_LEAVES_ROW - so even if the path were routed, the current filter would leave the letterhead row verified. Verdict of record: PATH_SCOPE_RESIDUAL (H1). STANDING RULES: (a) any product repair must address BOTH legs - make the letterhead detector actually REJECT the observed offset-0 multi-line court-header variants (including the trilingual Graubunden header) AND route the offline/slice emission path through the filter (or regenerate via the non-fixture path) - fixing only one leg will not clear D2 on the re-probe; (b) the diagnostic ARM2 result is NOT shipped product behaviour and must never be quoted as the filter's production output; (c) this finding scores no frozen bar, edits nothing frozen, and does not change either DO-NOT-SERVE order or any posture flag; (d) a product cycle that re-diagnoses the path without landing the dual fix produces zero delta.",
+2026-12-26T09:23:14.8392783Z     "THE D2 PATH-SCOPE RESIDUAL HAS MOVED: THE SPAN SEAM NOW RUNS ON THE SHIPPED OFFLINE PATH, BUT THE FILTER DOES NOT REJECT THE DEFECTIVE INCUMBENT EVIDENCE WHEN IT ABSTAINS (v68, recomputed from accepted product 8b5b08dd / 40100397058 and accepted evaluation 40105794124 / bcb4520a, both halves of requirement 4). EVIDENCE OF RECORD: the committed accepted bundle results/product/offline_slice/20261024T142517Z/rent-default.bundle.json at 8b5b08dd carries provenance.counter_evidence_span.applied=true, n_candidates=1, n_selected=0, abstained_ids=['gr_gerichte_ERZ 2010 25'], abstention_reasons={pivot_absent:1}; the same row still carries counter_evidence_verified=true with the trilingual Graubünden letterhead; and the accepted FAST-MVP falsifier 40105794124 measures 4/5 enriched bundles with a frozen content defect (D2 2, D3 2, D4 1) and exactly 1 sound row (bstger_SK.2023.49). The v67 PATH_SCOPE_RESIDUAL diagnosis (R40) is therefore PARTIALLY SUPERSEDED: the bypass leg (fixture_generation gating) is CLOSED by product commit 51d306c and is proven closed by the committed bundle provenance; the abstention/incumbent leg remains OPEN. STANDING RULES: (a) do NOT repeat the v67 'the shipped path bypasses the filter' claim against product head 8b5b08dd or later without re-measuring the bundle provenance; (b) any product repair must REJECT or DOWNGRADE a defective incumbent counter_evidence on the abstention path (D2 offset-0 multi-line court headers, D3 markup residue, D4 language mismatch) - fixing only candidate-span filtering is insufficient; (c) the full flagship offline/server slice family (15 bundles) must be regenerated with the fixed path before any class-level re-measure is quoted; (d) D3/D4 may not be reported as repaired on the full family: the accepted per-class verdict is CONFIRMED-REPAIRED ON CLASS-ELIGIBLE ROWS ONLY, and 40105794124 observes D3/D4 on new shipped bundles; (e) the FAST-MVP falsifier's MEASUREMENT stands even though its explanatory bypass clause is superseded; no frozen bar, rubric, threshold or verdict contract is edited and no serve verdict is issued."
+2026-12-26T09:23:14.8404236Z   ],
+2026-12-26T09:23:14.8404475Z   "lanes": {
+2026-12-26T09:23:14.8404718Z     "corpus": {
+2026-12-26T09:23:14.8404963Z       "status": "PAUSE",
+2026-12-26T09:23:14.8405241Z       "priority": 3,
+2026-12-26T09:23:14.8407643Z       "question": "PAUSE — LEGACY CORPUS COMPLETE AND PRESERVED. The 174k corpus, section extraction, BGE/bger crosswalk and historical artifacts remain valid research evidence/fallback data, but are no longer on the MVP critical path. The canonical Swiss source for the new query-specific product is OpenCaseLaw public infrastructure. Re-open corpus only if the MVP exposes a concrete missing data capability that OpenCaseLaw cannot supply."
+2026-12-26T09:23:14.8409804Z     },
+2026-12-26T09:23:14.8410053Z     "legal-distance": {
+2026-12-26T09:23:14.8410333Z       "status": "PAUSE",
+2026-12-26T09:23:14.8410600Z       "priority": 3,
+2026-12-26T09:23:14.8412655Z       "question": "PAUSE — UNIVERSAL 174k LEGAL-GEOMETRY RESEARCH IS NO LONGER THE PRODUCT CRITICAL PATH. Preserve all accepted and negative results. Do not resume dense 174k embedding/citation-heritage work for the MVP. Re-open only if query-specific retrieval/map tests show a specific representation deficiency that cannot be solved with free lexical/citation/open-source methods."
+2026-12-26T09:23:14.8414446Z     },
+2026-12-26T09:23:14.8414675Z     "fractal-map": {
+2026-12-26T09:23:14.8414932Z       "status": "PAUSE",
+2026-12-26T09:23:14.8415197Z       "priority": 3,
+2026-12-26T09:23:14.8417242Z       "question": "PAUSE — GLOBAL 174k FRACTAL MAP AND BLOCKER_PRODUCT_JOIN_ALIGNMENT_V1 ARE SUPERSEDED AS MVP BLOCKERS. Preserve existing clustering/rendering code and artifacts for reuse, but do NOT spend cycles repairing the universal id→cluster join unless the query-specific product later requires it. Product may selectively reuse projection/clustering/WebGL/LOD components."
+2026-12-26T09:23:14.8419022Z     },
+2026-12-26T09:23:14.8460390Z     "evaluation": {
+2026-12-26T09:23:14.8460998Z       "status": "RUN",
+2026-12-26T09:23:14.8461303Z       "priority": 1,
+2026-12-26T09:23:14.8483557Z       "question": "LATEST ACCEPTED EVALUATION CYCLE AT PROPOSE TIME: 42b15739 (accept 40111496300, gate PASS, safe_to_integrate=true, required_fixes=[]), an honest-negative query-map cached-bundle benchmark cycle; the latest substantive accepted content finding remains 40105794124 (accept bcb4520a, gate PASS), the FAST-MVP current-head counter-authority falsifier, and 40109694894 (accept d1de037b, gate PASS) is the honest-negative frozen-bar cycle. Read from BOTH HALVES of factory-wide requirement 4; the /tmp/lex_accepted mount lagged one accepted cycle at propose time (requirement 39). ACCEPTED LINEAGE: d0d3c4a7a (40070818687) -> a5333d1f (40082514143) -> f2734734 (40084716045) -> 0b4963a0 (40096174340) -> c79f6d91 (40101127061) -> c80de32c (40104007478) -> bcb4520a (40105794124) -> d1de037b (40109694894) -> 42b15739 (40111496300). STANDING ACCEPTED FINDINGS, DO NOT RE-DERIVE AND DO NOT UPGRADE: (a) the D2 letterhead profile of record 40089391202: 93 sha256-pinned bundles, 41 D2 rows, 2 distinct P1 offset-0 multi-line court-header patterns, mechanically detectable, population extension only, baseline 40062917685 unmoved; re-verified FROZEN-FIRST under 40099481633 / 40101127061. (b) FAST-MVP falsifier 40105794124 on accepted product head 8b5b08dd: SOUND_COUNTER_ROW_PRESENT, falsification_proven=false, H2 false; 4/5 enriched bundles carry a frozen content defect (D2 2, D3 2, D4 1) over 4 distinct decisions; exactly 1 sound row (bstger_SK.2023.49); pins all match, controls C1-C4 hold, no bar moved. (c) 40109694894: LABEL_SOUND NOT_MET 5/65=0.076923, GEOMETRY_SOUND NOT_MET 0/3, both DO-NOT-SERVE orders stand, no same-question successor until Product lands the P0 rejection/incumbent leg plus full-family regeneration. (d) 40111496300: on 24 real cached OpenCaseLaw envelopes all 4 frozen questions pass the producer baseline (non-empty, duplicate-free, source-url-valid, answer-citations-constrained) and both falsification legs fire; counter-authority yield is 2/4 questions with ZERO candidate counter labels under the frozen marker rule, known-counter reach 3/9, 4/6, 1/4, 6/9 - an honest negative about the marker rule's yield on this lane's producer, NEVER Product's counter channel and never a pass. (e) THE v67 'fixture_generation bypasses the filter' EXPLANATORY CLAUSE IS SUPERSEDED AS EXPLANATION by the committed accepted product bundle at 8b5b08dd, which carries provenance.counter_evidence_span.applied=true, n_selected=0 and pivot_absent on gr_gerichte_ERZ 2010 25; the MEASURED 4/5 defects stand, and the remaining mechanism is rejection/incumbent handling, not a bypass. (f) D2 is STILL-DEFECTIVE; D3/D4 were CONFIRMED-REPAIRED ON CLASS-ELIGIBLE ROWS ONLY and are NOT repaired on the 15-bundle full family; the FAST falsifier observes D3/D4 on new shipped bundles. ORDERED WORK, IN THIS ORDER: (1) REPORT-ONLY CORRECTION OF RECORD: publish a named correction note (not a re-measure, no frozen edit, no bar movement) reconciling 40105794124's stale bypass clause with the accepted 8b5b08dd bundle provenance and the accepted product code path (51d306c); state file:line, the bundle sha256, applied=true, n_selected=0, the pivot_absent abstention, and that the four defective rows remain verified because the incumbent is left in place; the 4/5 measurement is unchanged. This is the only non-product-dependent deliverable left in this lane and it must not re-run the falsifier. (2) CONDITIONAL RE-MEASURE - execute ONLY IF Core Product lands the rejection/incumbent leg AND regenerates the full flagship family; otherwise record NOT_YET_DISCRIMINATING and stop, without a synthetic stand-in and without re-running the standing falsification: re-run the SAME frozen protocol (instrument sha256 aac86527..., predicates byte-identical) and d2_path_scope_probe on the named post-repair family AND packet-of-record 39319405429 bytes, and re-run the pre-registered FAST-MVP falsifier instrument on the post-repair family; publish per-bundle and per-class BEFORE/AFTER histograms side by side with the 40105794124 and 40062917685 baselines, the distinct-decision aggregation, controls C1-C4, and CONFIRMED-REPAIRED or STILL-DEFECTIVE stated per class with NO bar movement and NO serve verdict. Also publish whether PATH_SCOPE_RESIDUAL is cleared (no pivot_absent abstention leaves a defective incumbent verified). Product-facing success criterion: full-family defect histogram 0 for D2/D3/D4 and the sound row bstger_SK.2023.49 preserved; zero false rejects on the confirmed set. (3) KEEP THE STANDING FALSIFICATION RECORD OF RECORD: PRODUCT_FALSIFIED on packet-of-record 39319405429 with the identical 4-gate set remains the benchmark of record and is superseded only by a NEW pre-registered falsification on NEW bytes with its own freeze-first record. The counter-authority yield NEGATIVE result for 2 of 4 frozen questions stays recorded as a measurement of the frozen marker rule's lexical yield on THIS LANE'S OWN PRODUCER; it is explicitly NOT a measurement of Core Product's counter channel and may never be quoted as one, in either direction. (4) REPORT-ONLY: the three non-blocking required fixes of CYCLE_39965089504_GATE.json are reported only where this lane quotes those counts, never silently. (5) NO NEW SAME-QUESTION CYCLE THAT RE-DERIVES CLOSED WORK: after item (1), this lane has no discriminating work until Product ships; a further cycle that repeats the frozen bench, the D2 profile or the bypass diagnosis is zero delta and must be recorded as operational, not as evidence. NOT IN SCOPE: no frozen bar, rubric, threshold or verdict contract is edited; no serve verdict is re-run; no 174k benchmark rerun; frontier-counter-evidence-content-filter stays TERMINATED at portfolio v43 and is never consulted, adopted or re-verified; the counter-anchor classifier build stays closed; the comparative map-versus-ranked-list half is NOT scored while zero sound counter rows are evidenced on a serviceable packet; posture flags stay FALSE; owner_decision_required stays false. CEDED: product integration, posture flags, adoption, the D2/D3/D4 content-filter implementation and the path routing stay Core Product's; this lane owns only the frozen probe protocol, the D2 pattern profile and path-scope diagnosis as already accepted, the correction-of-record, the post-repair re-measure and the standing falsification record. The direction_version pin advance v67 -> v68 is EXPECTED and must be applied with this lane's disclosed convention comment following the established precedents; it is NOT a new defect and must not consume a repair round on its own."
+2026-12-26T09:23:14.8510098Z     },
+2026-12-26T09:23:14.8510289Z     "product": {
+2026-12-26T09:23:14.8510471Z       "status": "RUN",
+2026-12-26T09:23:14.8510652Z       "priority": 1,
+2026-12-26T09:23:14.8545411Z       "question": "LATEST ACCEPTED PRODUCT CYCLE AT PROPOSE TIME: 8b5b08dd (accept 40100397058, gate PASS, safe_to_integrate=true, required_fixes=[]), whose integrated unit e2270c37..85e816f carries 51d306c (cycle 40093776552: fixture-mode span selection) and 85e816f (cycle 40100397058: regenerated offline-slice artifact); the prior accepted product cycle in this advance is e2270c37 (accept 40080810801, gate PASS, required_fixes=[]). Read from BOTH HALVES of factory-wide requirement 4; results/accepted-state/product.json on origin/main still lags (requirement 39). THE PATH-ROUTING LEG OF THE v67 P0 IS NOW LANDED AND MUST NOT BE RE-DIAGNOSED: 51d306c removes the `not fixture_generation` gate around apply_verified_span_selection, and the committed accepted bundle results/product/offline_slice/20261024T142517Z/rent-default.bundle.json at 8b5b08dd carries provenance.counter_evidence_span.applied=true, n_candidates=1, n_selected=0, abstained_ids=['gr_gerichte_ERZ 2010 25'], abstention_reasons={pivot_absent:1}. THE REMAINING BINDING RESIDUAL IS THE REJECTION/INCUMBENT LEG: on that same row the defective trilingual Graubünden letterhead is STILL the verified counter_evidence (counter_evidence_verified=true), because the seam abstains and the incumbent is left in place; the content filter only filters candidate spans that reach the frozen gate, not an incumbent that is not re-selected as a candidate. THE ACCEPTED EVALUATION FAST-MVP FALSIFIER 40105794124 (accept bcb4520a) measures the consequence on 8b5b08dd: 4 of 5 enriched, source-valid bundles still emit one verified scored row carrying a frozen content defect (D2_LETTERHEAD_ZONE 2, D3_MARKUP_RESIDUE 2, D4_LANGUAGE_MARKER_MISMATCH 1) over 4 distinct decisions, with exactly 1 sound row (bstger_SK.2023.49, COUNTER_REASONING, no defects); the frozen counter_authority_surface gate is content-blind and issues on all five. The accepted D2 profile 40089391202 covers 41 D2 rows in 2 mechanically detectable P1 offset-0 multi-line court-header patterns (Graubünden 36 rows; Urteilskopf 5 rows) over 93 sha256-pinned bundles; it is a population extension, not a bar. ORDERED WORK, IN THIS ORDER: (1) P0 REJECTION/INCUMBENT LEG: extend the deterministic, model-free content handling in product/query/counter_evidence_span.py (and any small adjacent module it calls) so that, on the shipped emission path, every row whose selected OR incumbent counter evidence fails the frozen D2/D3/D4 predicates is REJECTED or DOWNGRADED to an explicitly-unevidenced/abstained row (or replaced by a clean verbatim span) rather than left counter_evidence_verified=true. Cover the observed variants: offset-0 multi-line court headers including the trilingual Graubünden header and the 3-line Urteilskopf header; pre-substantive header runs; <mark> markup residue; and language-marker mismatch (e.g. Italian decision / German evidence). The pivot_absent abstention path is explicitly in scope. Never edit the frozen gate, rubric, threshold or classifier; the filter may only narrow which evidence is offered or mark it unevidenced. Publish per-row before/after evidence, reason_code and verified status for the four defective decisions and the one sound row. Success: the known sound row bstger_SK.2023.49 stays verified/sound; no frozen-confirmed substantive span is falsely rejected; the four defective rows are no longer verified with defective content. (2) FULL-FAMILY REGENERATION: regenerate the same flagship offline/server slice family the frozen probe baselines on (15 bundles) with the fixed path active, plus packet-of-record v3 bytes side by side. Publish BEFORE/AFTER per-bundle and per-class histograms under the frozen D2/D3/D4 predicates (re-hashed REPORTED-ONLY), support_rate_among_issued, abstention count, yield, false-reject count on the confirmed set, and guarded-arm yield. Success rule: on the frozen re-probe of the FULL family the defect histogram reads 0 for each of D2, D3 and D4; NO substantive span the frozen gate previously confirmed is falsely rejected (regression count exactly 0); and the guarded-arm yield on v3 does not decrease. If the letterhead variants prove too heterogeneous for a deterministic filter, publish the BOUNDED-NEGATIVE with per-class detection rates and the undetectable subclass and STOP; do not escalate to a model. (3) CONSUME ACCEPTED FINDINGS, DO NOT RE-DERIVE: cite evaluation 40070818687 (PATH_SCOPE_RESIDUAL; its routing leg is now closed at 8b5b08dd), 40068038783 (per-class D2/D3/D4 verdict and RECONCILIATION_COMPLETE) and 40105794124 (new-bytes measurement), and publish a machine-readable diagnosis that states the routing leg is landed and the remaining leg is rejection/incumbent handling. A cycle that re-traces either finding from scratch is zero delta. (4) STATE-POINTER HYGIENE: state/product.json on lab/product still carries accepted_run_id='CYCLE_1792824384' (an internal cycle label, NOT a GitHub run id), direction_version 67 and the stale 'conduct the human gate' next_recommendation; advance accepted_run_id to the current accepted GitHub run id, record the accepted cycle 8b5b08dd / 40100397058 with the conventional disclosure, and make next_recommendation match the ordered work. Also close the fixture-mode apply_anchor_labels asymmetry only if it can be done without changing claims (measured exposure 0 rows) and pin the new fixture-mode span behavior with a test. This is not a measurement and must not consume the P0 budget. (5) LIVE LATENCY/PRECISION stays DEFERRED with the deferral recorded; live budget stays 8 and no budget change is made. (6) FROZEN-RULES PROFILE COVERAGE GAP stays DISCLOSED and TRANSFERRED: business-judgment-rule resolving to fr-bail-entretien and petty-theft resolving to None still need an evaluation-lane profile freeze decision; product never re-derives a profile. DISCHARGED WITH ACCEPTED EVIDENCE, DO NOT REDO: the v67 path-bypass diagnosis (closed by landed 51d306c and the accepted bundle provenance), the D2 letterhead pattern profile (40089391202), the scorer-path reconciliation (40068038783), the D3/D4 class repair on class-eligible rows only, and the entire v66/v67 discharged list. frontier-counter-evidence-span-selection and frontier-counter-evidence-content-filter stay TERMINATED and are never re-inspected; live-answer reliability, the 42->70 budget adjudication, the three absent IDs probed span-unevidenced 0/3, the counter-anchor classifier build (accept d236f599), the F-3B disposition, the geometry close decision and both DO-NOT-SERVE orders all stand exactly as recorded in the factory-wide requirements. NOT IN SCOPE: no frozen bar, rubric, threshold or verdict contract is edited; no serve verdict is re-run; frontier-counter-evidence-content-filter is never inspected for adoption; the counter-anchor classifier build is never rebuilt; no 174k work; no human-gate session is staged while either frozen bar is unmet; posture flags stay FALSE; owner_decision_required stays false; continue_recommended stays true. CLAIM CEILING: the vertical slice remains complete and locally runnable; the D2/D3/D4 filter is ACCEPTED as landed and the offline path is now routed through the span seam, but END-TO-END CONTENT REPAIR IS NOT CONFIRMED - the rejection/incumbent leg is the binding residual, D2 remains STILL-DEFECTIVE and D3/D4 are not repaired on the full family; the packet-level emission effect of the landed filter on packet-of-record bytes remains ZERO; the serve verdict remains BOUNDED-NEGATIVE; and the comparative map-versus-ranked-list question stays VACUOUS until evidenced sound counter rows exist on a packet that could be served under the frozen bars as written."
+2026-12-26T09:23:14.8565598Z     }
+2026-12-26T09:23:14.8565761Z   },
+2026-12-26T09:23:14.8590271Z   "director_note": "DIRECTION v68 / 2026-10-24, director run 40112297702 - FRESH SCHEDULED PROPOSE (repair_round=0 default; no repair_from_run_id in the received prompt; the run name carries the default 'repair0' suffix used for non-repair dispatches). BASE SHA DISCLOSURE, BOTH DIGESTS: reports/director/BASE_DIRECTION_SHA_40112297702.txt holds e585947dba73a420d62528b8874c8482983977c5b9edc6be1fb45721da2cc72e, independently recomputed this run as sha256 of the workspace state/factory_direction.json at propose time, and origin/main:state/factory_direction.json carried exactly that digest at propose time (v67), so no supersession applies and integration is not at risk from a stale BASE file; the BASE file is workflow-owned and is NOT edited. WHAT IS MATERIALLY NEW IN ACCEPTED EVIDENCE SINCE v67, ALL RECOMPUTED FROM COMMITTED ACCEPTED ARTIFACTS AND BOTH HALVES OF REQUIREMENT 4: (a) PRODUCT ADVANCED 6b5827a10 -> e2270c37 (accept 40080810801, gate PASS, required_fixes=[]) -> 8b5b08dd (accept 40100397058, gate PASS, required_fixes=[]). The integrated unit e2270c37..85e816f carries 51d306c (cycle 40093776552: the span seam now runs even when fixture_generation=True) and 85e816f (cycle 40100397058: the regenerated offline-slice bundle 20261024T142517Z). (b) THE COMMITTED ACCEPTED BUNDLE AT 8b5b08dd PROVES THE PATH-ROUTING LEG IS CLOSED: provenance.counter_evidence_span.applied=true, n_candidates=1, n_selected=0, abstained gr_gerichte_ERZ 2010 25 with pivot_absent, while that row still keeps counter_evidence_verified=true with the trilingual Graubünden letterhead. The v67 'fixture_generation bypass' explanation is therefore superseded; the remaining leg is rejection/incumbent handling. (c) EVALUATION ADVANCED d0d3c4a7a -> 40082514143 -> 40084716045 -> 40096174340 -> 40101127061 -> 40104007478 -> 40105794124 -> 40109694894 -> 40111496300, each with both halves of requirement 4. The latest substantive content finding is 40105794124 (accept bcb4520a): SOUND_COUNTER_ROW_PRESENT (H2 false); 4/5 enriched bundles carry a frozen content defect (D2 2, D3 2, D4 1) over 4 distinct decisions; exactly 1 sound row (bstger_SK.2023.49); pins/controls hold; no bar moved. 40109694894 (accept d1de037b) reports LABEL_SOUND NOT_MET 5/65=0.076923 and GEOMETRY_SOUND NOT_MET 0/3; 40111496300 (accept 42b15739) validates the query-map cached-bundle benchmark with both falsification legs firing and records 2/4 frozen questions with zero counter labels under the frozen marker rule (known-counter reach 3/9, 4/6, 1/4, 6/9). Both are honest-negative and explicitly recommend no same-question successor until Product lands. (d) THE D2 PROFILE 40089391202 STANDS: 93 sha256-pinned bundles, 41 D2 rows, 2 mechanically detectable P1 offset-0 multi-line court-header patterns (Graubünden 36, Urteilskopf 5); baseline 40062917685 unmoved. (e) MODEL HEALTH 40110940933: 4 healthy free models (nemotron-3-ultra-free, mimo-v2.6-flash-free, nemotron-3.5-lightning-free, big-pickle), using_fallback=true, FREE_MODEL_POOL_ACTIVE; a later health run 40112819203 was in progress at propose time and is not evidence. IN-FLIGHT AT PROPOSE TIME, NOT EVIDENCE: product run 40110908704 (16:17Z, team job in progress, repair1) and evaluation run 40111496300 has already been ACCEPTED at 42b15739; the product run was dispatched under v67 and may re-derive work v68 marks discharged. THE DIRECTOR'S DECISION: the binding residual is a single narrowed product leg - reject/downgrade defective INCUMBENT counter evidence when the seam abstains - plus full-family regeneration; Product's P0 is re-anchored on that leg and on the two mechanical P1 patterns; Evaluation's only non-product-dependent deliverable is a report-only correction of the superseded bypass clause, with the conditional re-measure gated on Product landing. NO new Frontier team is created: an independent content gate would duplicate Product's P0 rejection leg; no rebuilt packet exists to audit (requirement-12 condition (a) cannot be attempted); and a counter-recall charter stays deferred against the named accepted gap because 40111496300's zero-yield is still the frozen marker rule on evaluation's own producer, not Product's counter channel. Portfolio stays v43 with 0 RUN teams; Product remains the integrator. NO HUMAN DECISION IS RAISED. NO HUMAN-GATE SESSION IS STAGED. EVERY FAIL-CLOSED FLAG STAYS FALSE. NOTHING FROZEN IS TOUCHED. BOTH DO-NOT-SERVE ORDERS STAND."
+2026-12-26T09:23:14.8601835Z }
+2026-12-26T09:23:14.8602258Z [0m$ [0msed -n '1,220p' /tmp/lex_control/directives/lanes/evaluation.md
+2026-12-26T09:23:14.8602604Z # Evaluation lane — query-map MVP
+2026-12-26T09:23:14.8602743Z 
+2026-12-26T09:23:14.8602951Z Be adversarial, but optimize for the fastest falsification of the canonical query-map MVP.
+2026-12-26T09:23:14.8603222Z 
+2026-12-26T09:23:14.8603294Z ## Scope
+2026-12-26T09:23:14.8603742Z Build the smallest frozen benchmark that can tell product whether retrieval and counter-authority discovery are good enough to justify the visual UX test.
+2026-12-26T09:23:14.8604173Z 
+2026-12-26T09:23:14.8604241Z Required checks:
+2026-12-26T09:23:14.8604429Z - known relevant-authority recall;
+2026-12-26T09:23:14.8604688Z - known contrary/limiting-authority recall where feasible;
+2026-12-26T09:23:14.8604960Z - source/URL/decision-ID validity;
+2026-12-26T09:23:14.8605174Z - FR/DE/IT query robustness;
+2026-12-26T09:23:14.8605378Z - duplicate suppression;
+2026-12-26T09:23:14.8605574Z - cached reproducibility;
+2026-12-26T09:23:14.8605759Z - latency;
+2026-12-26T09:23:14.8605929Z - basic cluster stability.
+2026-12-26T09:23:14.8606049Z 
+2026-12-26T09:23:14.8606364Z Baseline should be the same OpenCaseLaw search/result set without the additional query-map/counter-authority machinery where practical.
+2026-12-26T09:23:14.8606878Z 
+2026-12-26T09:23:14.8606950Z ## REUSE-FIRST
+2026-12-26T09:23:14.8607193Z Reuse all useful accepted LexMachina evaluation assets, especially:
+2026-12-26T09:23:14.8607492Z - jurist-preference methodology;
+2026-12-26T09:23:14.8607737Z - language-dominance / cross-language tests;
+2026-12-26T09:23:14.8607965Z - boilerplate resistance;
+2026-12-26T09:23:14.8625916Z - frozen-query / deterministic-seed discipline;
+2026-12-26T09:23:14.8626347Z - provenance and negative-result conventions.
+2026-12-26T09:23:14.8626587Z 
+2026-12-26T09:23:14.8626794Z Do NOT rerun obsolete universal-174k geometry benchmarks merely because they exist.
+2026-12-26T09:23:14.8627049Z 
+2026-12-26T09:23:14.8627128Z ## Speed rule
+2026-12-26T09:23:14.8627643Z Evaluation must not block the first clickable product slice. Prefer a small honest benchmark with several strong queries over a large benchmark assembled before the product exists.
+2026-12-26T09:23:14.8628143Z 
+2026-12-26T09:23:14.8628378Z A normal evaluation cycle must produce executable fixtures/tests/results, not only methodology prose.
+2026-12-26T09:23:18.0160608Z > lane_researcher · big-pickle
+2026-12-26T09:23:23.5414815Z [0m$ [0mls /tmp/lex_accepted 2>&1 | head -40
+2026-12-26T09:23:23.5419933Z frontier
+2026-12-26T09:23:23.5426645Z product
+2026-12-26T09:23:23.5517087Z [0m$ [0mfind /tmp/lex_accepted/results/evaluation -maxdepth 3 -type f 2>&1 | tail -60
+2026-12-26T09:23:23.5517896Z find: ‘/tmp/lex_accepted/results/evaluation’: No such file or directory
+2026-12-26T09:23:23.5552559Z [0m$ [0mls /tmp/lex_accepted/state 2>&1 | head -40; echo "==="; ls /tmp/lex_accepted/results 2>&1 | head -40
+2026-12-26T09:23:23.5553312Z ls: cannot access '/tmp/lex_accepted/state': No such file or directory
+2026-12-26T09:23:23.5553727Z ===
+2026-12-26T09:23:23.5554360Z ls: cannot access '/tmp/lex_accepted/results': No such file or directory
+2026-12-26T09:23:23.5593560Z [0m$ [0mls state/ 2>&1 | head -40; echo "==="; ls results/evaluation 2>&1 | tail -40
+2026-12-26T09:23:23.5594250Z evaluation.json
+2026-12-26T09:23:23.5594582Z factory_direction.json
+2026-12-26T09:23:23.5594927Z frontier_portfolio.json
+2026-12-26T09:23:23.5595250Z ===
+2026-12-26T09:23:23.5595505Z rebuild_preflight_39147198313
+2026-12-26T09:23:23.5595847Z rebuilt_packet_adjudication_39049030442
+2026-12-26T09:23:23.5603465Z remedy_a_landed_probe
+2026-12-26T09:23:23.5603914Z repair_39402114706
+2026-12-26T09:23:23.5608767Z repair_39628161040
+2026-12-26T09:23:23.5609257Z repair_40017649220_r1
+2026-12-26T09:23:23.5609671Z repair_40237863325_r1
+2026-12-26T09:23:23.5609969Z repair_40246705199_r2
+2026-12-26T09:23:23.5639533Z report_claim_check
+2026-12-26T09:23:23.5639978Z retrieval_benchmark
+2026-12-26T09:23:23.5640477Z retrieval_cache_digest_manifest
+2026-12-26T09:23:23.5640949Z retrieval_counter_authority_benchmark
+2026-12-26T09:23:23.5641515Z retrieval_instrument_falsification
+2026-12-26T09:23:23.5641989Z retrieval_pool_attribution
+2026-12-26T09:23:23.5642405Z scorer_path_reconciliation
+2026-12-26T09:23:23.5642869Z scratch_output_isolation
+2026-12-26T09:23:23.5643248Z secondary_source_fallback
+2026-12-26T09:23:23.5643549Z serve_verdict_crosscheck
+2026-12-26T09:23:23.5643889Z served_bundle_scope
+2026-12-26T09:23:23.5644277Z served_packet_transfer
+2026-12-26T09:23:23.5644672Z shipped_bundle_exposure_benchmark
+2026-12-26T09:23:23.5645269Z shipped_planner_remedy_verification
+2026-12-26T09:23:23.5645638Z smallest_ca_benchmark
+2026-12-26T09:23:23.5645899Z snapshot_audit
+2026-12-26T09:23:23.5646152Z stand_ready_multilingual_probe
+2026-12-26T09:23:23.5646425Z stand_ready_status
+2026-12-26T09:23:23.5646659Z state_integrity_gate
+2026-12-26T09:23:23.5646926Z state_minimal_ca_provenance_repair
+2026-12-26T09:23:23.5647233Z subject_match_audit
+2026-12-26T09:23:23.5647497Z test_retrieval_benchmark_40143419165.json
+2026-12-26T09:23:23.5647836Z test_suite_40153908549.json
+2026-12-26T09:23:23.5648130Z trigger_reconciliation
+2026-12-26T09:23:23.5648413Z v3_multilingual_provenance_reuse
+2026-12-26T09:23:23.5648721Z v59_stand_ready_verification
+2026-12-26T09:23:23.5656649Z v65_currency_crosscheck
+2026-12-26T09:23:23.5656957Z v65_head_advance_crosscheck
+2026-12-26T09:23:23.5657163Z v65_product_advance_crosscheck
+2026-12-26T09:23:23.5657374Z v68_correction_of_record
+2026-12-26T09:23:23.5657566Z v68_item2_precondition_gate
+2026-12-26T09:23:23.5657881Z verdict_contract
+2026-12-26T09:23:26.8395068Z > lane_researcher · big-pickle
+2026-12-26T09:23:28.2396886Z [0m$ [0msed -n '1,260p' state/evaluation.json
+2026-12-26T09:23:28.2397374Z {
+2026-12-26T09:23:28.2398517Z   "lane": "evaluation",
+2026-12-26T09:23:28.2398834Z   "direction_version": 68,
+2026-12-26T09:23:28.2399521Z   "evidence_tier": "ACCEPTED",
+2026-12-26T09:23:28.2399816Z   "cycle_status": "COMPLETE",
+2026-12-26T09:23:28.2400129Z   "continue_recommended": false,
+2026-12-26T09:23:28.2400483Z   "accepted_run_id": 40258497460,
+2026-12-26T09:23:28.2400792Z   "evidence_refs": [
+2026-12-26T09:23:28.2401108Z     "tests/evaluation/test_retrieval_benchmark.py",
+2026-12-26T09:23:28.2401611Z     "results/evaluation/test_retrieval_benchmark_40143419165.json",
+2026-12-26T09:23:28.2402117Z     "results/audit/evaluation/CYCLE_40143419165_GATE.json",
+2026-12-26T09:23:28.2402634Z     "evaluation/BYPASS_CLAUSE_CORRECTION_40105794124_HYPOTHESIS_V1.json",
+2026-12-26T09:23:28.2403176Z     "evaluation/BYPASS_CLAUSE_CORRECTION_40105794124_FREEZE_V1.json",
+2026-12-26T09:23:28.2403480Z     "evaluation/bypass_clause_correction.py",
+2026-12-26T09:23:28.2403767Z     "results/evaluation/bypass_clause_correction/40113448025.json",
+2026-12-26T09:23:28.2404098Z     "results/evaluation/bypass_clause_correction/40144816305.json",
+2026-12-26T09:23:28.2404454Z     "evaluation/FAST_MVP_CURRENT_HEAD_CA_FALSIFIER_40171237606_HYPOTHESIS_V1.json",
+2026-12-26T09:23:28.2404852Z     "evaluation/FAST_MVP_CURRENT_HEAD_CA_FALSIFIER_40171237606_FREEZE_V1.json",
+2026-12-26T09:23:28.2405588Z     "results/evaluation/fast_mvp_current_head_ca_falsifier/40105794124.json",
+2026-12-26T09:23:28.2405956Z     "results/evaluation/fast_mvp_current_head_ca_falsifier/40171237606.json",
+2026-12-26T09:23:28.2406289Z     "results/audit/evaluation/CYCLE_40105794124_GATE.json",
+2026-12-26T09:23:28.2406580Z     "results/audit/evaluation/CYCLE_40111496300_GATE.json",
+2026-12-26T09:23:28.2406844Z     "reports/audit/evaluation/CYCLE_40111496300.md",
+2026-12-26T09:23:28.2407206Z     "results/evaluation/retrieval_counter_authority_benchmark/40175266143.json",
+2026-12-26T09:23:28.2407550Z     "results/audit/evaluation/CYCLE_40174940149_GATE.json",
+2026-12-26T09:23:28.2407846Z     "reports/evaluation/RETRIEVAL_CA_BENCHMARK_40175266143.md",
+2026-12-26T09:23:28.2408132Z     "reports/audit/evaluation/CYCLE_40174940149.md",
+2026-12-26T09:23:28.2408443Z     "results/evaluation/fast_mvp_retrieval_recall_benchmark/40152672734.json",
+2026-12-26T09:23:28.2408770Z     "results/audit/evaluation/CYCLE_40152672734_GATE.json",
+2026-12-26T09:23:28.2409032Z     "reports/audit/evaluation/CYCLE_40152672734.md",
+2026-12-26T09:23:28.2409632Z     "evaluation/fast_mvp_retrieval_recall_benchmark.py",
+2026-12-26T09:23:28.2410140Z     "results/evaluation/fast_mvp_retrieval_recall_benchmark/40153096228.json",
+2026-12-26T09:23:28.2410796Z     "results/evaluation/fast_mvp_retrieval_recall_benchmark/40153096228_PROVENANCE.json",
+2026-12-26T09:23:28.2411476Z     "results/evaluation/fast_mvp_retrieval_recall_benchmark/40153908549.json",
+2026-12-26T09:23:28.2412023Z     "results/audit/evaluation/CYCLE_40153908549_GATE.json",
+2026-12-26T09:23:28.2412571Z     "results/evaluation/audit_namespace_recovery_40153908549/CYCLE_40153908549.md",
+2026-12-26T09:23:28.2413116Z     "results/evaluation/test_suite_40153908549.json",
+2026-12-26T09:23:28.2413622Z     "tests/evaluation/test_fast_mvp_retrieval_recall_benchmark.py",
+2026-12-26T09:23:28.2414106Z     "reports/evaluation/CYCLE_40153908549.md",
+2026-12-26T09:23:28.2414605Z     "reports/evaluation/OPERATIONAL_RESUME_40153096228_AUDIT_READY.md",
+2026-12-26T09:23:28.2415105Z     "results/evaluation/minimal_ca_benchmark_40162507752.json",
+2026-12-26T09:23:28.2415788Z     "evaluation/operational_resume_40167904552.py",
+2026-12-26T09:23:28.2416272Z     "results/evaluation/orchestration/40167904552_run_record.json",
+2026-12-26T09:23:28.2416782Z     "results/evaluation/orchestration/40167904552_jobs.json",
+2026-12-26T09:23:28.2417245Z     "results/evaluation/orchestration/40153908549_jobs.json",
+2026-12-26T09:23:28.2417721Z     "results/evaluation/orchestration/40156820260_jobs.json",
+2026-12-26T09:23:28.2418229Z     "results/evaluation/orchestration/40157198963_jobs.json",
+2026-12-26T09:23:28.2418725Z     "results/evaluation/orchestration/40157743614_jobs.json",
+2026-12-26T09:23:28.2419445Z     "results/evaluation/orchestration/40159747851_jobs.json",
+2026-12-26T09:23:28.2419919Z     "results/evaluation/orchestration/40162507752_jobs.json",
+2026-12-26T09:23:28.2420461Z     "results/evaluation/orchestration/40162425755_rest_jobs.json",
+2026-12-26T09:23:28.2421064Z     "results/evaluation/orchestration/40168466708_nested_evidence_refs.json",
+2026-12-26T09:23:28.2421783Z     "results/evaluation/audit_namespace_recovery_40153908549/RELOCATION_RECORD.json",
+2026-12-26T09:23:28.2422424Z     "results/evaluation/deliverable_verification_40168466708/verification.json",
+2026-12-26T09:23:28.2422845Z     "results/evaluation/deliverable_verification_40168466708/lane_suite_40168466708.json",
+2026-12-26T09:23:28.2423316Z     "results/evaluation/deliverable_verification_40168466708/lane_suite_40168466708.junit.xml",
+2026-12-26T09:23:28.2423725Z     "reports/evaluation/OPERATIONAL_RESUME_40167904552_AUDIT_READY.md",
+2026-12-26T09:23:28.2424043Z     "reports/evaluation/CYCLE_40162507752_COMPLETION.md",
+2026-12-26T09:23:28.2424362Z     "reports/evaluation/FAST_MVP_CURRENT_HEAD_CA_FALSIFIER_40171237606.md",
+2026-12-26T09:23:28.2424712Z     "results/evaluation/minimal_ca_falsify_benchmark/40179932344.json",
+2026-12-26T09:23:28.2425233Z     "results/evaluation/minimal_ca_falsify_benchmark/local.json",
+2026-12-26T09:23:28.2425538Z     "results/audit/evaluation/CYCLE_40179932344_GATE.json",
+2026-12-26T09:23:28.2425856Z     "reports/audit/evaluation/RETRIEVAL_CA_BENCHMARK_40179932344.md",
+2026-12-26T09:23:28.2426202Z     "results/evaluation/minimal_retrieval_ca_benchmark/40182692670.json",
+2026-12-26T09:23:28.2426663Z     "results/evaluation/minimal_retrieval_ca_benchmark/40182692670_engine_mapping_free_recall_falsifier.json",
+2026-12-26T09:23:28.2427093Z     "reports/evaluation/RETRIEVAL_CA_BENCHMARK_40182692670.md",
+2026-12-26T09:23:28.2427372Z     "reports/evaluation/CYCLE_40182692670.md",
+2026-12-26T09:23:28.2427660Z     "results/evaluation/orchestration/40187341166_run_record.json",
+2026-12-26T09:23:28.2427980Z     "results/evaluation/orchestration/40187341166_jobs.json",
+2026-12-26T09:23:28.2428282Z     "results/evaluation/orchestration/40187594111_run_record.json",
+2026-12-26T09:23:28.2428588Z     "results/evaluation/orchestration/40187594111_jobs.json",
+2026-12-26T09:23:28.2429380Z     "results/evaluation/operational_resume_40187341166/diagnosis.json",
+2026-12-26T09:23:28.2430018Z     "results/evaluation/operational_resume_40187341166/reproducibility_check_40187594111.json",
+2026-12-26T09:23:28.2430706Z     "results/evaluation/operational_resume_40187341166/evidence_ref_correction.json",
+2026-12-26T09:23:28.2431354Z     "results/evaluation/operational_resume_40187341166/scratch_40187594111_wrapper.json",
+2026-12-26T09:23:28.2432003Z     "results/evaluation/operational_resume_40187341166/scratch_40187594111_engine.json",
+2026-12-26T09:23:28.2432696Z     "results/evaluation/operational_resume_40187341166/scratch_RETRIEVAL_CA_BENCHMARK_40187594111.md",
+2026-12-26T09:23:28.2433393Z     "results/evaluation/audit_namespace_recovery_40182692670/RELOCATION_RECORD.json",
+2026-12-26T09:23:28.2434031Z     "results/evaluation/audit_namespace_recovery_40182692670/CYCLE_40182692670_GATE.json",
+2026-12-26T09:23:28.2434673Z     "results/evaluation/audit_namespace_recovery_40182692670/CYCLE_40182692670.md",
+2026-12-26T09:23:28.2435228Z     "reports/evaluation/OPERATIONAL_RESUME_40187341166_AUDIT_READY.md",
+2026-12-26T09:23:28.2436018Z     "results/evaluation/operational_resume_40187341166/pytest_shim_40187594111.json",
+2026-12-26T09:23:28.2436679Z     "results/evaluation/operational_resume_40187341166/state_integrity_gate_40187594111.json",
+2026-12-26T09:23:28.2437331Z     "results/evaluation/operational_resume_40187341166/lane_suite_40187594111.json",
+2026-12-26T09:23:28.2437994Z     "results/evaluation/operational_resume_40187341166/40187594111_nested_evidence_refs.json",
+2026-12-26T09:23:28.2438711Z     "results/evaluation/operational_resume_40187341166/gate_entry_point_repeat_invariance.json",
+2026-12-26T09:23:28.2439544Z     "results/evaluation/operational_resume_40187341166/write_scope_40187594111.json",
+2026-12-26T09:23:28.2440168Z     "results/evaluation/operational_resume_40192868113/diagnosis_40187594111.json",
+2026-12-26T09:23:28.2440803Z     "results/evaluation/operational_resume_40192868113/audit_ref_absence_40187594111.json",
+2026-12-26T09:23:28.2441495Z     "results/evaluation/operational_resume_40192868113/reproducibility_check_40192868113.json",
+2026-12-26T09:23:28.2442156Z     "results/evaluation/operational_resume_40192868113/run_record_40192868113.json",
+2026-12-26T09:23:28.2442744Z     "results/evaluation/operational_resume_40192868113/jobs_40192868113.json",
+2026-12-26T09:23:28.2443393Z     "results/evaluation/operational_resume_40192868113/run_record_40187594111_final.json",
+2026-12-26T09:23:28.2444104Z     "results/evaluation/operational_resume_40192868113/jobs_40187594111_final.json",
+2026-12-26T09:23:28.2444782Z     "results/evaluation/operational_resume_40192868113/lane_suite_40192868113.json",
+2026-12-26T09:23:28.2445523Z     "results/evaluation/operational_resume_40192868113/40192868113_nested_evidence_refs.json",
+2026-12-26T09:23:28.2446232Z     "results/evaluation/operational_resume_40192868113/pytest_guards_40192868113.json",
+2026-12-26T09:23:28.2446875Z     "results/evaluation/operational_resume_40192868113/pytest_minimal_40192868113.json",
+2026-12-26T09:23:28.2447315Z     "results/evaluation/operational_resume_40192868113/pytest_post_repair_40192868113.json",
+2026-12-26T09:23:28.2447790Z     "results/evaluation/operational_resume_40192868113/pytest_post_repair_before_40192868113.json",
+2026-12-26T09:23:28.2448280Z     "results/evaluation/operational_resume_40192868113/test_repair_post_repair_pin_40192868113.json",
+2026-12-26T09:23:28.2448743Z     "results/evaluation/operational_resume_40192868113/scratch_40192868113_wrapper.json",
+2026-12-26T09:23:28.2449385Z     "results/evaluation/operational_resume_40192868113/scratch_40192868113_engine.json",
+2026-12-26T09:23:28.2449936Z     "evaluation/post_repair_family_ca_falsifier.py",
+2026-12-26T09:23:28.2450428Z     "evaluation/POST_REPAIR_FAMILY_CA_FALSIFIER_40134202991_HYPOTHESIS_V1.json",
+2026-12-26T09:23:28.2451002Z     "evaluation/POST_REPAIR_FAMILY_CA_FALSIFIER_40134202991_FREEZE_V1.json",
+2026-12-26T09:23:28.2451558Z     "results/evaluation/post_repair_family_ca_falsifier/40134202991.json",
+2026-12-26T09:23:28.2452106Z     "results/evaluation/post_repair_family_ca_falsifier/40162507752.json",
+2026-12-26T09:23:28.2452749Z     "results/evaluation/post_repair_family_ca_falsifier/40162507752_reexecution_vs_40134202991.json",
+2026-12-26T09:23:28.2453394Z     "reports/evaluation/POST_REPAIR_FAMILY_CA_FALSIFIER_40134202991.md",
+2026-12-26T09:23:28.2453928Z     "reports/evaluation/POST_REPAIR_FAMILY_CA_FALSIFIER_40162507752.md",
+2026-12-26T09:23:28.2454423Z     "tests/evaluation/test_post_repair_family_ca_falsifier.py",
+2026-12-26T09:23:28.2455008Z     "results/evaluation/operational_resume_40192868113/state_integrity_gate_40192868113.json",
+2026-12-26T09:23:28.2455673Z     "results/evaluation/operational_resume_40192868113/write_scope_40192868113.json",
+2026-12-26T09:23:28.2456251Z     "reports/evaluation/OPERATIONAL_RESUME_40192868113_AUDIT_READY.md",
+2026-12-26T09:23:28.2456706Z     "evaluation/operational_resume_40198184759.py",
+2026-12-26T09:23:28.2457192Z     "results/evaluation/operational_resume_40198184759/diagnosis_40192868113.json",
+2026-12-26T09:23:28.2458003Z     "results/evaluation/operational_resume_40198184759/deliverable_verification_40198184759.json",
+2026-12-26T09:23:28.2458689Z     "results/evaluation/operational_resume_40198184759/summary_40198184759.json",
+2026-12-26T09:23:28.2459413Z     "results/evaluation/operational_resume_40198184759/jobs_40192868113_final.json",
+2026-12-26T09:23:28.2460034Z     "results/evaluation/operational_resume_40198184759/jobs_40187594111_final.json",
+2026-12-26T09:23:28.2460647Z     "results/evaluation/operational_resume_40198184759/run_40192868113_final.json",
+2026-12-26T09:23:28.2461280Z     "results/evaluation/operational_resume_40198184759/pytest_targeted_40198184759.json",
+2026-12-26T09:23:28.2461961Z     "results/evaluation/operational_resume_40198184759/state_integrity_gate_40198184759.json",
+2026-12-26T09:23:28.2462615Z     "results/evaluation/operational_resume_40198184759/lane_suite_40198184759.json",
+2026-12-26T09:23:28.2463332Z     "results/evaluation/operational_resume_40198184759/nested_refs/40198184759_nested_evidence_refs.json",
+2026-12-26T09:23:28.2464056Z     "results/evaluation/operational_resume_40198184759/gate_entry_point_repeat_invariance.json",
+2026-12-26T09:23:28.2464473Z     "reports/evaluation/OPERATIONAL_RESUME_40198184759_AUDIT_READY.md",
+2026-12-26T09:23:28.2464828Z     "reports/evaluation/CORRECTION_FOLLOWUP_CITATION_40198184759.md",
+2026-12-26T09:23:28.2465165Z     "evaluation/OPERATIONAL_RESUME_40204378896_HYPOTHESIS_V1.json",
+2026-12-26T09:23:28.2465486Z     "evaluation/OPERATIONAL_RESUME_40204378896_FREEZE_V1.json",
+2026-12-26T09:23:28.2465766Z     "evaluation/operational_resume_40204378896.py",
+2026-12-26T09:23:28.2466090Z     "results/evaluation/operational_resume_40204378896/run_40198184759_api.json",
+2026-12-26T09:23:28.2466488Z     "results/evaluation/operational_resume_40204378896/jobs_40198184759_api.json",
+2026-12-26T09:23:28.2467052Z     "results/evaluation/operational_resume_40204378896/provenance_fetch_record_40204378896.json",
+2026-12-26T09:23:28.2467502Z     "results/evaluation/operational_resume_40204378896/diagnosis_40198184759.json",
+2026-12-26T09:23:28.2467930Z     "results/evaluation/operational_resume_40204378896/snapshot_integrity_40204378896.json",
+2026-12-26T09:23:28.2468418Z     "results/evaluation/operational_resume_40204378896/deliverable_verification_replay_40204378896.json",
+2026-12-26T09:23:28.2468889Z     "results/evaluation/operational_resume_40204378896/pytest_targeted_40204378896.json",
+2026-12-26T09:23:28.2469603Z     "results/evaluation/operational_resume_40204378896/state_integrity_gate_40204378896.json",
+2026-12-26T09:23:28.2470356Z     "results/evaluation/operational_resume_40204378896/nested_refs/40204378896_nested_evidence_refs.json",
+2026-12-26T09:23:28.2471089Z     "results/evaluation/operational_resume_40204378896/write_scope_40204378896.json",
+2026-12-26T09:23:28.2471791Z     "results/evaluation/operational_resume_40204378896/summary_40204378896.json",
+2026-12-26T09:23:28.2472402Z     "results/evaluation/operational_resume_40204378896/AUDIT_INDEX_40204378896.json",
+2026-12-26T09:23:28.2473019Z     "reports/evaluation/OPERATIONAL_RESUME_40204378896_AUDIT_READY.md",
+2026-12-26T09:23:28.2473565Z     "evaluation/OPERATIONAL_RESUME_40209360877_HYPOTHESIS_V1.json",
+2026-12-26T09:23:28.2474087Z     "evaluation/OPERATIONAL_RESUME_40209360877_FREEZE_V1.json",
+2026-12-26T09:23:28.2474521Z     "evaluation/operational_resume_40209360877.py",
+2026-12-26T09:23:28.2474906Z     "evaluation/state_update_40209360877.py",
+2026-12-26T09:23:28.2475351Z     "results/evaluation/operational_resume_40209360877/diagnosis_40204378896.json",
+2026-12-26T09:23:28.2476000Z     "results/evaluation/operational_resume_40209360877/prior_pack_integrity_40209360877.json",
+2026-12-26T09:23:28.2476688Z     "results/evaluation/operational_resume_40209360877/falsifier_replay_comparison_40209360877.json",
+2026-12-26T09:23:28.2477396Z     "results/evaluation/operational_resume_40209360877/falsifier_replay/40209360877.json",
+2026-12-26T09:23:28.2478084Z     "results/evaluation/operational_resume_40209360877/falsifier_replay_postfreeze/40209360877.json",
+2026-12-26T09:23:28.2479504Z     "results/evaluation/operational_resume_40209360877/command_runtimes_40209360877.json",
+2026-12-26T09:23:28.2479958Z     "results/evaluation/operational_resume_40209360877/state_integrity_gate_40209360877.json",
+2026-12-26T09:23:28.2480393Z     "results/evaluation/operational_resume_40209360877/write_scope_40209360877.json",
+2026-12-26T09:23:28.2480821Z     "results/evaluation/operational_resume_40209360877/write_scope_prestate_40209360877.json",
+2026-12-26T09:23:28.2481271Z     "results/evaluation/operational_resume_40209360877/pytest_targeted_40209360877.json",
+2026-12-26T09:23:28.2481745Z     "results/evaluation/operational_resume_40209360877/pytest_multilingual_provenance_40209360877.json",
+2026-12-26T09:23:28.2482578Z     "results/evaluation/operational_resume_40209360877/nested_refs/40209360877_nested_evidence_refs.json",
+2026-12-26T09:23:28.2483346Z     "results/evaluation/operational_resume_40209360877/api/run_40204378896_api.json",
+2026-12-26T09:23:28.2484066Z     "results/evaluation/operational_resume_40209360877/api/jobs_40204378896_api.json",
+2026-12-26T09:23:28.2484767Z     "results/evaluation/operational_resume_40209360877/api/run_40209360877_api.json",
+2026-12-26T09:23:28.2485480Z     "results/evaluation/operational_resume_40209360877/api/jobs_40187594111_api.json",
+2026-12-26T09:23:28.2486159Z     "results/evaluation/operational_resume_40209360877/api/jobs_40192868113_api.json",
+2026-12-26T09:23:28.2486796Z     "results/evaluation/operational_resume_40209360877/api/jobs_40198184759_api.json",
+2026-12-26T09:23:28.2487211Z     "results/evaluation/operational_resume_40209360877/summary_40209360877.json",
+2026-12-26T09:23:28.2487610Z     "results/evaluation/operational_resume_40209360877/AUDIT_INDEX_40209360877.json",
+2026-12-26T09:23:28.2488965Z     "reports/evaluation/OPERATIONAL_RESUME_40209360877_AUDIT_READY.md",
+2026-12-26T09:23:28.2489622Z     "results/evaluation/operational_resume_40209360877/summary_40209360877_corrected.json",
+2026-12-26T09:23:28.2490093Z     "results/evaluation/operational_resume_40209360877/AUDIT_INDEX_40209360877_corrected.json",
+2026-12-26T09:23:28.2490493Z     "evaluation/OPERATIONAL_RESUME_40213041041_HYPOTHESIS_V1.json",
+2026-12-26T09:23:28.2490824Z     "evaluation/OPERATIONAL_RESUME_40213041041_FREEZE_V1.json",
+2026-12-26T09:23:28.2491112Z     "evaluation/operational_resume_40213041041.py",
+2026-12-26T09:23:28.2491450Z     "results/evaluation/operational_resume_40213041041/diagnosis_40213041041.json",
+2026-12-26T09:23:28.2491892Z     "results/evaluation/operational_resume_40213041041/append_only_remediation_40217938706.json",
+2026-12-26T09:23:28.2492375Z     "results/evaluation/operational_resume_40213041041/deliverable_verification_40217938706.json",
+2026-12-26T09:23:28.2492821Z     "results/evaluation/operational_resume_40213041041/api/run_40213041041_api.json",
+2026-12-26T09:23:28.2493227Z     "results/evaluation/operational_resume_40213041041/api/jobs_40213041041_api.json",
+2026-12-26T09:23:28.2493633Z     "results/evaluation/operational_resume_40213041041/summary_40217938706.json",
+2026-12-26T09:23:28.2494025Z     "results/evaluation/operational_resume_40213041041/AUDIT_INDEX_40217938706.json",
+2026-12-26T09:23:28.2494403Z     "reports/evaluation/OPERATIONAL_RESUME_40213041041_AUDIT_READY.md",
+2026-12-26T09:23:28.2494798Z     "results/evaluation/operational_resume_40213041041/command_runtimes_40217938706.json",
+2026-12-26T09:23:28.2495242Z     "results/evaluation/operational_resume_40213041041/state_integrity_gate_40217938706.json",
+2026-12-26T09:23:28.2495726Z     "results/evaluation/operational_resume_40213041041/state_integrity_gate_40217938706_pre_final.json",
+2026-12-26T09:23:28.2496179Z     "results/evaluation/operational_resume_40213041041/write_scope_40217938706.json",
+2026-12-26T09:23:28.2496608Z     "results/evaluation/operational_resume_40213041041/write_scope_40217938706_final.json",
+2026-12-26T09:23:28.2497084Z     "results/evaluation/operational_resume_40213041041/nested_refs/40217938706_nested_evidence_refs.json",
+2026-12-26T09:23:28.2497750Z     "results/evaluation/operational_resume_40213041041/nested_refs_final/40217938706_nested_evidence_refs.json",
+2026-12-26T09:23:28.2498248Z     "results/evaluation/operational_resume_40213041041/pytest_targeted_40217938706.json",
+2026-12-26T09:23:28.2498718Z     "results/evaluation/operational_resume_40213041041/pytest_multilingual_provenance_40217938706.json",
+2026-12-26T09:23:28.2499335Z     "results/evaluation/operational_resume_40213041041/state_delta_40217938706.json",
+2026-12-26T09:23:28.2500050Z     "results/evaluation/operational_resume_40213041041/state_integrity_gate_40217938706_final.json",
+2026-12-26T09:23:28.2500628Z     "evaluation/OPERATIONAL_RESUME_40234421521_FREEZE_V1.json",
+2026-12-26T09:23:28.2500957Z     "evaluation/OPERATIONAL_RESUME_40234421521_HYPOTHESIS_V1.json",
+2026-12-26T09:23:28.2501261Z     "evaluation/minimal_ca_falsify_benchmark.py",
+2026-12-26T09:23:28.2501526Z     "evaluation/operational_resume_40234421521.py",
+2026-12-26T09:23:28.2501836Z     "reports/evaluation/OPERATIONAL_RESUME_40232590665_AUDIT_READY.md",
+2026-12-26T09:23:28.2502160Z     "reports/evaluation/RETRIEVAL_CA_BENCHMARK_40228275848.md",
+2026-12-26T09:23:28.2502507Z     "results/evaluation/audit_namespace_recovery_40232590665/CYCLE_40228275848.md",
+2026-12-26T09:23:28.2502924Z     "results/evaluation/audit_namespace_recovery_40232590665/CYCLE_40228275848_GATE.json",
+2026-12-26T09:23:28.2503340Z     "results/evaluation/audit_namespace_recovery_40232590665/RELOCATION_RECORD.json",
+2026-12-26T09:23:28.2503785Z     "results/evaluation/audit_namespace_recovery_40232590665/RETRIEVAL_CA_BENCHMARK_40228275848.md",
+2026-12-26T09:23:28.2504199Z     "results/evaluation/minimal_ca_falsify_benchmark/40228275848.json",
+2026-12-26T09:23:28.2504782Z     "results/evaluation/minimal_ca_falsify_benchmark/40228275848_engine_mapping_free_recall_falsifier.json",
+2026-12-26T09:23:28.2505259Z     "results/evaluation/operational_resume_40234421521/AUDIT_INDEX_40234421521.json",
+2026-12-26T09:23:28.2505669Z     "results/evaluation/operational_resume_40234421521/api/jobs_40232590665_api.json",
+2026-12-26T09:23:28.2506070Z     "results/evaluation/operational_resume_40234421521/api/jobs_40234421521_api.json",
+2026-12-26T09:23:28.2506466Z     "results/evaluation/operational_resume_40234421521/api/run_40232590665_api.json",
+2026-12-26T09:23:28.2506863Z     "results/evaluation/operational_resume_40234421521/api/run_40234421521_api.json",
+2026-12-26T09:23:28.2507323Z     "results/evaluation/operational_resume_40234421521/benchmark_replay_comparison_40234421521.json",
+2026-12-26T09:23:28.2507779Z     "results/evaluation/operational_resume_40234421521/command_runtimes_40234421521.json",
+2026-12-26T09:23:28.2508241Z     "results/evaluation/operational_resume_40234421521/deliverable_verification_40234421521.json",
+2026-12-26T09:23:28.2508858Z     "results/evaluation/operational_resume_40234421521/diagnosis_40232590665.json",
+2026-12-26T09:23:28.2509446Z     "results/evaluation/operational_resume_40234421521/item2_precondition_40234421521.json",
+2026-12-26T09:23:28.2510089Z     "results/evaluation/operational_resume_40234421521/nested_refs/40234421521_nested_evidence_refs.json",
+2026-12-26T09:23:28.2510910Z     "results/evaluation/operational_resume_40234421521/pytest_multilingual_provenance_40234421521.json",
+2026-12-26T09:23:28.2511718Z     "results/evaluation/operational_resume_40234421521/pytest_targeted_40234421521.json",
+2026-12-26T09:23:28.2512425Z     "results/evaluation/operational_resume_40234421521/replay/40234421521.json",
+2026-12-26T09:23:28.2513276Z     "results/evaluation/operational_resume_40234421521/replay/40234421521_engine_mapping_free_recall_falsifier.json",
+2026-12-26T09:23:28.2514111Z     "results/evaluation/operational_resume_40234421521/state_delta_40234421521.json",
+2026-12-26T09:23:28.2514835Z     "results/evaluation/operational_resume_40234421521/state_integrity_gate_40234421521.json",
+2026-12-26T09:23:28.2515270Z     "results/evaluation/operational_resume_40234421521/summary_40234421521.json",
+2026-12-26T09:23:28.2515898Z     "results/evaluation/operational_resume_40234421521/write_scope_40234421521.json",
+2026-12-26T09:23:28.2516370Z     "results/evaluation/operational_resume_40234421521/write_scope_repro_40232590665.json",
+2026-12-26T09:23:28.2516901Z     "tests/evaluation/test_producer_scope_defaults.py",
+2026-12-26T09:23:28.2517386Z     "results/evaluation/operational_resume_40234421521/nested_refs_final/40234421521_nested_evidence_refs.json",
+2026-12-26T09:23:28.2517912Z     "results/evaluation/operational_resume_40234421521/state_integrity_gate_40234421521_final.json",
+2026-12-26T09:23:28.2518469Z     "results/evaluation/operational_resume_40234421521/write_scope_40234421521_final.json",
+2026-12-26T09:23:28.2519078Z     "results/evaluation/minimal_ca_falsify_benchmark/40237863325.json",
+2026-12-26T09:23:28.2519823Z     "results/evaluation/minimal_ca_falsify_benchmark/40237863325_engine_mapping_free_recall_falsifier.json",
+2026-12-26T09:23:28.2520261Z     "reports/evaluation/RETRIEVAL_CA_BENCHMARK_40237863325.md",
+2026-12-26T09:23:28.2520648Z     "reports/evaluation/BYPASS_CLAUSE_CORRECTION_OF_RECORD_40105794124_v68.md",
+2026-12-26T09:23:28.2520993Z     "tests/evaluation/test_state_preservation_guard.py",
+2026-12-26T09:23:28.2521312Z     "results/evaluation/repair_40237863325_r1/targeted_40239699044.json",
+2026-12-26T09:23:28.2521688Z     "results/evaluation/repair_40237863325_r1/lane_suite_40239699044.json",
+2026-12-26T09:23:28.2522051Z     "results/evaluation/repair_40237863325_r1/state_integrity_40239699044.json",
+2026-12-26T09:23:28.2522433Z     "results/evaluation/orchestration/40239699044_nested_evidence_refs.json",
+2026-12-26T09:23:28.2522755Z     "reports/evaluation/REPAIR_40237863325_R1.md",
+2026-12-26T09:23:28.2523057Z     "results/evaluation/d2_letterhead_pattern_profile/40246705199.json",
+2026-12-26T09:23:28.2523579Z     "reports/evaluation/D2_LETTERHEAD_PATTERN_PROFILE_test_live_profile.md",
+2026-12-26T09:23:28.2524096Z     "evaluation/POST_REPAIR_FAMILY_CA_FALSIFIER_40258497460_HYPOTHESIS_V1.json",
+2026-12-26T09:23:28.2524672Z     "evaluation/POST_REPAIR_FAMILY_CA_FALSIFIER_40258497460_FREEZE_V1.json",
+2026-12-26T09:23:28.2525039Z     "results/evaluation/post_repair_family_ca_falsifier/40258497460.json",
+2026-12-26T09:23:28.2525396Z     "reports/evaluation/POST_REPAIR_FAMILY_CA_FALSIFIER_40258497460.md",
+2026-12-26T09:23:28.2525776Z     "results/evaluation/post_repair_family_ca_falsifier/40258497460_targeted.json",
+2026-12-26T09:23:28.2526117Z     "results/evaluation/lane_suite/40258497460.json",
+2026-12-26T09:23:28.2526470Z     "results/evaluation/lane_suite/gate_entry_point_repeat_invariance.json",
+2026-12-26T09:23:28.2526857Z     "tests/evaluation/test_post_repair_family_ca_falsifier_40258497460.py",
+2026-12-26T09:23:28.2527268Z     "results/evaluation/post_repair_family_ca_falsifier/40258497460_state_integrity.json",
+2026-12-26T09:23:28.2527709Z     "evaluation/FAST_MVP_RETRIEVAL_RECALL_BENCHMARK_40261335674_HYPOTHESIS_V1.json",
+2026-12-26T09:23:28.2528111Z     "evaluation/FAST_MVP_RETRIEVAL_RECALL_BENCHMARK_40261335674_FREEZE_V1.json",
+2026-12-26T09:23:28.2528491Z     "results/evaluation/fast_mvp_retrieval_recall_benchmark/40261335674.json",
+2026-12-26T09:23:28.2528921Z     "results/evaluation/fast_mvp_retrieval_recall_benchmark/40261335674_COMPARISON_40153908549.json",
+2026-12-26T09:23:28.2529542Z     "reports/evaluation/FAST_MVP_RETRIEVAL_RECALL_BENCHMARK_40261335674.md",
+2026-12-26T09:23:28.2530003Z     "results/evaluation/orchestration/40261335674_pytest_shim_multilingual.json",
+2026-12-26T09:23:28.2530395Z     "results/evaluation/orchestration/40261335674_pytest_shim_recall.json",
+2026-12-26T09:23:28.2530756Z     "results/evaluation/orchestration/40261335674_pytest_shim_ca.json",
+2026-12-26T09:23:28.2531064Z     "results/evaluation/lane_suite/40261335674.json",
+2026-12-26T09:23:28.2531586Z [0m$ [0mgit log --oneline -5 2>&1 | head -10
+2026-12-26T09:23:28.2531840Z 3009f7da evaluation cycle 51925660919 repair 0
+2026-12-26T09:23:28.2532210Z 55facb66 evaluation cycle 51922194968 repair 0
+2026-12-26T09:23:28.2532445Z c65eb814 evaluation cycle 51921296925 repair 0
+2026-12-26T09:23:28.2532681Z a30ed2ff evaluation cycle 51916444765 repair 0
+2026-12-26T09:23:28.2532904Z c6704b3d evaluation cycle 51911582052 repair 0
+2026-12-26T09:23:28.2533205Z [0m$ [0mgit branch -a 2>&1 | head -30
+2026-12-26T09:23:28.2533408Z main
+2026-12-26T09:23:28.2533573Z * operational-resume
+2026-12-26T09:23:28.2533789Z   remotes/origin/cycle/core/evaluation/51925660919/team
+2026-12-26T09:23:28.2534041Z   remotes/origin/lab/product
+2026-12-26T09:23:28.2534236Z   remotes/origin/main
+2026-12-26T09:23:31.7963869Z > lane_researcher · big-pickle
+2026-12-26T09:23:36.7206993Z [0m$ [0mcd /home/runner/work/LexMachina/LexMachina && tail -120 state/evaluation.json
+2026-12-26T09:23:36.7207901Z "correction_of_record": "results/evaluation/v68_correction_of_record/51871290330.json",
+2026-12-26T09:23:36.7208701Z       "correction_of_record_sha256": "f57bbb11df6a058eb45927a46ede88162c610a4d2da4571425e51bd0f2370c11"
+2026-12-26T09:23:36.7209483Z     },
+2026-12-26T09:23:36.7209735Z     "deliverable_verification": {
+2026-12-26T09:23:36.7210135Z       "item1_correction_of_record": "CONFIRMED_UNCHANGED_BY_SHA256",
+2026-12-26T09:23:36.7210667Z       "item2_gate": "NOT_YET_DISCRIMINATING_REEXECUTED_INPUTS_UNCHANGED",
+2026-12-26T09:23:36.7211215Z       "item3_standing_falsifier": "UNCHANGED_NOT_SUPERSEDED_NOT_RE_RUN",
+2026-12-26T09:23:36.7211721Z       "item4_three_non_blocking_fixes": "RECOVERABLE_REPORTED_ONLY",
+2026-12-26T09:23:36.7212188Z       "item5_no_new_same_question_evidence": "CONFIRMED_NO_RERUN"
+2026-12-26T09:23:36.7212579Z     },
+2026-12-26T09:23:36.7212834Z     "test_environment_disclosure": {
+2026-12-26T09:23:36.7213316Z       "record": "results/evaluation/orchestration/51881282084_ci_pytest_list_probe.json",
+2026-12-26T09:23:36.7214111Z       "reused_not_rerun": true,
+2026-12-26T09:23:36.7214429Z       "pytest_installed_by_this_run": false,
+2026-12-26T09:23:36.7214814Z       "lane_suite_pytest_subcheck": "SKIPPED_PYTEST_ABSENT",
+2026-12-26T09:23:36.7215316Z       "lane_suite_record": "results/evaluation/lane_suite/51925660919.json",
+2026-12-26T09:23:36.7215881Z       "lane_suite_result": "88 passed / 1 skipped (pytest absent)",
+2026-12-26T09:23:36.7216440Z       "own_test_file": "tests/evaluation/test_operational_resume_51925660919.py",
+2026-12-26T09:23:36.7217127Z       "own_test_shim_record": "results/evaluation/no_pytest_runner/51925660919_operational_resume.json"
+2026-12-26T09:23:36.7217682Z     },
+2026-12-26T09:23:36.7219400Z     "claim_ceiling": "Operational-resume diagnosis confirmed from committed platform log bytes; preservation and re-hash verification of the complete resumed snapshot deliverable; deterministic re-execution of the v68 item-(2) precondition gate with unchanged inputs; no product measurement, no bar movement, no serve verdict, no acceptance."
+2026-12-26T09:23:36.7221034Z   },
+2026-12-26T09:23:36.7221281Z   "state_update_51925660919": {
+2026-12-26T09:23:36.7221639Z     "schema": "lex-evaluation-state-update/1",
+2026-12-26T09:23:36.7222005Z     "lane": "evaluation",
+2026-12-26T09:23:36.7222274Z     "run_id": 51925660919,
+2026-12-26T09:23:36.7222556Z     "claim_bearing_run": 51925660919,
+2026-12-26T09:23:36.7222882Z     "operational_only": true,
+2026-12-26T09:23:36.7223179Z     "direction_version": 68,
+2026-12-26T09:23:36.7223511Z     "audit_status": "PENDING_INDEPENDENT_AUDIT",
+2026-12-26T09:23:36.7223900Z     "pending_independent_audit": true,
+2026-12-26T09:23:36.7224229Z     "accepted_as_evidence": false,
+2026-12-26T09:23:36.7224566Z     "accepted_run_id_unchanged": 40258497460,
+2026-12-26T09:23:36.7224891Z     "github_run": 51925660919,
+2026-12-26T09:23:36.7225185Z     "proposed_run_id": 51925660919,
+2026-12-26T09:23:36.7225493Z     "cycle_status": "COMPLETE",
+2026-12-26T09:23:36.7225801Z     "continue_recommended": false,
+2026-12-26T09:23:36.7226115Z     "appended_evidence_refs": [
+2026-12-26T09:23:36.7226487Z       "evaluation/fetch_orchestration_evidence_51925660919.py",
+2026-12-26T09:23:36.7227212Z       "evaluation/operational_resume_51925660919.py",
+2026-12-26T09:23:36.7227615Z       "evaluation/state_update_51925660919.py",
+2026-12-26T09:23:36.7228044Z       "tests/evaluation/test_operational_resume_51925660919.py",
+2026-12-26T09:23:36.7228570Z       "reports/evaluation/OPERATIONAL_RESUME_51922194968_AUDIT_READY.md",
+2026-12-26T09:23:36.7229799Z       "results/evaluation/orchestration/51925660919_run_51922194968.json",
+2026-12-26T09:23:36.7230387Z       "results/evaluation/orchestration/51925660919_run_51925660919.json",
+2026-12-26T09:23:36.7230921Z       "results/evaluation/orchestration/51925660919_jobs_51922194968.json",
+2026-12-26T09:23:36.7231476Z       "results/evaluation/orchestration/51925660919_jobs_51925660919.json",
+2026-12-26T09:23:36.7232060Z       "results/evaluation/orchestration/51925660919_audit_step_raw_51922194968.json",
+2026-12-26T09:23:36.7232739Z       "results/evaluation/orchestration/51925660919_resilience_raw_51922194968.json",
+2026-12-26T09:23:36.7233395Z       "results/evaluation/orchestration/51925660919_audit_job_failed_51922194968.json",
+2026-12-26T09:23:36.7233994Z       "results/evaluation/orchestration/51925660919_fetch_summary.json",
+2026-12-26T09:23:36.7234571Z       "results/evaluation/orchestration/51925660919_logs_51922194968.zip.sha256",
+2026-12-26T09:23:36.7235170Z       "results/evaluation/orchestration/51925660919_step_extract_manifest.json",
+2026-12-26T09:23:36.7235763Z       "results/evaluation/orchestration/51925660919_preflight_final.json",
+2026-12-26T09:23:36.7236337Z       "results/evaluation/orchestration/51925660919_nested_evidence_refs.json",
+2026-12-26T09:23:36.7236744Z       "results/evaluation/operational_resume/51925660919.json",
+2026-12-26T09:23:36.7237074Z       "results/evaluation/v68_item2_precondition_gate/51925660919.json",
+2026-12-26T09:23:36.7237578Z       "results/evaluation/lane_suite/51925660919.json",
+2026-12-26T09:23:36.7237897Z       "results/evaluation/state_integrity_gate/51925660919_prestate.json",
+2026-12-26T09:23:36.7238281Z       "results/evaluation/state_integrity_gate/51925660919_selfref_negative.json",
+2026-12-26T09:23:36.7238635Z       "results/evaluation/state_integrity_gate/51925660919.json",
+2026-12-26T09:23:36.7238983Z       "results/evaluation/no_pytest_runner/51925660919_operational_resume.json",
+2026-12-26T09:23:36.7239648Z       "results/evaluation/orchestration/51925660919_0_resilience.txt",
+2026-12-26T09:23:36.7240159Z       "results/evaluation/orchestration/51925660919_2_audit.txt",
+2026-12-26T09:23:36.7240641Z       "results/evaluation/orchestration/51925660919_3_team.txt",
+2026-12-26T09:23:36.7241266Z       "results/evaluation/orchestration/51925660919_audit_14_Post_Run_actions_checkout@v6.txt",
+2026-12-26T09:23:36.7241942Z       "results/evaluation/orchestration/51925660919_audit_15_Complete_job.txt",
+2026-12-26T09:23:36.7242550Z       "results/evaluation/orchestration/51925660919_audit_1_Set_up_job.txt",
+2026-12-26T09:23:36.7243135Z       "results/evaluation/orchestration/51925660919_audit_2_Run_actions_checkout@v6.txt",
+2026-12-26T09:23:36.7243892Z       "results/evaluation/orchestration/51925660919_audit_3_Checkout_accepted_base_and_mount_team.txt",
+2026-12-26T09:23:36.7244626Z       "results/evaluation/orchestration/51925660919_audit_4_Install_Ox_OpenCode.txt",
+2026-12-26T09:23:36.7245306Z       "results/evaluation/orchestration/51925660919_audit_5_Independent_audit.txt",
+2026-12-26T09:23:36.7245944Z       "results/evaluation/orchestration/51925660919_audit_system.txt",
+2026-12-26T09:23:36.7246494Z       "results/evaluation/orchestration/51925660919_resilience_1_Set_up_job.txt",
+2026-12-26T09:23:36.7247144Z       "results/evaluation/orchestration/51925660919_resilience_2_Run_actions_checkout@v6.txt",
+2026-12-26T09:23:36.7247941Z       "results/evaluation/orchestration/51925660919_resilience_3_Recover_failed_chain_and_wake_supervisor.txt",
+2026-12-26T09:23:36.7248751Z       "results/evaluation/orchestration/51925660919_resilience_6_Post_Run_actions_checkout@v6.txt",
+2026-12-26T09:23:36.7250160Z       "results/evaluation/orchestration/51925660919_resilience_7_Complete_job.txt",
+2026-12-26T09:23:36.7250795Z       "results/evaluation/orchestration/51925660919_resilience_system.txt",
+2026-12-26T09:23:36.7251410Z       "results/evaluation/orchestration/51925660919_team_10_Persist_team_snapshot.txt",
+2026-12-26T09:23:36.7252031Z       "results/evaluation/orchestration/51925660919_team_1_Set_up_job.txt",
+2026-12-26T09:23:36.7252446Z       "results/evaluation/orchestration/51925660919_team_20_Post_Run_actions_checkout@v6.txt",
+2026-12-26T09:23:36.7252887Z       "results/evaluation/orchestration/51925660919_team_21_Complete_job.txt",
+2026-12-26T09:23:36.7253291Z       "results/evaluation/orchestration/51925660919_team_2_Run_actions_checkout@v6.txt",
+2026-12-26T09:23:36.7254034Z       "results/evaluation/orchestration/51925660919_team_3_Validate_lane_and_initialize_working_base.txt",
+2026-12-26T09:23:36.7254843Z       "results/evaluation/orchestration/51925660919_team_4_Mount_accepted_peer_evidence.txt",
+2026-12-26T09:23:36.7255536Z       "results/evaluation/orchestration/51925660919_team_5_Install_Ox_OpenCode.txt",
+2026-12-26T09:23:36.7256138Z       "results/evaluation/orchestration/51925660919_team_6_Run_lane_cycle.txt",
+2026-12-26T09:23:36.7256775Z       "results/evaluation/orchestration/51925660919_team_7_Validate_active_MVP_producer_state.txt",
+2026-12-26T09:23:36.7257473Z       "results/evaluation/orchestration/51925660919_team_8_Clean_generated_junk.txt",
+2026-12-26T09:23:36.7258136Z       "results/evaluation/orchestration/51925660919_team_9_Enforce_lane_write_scope.txt",
+2026-12-26T09:23:36.7258728Z       "results/evaluation/orchestration/51925660919_team_system.txt"
+2026-12-26T09:23:36.7259329Z     ],
+2026-12-26T09:23:36.7259555Z     "evidence_refs_n_after": 839,
+2026-12-26T09:23:36.7260056Z     "state_hygiene_edits": [
+2026-12-26T09:23:36.7260333Z       {
+2026-12-26T09:23:36.7260569Z         "key": "next_recommendation",
+2026-12-26T09:23:36.7260997Z         "preserved_at": "prior_next_recommendation_before_51925660919",
+2026-12-26T09:23:36.7261584Z         "reason": "append-only: the superseded recommendation is kept verbatim"
+2026-12-26T09:23:36.7262042Z       },
+2026-12-26T09:23:36.7262254Z       {
+2026-12-26T09:23:36.7262509Z         "key": "github_run / proposed_run_id",
+2026-12-26T09:23:36.7263068Z         "preserved_at": "prior_github_run_before_51925660919 / prior_proposed_run_id_before_51925660919",
+2026-12-26T09:23:36.7264183Z         "reason": "mutable run-pointer keys naming the cycle that last touched the file; updated by every cycle by contract. Not claim-bearing: the claim-bearing history lives in the per-run blocks, all preserved."
+2026-12-26T09:23:36.7264786Z       },
+2026-12-26T09:23:36.7264929Z       {
+2026-12-26T09:23:36.7265085Z         "key": "evidence_refs_n",
+2026-12-26T09:23:36.7265349Z         "preserved_at": "n/a (monotone counter, grows append-only)",
+2026-12-26T09:23:36.7265669Z         "reason": "recomputed from the appended refs; no ref removed"
+2026-12-26T09:23:36.7266100Z       },
+2026-12-26T09:23:36.7266321Z       {
+2026-12-26T09:23:36.7266931Z         "key": "audit_status / pending_independent_audit / accepted_as_evidence / cycle_status / direction_version / continue_recommended",
+2026-12-26T09:23:36.7267732Z         "preserved_at": "per-run blocks and prior_next_recommendation",
+2026-12-26T09:23:36.7268547Z         "reason": "fail-closed posture keys re-asserted to their standing values; no verdict flipped and no prior value differed"
+2026-12-26T09:23:36.7287345Z       }
+2026-12-26T09:23:36.7287593Z     ],
+2026-12-26T09:23:36.7287847Z     "generated_at_utc": "2026-12-26T09:14:40Z",
+2026-12-26T09:23:36.7288299Z     "claim_ceiling": "State bookkeeping only; not a measurement."
+2026-12-26T09:23:36.7288685Z   }
+2026-12-26T09:23:36.7288890Z }
+2026-12-26T09:23:36.7289710Z [0m$ [0mcd /home/runner/work/LexMachina/LexMachina && ls reports/evaluation/ | tail -20
+2026-12-26T09:23:36.7290256Z STATE_MINIMAL_CA_PROVENANCE_REPAIR_39866970583.md
+2026-12-26T09:23:36.7290848Z STATE_MINIMAL_CA_PROVENANCE_REPAIR_39866970583_v2.md
+2026-12-26T09:23:36.7291235Z V3_MULTILINGUAL_PROVENANCE_REUSE_39471603258.md
+2026-12-26T09:23:36.7291669Z V3_MULTILINGUAL_PROVENANCE_REUSE_local_v3_multilingual_reuse.md
+2026-12-26T09:23:36.7292092Z V62_MARKER_ATTRIBUTION_CYCLE_39771077625.md
+2026-12-26T09:23:36.7292431Z V65_CURRENCY_CROSSCHECK_39986080045.md
+2026-12-26T09:23:36.7292754Z V65_HEAD_ADVANCE_CROSSCHECK_40040574595.md
+2026-12-26T09:23:36.7293080Z V65_HEAD_ADVANCE_CROSSCHECK_40044626742.md
+2026-12-26T09:23:36.7293419Z V65_HEAD_ADVANCE_CROSSCHECK_40044626742_attempt1.md
+2026-12-26T09:23:36.7293798Z V65_HEAD_ADVANCE_CYCLE_40040574595.md
+2026-12-26T09:23:36.7294161Z V65_PRODUCT_ADVANCE_CROSSCHECK_40012474431.md
+2026-12-26T09:23:36.7294502Z V68_ITEM2_PRECONDITION_GATE_48875118218.md
+2026-12-26T09:23:36.7294833Z V68_ITEM2_PRECONDITION_GATE_50370939399.md
+2026-12-26T09:23:36.7295139Z VERIFICATION_RUN_39147198313.md
+2026-12-26T09:23:36.7295409Z VERIFICATION_RUN_39478326004.md
+2026-12-26T09:23:36.7295676Z _rejected
+2026-12-26T09:23:36.7295896Z _scratch_namespaced
+2026-12-26T09:23:36.7296146Z evaluation_v49_cycle_report.md
+2026-12-26T09:23:36.7296434Z evaluation_v49_cycle_report_38934722443.md
+2026-12-26T09:23:36.7296787Z retrieval_counter_authority_benchmark_38939239917.md
+2026-12-26T09:23:36.7297482Z [0m$ [0mcd /home/runner/work/LexMachina/LexMachina && ls results/evaluation/orchestration/ | tail -20
+2026-12-26T09:23:36.7298067Z 51925660919_team_2_Run_actions_checkout@v6.txt
+2026-12-26T09:23:36.7298484Z 51925660919_team_3_Validate_lane_and_initialize_working_base.txt
+2026-12-26T09:23:36.7298975Z 51925660919_team_4_Mount_accepted_peer_evidence.txt
+2026-12-26T09:23:36.7299553Z 51925660919_team_5_Install_Ox_OpenCode.txt
+2026-12-26T09:23:36.7299879Z 51925660919_team_6_Run_lane_cycle.txt
+2026-12-26T09:23:36.7300419Z 51925660919_team_7_Validate_active_MVP_producer_state.txt
+2026-12-26T09:23:36.7300808Z 51925660919_team_8_Clean_generated_junk.txt
+2026-12-26T09:23:36.7301148Z 51925660919_team_9_Enforce_lane_write_scope.txt
+2026-12-26T09:23:36.7301479Z 51925660919_team_system.txt
+2026-12-26T09:23:36.7301772Z local_diag_40085602229_nested_evidence_refs.json
+2026-12-26T09:23:36.7302143Z local_diag_preproducer_nested_evidence_refs.json
+2026-12-26T09:23:36.7302493Z local_fast_mvp_pytest_shim.json
+2026-12-26T09:23:36.7302786Z local_postfreeze2_pytest_shim.json
+2026-12-26T09:23:36.7303095Z local_postfreeze_pytest_shim.json
+2026-12-26T09:23:36.7303401Z local_preclaim_pytest_shim.json
+2026-12-26T09:23:36.7303682Z local_prefreeze2_pytest_shim.json
+2026-12-26T09:23:36.7303978Z local_prefreeze_pytest_shim.json
+2026-12-26T09:23:36.7304259Z local_pytest_shim.json
+2026-12-26T09:23:36.7304526Z local_test_nested_evidence_refs.json
+2026-12-26T09:23:36.7304826Z rest_job_capture.json
+2026-12-26T09:23:40.2413015Z > lane_researcher · big-pickle
+2026-12-26T09:23:43.2256400Z [0m$ [0mcd /home/runner/work/LexMachina/LexMachina && sed -n '1,220p' reports/evaluation/OPERATIONAL_RESUME_51922194968_AUDIT_READY.md
+2026-12-26T09:23:43.2300337Z # OPERATIONAL RESUME 51922194968 — SNAPSHOT AUDIT-READY REPORT
+2026-12-26T09:23:43.2301069Z 
+2026-12-26T09:23:43.2301554Z **Provenance (read me first).** This report is authored by operational-resume
+2026-12-26T09:23:43.2302382Z run **51925660919** (lane `evaluation`, direction v68), which resumed failed
+2026-12-26T09:23:43.2303055Z run **51922194968** from its persisted snapshot
+2026-12-26T09:23:43.2303616Z `55facb6601b845fca4d61a3b16fba30bc35bbac7` ==
+2026-12-26T09:23:43.2304297Z `cycle/core/evaluation/51922194968/team`. It was NOT written by 51922194968 or
+2026-12-26T09:23:43.2305190Z by any prior run. Run 51922194968's team job succeeded all 12 steps and
+2026-12-26T09:23:43.2305939Z persisted `55facb66`, a **complete audit-ready deliverable** of its own
+2026-12-26T09:23:43.2306734Z operational resume of 51921296925. Its audit job failed at `Independent audit`
+2026-12-26T09:23:43.2307602Z on a provider free-usage quota before it could write any audit gate, report or
+2026-12-26T09:23:43.2308403Z ref. The evidence quoted below was fetched read-only from the GitHub Actions
+2026-12-26T09:23:43.2309575Z API by `evaluation/fetch_orchestration_evidence_51925660919.py` and committed
+2026-12-26T09:23:43.2310678Z under `results/evaluation/orchestration/51925660919_*`; the run-level logs zip
+2026-12-26T09:23:43.2311555Z sha256 is `9d14e9c65e66512ecc8cc7c1a72021e38c4acb204e17a9abdcde00d1a4761952`,
+2026-12-26T09:23:43.2313699Z the extracted audit step file (`audit/5_Independent audit.txt`, 3702 bytes)
+2026-12-26T09:23:43.2325130Z sha256 is `6a5580c5e9d482e164b469a3f215a46c1137865d487ebe8c1dd0c8b3321c143d`,
+2026-12-26T09:23:43.2325684Z and the extracted resilience step file sha256 is
+2026-12-26T09:23:43.2326242Z `16b6dcab3139c8d5bb29f22e18472d56f1beaccb3e989e731d08ad49f1e9751e`. Job-level
+2026-12-26T09:23:43.2331102Z `/actions/jobs/<id>/logs` answered 401/403 for this checkout token, so the
+2026-12-26T09:23:43.2331748Z run-level logs zip (200) was used and the exact per-step files were extracted
+2026-12-26T09:23:43.2332281Z to flat `.txt` extracts (30 written, 0 collisions, manifest
+2026-12-26T09:23:43.2332814Z `results/evaluation/orchestration/51925660919_step_extract_manifest.json`).
+2026-12-26T09:23:43.2333354Z The read-only token was never written to any artifact.
+2026-12-26T09:23:43.2333620Z 
+2026-12-26T09:23:43.2333930Z **Verdict of this resume record.** `OPERATIONAL_RESUME_DIAGNOSED_AND_SNAPSHOT_AUDIT_READY`
+2026-12-26T09:23:43.2334802Z — `results/evaluation/operational_resume/51925660919.json`, **18/18 checks
+2026-12-26T09:23:43.2335286Z passed**, exit_code 0, failure class
+2026-12-26T09:23:43.2335682Z `AUDIT_LEG_PROVIDER_FREE_USAGE_LIMIT_RC1_UNCLASSIFIED` with
+2026-12-26T09:23:43.2336049Z `class_is_new=false`.
+2026-12-26T09:23:43.2336213Z 
+2026-12-26T09:23:43.2336421Z ## 1. Diagnosis of the resumed run (from committed platform log bytes)
+2026-12-26T09:23:43.2336985Z 
+2026-12-26T09:23:43.2337169Z - Target run **51922194968** (`Core evaluation dirV68 repair0`) concluded
+2026-12-26T09:23:43.2337652Z   `failure` (status `completed`); its **team job SUCCEEDED all 12 steps**,
+2026-12-26T09:23:43.2347991Z   including `Run lane cycle`, `Validate active MVP producer state`, `Enforce
+2026-12-26T09:23:43.2348676Z   lane write scope` and `Persist team snapshot`. It committed **58 in-scope
+2026-12-26T09:23:43.2349473Z   files** on top of parent snapshot `c65eb814` (51921296925), a complete
+2026-12-26T09:23:43.2349962Z   audit-ready resume deliverable (see section 3).
+2026-12-26T09:23:43.2350449Z - Its **audit job FAILED at step 5 `Independent audit`**. The step log carries
+2026-12-26T09:23:43.2350898Z   verbatim:
+2026-12-26T09:23:43.2352901Z   - `LEX_MODEL_POOL size=4 slot=51922194968 requested=opencode/x-preview-f-free selected=opencode/nemotron-3.5-lightning-free index=1`
+2026-12-26T09:23:43.2354095Z   - `Error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.`
+2026-12-26T09:23:43.2355033Z   - `OpenCode failed without transient/auth signature (rc=1)`
+2026-12-26T09:23:43.2388235Z ##[error]Process completed with exit code 1.`
+2026-12-26T09:23:43.2396750Z   Audit step 6 (`Enforce audit scope and read gate`) and step 7 (`Persist
+2026-12-26T09:23:43.2397328Z   audit snapshot`) were **skipped**; the integrate job was **skipped**; no
+2026-12-26T09:23:43.2397870Z   audit gate, report, or `/audit` ref exists for 51922194968 or 51925660919
+2026-12-26T09:23:43.2398361Z   and nothing was promoted (`lab/evaluation` == `ad2568e62`).
+2026-12-26T09:23:43.2398865Z - The resilience job succeeded and logged `Operational recovery dispatched
+2026-12-26T09:23:43.2402515Z   from snapshot cycle/core/evaluation/51922194968/team`, dispatching this
+2026-12-26T09:23:43.2402976Z   resume.
+2026-12-26T09:23:43.2403368Z - Classification: **existing** `AUDIT_LEG_PROVIDER_FREE_USAGE_LIMIT_RC1_UNCLASSIFIED`
+2026-12-26T09:23:43.2403992Z   (`class_is_new=false`; same provider-quota rc-1 audit-leg class as
+2026-12-26T09:23:43.2404457Z   51879788899, 51886336530, 51893327853, 51897005683, 51899528771,
+2026-12-26T09:23:43.2405244Z   51900577527, 51901941982, 51903568090, 51921296925 and 51922194968;
+2026-12-26T09:23:43.2405741Z   observed across different selected free slots, so not a model-quality
+2026-12-26T09:23:43.2406196Z   finding). Distinct from the team-leg classes
+2026-12-26T09:23:43.2406618Z   `TEAM_LEG_LEX_ZERO_DELTA_REPAIR_RC67_READ_ONLY_NO_REPO_WRITE` and
+2026-12-26T09:23:43.2407180Z   `TEAM_LEG_WORK_QUANTUM_EXPIRED_RC78_PRODUCER_DELTA_PERSISTED_VALIDATION_SKIPPED`.
+2026-12-26T09:23:43.2407784Z   Not an evidence failure, validation/write-scope failure, frozen-bar problem
+2026-12-26T09:23:43.2408359Z   or human-gate decision. **No producer work was discarded or incomplete.**
+2026-12-26T09:23:43.2408696Z 
+2026-12-26T09:23:43.2408821Z ## 2. Snapshot chain and scope
+2026-12-26T09:23:43.2409026Z 
+2026-12-26T09:23:43.2409461Z - Accepted base: `ad2568e62a43b13ba5f1f9f095377daaac462c4b` (= `lab/evaluation`).
+2026-12-26T09:23:43.2410054Z - Chain: `a30ed2ff` (51916444765) -> `c65eb814` (51921296925) -> `55facb66`
+2026-12-26T09:23:43.2410478Z   (51922194968, this resume snapshot).
+2026-12-26T09:23:43.2410911Z - Snapshot delta vs accepted base: **369 paths**. Out-of-scope set is exactly
+2026-12-26T09:23:43.2411516Z   the two producer-minted auditor-namespace paths preserved verbatim and never
+2026-12-26T09:23:43.2412092Z   citable as an audit gate: `reports/audit/evaluation/CYCLE_51873947997.md`
+2026-12-26T09:23:43.2412583Z   and `results/audit/evaluation/CYCLE_51873947997_GATE.json`.
+2026-12-26T09:23:43.2413053Z - Delta vs parent `c65eb814`: **58 paths**, all in-scope, the complete
+2026-12-26T09:23:43.2413526Z   audit-ready deliverable of 51922194968 listed in section 3.
+2026-12-26T09:23:43.2414005Z - Nothing was promoted (`lab/evaluation` == `ad2568e6`); no audit gate,
+2026-12-26T09:23:43.2414459Z   report or ref exists for 51922194968 or 51925660919.
+2026-12-26T09:23:43.2414911Z 
+2026-12-26T09:23:43.2415131Z ## 3. The resumed snapshot deliverable is complete and verified by re-hash
+2026-12-26T09:23:43.2415469Z 
+2026-12-26T09:23:43.2415695Z No backfill was needed and no prior committed byte was modified. All 785
+2026-12-26T09:23:43.2416264Z top-level refs on the snapshot resolve; the real prestate state-integrity gate
+2026-12-26T09:23:43.2416833Z `results/evaluation/state_integrity_gate/51925660919_prestate.json` is
+2026-12-26T09:23:43.2417273Z `ALL_CHECKS_PASS`, 11/11 passed, 0 failed.
+2026-12-26T09:23:43.2417489Z 
+2026-12-26T09:23:43.2417605Z - **Resume evidence record of 51922194968:**
+2026-12-26T09:23:43.2418011Z   `results/evaluation/operational_resume/51922194968.json` sha256
+2026-12-26T09:23:43.2418802Z   `9a31927c...` — `OPERATIONAL_RESUME_DIAGNOSED_AND_SNAPSHOT_AUDIT_READY`,
+2026-12-26T09:23:43.2431319Z   18/18 checks, exit 0.
+2026-12-26T09:23:43.2431598Z - **Audit-ready report of 51922194968 (covering 51921296925):**
+2026-12-26T09:23:43.2431982Z   `reports/evaluation/OPERATIONAL_RESUME_51921296925_AUDIT_READY.md` sha256
+2026-12-26T09:23:43.2432361Z   `32881593...` — preserved verbatim.
+2026-12-26T09:23:43.2432606Z - **Real state-integrity gate of 51922194968:**
+2026-12-26T09:23:43.2432899Z   `results/evaluation/state_integrity_gate/51922194968.json` sha256
+2026-12-26T09:23:43.2433229Z   `17a95019...` — `ALL_CHECKS_PASS`, 11/11.
+2026-12-26T09:23:43.2433526Z - **Lane suite of 51922194968:** `results/evaluation/lane_suite/51922194968.json`
+2026-12-26T09:23:43.2433900Z   — 88 passed / 1 skipped (pytest absent) / 0 failed.
+2026-12-26T09:23:43.2434157Z - **Own test shim of 51922194968:**
+2026-12-26T09:23:43.2434491Z   `results/evaluation/no_pytest_runner/51922194968_operational_resume.json` —
+2026-12-26T09:23:43.2434912Z   `SHIM_PASS`, 9 passed / 0 failed, `tests/evaluation/test_operational_resume_51922194968.py`.
+2026-12-26T09:23:43.2435246Z - **Nested-refs guard of 51922194968:**
+2026-12-26T09:23:43.2435575Z   `results/evaluation/orchestration/51922194968_nested_evidence_refs.json` —
+2026-12-26T09:23:43.2435966Z   `NESTED_REFS_RESOLVED`, 0 unresolved (two `UNRESOLVED` occurrences are the
+2026-12-26T09:23:43.2436273Z   previously disclosed historical pointer
+2026-12-26T09:23:43.2436744Z   `results/evaluation/operational_resume/51911082237.json`, preserved).
+2026-12-26T09:23:43.2437047Z - **Write-scope preflight of 51922194968:**
+2026-12-26T09:23:43.2437362Z   `results/evaluation/orchestration/51922194968_preflight_final.json` —
+2026-12-26T09:23:43.2437658Z   `SCOPE_CLEAN`, 0 violations.
+2026-12-26T09:23:43.2437947Z - **Prior defect disclosures remain preserved verbatim:** the hand-written
+2026-12-26T09:23:43.2438350Z   bogus gate `results/evaluation/state_integrity_gate/51916444765.json` sha256
+2026-12-26T09:23:43.2438702Z   `b5219968...` (never relied on), the historical nested record
+2026-12-26T09:23:43.2439072Z   `results/evaluation/orchestration/51916444765_nested_evidence_refs.json`,
+2026-12-26T09:23:43.2439904Z   and the dangling pointer `51911082237.json` are untouched history.
+2026-12-26T09:23:43.2440651Z - **No new defect was found** in the resumed snapshot in this cycle.
+2026-12-26T09:23:43.2441058Z 
+2026-12-26T09:23:43.2441358Z ## 4. v68 deliverable verification (re-hash only; never re-derived)
+2026-12-26T09:23:43.2441751Z 
+2026-12-26T09:23:43.2441985Z - **Item (1) correction of record:** confirmed unchanged by sha256.
+2026-12-26T09:23:43.2442672Z   `results/evaluation/v68_correction_of_record/51871290330.json` sha256
+2026-12-26T09:23:43.2443359Z   `f57bbb11...`; report `reports/evaluation/CORRECTION_OF_RECORD_51871290330.md`
+2026-12-26T09:23:43.2444024Z   sha256 `f4bd0ef8...` (report-only).
+2026-12-26T09:23:43.2444630Z - **Item (2) conditional gate:** re-executed with unchanged inputs (product
+2026-12-26T09:23:43.2445249Z   mount head `fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3`) to
+2026-12-26T09:23:43.2445889Z   `results/evaluation/v68_item2_precondition_gate/51925660919.json`:
+2026-12-26T09:23:43.2446537Z   `NOT_YET_DISCRIMINATING`, exit 0, P1 true / P2 false / P3 false,
+2026-12-26T09:23:43.2447291Z   `failed_controls: []`. No re-measure, no synthetic stand-in.
+2026-12-26T09:23:43.2448014Z - **Item (3) standing falsification record:** unchanged and not superseded
+2026-12-26T09:23:43.2448806Z   and never re-run: `results/evaluation/fast_mvp_current_head_ca_falsifier/40105794124.json`
+2026-12-26T09:23:43.2500969Z   sha256 `fd25345b...`; minimal benchmark
+2026-12-26T09:23:43.2501559Z   `results/evaluation/minimal_rc_benchmark/3950000001.json` sha256
+2026-12-26T09:23:43.2501948Z   `ab4f9c0d...`.
+2026-12-26T09:23:43.2502295Z - **Item (4) three non-blocking product-side fixes:** reported only; gate file
+2026-12-26T09:23:43.2502728Z   `/tmp/lex_accepted/product/results/audit/product/CYCLE_39965089504_GATE.json`
+2026-12-26T09:23:43.2503057Z   sha256 `f915bac8...` recoverable unchanged.
+2026-12-26T09:23:43.2503358Z - **Item (5):** no new same-question re-derivation, no frozen bar/rubric/
+2026-12-26T09:23:43.2503734Z   threshold/verdict-contract edit, no universal-174k benchmark rerun, no
+2026-12-26T09:23:43.2504045Z   serve verdict.
+2026-12-26T09:23:43.2504150Z 
+2026-12-26T09:23:43.2504264Z ## 5. Posture, claim ceiling, and verification status
+2026-12-26T09:23:43.2504461Z 
+2026-12-26T09:23:43.2504614Z - Posture is fail-closed: `packet_admitted`, `machine_gate_ready`,
+2026-12-26T09:23:43.2504971Z   `human_gate_ready`, `ready_for_owner_session`, `owner_decision_required`,
+2026-12-26T09:23:43.2505326Z   `accepted_as_evidence` all `false`; `continue_recommended=false`;
+2026-12-26T09:23:43.2505634Z   `accepted_run_id=40258497460`; `direction_version=68`;
+2026-12-26T09:23:43.2505967Z   `audit_status=PENDING_INDEPENDENT_AUDIT`; `pending_independent_audit=true`;
+2026-12-26T09:23:43.2506331Z   `cycle_status=COMPLETE`; `github_run=proposed_run_id=51925660919`.
+2026-12-26T09:23:43.2506680Z - Claim ceiling: operational-resume diagnosis confirmed from committed
+2026-12-26T09:23:43.2507050Z   platform log bytes; preservation and re-hash verification of the complete
+2026-12-26T09:23:43.2507412Z   resumed snapshot deliverable; deterministic re-execution of the v68
+2026-12-26T09:23:43.2507792Z   item-(2) precondition gate on unchanged inputs. **No product measurement, no
+2026-12-26T09:23:43.2508328Z   bar movement, no serve verdict, no acceptance.**
+2026-12-26T09:23:43.2508662Z - Test-environment disclosure: pytest is absent in this producer image and
+2026-12-26T09:23:43.2509053Z   was not installed. `evaluation.lane_suite` ran its stdlib checks (88 passed
+2026-12-26T09:23:43.2509600Z   / 1 skipped; record `results/evaluation/lane_suite/51925660919.json`). The
+2026-12-26T09:23:43.2509964Z   new test file `tests/evaluation/test_operational_resume_51925660919.py` was
+2026-12-26T09:23:43.2510290Z   run under `evaluation.no_pytest_runner`; its record is
+2026-12-26T09:23:43.2510618Z   `results/evaluation/no_pytest_runner/51925660919_operational_resume.json`
+2026-12-26T09:23:43.2510924Z   (`SHIM_PASS`, 8 passed / 0 failed).
+2026-12-26T09:23:43.2511208Z - This run's genuine state-integrity gate record after the state update and
+2026-12-26T09:23:43.2511575Z   all writes is `results/evaluation/state_integrity_gate/51925660919.json`
+2026-12-26T09:23:43.2511936Z   (produced by `evaluation/state_integrity_gate.py`); the prestate record is
+2026-12-26T09:23:43.2512324Z   separate. The first instrument invocation after the state update legitimately
+2026-12-26T09:23:43.2512707Z   failed 2/11 checks only because the state had just been made to cite its own
+2026-12-26T09:23:43.2513084Z   final gate output before that output existed; that exact first-pass record is
+2026-12-26T09:23:43.2513376Z   preserved at
+2026-12-26T09:23:43.2513626Z   `results/evaluation/state_integrity_gate/51925660919_selfref_negative.json`
+2026-12-26T09:23:43.2514008Z   and the subsequent invocation (self-ref present) is the final 11/11 record.
+2026-12-26T09:23:43.2514302Z   The nested-refs guard record is
+2026-12-26T09:23:43.2514592Z   `results/evaluation/orchestration/51925660919_nested_evidence_refs.json`;
+2026-12-26T09:23:43.2515036Z   the write-scope preflight record is
+2026-12-26T09:23:43.2515318Z   `results/evaluation/orchestration/51925660919_preflight_final.json`.
+2026-12-26T09:23:43.2515533Z 
+2026-12-26T09:23:43.2515678Z *Authored by run 51925660919. Direction v68. PENDING_INDEPENDENT_AUDIT;
+2026-12-26T09:23:43.2515963Z accepted_as_evidence=false.*
+2026-12-26T09:23:43.2516581Z [0m$ [0mcd /home/runner/work/LexMachina/LexMachina && ls results/evaluation/operational_resume/ 2>&1 | tail -10
+2026-12-26T09:23:43.2516979Z 51895751749.json
+2026-12-26T09:23:43.2517141Z 51897611594.json
+2026-12-26T09:23:43.2517290Z 51900577527.json
+2026-12-26T09:23:43.2517434Z 51901941982.json
+2026-12-26T09:23:43.2517582Z 51903568090.json
+2026-12-26T09:23:43.2517733Z 51907488794.json
+2026-12-26T09:23:43.2517880Z 51911582052.json
+2026-12-26T09:23:43.2518023Z 51916444765.json
+2026-12-26T09:23:43.2518167Z 51922194968.json
+2026-12-26T09:23:43.2518314Z 51925660919.json
+2026-12-26T09:23:43.2518661Z [0m$ [0mcd /home/runner/work/LexMachina/LexMachina && git status --short | head -40
+2026-12-26T09:23:43.2519009Z (no output, exit code 0)
+2026-12-26T09:23:47.1703348Z > lane_researcher · big-pickle
+2026-12-26T09:23:56.6983253Z [0m$ [0mcd /home/runner/work/LexMachina/LexMachina && ls results/evaluation/orchestration/ | grep 51925660919 | head -40
+2026-12-26T09:23:56.6984040Z 51925660919_0_resilience.txt
+2026-12-26T09:23:56.6984291Z 51925660919_2_audit.txt
+2026-12-26T09:23:56.6984515Z 51925660919_3_team.txt
+2026-12-26T09:23:56.6984785Z 51925660919_audit_14_Post_Run_actions_checkout@v6.txt
+2026-12-26T09:23:56.6985136Z 51925660919_audit_15_Complete_job.txt
+2026-12-26T09:23:56.6985415Z 51925660919_audit_1_Set_up_job.txt
+2026-12-26T09:23:56.6985717Z 51925660919_audit_2_Run_actions_checkout@v6.txt
+2026-12-26T09:23:56.6986111Z 51925660919_audit_3_Checkout_accepted_base_and_mount_team.txt
+2026-12-26T09:23:56.6986498Z 51925660919_audit_4_Install_Ox_OpenCode.txt
+2026-12-26T09:23:56.6986816Z 51925660919_audit_5_Independent_audit.txt
+2026-12-26T09:23:56.6987145Z 51925660919_audit_job_failed_51922194968.json
+2026-12-26T09:23:56.6987452Z 51925660919_audit_step_raw_51922194968.json
+2026-12-26T09:23:56.6987760Z 51925660919_audit_system.txt
+2026-12-26T09:23:56.6988278Z 51925660919_fetch_summary.json
+2026-12-26T09:23:56.6988482Z 51925660919_jobs_51922194968.json
+2026-12-26T09:23:56.6988678Z 51925660919_jobs_51925660919.json
+2026-12-26T09:23:56.6988890Z 51925660919_logs_51922194968.zip.sha256
+2026-12-26T09:23:56.6989309Z 51925660919_nested_evidence_refs.json
+2026-12-26T09:23:56.6989545Z 51925660919_preflight_final.json
+2026-12-26T09:23:56.6989772Z 51925660919_resilience_1_Set_up_job.txt
+2026-12-26T09:23:56.6990019Z 51925660919_resilience_2_Run_actions_checkout@v6.txt
+2026-12-26T09:23:56.6990334Z 51925660919_resilience_3_Recover_failed_chain_and_wake_supervisor.txt
+2026-12-26T09:23:56.6990663Z 51925660919_resilience_6_Post_Run_actions_checkout@v6.txt
+2026-12-26T09:23:56.6990927Z 51925660919_resilience_7_Complete_job.txt
+2026-12-26T09:23:56.6991148Z 51925660919_resilience_raw_51922194968.json
+2026-12-26T09:23:56.6991378Z 51925660919_resilience_system.txt
+2026-12-26T09:23:56.6991575Z 51925660919_run_51922194968.json
+2026-12-26T09:23:56.6991757Z 51925660919_run_51925660919.json
+2026-12-26T09:23:56.6991957Z 51925660919_step_extract_manifest.json
+2026-12-26T09:23:56.6992181Z 51925660919_team_10_Persist_team_snapshot.txt
+2026-12-26T09:23:56.6992402Z 51925660919_team_1_Set_up_job.txt
+2026-12-26T09:23:56.6992625Z 51925660919_team_20_Post_Run_actions_checkout@v6.txt
+2026-12-26T09:23:56.6992864Z 51925660919_team_21_Complete_job.txt
+2026-12-26T09:23:56.6993088Z 51925660919_team_2_Run_actions_checkout@v6.txt
+2026-12-26T09:23:56.6993374Z 51925660919_team_3_Validate_lane_and_initialize_working_base.txt
+2026-12-26T09:23:56.6993675Z 51925660919_team_4_Mount_accepted_peer_evidence.txt
+2026-12-26T09:23:56.6993922Z 51925660919_team_5_Install_Ox_OpenCode.txt
+2026-12-26T09:23:56.6994150Z 51925660919_team_6_Run_lane_cycle.txt
+2026-12-26T09:23:56.6994398Z 51925660919_team_7_Validate_active_MVP_producer_state.txt
+2026-12-26T09:23:56.6994807Z 51925660919_team_8_Clean_generated_junk.txt
+2026-12-26T09:23:56.6995381Z [0m$ [0mcd /home/runner/work/LexMachina/LexMachina && cat results/evaluation/operational_resume/51925660919.json 2>&1 | head -120
+2026-12-26T09:23:56.6995855Z {
+2026-12-26T09:23:56.6996008Z   "checks": [
+2026-12-26T09:23:56.6996175Z     {
+2026-12-26T09:23:56.6996326Z       "detail": {
+2026-12-26T09:23:56.6996504Z         "missing": [],
+2026-12-26T09:23:56.6996966Z         "note": "job-level /actions/jobs/<id>/logs answers 401/403 for this checkout token; the run-level logs zip was used and the exact per-step file extracted",
+2026-12-26T09:23:56.6997747Z         "source": "results/evaluation/orchestration/51925660919_* (fetched read-only from the GitHub API by evaluation/fetch_orchestration_evidence_51925660919.py)"
+2026-12-26T09:23:56.6998228Z       },
+2026-12-26T09:23:56.6998394Z       "id": "platform_evidence_present",
+2026-12-26T09:23:56.6998628Z       "pass": true
+2026-12-26T09:23:56.6998793Z     },
+2026-12-26T09:23:56.6998937Z     {
+2026-12-26T09:23:56.6999081Z       "detail": {
+2026-12-26T09:23:56.6999657Z         "body_sha256": "164c65fe99cc7e0f0e5c03e097c389bef81b7ccd92b2caa611ce35e54decec23",
+2026-12-26T09:23:56.7000190Z         "conclusion": "failure",
+2026-12-26T09:23:56.7000557Z         "head_sha": "3255adf52b4a3a4d65a143eeb845430a99ae578a",
+2026-12-26T09:23:56.7000947Z         "id": 51922194968,
+2026-12-26T09:23:56.7001252Z         "name": "Core evaluation dirV68 repair0",
+2026-12-26T09:23:56.7001589Z         "run_attempt": 1,
+2026-12-26T09:23:56.7002098Z         "source": "GET https://api.github.com/repos/Mickalive/LexMachina/actions/runs/51922194968",
+2026-12-26T09:23:56.7002645Z         "status": "completed"
+2026-12-26T09:23:56.7002916Z       },
+2026-12-26T09:23:56.7003148Z       "id": "resumed_run_record",
+2026-12-26T09:23:56.7003450Z       "pass": true
+2026-12-26T09:23:56.7003688Z     },
+2026-12-26T09:23:56.7003891Z     {
+2026-12-26T09:23:56.7004100Z       "detail": {
+2026-12-26T09:23:56.7004724Z         "commit": "55facb6601b845fca4d61a3b16fba30bc35bbac7 persisted by Persist team snapshot",
+2026-12-26T09:23:56.7005466Z         "steps": {
+2026-12-26T09:23:56.7006082Z           "Clean generated junk": "success",
+2026-12-26T09:23:56.7006533Z           "Complete job": "success",
+2026-12-26T09:23:56.7006987Z           "Enforce lane write scope": "success",
+2026-12-26T09:23:56.7007467Z           "Install Ox/OpenCode": "success",
+2026-12-26T09:23:56.7007952Z           "Mount accepted peer evidence": "success",
+2026-12-26T09:23:56.7008462Z           "Persist team snapshot": "success",
+2026-12-26T09:23:56.7008896Z           "Post Run actions/checkout@v6": "success",
+2026-12-26T09:23:56.7009638Z           "Run actions/checkout@v6": "success",
+2026-12-26T09:23:56.7009879Z           "Run lane cycle": "success",
+2026-12-26T09:23:56.7010093Z           "Set up job": "success",
+2026-12-26T09:23:56.7010332Z           "Validate active MVP producer state": "success",
+2026-12-26T09:23:56.7010625Z           "Validate lane and initialize working base": "success"
+2026-12-26T09:23:56.7010870Z         },
+2026-12-26T09:23:56.7011040Z         "team_conclusion": "success",
+2026-12-26T09:23:56.7011256Z         "team_status": "completed"
+2026-12-26T09:23:56.7011454Z       },
+2026-12-26T09:23:56.7011619Z       "id": "team_job_succeeded_all_steps",
+2026-12-26T09:23:56.7011828Z       "pass": true
+2026-12-26T09:23:56.7011987Z     },
+2026-12-26T09:23:56.7012133Z     {
+2026-12-26T09:23:56.7012386Z       "detail": {
+2026-12-26T09:23:56.7012839Z         "archive_sha256": "9d14e9c65e66512ecc8cc7c1a72021e38c4acb204e17a9abdcde00d1a4761952",
+2026-12-26T09:23:56.7013407Z         "excerpt_is_verbatim_slice": true,
+2026-12-26T09:23:56.7013693Z         "log_bytes": 3702,
+2026-12-26T09:23:56.7014077Z         "log_sha256": "6a5580c5e9d482e164b469a3f215a46c1137865d487ebe8c1dd0c8b3321c143d",
+2026-12-26T09:23:56.7014521Z         "needle": "Free usage limit reached",
+2026-12-26T09:23:56.7014813Z         "needle_found": true,
+2026-12-26T09:23:56.7015288Z         "needle_offset": 3433,
+2026-12-26T09:23:56.7015821Z         "source": "GET https://api.github.com/repos/Mickalive/LexMachina/actions/runs/51922194968/logs",
+2026-12-26T09:23:56.7016551Z         "step_file": "audit/5_Independent audit.txt",
+2026-12-26T09:23:56.7016927Z         "verdict_lines": [
+2026-12-26T09:23:56.7017728Z           "2026-12-26T09:04:05.7556515Z \u001b[91m\u001b[1mError: \u001b[0mFree usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+2026-12-26T09:23:56.7018765Z           "2026-12-26T09:04:16.2696531Z OpenCode failed without transient/auth signature (rc=1)",
+2026-12-26T09:23:56.7021465Z ##[error]Process completed with exit code 1."
+2026-12-26T09:23:56.7022777Z         ]
+2026-12-26T09:23:56.7023009Z       },
+2026-12-26T09:23:56.7023270Z       "id": "audit_step_provider_quota_rc1",
+2026-12-26T09:23:56.7023611Z       "pass": true
+2026-12-26T09:23:56.7023916Z     },
+2026-12-26T09:23:56.7024134Z     {
+2026-12-26T09:23:56.7024369Z       "detail": {
+2026-12-26T09:23:56.7024619Z         "pool_lines": [
+2026-12-26T09:23:56.7025411Z           "2026-12-26T09:04:01.2511452Z LEX_MODEL_POOL size=4 slot=51922194968 requested=opencode/x-preview-f-free selected=opencode/nemotron-3.5-lightning-free index=1"
+2026-12-26T09:23:56.7026251Z         ],
+2026-12-26T09:23:56.7026535Z         "requested": "opencode/x-preview-f-free",
+2026-12-26T09:23:56.7026972Z         "selected": "opencode/nemotron-3.5-lightning-free",
+2026-12-26T09:23:56.7027382Z         "step_txt_sha256_matches": true
+2026-12-26T09:23:56.7027696Z       },
+2026-12-26T09:23:56.7027946Z       "id": "model_pool_slot_recorded",
+2026-12-26T09:23:56.7028285Z       "pass": true
+2026-12-26T09:23:56.7028534Z     },
+2026-12-26T09:23:56.7028765Z     {
+2026-12-26T09:23:56.7028989Z       "detail": {
+2026-12-26T09:23:56.7029620Z         "archive_sha256": "9d14e9c65e66512ecc8cc7c1a72021e38c4acb204e17a9abdcde00d1a4761952",
+2026-12-26T09:23:56.7030331Z         "core_finalizer_line": "Core finalizer: team=success audit=failure integrate=skipped",
+2026-12-26T09:23:56.7031038Z         "log_sha256": "16b6dcab3139c8d5bb29f22e18472d56f1beaccb3e989e731d08ad49f1e9751e",
+2026-12-26T09:23:56.7031739Z         "matching_lines": [
+2026-12-26T09:23:56.7032297Z           "2026-12-26T09:04:28.2021072Z \u001b[36;1m    echo \"Operational recovery dispatched from snapshot $SNAP\"\u001b[0m",
+2026-12-26T09:23:56.7033253Z           "2026-12-26T09:04:28.2029948Z \u001b[36;1m    echo \"Operational recovery dispatched fresh because no producer snapshot survived.\"\u001b[0m",
+2026-12-26T09:23:56.7034222Z           "2026-12-26T09:04:31.0499081Z Operational recovery dispatched from snapshot cycle/core/evaluation/51922194968/team"
+2026-12-26T09:23:56.7034810Z         ],
+2026-12-26T09:23:56.7035074Z         "needle": "Operational recovery dispatched",
+2026-12-26T09:23:56.7035429Z         "needle_found": true,
+2026-12-26T09:23:56.7035731Z         "step_txt_sha256_matches": true
+2026-12-26T09:23:56.7036026Z       },
+2026-12-26T09:23:56.7036282Z       "id": "resilience_dispatched_this_resume",
+2026-12-26T09:23:56.7036611Z       "pass": true
+2026-12-26T09:23:56.7036841Z     },
+2026-12-26T09:23:56.7037048Z     {
+2026-12-26T09:23:56.7037265Z       "detail": {
+2026-12-26T09:23:56.7037514Z         "audit_conclusion": "failure",
+2026-12-26T09:23:56.7037816Z         "audit_steps": {
+2026-12-26T09:23:56.7038139Z           "Checkout accepted base and mount team": "success",
+2026-12-26T09:23:56.7038515Z           "Complete job": "success",
+2026-12-26T09:23:56.7038864Z           "Enforce audit scope and read gate": "skipped",
+2026-12-26T09:23:56.7082162Z           "Independent audit": "failure",
+2026-12-26T09:23:56.7082580Z           "Install Ox/OpenCode": "success",
+2026-12-26T09:23:56.7082955Z           "Persist audit snapshot": "skipped",
+2026-12-26T09:23:56.7083340Z           "Post Run actions/checkout@v6": "success",
+2026-12-26T09:23:56.7083718Z           "Run actions/checkout@v6": "success",
+2026-12-26T09:23:56.7084062Z           "Set up job": "success"
+2026-12-26T09:23:56.7084580Z         },
+2026-12-26T09:23:56.7084864Z         "failing_step": "Independent audit (step 5)",
+2026-12-26T09:23:56.7085325Z         "integrate_conclusion": "skipped",
+2026-12-26T09:23:56.7085707Z         "persist_audit_snapshot_step": "skipped",
+2026-12-26T09:23:56.7086081Z         "write_gate_step": "skipped"
+2026-12-26T09:23:56.7086377Z       },
+2026-12-26T09:23:56.7086639Z       "id": "audit_job_failed_integrate_skipped",
+2026-12-26T09:23:56.7086984Z       "pass": true
+2026-12-26T09:23:56.7087224Z     },
+2026-12-26T09:23:56.7087435Z     {
+2026-12-26T09:23:56.7088412Z [0m$ [0mcd /home/runner/work/LexMachina/LexMachina && cat results/evaluation/orchestration/51925660919_fetch_summary.json 2>&1 | head -60
+2026-12-26T09:23:56.7089294Z {
+2026-12-26T09:23:56.7089627Z   "api": "https://api.github.com/repos/Mickalive/LexMachina",
+2026-12-26T09:23:56.7090049Z   "audit_step_conclusions": {
+2026-12-26T09:23:56.7090397Z     "Checkout accepted base and mount team": "success",
+2026-12-26T09:23:56.7090781Z     "Complete job": "success",
+2026-12-26T09:23:56.7091110Z     "Enforce audit scope and read gate": "skipped",
+2026-12-26T09:23:56.7091489Z     "Independent audit": "failure",
+2026-12-26T09:23:56.7091819Z     "Install Ox/OpenCode": "success",
+2026-12-26T09:23:56.7092154Z     "Persist audit snapshot": "skipped",
+2026-12-26T09:23:56.7092517Z     "Post Run actions/checkout@v6": "success",
+2026-12-26T09:23:56.7092873Z     "Run actions/checkout@v6": "success",
+2026-12-26T09:23:56.7093208Z     "Set up job": "success"
+2026-12-26T09:23:56.7093478Z   },
+2026-12-26T09:23:56.7093713Z   "audit_step_extracted": true,
+2026-12-26T09:23:56.7094026Z   "fetched_at_utc": "2026-12-26T09:06:35Z",
+2026-12-26T09:23:56.7094347Z   "jobs_self": [
+2026-12-26T09:23:56.7094577Z     {
+2026-12-26T09:23:56.7094805Z       "conclusion": null,
+2026-12-26T09:23:56.7095087Z       "name": "team",
+2026-12-26T09:23:56.7095344Z       "status": "in_progress"
+2026-12-26T09:23:56.7095619Z     }
+2026-12-26T09:23:56.7095831Z   ],
+2026-12-26T09:23:56.7096046Z   "jobs_target": [
+2026-12-26T09:23:56.7096292Z     {
+2026-12-26T09:23:56.7096522Z       "conclusion": "success",
+2026-12-26T09:23:56.7096812Z       "name": "team",
+2026-12-26T09:23:56.7097503Z       "status": "completed",
+2026-12-26T09:23:56.7097784Z       "steps": [
+2026-12-26T09:23:56.7098017Z         {
+2026-12-26T09:23:56.7098267Z           "conclusion": "success",
+2026-12-26T09:23:56.7098579Z           "name": "Set up job"
+2026-12-26T09:23:56.7098854Z         },
+2026-12-26T09:23:56.7099073Z         {
+2026-12-26T09:23:56.7099437Z           "conclusion": "success",
+2026-12-26T09:23:56.7099768Z           "name": "Run actions/checkout@v6"
+2026-12-26T09:23:56.7100096Z         },
+2026-12-26T09:23:56.7100307Z         {
+2026-12-26T09:23:56.7100533Z           "conclusion": "success",
+2026-12-26T09:23:56.7100880Z           "name": "Validate lane and initialize working base"
+2026-12-26T09:23:56.7101238Z         },
+2026-12-26T09:23:56.7101447Z         {
+2026-12-26T09:23:56.7101675Z           "conclusion": "success",
+2026-12-26T09:23:56.7102000Z           "name": "Mount accepted peer evidence"
+2026-12-26T09:23:56.7102326Z         },
+2026-12-26T09:23:56.7102541Z         {
+2026-12-26T09:23:56.7102769Z           "conclusion": "success",
+2026-12-26T09:23:56.7103085Z           "name": "Install Ox/OpenCode"
+2026-12-26T09:23:56.7103379Z         },
+2026-12-26T09:23:56.7103583Z         {
+2026-12-26T09:23:56.7103810Z           "conclusion": "success",
+2026-12-26T09:23:56.7104102Z           "name": "Run lane cycle"
+2026-12-26T09:23:56.7104376Z         },
+2026-12-26T09:23:56.7104582Z         {
+2026-12-26T09:23:56.7104804Z           "conclusion": "success",
+2026-12-26T09:23:56.7105117Z           "name": "Validate active MVP producer state"
+2026-12-26T09:23:56.7105461Z         },
+2026-12-26T09:23:56.7105667Z         {
+2026-12-26T09:23:56.7105898Z           "conclusion": "success",
+2026-12-26T09:23:56.7106201Z           "name": "Clean generated junk"
+2026-12-26T09:23:56.7106501Z         },
+2026-12-26T09:24:01.9580829Z > lane_researcher · big-pickle
+2026-12-26T09:24:14.8563649Z [0m$ [0mcd /home/runner/work/LexMachina/LexMachina && sha256sum results/evaluation/operational_resume/51925660919.json reports/evaluation/OPERATIONAL_RESUME_51922194968_AUDIT_READY.md results/evaluation/state_integrity_gate/51925660919.json results/evaluation/lane_suite/51925660919.json results/evaluation/no_pytest_runner/51925660919_operational_resume.json results/evaluation/v68_item2_precondition_gate/51925660919.json | head -10
+2026-12-26T09:24:14.8566257Z dc4419466e03ccb754f156c17b2ef7146f82ff630b222a17be9bd90b3611ba1e  results/evaluation/operational_resume/51925660919.json
+2026-12-26T09:24:14.8567452Z 4acaadaff62682c96b3add56594a0dbaff9ef76071a5c980a4d0e8243fcc88c5  reports/evaluation/OPERATIONAL_RESUME_51922194968_AUDIT_READY.md
+2026-12-26T09:24:14.8568422Z 1f83b7bc6b34f26fa140b58e82a5a7e36c327e6bfd14d6a66cabb3c23f879548  results/evaluation/state_integrity_gate/51925660919.json
+2026-12-26T09:24:14.8569056Z 6a085e7a09ab8fdf60915a8b437a6c6fdd51676d26a0692580c60a3b9b0052e0  results/evaluation/lane_suite/51925660919.json
+2026-12-26T09:24:14.8570334Z 23ea1eaa916cfa8350cea13919c39d2cb39880cbd281432fcf893f493972a3ff  results/evaluation/no_pytest_runner/51925660919_operational_resume.json
+2026-12-26T09:24:14.8571056Z 50cf8f2593b5c406836e9908ae17dbe3aa812cd4c54b840bc8cdb02e72bdfe2f  results/evaluation/v68_item2_precondition_gate/51925660919.json
+2026-12-26T09:24:14.8840677Z [0m$ [0mcd /home/runner/work/LexMachina/LexMachina && python3 - <<'PY'
+2026-12-26T09:24:14.8841475Z import json, hashlib, pathlib
+2026-12-26T09:24:14.8841918Z # verify nested refs record exists and is resolved
+2026-12-26T09:24:14.8842430Z p=pathlib.Path('results/evaluation/orchestration/51925660919_nested_evidence_refs.json')
+2026-12-26T09:24:14.8842919Z d=json.loads(p.read_text())
+2026-12-26T09:24:14.8843253Z print('nested refs keys', list(d.keys())[:8])
+2026-12-26T09:24:14.8843602Z # check unresolved count if present
+2026-12-26T09:24:14.8844004Z for k in ['unresolved_count','unresolved','status','result','n_unresolved']:
+2026-12-26T09:24:14.8844459Z     if k in d: print(k, d[k])
+2026-12-26T09:24:14.8844773Z # also check preflight
+2026-12-26T09:24:14.8845451Z p2=pathlib.Path('results/evaluation/orchestration/51925660919_preflight_final.json')
+2026-12-26T09:24:14.8845906Z d2=json.loads(p2.read_text())
+2026-12-26T09:24:14.8846297Z for k in ['status','result','violations','n_violations','scope_clean']:
+2026-12-26T09:24:14.8846704Z     if k in d2: print('preflight',k,d2[k])
+2026-12-26T09:24:14.8847024Z PY
+2026-12-26T09:24:14.8847216Z 
+2026-12-26T09:24:14.8847692Z nested refs keys ['schema', 'run_id', 'generated_at_utc', 'state_file', 'direction_version', 'n_top_level_evidence_refs', 'n_top_level_unresolved', 'top_level_unresolved']
+2026-12-26T09:24:14.8848294Z unresolved []
+2026-12-26T09:24:14.8848561Z n_unresolved 0
+2026-12-26T09:24:14.8848835Z preflight violations []
+2026-12-26T09:24:14.8849281Z preflight n_violations 0
+2026-12-26T09:24:14.9627826Z [0m$ [0mcd /home/runner/work/LexMachina/LexMachina && python3 -m pytest --version 2>&1 | tail -5; echo "==="; python3 -c "import pytest" 2>&1 | tail -2
+2026-12-26T09:24:14.9628730Z /usr/bin/python3: No module named pytest
+2026-12-26T09:24:14.9629078Z ===
+2026-12-26T09:24:14.9629639Z     import pytest
+2026-12-26T09:24:14.9629916Z ModuleNotFoundError: No module named 'pytest'
+2026-12-26T09:24:18.7134971Z > lane_researcher · big-pickle
+2026-12-26T09:24:37.0643125Z [0m$ [0mcd /home/runner/work/LexMachina/LexMachina && python3 - <<'PY'
+2026-12-26T09:24:37.0643898Z import json
+2026-12-26T09:24:37.0644322Z # check run records
+2026-12-26T09:24:37.0645037Z for f in ['results/evaluation/orchestration/51925660919_run_51925660919.json','results/evaluation/orchestration/51925660919_jobs_51925660919.json']:
+2026-12-26T09:24:37.0645733Z     try:
+2026-12-26T09:24:37.0645899Z         d=json.load(open(f))
+2026-12-26T09:24:37.0646104Z         print('==',f)
+2026-12-26T09:24:37.0646404Z         if 'conclusion' in d: print(' conclusion',d.get('conclusion'),'status',d.get('status'))
+2026-12-26T09:24:37.0647039Z         if 'jobs' in d:
+2026-12-26T09:24:37.0647317Z             for j in d['jobs']: print(' job',j.get('name'),j.get('conclusion'),j.get('status'))
+2026-12-26T09:24:37.0647638Z         # summarize
+2026-12-26T09:24:37.0647870Z         for k in ['id','name','head_sha','conclusion','status','run_attempt']:
+2026-12-26T09:24:37.0648154Z             if k in d: print(' ',k,d[k])
+2026-12-26T09:24:37.0648473Z     except Exception as e:
+2026-12-26T09:24:37.0648727Z         print('err',e)
+2026-12-26T09:24:37.0660133Z PY
+2026-12-26T09:24:37.0660593Z 
+2026-12-26T09:24:37.0661029Z == results/evaluation/orchestration/51925660919_run_51925660919.json
+2026-12-26T09:24:37.0661659Z == results/evaluation/orchestration/51925660919_jobs_51925660919.json
+2026-12-26T09:24:37.0662149Z  job team None in_progress
+2026-12-26T09:24:37.0671231Z [0m$ [0mcd /home/runner/work/LexMachina/LexMachina && python3 - <<'PY'
+2026-12-26T09:24:37.0671685Z import json
+2026-12-26T09:24:37.0672106Z d=json.load(open('results/evaluation/orchestration/51925660919_jobs_51922194968.json'))
+2026-12-26T09:24:37.0672639Z for j in d.get('jobs',d if isinstance(d,list) else []):
+2026-12-26T09:24:37.0672976Z     if isinstance(j,dict):
+2026-12-26T09:24:37.0673295Z         print(j.get('name'), j.get('conclusion'), j.get('status'))
+2026-12-26T09:24:37.0673692Z         for s in j.get('steps',[]):
+2026-12-26T09:24:37.0674070Z             print('  -',s.get('name'),s.get('conclusion'))
+2026-12-26T09:24:37.0674426Z PY
+2026-12-26T09:24:37.0674559Z 
+2026-12-26T09:24:37.0674667Z team success completed
+2026-12-26T09:24:37.0674956Z   - Set up job success
+2026-12-26T09:24:37.0675223Z   - Run actions/checkout@v6 success
+2026-12-26T09:24:37.0675539Z   - Validate lane and initialize working base success
+2026-12-26T09:24:37.0675801Z   - Mount accepted peer evidence success
+2026-12-26T09:24:37.0676028Z   - Install Ox/OpenCode success
+2026-12-26T09:24:37.0676247Z   - Run lane cycle success
+2026-12-26T09:24:37.0676471Z   - Validate active MVP producer state success
+2026-12-26T09:24:37.0676709Z   - Clean generated junk success
+2026-12-26T09:24:37.0676916Z   - Enforce lane write scope success
+2026-12-26T09:24:37.0677350Z   - Persist team snapshot success
+2026-12-26T09:24:37.0677562Z   - Post Run actions/checkout@v6 success
+2026-12-26T09:24:37.0677770Z   - Complete job success
+2026-12-26T09:24:37.0677954Z audit failure completed
+2026-12-26T09:24:37.0678138Z   - Set up job success
+2026-12-26T09:24:37.0678321Z   - Run actions/checkout@v6 success
+2026-12-26T09:24:37.0678550Z   - Checkout accepted base and mount team success
+2026-12-26T09:24:37.0678790Z   - Install Ox/OpenCode success
+2026-12-26T09:24:37.0678989Z   - Independent audit failure
+2026-12-26T09:24:37.0679742Z   - Enforce audit scope and read gate skipped
+2026-12-26T09:24:37.0679974Z   - Persist audit snapshot skipped
+2026-12-26T09:24:37.0680183Z   - Post Run actions/checkout@v6 success
+2026-12-26T09:24:37.0680394Z   - Complete job success
+2026-12-26T09:24:37.0680595Z resilience success completed
+2026-12-26T09:24:37.0680791Z   - Set up job success
+2026-12-26T09:24:37.0680973Z   - Run actions/checkout@v6 success
+2026-12-26T09:24:37.0681306Z   - Recover failed chain and wake supervisor success
+2026-12-26T09:24:37.0681679Z   - Post Run actions/checkout@v6 success
+2026-12-26T09:24:37.0681896Z   - Complete job success
+2026-12-26T09:24:37.0682088Z integrate skipped completed
+2026-12-26T09:24:41.3434867Z > lane_researcher · big-pickle
+2026-12-26T09:24:53.3112888Z [0m$ [0mcd /home/runner/work/LexMachina/LexMachina && python3 - <<'PY'
+2026-12-26T09:24:53.3113806Z import json
+2026-12-26T09:24:53.3114406Z d=json.load(open('results/evaluation/orchestration/51925660919_run_51922194968.json'))
+2026-12-26T09:24:53.3115133Z # show summary keys
+2026-12-26T09:24:53.3115567Z for k in ['id','name','conclusion','status','head_sha','run_attempt','html_url']:
+2026-12-26T09:24:53.3116058Z     if k in d: print(k, d[k])
+2026-12-26T09:24:53.3116345Z PY
+2026-12-26T09:24:53.3116471Z 
+2026-12-26T09:24:53.3116903Z (no output, exit code 0)
+2026-12-26T09:24:53.3214372Z [0m$ [0mcd /home/runner/work/LexMachina/LexMachina && python3 - <<'PY'
+2026-12-26T09:24:53.3214851Z import json
+2026-12-26T09:24:53.3215111Z # 51925660919 run record
+2026-12-26T09:24:53.3215581Z d=json.load(open('results/evaluation/orchestration/51925660919_run_51925660919.json'))
+2026-12-26T09:24:53.3216124Z print(json.dumps(d, indent=2)[:1200])
+2026-12-26T09:24:53.3216488Z PY
+2026-12-26T09:24:53.3216617Z 
+2026-12-26T09:24:53.3216731Z {
+2026-12-26T09:24:53.3217125Z   "body_sha256": "18dee7e6933ca8387fc5df77b16d94dbb809c7a6f7b24b3338c9adc7a0bc4c11",
+2026-12-26T09:24:53.3217477Z   "fetched_at_utc": "2026-12-26T09:06:35Z",
+2026-12-26T09:24:53.3217698Z   "http_status": 200,
+2026-12-26T09:24:53.3217867Z   "run": {
+2026-12-26T09:24:53.3218020Z     "actor": {
+2026-12-26T09:24:53.3218295Z       "avatar_url": "https://avatars.githubusercontent.com/in/15368?v=4",
+2026-12-26T09:24:53.3218721Z       "events_url": "https://api.github.com/users/github-actions%5Bbot%5D/events{/privacy}",
+2026-12-26T09:24:53.3219507Z       "followers_url": "https://api.github.com/users/github-actions%5Bbot%5D/followers",
+2026-12-26T09:24:53.3220255Z       "following_url": "https://api.github.com/users/github-actions%5Bbot%5D/following{/other_user}",
+2026-12-26T09:24:53.3220967Z       "gists_url": "https://api.github.com/users/github-actions%5Bbot%5D/gists{/gist_id}",
+2026-12-26T09:24:53.3221472Z       "gravatar_id": "",
+2026-12-26T09:24:53.3221816Z       "html_url": "https://github.com/apps/github-actions",
+2026-12-26T09:24:53.3222073Z       "id": 41898282,
+2026-12-26T09:24:53.3222262Z       "login": "github-actions[bot]",
+2026-12-26T09:24:53.3222494Z       "node_id": "MDM6Qm90NDE4OTgyODI=",
+2026-12-26T09:24:53.3222811Z       "organizations_url": "https://api.github.com/users/github-actions%5Bbot%5D/orgs",
+2026-12-26T09:24:53.3223265Z       "received_events_url": "https://api.github.com/users/github-actions%5Bbot%5D/received_events",
+2026-12-26T09:24:53.3223691Z       "repos_url": "https://api.github.com/users/github-actions%5Bbot%5D/repos",
+2026-12-26T09:24:53.3223997Z       "site_admin": false,
+2026-12-26T09:24:53.3224294Z       "starred_url": "https://api.github.com/users/github-actions%5Bbot%5D/starred{/owner
+2026-12-26T09:24:57.0598860Z > lane_researcher · big-pickle
+2026-12-26T09:25:08.7622007Z [0m$ [0mcd /home/runner/work/LexMachina/LexMachina && python3 - <<'PY'
+2026-12-26T09:25:08.7622588Z import json
+2026-12-26T09:25:08.7622809Z # verify lane suite
+2026-12-26T09:25:08.7623166Z d=json.load(open('results/evaluation/lane_suite/51925660919.json'))
+2026-12-26T09:25:08.7623708Z print({k:d[k] for k in ['passed','failed','skipped','result','status'] if k in d})
+2026-12-26T09:25:08.7624119Z # verify shim
+2026-12-26T09:25:08.7624556Z d=json.load(open('results/evaluation/no_pytest_runner/51925660919_operational_resume.json'))
+2026-12-26T09:25:08.7625169Z print({k:d[k] for k in ['passed','failed','result','status'] if k in d})
+2026-12-26T09:25:08.7625607Z # verify state integrity
+2026-12-26T09:25:08.7626072Z d=json.load(open('results/evaluation/state_integrity_gate/51925660919.json'))
+2026-12-26T09:25:08.7626654Z for k in ['result','status','passed','failed','checks_passed','checks_failed']:
+2026-12-26T09:25:08.7627146Z     if k in d: print('gate',k,d[k])
+2026-12-26T09:25:08.7627467Z # nested refs
+2026-12-26T09:25:08.7627907Z d=json.load(open('results/evaluation/orchestration/51925660919_nested_evidence_refs.json'))
+2026-12-26T09:25:08.7628520Z for k in ['n_top_level_unresolved','top_level_unresolved','unresolved','n_unresolved']:
+2026-12-26T09:25:08.7628862Z     if k in d: print('nested',k,d[k])
+2026-12-26T09:25:08.7629071Z PY
+2026-12-26T09:25:08.7629333Z 
+2026-12-26T09:25:08.7629404Z {}
+2026-12-26T09:25:08.7629541Z {}
+2026-12-26T09:25:08.7629755Z nested n_top_level_unresolved 0
+2026-12-26T09:25:08.7630061Z nested top_level_unresolved []
+2026-12-26T09:25:08.7630360Z nested unresolved []
+2026-12-26T09:25:08.7630621Z nested n_unresolved 0
+2026-12-26T09:25:08.7654118Z [0m$ [0mcd /home/runner/work/LexMachina/LexMachina && python3 - <<'PY'
+2026-12-26T09:25:08.7655123Z import json, hashlib, os
+2026-12-26T09:25:08.7655857Z # verify the files listed in state_update_51925660919 appended_evidence_refs exist
+2026-12-26T09:25:08.7656414Z st=json.load(open('state/evaluation.json'))
+2026-12-26T09:25:08.7656847Z refs=st['state_update_51925660919']['appended_evidence_refs']
+2026-12-26T09:25:08.7657237Z missing=[]
+2026-12-26T09:25:08.7657459Z for r in refs:
+2026-12-26T09:25:08.7657712Z     if not os.path.exists(r):
+2026-12-26T09:25:08.7658013Z         missing.append(r)
+2026-12-26T09:25:08.7658318Z print('appended refs count', len(refs))
+2026-12-26T09:25:08.7658687Z print('missing', missing[:10])
+2026-12-26T09:25:08.7658996Z print('missing_count', len(missing))
+2026-12-26T09:25:08.7659540Z # verify the resume record exists and passes
+2026-12-26T09:25:08.7660037Z res=json.load(open('results/evaluation/operational_resume/51925660919.json'))
+2026-12-26T09:25:08.7660682Z print('resume status', res.get('status') or res.get('verdict') or res.get('result'))
+2026-12-26T09:25:08.7660997Z # count checks
+2026-12-26T09:25:08.7661172Z checks=res.get('checks',[])
+2026-12-26T09:25:08.7661425Z passed=sum(1 for c in checks if c.get('pass') is True)
+2026-12-26T09:25:08.7661716Z print('checks', len(checks), 'passed', passed)
+2026-12-26T09:25:08.7661944Z PY
+2026-12-26T09:25:08.7662022Z 
+2026-12-26T09:25:08.7662101Z appended refs count 54
+2026-12-26T09:25:08.7662271Z missing []
+2026-12-26T09:25:08.7662426Z missing_count 0
+2026-12-26T09:25:08.7662664Z resume status OPERATIONAL_RESUME_DIAGNOSED_AND_SNAPSHOT_AUDIT_READY
+2026-12-26T09:25:08.7662944Z checks 18 passed 18
+2026-12-26T09:25:10.3496521Z > lane_researcher · big-pickle
+2026-12-26T09:25:12.9077114Z [0m$ [0mcd /home/runner/work/LexMachina/LexMachina && python3 - <<'PY'
+2026-12-26T09:25:12.9077533Z import json
+2026-12-26T09:25:12.9078269Z for p in ['results/evaluation/lane_suite/51925660919.json','results/evaluation/no_pytest_runner/51925660919_operational_resume.json','results/evaluation/state_integrity_gate/51925660919.json','results/evaluation/v68_item2_precondition_gate/51925660919.json']:
+2026-12-26T09:25:12.9079292Z     d=json.load(open(p))
+2026-12-26T09:25:12.9079783Z     # find summary-like keys
+2026-12-26T09:25:12.9080151Z     keys=[k for k in d.keys() if any(x in k.lower() for x in ['pass','fail','skip','result','status','ok','summary','count'])]
+2026-12-26T09:25:12.9080533Z     print('==',p)
+2026-12-26T09:25:12.9080710Z     for k in keys[:12]:
+2026-12-26T09:25:12.9080891Z         v=d[k]
+2026-12-26T09:25:12.9081073Z         if not isinstance(v,(dict,list)):
+2026-12-26T09:25:12.9081295Z             print(' ',k,':',v)
+2026-12-26T09:25:12.9081484Z         else:
+2026-12-26T09:25:12.9081677Z             print(' ',k,':',type(v).__name__, len(v))
+2026-12-26T09:25:12.9081910Z PY
+2026-12-26T09:25:12.9082000Z 
+2026-12-26T09:25:12.9082102Z == results/evaluation/lane_suite/51925660919.json
+2026-12-26T09:25:12.9082342Z   failed_checks : list 0
+2026-12-26T09:25:12.9082532Z   n_failed : 0
+2026-12-26T09:25:12.9082695Z   n_passed : 88
+2026-12-26T09:25:12.9082858Z   n_skipped : 1
+2026-12-26T09:25:12.9083023Z   overall_pass : True
+2026-12-26T09:25:12.9083209Z   skipped_checks : list 1
+2026-12-26T09:25:12.9083494Z == results/evaluation/no_pytest_runner/51925660919_operational_resume.json
+2026-12-26T09:25:12.9083786Z   n_passed : 8
+2026-12-26T09:25:12.9083942Z   n_failed : 0
+2026-12-26T09:25:12.9084096Z   n_skipped : 0
+2026-12-26T09:25:12.9084257Z   results : list 1
+2026-12-26T09:25:12.9084477Z == results/evaluation/state_integrity_gate/51925660919.json
+2026-12-26T09:25:12.9084743Z   failed_checks : list 0
+2026-12-26T09:25:12.9084923Z   n_failed : 0
+2026-12-26T09:25:12.9085082Z   n_passed : 11
+2026-12-26T09:25:12.9085363Z == results/evaluation/v68_item2_precondition_gate/51925660919.json
+2026-12-26T09:25:12.9085786Z   failed_controls : list 0
+2026-12-26T09:25:14.2652817Z > lane_researcher · big-pickle
+2026-12-26T09:25:16.5834583Z [0m$ [0mcd /home/runner/work/LexMachina/LexMachina && python3 - <<'PY'
+2026-12-26T09:25:16.5835454Z import json
+2026-12-26T09:25:16.5835843Z d=json.load(open('results/evaluation/v68_item2_precondition_gate/51925660919.json'))
+2026-12-26T09:25:16.5836516Z for k in ['status','result','gate_status','P1','P2','P3','overall','verdict','discriminating']:
+2026-12-26T09:25:16.5837010Z     if k in d: print(k, d[k])
+2026-12-26T09:25:16.5837291Z # nested structure
+2026-12-26T09:25:16.5837555Z for k,v in d.items():
+2026-12-26T09:25:16.5837751Z     if isinstance(v,dict):
+2026-12-26T09:25:16.5837964Z         for kk in ['status','pass','met','value']:
+2026-12-26T09:25:16.5838232Z             if kk in v: print(k,kk,v[kk])
+2026-12-26T09:25:16.5838446Z PY
+2026-12-26T09:25:16.5838532Z 
+2026-12-26T09:25:16.5838610Z verdict NOT_YET_DISCRIMINATING
+2026-12-26T09:25:20.2914006Z > lane_researcher · big-pickle
+2026-12-26T09:25:51.2396983Z ## Lane / mission (executed, no restart)
+2026-12-26T09:25:51.2399276Z - Lane: `evaluation` (direction v68, run 51925660919) — operational resume of failed run **51922194968** from persisted producer snapshot `55facb6601b845fca4d61a3b16fba30bc35bbac7` (`cycle/core/evaluation/51922194968/team`).
+2026-12-26T09:25:51.2403463Z - Read control plane + lane directive: `/tmp/lex_control/LEXMACHINA_MASTER_PROMPT.md`, `ARCHITECTURE.md`, `docs/RESEARCH_PROTOCOL.md`, `directives/lanes/evaluation.md`, `state/factory_direction.json` (v68). No frozen bar/rubric/threshold/verdict contract touched; no serve verdict; no 174k rerun; no human-gate staging.
+2026-12-26T09:25:51.2404783Z 
+2026-12-26T09:25:51.2405003Z ## Diagnosis (from committed platform log bytes, read-only API fetch)
+2026-12-26T09:25:51.2407140Z Source of truth (committed): `results/evaluation/orchestration/51925660919_*` (fetch summary + run/job records + extracted step logs; run-level logs zip sha256 `9d14e9c6…952`; audit step `audit/5_Independent audit.txt` sha256 `6a5580c5…43d`, resilience step sha256 `16b6dcab…51e`; job-level `/actions/jobs/<id>/logs` returned 401/403 for this token, so run-level zip was used — disclosed).
+2026-12-26T09:25:51.2408697Z 
+2026-12-26T09:25:51.2410088Z - Resumed run **51922194968** (`Core evaluation dirV68 repair0`) concluded **failure** (completed). **Team job succeeded all 12 steps** (incl. Run lane cycle / Validate active MVP producer state / Enforce lane write scope / Persist team snapshot) and committed a complete 58-file in-scope audit-ready deliverable on top of `c65eb814`.
+2026-12-26T09:25:51.2413835Z - **Audit job failed at step 5 `Independent audit`** (provider free-usage quota, rc=1): `LEX_MODEL_POOL size=4 slot=51922194968 requested=opencode/x-preview-f-free selected=opencode/nemotron-3.5-lightning-free index=1` + “Free usage limit reached…” + “OpenCode failed without transient/auth signature (rc=1)”. Steps 6/7 skipped; **integrate skipped**; **no audit gate/report/ref** for 51922194968 or 51925660919; nothing promoted (`lab/evaluation` == `ad2568e62`).
+2026-12-26T09:25:51.2416264Z - Resilience succeeded and dispatched this operational recovery from `cycle/core/evaluation/51922194968/team`.
+2026-12-26T09:25:51.2418285Z - Failure class (existing, `class_is_new=false`): `AUDIT_LEG_PROVIDER_FREE_USAGE_LIMIT_RC1_UNCLASSIFIED` (same audit-leg provider-quota rc=1 class as prior listed runs; observed across slots → not a model-quality/evidence/frozen-bar/human-gate issue). No producer work discarded/incomplete.
+2026-12-26T09:25:51.2419808Z 
+2026-12-26T09:25:51.2420105Z ## Snapshot preserved / verified (audit-ready, no backfill, no prior byte modified)
+2026-12-26T09:25:51.2422561Z - Accepted base `ad2568e62` (= `lab/evaluation`); chain `a30ed2ff` → `c65eb814` → `55facb66` (resumed). Delta vs base 369 paths; out-of-scope = exactly 2 producer-minted auditor-namespace paths preserved verbatim (never citable as audit gate): `reports/audit/evaluation/CYCLE_51873947997.md`, `results/audit/evaluation/CYCLE_51873947997_GATE.json`. Delta vs parent 58 in-scope paths (the 51922194968 deliverable).
+2026-12-26T09:25:51.2424985Z - Real prestate state-integrity gate `results/evaluation/state_integrity_gate/51925660919_prestate.json` **ALL_CHECKS_PASS 11/11**. All 785 top-level state refs resolve.
+2026-12-26T09:25:51.2441255Z - Verified present/hashed (this run’s records): `results/evaluation/operational_resume/51925660919.json` (`dc441946…`, **OPERATIONAL_RESUME_DIAGNOSED_AND_SNAPSHOT_AUDIT_READY, 18/18 checks pass, exit 0**); `reports/evaluation/OPERATIONAL_RESUME_51922194968_AUDIT_READY.md` (`4acaadaa…`); `results/evaluation/state_integrity_gate/51925660919.json` (`1f83b7bc…`, 11/11 pass; first self-ref-negative pass preserved separately at `..._selfref_negative.json`); `results/evaluation/lane_suite/51925660919.json` (`6a085e7a…`, 88 passed / 1 skipped / 0 failed, pytest-absent skip disclosed); `results/evaluation/no_pytest_runner/51925660919_operational_resume.json` (`23ea1eaa…`, SHIM_PASS 8/0/0); `results/evaluation/orchestration/51925660919_nested_evidence_refs.json` (0 unresolved); `results/evaluation/orchestration/51925660919_preflight_final.json` (SCOPE_CLEAN, 0 violations); `results/evaluation/v68_item2_precondition_gate/51925660919.json` (`50cf8f25…`).
+2026-12-26T09:25:51.2445319Z 
+2026-12-26T09:25:51.2445478Z ## v68 deliverable status (re-verified, not re-derived)
+2026-12-26T09:25:51.2446259Z - **Item (1) correction-of-record:** unchanged by sha256 (`results/evaluation/v68_correction_of_record/51871290330.json` `f57bbb11…`; report `f4bd0ef8…`) — report-only.
+2026-12-26T09:25:51.2447516Z - **Item (2) conditional precondition gate:** re-executed on unchanged inputs (product mount head `fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3`) → **NOT_YET_DISCRIMINATING** (P1 true / P2 false / P3 false, `failed_controls: []`, exit 0). No re-measure, no synthetic stand-in.
+2026-12-26T09:25:51.2448649Z - **Item (3) standing falsification:** unchanged / not superseded / not re-run (`40105794124.json` `fd25345b…`; `3950000001.json` `ab4f9c0d…`).
+2026-12-26T09:25:51.2449619Z - **Item (4):** 3 non-blocking product-side fixes reported only (`CYCLE_39965089504_GATE.json` `f915bac8…` recoverable).
+2026-12-26T09:25:51.2450144Z - **Item (5):** no new same-question re-derivation; no frozen edits; no universal-174k rerun.
+2026-12-26T09:25:51.2450400Z 
+2026-12-26T09:25:51.2450514Z ## Posture / claim ceiling (fail-closed, unchanged)
+2026-12-26T09:25:51.2451960Z - `packet_admitted=machine_gate_ready=human_gate_ready=ready_for_owner_session=owner_decision_required=accepted_as_evidence=false`; `pending_independent_audit=true`; `audit_status=PENDING_INDEPENDENT_AUDIT`; `continue_recommended=false`; `accepted_run_id=40258497460` (unchanged); `direction_version=68`; `github_run/proposed_run_id=51925660919` (state updated append-only, 839 top-level evidence refs; all 54 appended refs exist; no ref removed).
+2026-12-26T09:25:51.2455405Z - **Claim ceiling:** operational-resume diagnosis confirmed from committed platform log bytes + preservation/re-hash verification of the complete resumed snapshot + deterministic re-exec of v68 item-(2) precondition gate on unchanged inputs. **No product measurement, no bar movement, no serve verdict, no acceptance, no human decision raised.** Comparative map-vs-ranked-list remains vacuous until evidenced sound counter rows exist on a serviceable packet.
+2026-12-26T09:25:51.2457367Z 
+2026-12-26T09:25:51.2458250Z **Audit-ready state:** working tree clean; deliverable/evidence records are committed on the snapshot; this run itself awaits independent audit (gate not written by this producer). No further same-question evaluation work is discriminating until Product lands the P0 rejection/incumbent leg + full-family regeneration (per v68 directive).
+2026-12-26T09:25:55.2292924Z ##[error]LEX_ZERO_DELTA_REPAIR
+2026-12-26T09:25:55.2323679Z ##[error]Process completed with exit code 67.
