@@ -1,0 +1,462 @@
+{
+  "chain_context": {
+    "51874691823": "prior producer run: team snapshot complete, team step failed at Run lane cycle with LEX_WORK_QUANTUM_EXPIRED (exit 78); audited-in by resume 51879788899",
+    "51879788899": "resume of 51874691823; producer SUCCEEDED and committed 8b78f421, but its independent audit leg died on the provider free-usage limit (rc 1), so nothing was promoted",
+    "51880814588": "resume of 51879788899; verification-only, produced no delta, killed by the rc-67 zero-delta guard; audit and integrate skipped; snapshot preserved intact",
+    "51881282084": "this operational resume of 51880814588; no restart, no new measurement, diagnosis + audit-readiness verification"
+  },
+  "checks": [
+    {
+      "detail": {
+        "failed_steps": [
+          "Run lane cycle"
+        ],
+        "team_conclusion": "failure",
+        "team_job_id": 160399508896
+      },
+      "id": "D1_team_failed_at_run_lane_cycle_only",
+      "pass": true
+    },
+    {
+      "detail": {
+        "note": "this run produced no state-validation verdict and no write-scope verdict; the failure is the wrapper guard",
+        "skipped_steps": [
+          "Validate active MVP producer state",
+          "Enforce lane write scope"
+        ]
+      },
+      "id": "D2_validation_and_write_scope_skipped_no_producer_verdict",
+      "pass": true
+    },
+    {
+      "detail": {
+        "audit": "skipped",
+        "integrate": "skipped"
+      },
+      "id": "D3_audit_and_integrate_skipped",
+      "pass": true
+    },
+    {
+      "detail": {
+        "exit_code_67": true,
+        "log_bytes": 253821,
+        "log_sha256": "0f8e3d16469ca13bfbac949476c7e6998d4112c5e5477e426a638fe79401b2be",
+        "matching_lines": [
+          "\"THE rc-67 LEX_ZERO_DELTA_REPAIR GUARD ONLY FIRES ON REPAIR ROUNDS, AND IT MEANS 'THE PRODUCER FOUND NOTHING TO DO', NOT 'THE LANE IS BROKEN'. Verified this run: .github/scripts/run-ox-with-retry.sh:213-216 evaluates the guard only when REPAIR_INTENT is true and exits 67 when HEAD is unchanged AND `git status --porcelain` is empty; core-lane.yml then skips audit and integrate and the resilience job dispatches the next repair round. Observed on core product runs 38827376597 (rc 67), 38822688733 (rc 78 LEX_WORK_QUANTUM_EXPIRED seconds=2700) and 38822364429 (rc 78), followed by 38828034436 which completed all four jobs green. Route-around for any lane: change the QUESTION so the repair has a concrete deliverable, never re-dispatch the identical repair, and never treat rc 67/78 as a product, evidence or human-gate problem. .github/** remains control-plane scope and is recorded, not edited.\",",
+          "##[error]LEX_ZERO_DELTA_REPAIR",
+          "##[error]Process completed with exit code 67.",
+          "Switched to a new branch 'cycle/core/evaluation/51880814588/team'",
+          "nothing to commit, working tree clean"
+        ],
+        "needle": "##[error]LEX_ZERO_DELTA_REPAIR",
+        "needle_offset": 245944,
+        "zero_delta_error": true
+      },
+      "id": "D4_team_log_shows_zero_delta_guard_rc67",
+      "pass": true
+    },
+    {
+      "detail": {
+        "expected_snapshot": "8b78f4216b4c02d244e02a1004c6f1334d198936",
+        "interpretation": "the snapshot branch head is the PARENT run's commit, so the failed run discarded no producer work (nothing was ever staged)",
+        "persist_matching_lines": [
+          "Switched to a new branch 'cycle/core/evaluation/51880814588/team'",
+          "nothing to commit, working tree clean"
+        ],
+        "remote_team_ref": "8b78f4216b4c02d244e02a1004c6f1334d198936"
+      },
+      "id": "D5_persist_step_clean_tree_and_parent_head_pushed",
+      "pass": true
+    },
+    {
+      "detail": {
+        "author": "lex-evaluation-team",
+        "commit": "8b78f4216b4c02d244e02a1004c6f1334d198936",
+        "produced_by_run": 51879788899,
+        "subject": "evaluation cycle 51879788899 repair 0"
+      },
+      "id": "D6_snapshot_commit_is_the_successful_prior_producer_run",
+      "pass": true
+    },
+    {
+      "detail": {
+        "expected_dispatch": "Operational recovery dispatched from snapshot cycle/core/evaluation/51880814588/team",
+        "log_sha256": "d8f686c56c9cad7caf706f39d4335d69b99c3f357a85f960c2fd3d2cd4760909",
+        "observed": [
+          "echo \"Core finalizer: team=$TEAM_RESULT audit=$AUDIT_RESULT integrate=$INTEGRATE_RESULT\"",
+          "-f lane=\"$LANE\" -f direction_version=\"$DIRV\" -f resume_from_run_id=\"$GITHUB_RUN_ID\" -f repair_round=\"$ROUND\"",
+          "echo \"Operational recovery dispatched from snapshot $SNAP\"",
+          "echo \"Operational recovery dispatched fresh because no producer snapshot survived.\"",
+          "Core finalizer: team=failure audit=skipped integrate=skipped",
+          "Operational recovery dispatched from snapshot cycle/core/evaluation/51880814588/team"
+        ]
+      },
+      "id": "D7_resilience_dispatched_this_resume_from_the_snapshot",
+      "pass": true
+    },
+    {
+      "detail": {
+        "audit": "failure",
+        "audit_failed_steps": [
+          "Independent audit"
+        ],
+        "team": "success",
+        "team_job_id": 160396239711
+      },
+      "id": "A1_prior_run_team_succeeded_audit_failed",
+      "pass": true
+    },
+    {
+      "detail": {
+        "free_usage_limit": true,
+        "log_sha256": "6b919d039a8584dc5e2e99f580a161c06ff95fff975bf609e0dfa2075206dca6",
+        "matching_lines": [
+          "Error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+          "OpenCode failed without transient/auth signature (rc=1)"
+        ],
+        "needle": "OpenCode failed without transient/auth signature (rc=1)",
+        "needle_offset": 21625,
+        "rc1_unclassified": true
+      },
+      "id": "A2_audit_leg_died_on_provider_free_usage_limit_rc1",
+      "pass": true
+    },
+    {
+      "detail": {
+        "auth_re_matches": false,
+        "consequence": "no model rotation and no retry: the audit step exits 1 immediately, so a healthy producer snapshot can never be promoted while that error class persists",
+        "control_plane_scope": ".github/** is control-plane scope; recorded, not edited (factory-wide requirement 3)",
+        "network_re_matches": false,
+        "quota_text": "Error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+        "script_source": "origin/main:.github/scripts/run-ox-with-retry.sh"
+      },
+      "id": "A3_wrapper_regexes_do_not_classify_the_quota_error",
+      "pass": true
+    },
+    {
+      "detail": {
+        "audit_refs": {
+          "51879788899": "",
+          "51880814588": ""
+        },
+        "checked_gate_paths": {
+          "results/audit/evaluation/CYCLE_51879788899_GATE.json": false,
+          "results/audit/evaluation/CYCLE_51880814588_GATE.json": false
+        }
+      },
+      "id": "A4_no_gate_file_and_no_audit_ref_for_either_failed_run",
+      "pass": true
+    },
+    {
+      "detail": {
+        "accepted_base": "ad2568e62a43b13ba5f1f9f095377daaac462c4b",
+        "lab_evaluation_head": "ad2568e62a43b13ba5f1f9f095377daaac462c4b",
+        "meaning": "neither failed run promoted anything; the lane's accepted state is unchanged",
+        "unmoved": true
+      },
+      "id": "A5_accepted_branch_unmoved_no_promotion_happened",
+      "pass": true
+    },
+    {
+      "detail": {
+        "n_delta_paths": 18,
+        "out_of_scope": []
+      },
+      "id": "D8_snapshot_delta_vs_parent_snapshot_all_in_scope",
+      "pass": true
+    },
+    {
+      "detail": {
+        "n_delta_paths": 61,
+        "out_of_scope": [
+          "reports/audit/evaluation/CYCLE_51873947997.md",
+          "results/audit/evaluation/CYCLE_51873947997_GATE.json"
+        ],
+        "preserved_verbatim": {
+          "reports/audit/evaluation/CYCLE_51873947997.md": true,
+          "results/audit/evaluation/CYCLE_51873947997_GATE.json": true
+        }
+      },
+      "id": "D9_full_delta_vs_accepted_base_out_of_scope_is_exactly_the_quarantined_pair",
+      "pass": true
+    },
+    {
+      "detail": {
+        "accepted_run_id": 40258497460,
+        "cited": false,
+        "cited_locations": []
+      },
+      "id": "Q1_state_does_not_cite_minted_gate_as_audit",
+      "pass": true
+    },
+    {
+      "detail": {
+        "accepted_as_evidence": false,
+        "audit_status": "PENDING_INDEPENDENT_AUDIT",
+        "run_id": 51879788899,
+        "status": "AUDIT_READY_PRODUCER_SNAPSHOT"
+      },
+      "id": "Q2_prior_resume_state_block_present_and_pending",
+      "pass": true
+    },
+    {
+      "detail": {
+        "n_checks": 25,
+        "n_failed": 0,
+        "n_passed": 25,
+        "verdict": "OPERATIONAL_RESUME_DIAGNOSED_AND_SNAPSHOT_AUDIT_READY"
+      },
+      "id": "S1_prior_resume_result_complete_and_passing",
+      "pass": true
+    },
+    {
+      "detail": {
+        "bytes": 12628,
+        "path": "reports/evaluation/OPERATIONAL_RESUME_51874691823_AUDIT_READY.md",
+        "sha256": "d003eb9247b36e99295334223af907062a9184685b952a2d44887acab74c88c9"
+      },
+      "id": "S2_prior_resume_report_present",
+      "pass": true
+    },
+    {
+      "detail": {
+        "n_checks": 11,
+        "n_passed": 11,
+        "verdict": "ALL_CHECKS_PASS"
+      },
+      "id": "S3_prior_state_integrity_gate_passed",
+      "pass": true
+    },
+    {
+      "detail": {
+        "n_failed": 0,
+        "n_passed": 88,
+        "overall_pass": true
+      },
+      "id": "S4_prior_lane_suite_passed",
+      "pass": true
+    },
+    {
+      "detail": {
+        "n_unresolved": 0,
+        "verdict": "NESTED_REFS_RESOLVED"
+      },
+      "id": "S5_prior_nested_refs_guard_resolved",
+      "pass": true
+    },
+    {
+      "detail": {
+        "n_violations": 0,
+        "verdict": "SCOPE_CLEAN"
+      },
+      "id": "S6_prior_write_scope_preflight_clean",
+      "pass": true
+    },
+    {
+      "detail": {
+        "correction_report": {
+          "expected": "f4bd0ef87c55307a06452e092e70090abd35b4bbcabf1581990b32ba5ba2ba86",
+          "match": true,
+          "observed": "f4bd0ef87c55307a06452e092e70090abd35b4bbcabf1581990b32ba5ba2ba86",
+          "path": "reports/evaluation/CORRECTION_OF_RECORD_51871290330.md"
+        },
+        "correction_result": {
+          "expected": "f57bbb11df6a058eb45927a46ede88162c610a4d2da4571425e51bd0f2370c11",
+          "match": true,
+          "observed": "f57bbb11df6a058eb45927a46ede88162c610a4d2da4571425e51bd0f2370c11",
+          "path": "results/evaluation/v68_correction_of_record/51871290330.json"
+        },
+        "item2_gate": {
+          "expected": "d44dd6949823df51c9c0b359211b14d74f5d7b9c4ae8376006a5da7fe9f8f2d7",
+          "match": true,
+          "observed": "d44dd6949823df51c9c0b359211b14d74f5d7b9c4ae8376006a5da7fe9f8f2d7",
+          "path": "results/evaluation/v68_item2_precondition_gate/50370939399.json"
+        },
+        "standing_falsifier": {
+          "expected": "fd25345b02da6658edbd5ed8722c69c9b3c7dbbc22e7856740cfdd421c5c4592",
+          "match": true,
+          "observed": "fd25345b02da6658edbd5ed8722c69c9b3c7dbbc22e7856740cfdd421c5c4592",
+          "path": "results/evaluation/fast_mvp_current_head_ca_falsifier/40105794124.json"
+        }
+      },
+      "id": "V1_pinned_deliverable_artifacts_unchanged",
+      "pass": true
+    },
+    {
+      "detail": {
+        "claims": "8/8",
+        "controls": "6/6",
+        "falsifier_reexecuted": false,
+        "verdict": "CORRECTION_AND_RESUME_CONFIRMED"
+      },
+      "id": "V2_item1_correction_verdict_still_confirmed",
+      "pass": true
+    },
+    {
+      "detail": {
+        "mount_head_observed": "fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3",
+        "mount_head_pinned_by_gate": "fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3",
+        "preconditions": {
+          "P1_rejection_incumbent_leg_landed": true,
+          "P2_full_flagship_family_regenerated": false,
+          "P3_packet_of_record_non_vacuous": false,
+          "decision_rule": "EXECUTE_ITEM2 iff P1 AND P2 AND P3; otherwise NOT_YET_DISCRIMINATING. No synthetic stand-in is substituted and the standing falsification is never re-run by this gate."
+        },
+        "same_commit_same_tree_same_bytes": true,
+        "state_pin": "fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3",
+        "verdict": "NOT_YET_DISCRIMINATING"
+      },
+      "id": "V3_item2_gate_carried_forward_on_unchanged_mount",
+      "pass": true
+    },
+    {
+      "detail": {
+        "standing_record": "results/evaluation/fast_mvp_current_head_ca_falsifier/40105794124.json",
+        "unexpected_new_measurement_artifacts": []
+      },
+      "id": "V4_no_falsifier_probe_or_benchmark_rerun_by_these_cycles",
+      "pass": true
+    },
+    {
+      "detail": {
+        "all_non_blocking": true,
+        "gate_sha256": "f915bac807af988c840c6911738d646e5f794ab16261c63df85d278d227509ef",
+        "n_required_fixes": 3
+      },
+      "id": "V5_item4_three_non_blocking_fixes_recoverable",
+      "pass": true
+    },
+    {
+      "detail": {
+        "n_violations": 0,
+        "observed_workflow_blob": "875fab3f584532bd511a0c44003eebf39f3b5de0",
+        "pinned_workflow_blob": "875fab3f584532bd511a0c44003eebf39f3b5de0",
+        "returncode": 0,
+        "verdict": "SCOPE_CLEAN",
+        "violations": [],
+        "workflow_rule_current": true
+      },
+      "id": "P1_live_write_scope_preflight_clean",
+      "pass": true
+    },
+    {
+      "detail": {
+        "cycle_status": "COMPLETE",
+        "direction_version": 68
+      },
+      "id": "S7_state_satisfies_workflow_validate_step",
+      "pass": true
+    },
+    {
+      "detail": {
+        "files": [
+          "51881282084_audit_step_raw_51879788899.json",
+          "51881282084_ci_pytest_list_probe.json",
+          "51881282084_jobs_51879788899.json",
+          "51881282084_jobs_51880814588.json",
+          "51881282084_nested_evidence_refs.json",
+          "51881282084_preflight_live.json",
+          "51881282084_resilience_raw_51880814588.json",
+          "51881282084_run_51879788899.json",
+          "51881282084_run_51880814588.json",
+          "51881282084_run_51881282084.json",
+          "51881282084_team_step_raw_51880814588.json"
+        ],
+        "n_new_evidence_files": 11,
+        "why_it_matters": "the rc-67 guard fires only when HEAD and the working tree are unchanged; this resume's delta is exactly the missing diagnosis, so the guard cannot fire again on a verification-only resume whose findings are committed"
+      },
+      "id": "N1_this_resume_produced_a_durable_in_scope_delta",
+      "pass": true
+    },
+    {
+      "detail": {
+        "classification": "ALL_FAILURES_PRE_EXISTING_ON_SNAPSHOT",
+        "failed_tests": [
+          "tests/evaluation/test_audit_correction_verification.py::test_state_file_has_mandatory_fields",
+          "tests/evaluation/test_packet_admission_conformance.py::test_admission_block_is_absent_from_every_shipped_packet",
+          "tests/evaluation/test_packet_admission_conformance.py::test_product_own_gate_denies_readiness_black_box",
+          "tests/evaluation/test_packet_admission_conformance.py::test_historical_falsification_reproduces_on_the_accepted_mount",
+          "tests/evaluation/test_rebuild_preflight.py::test_freeze_file_present_and_instrument_shas_still_match",
+          "tests/evaluation/test_rebuild_preflight.py::test_preflight_refuses_to_overwrite_a_claim_bearing_record"
+        ],
+        "interpretation": "all 6 failures reproduce identically on the unmodified snapshot 8b78f421, so none was introduced by this run; they are disclosed as pre-existing test-environment/tree findings and NOT fixed here (fixing them is new work outside an operational resume)",
+        "n_failed_ci_list": 6,
+        "not_a_product_finding": "no benchmark, falsifier, probe or bar gate was executed by the probe",
+        "pristine_failing_tests": [
+          "tests/evaluation/test_audit_correction_verification.py::test_state_file_has_mandatory_fields",
+          "tests/evaluation/test_packet_admission_conformance.py::test_admission_block_is_absent_from_every_shipped_packet",
+          "tests/evaluation/test_packet_admission_conformance.py::test_product_own_gate_denies_readiness_black_box",
+          "tests/evaluation/test_packet_admission_conformance.py::test_historical_falsification_reproduces_on_the_accepted_mount",
+          "tests/evaluation/test_rebuild_preflight.py::test_freeze_file_present_and_instrument_shas_still_match",
+          "tests/evaluation/test_rebuild_preflight.py::test_preflight_refuses_to_overwrite_a_claim_bearing_record"
+        ],
+        "pristine_worktree_head": "8b78f4216b4c02d244e02a1004c6f1334d198936",
+        "pytest_absent_after_restore": true
+      },
+      "id": "N3_ci_pytest_list_failures_are_pre_existing_and_environment_restored",
+      "pass": true
+    },
+    {
+      "detail": {
+        "control_plane_items": [
+          "LEX_REQUIRE_DELTA=1 is exported for every evaluation run, so the rc-67 'repair' guard also applies to operational resumes; a verification-only resume of an already-complete snapshot is structurally zero-delta (recorded, not edited)",
+          "AUTH_RE/NETWORK_RE do not match the provider free-usage-limit string, so the audit leg dies without rotation (recorded, not edited)"
+        ],
+        "failure_class": "ZERO_DELTA_GUARD_ON_ALREADY_COMMITTED_DELIVERABLE",
+        "not": "not a product defect, not an evidence failure, not a frozen-bar problem, not a human-gate decision",
+        "second_leg": "AUDIT_LEG_PROVIDER_QUOTA_RC1_UNCLASSIFIED"
+      },
+      "id": "N2_failure_class_recorded_and_scoped_to_control_plane",
+      "pass": true
+    }
+  ],
+  "claim_ceiling": "Operational-resume diagnosis (two orchestration legs), snapshot completeness verification and write-scope preflight only. Measures no product quality, moves no bar, issues no serve verdict and adds no acceptance; this run is PENDING_INDEPENDENT_AUDIT and the quarantined producer-minted audit pair from run 51873947997 confers nothing.",
+  "direction_version": 68,
+  "exit_code": 0,
+  "failed_checks": [],
+  "failure_class": {
+    "coupled_leg": {
+      "mechanism": "run 51879788899's team job succeeded and committed 8b78f421, but its Independent audit step died with 'Free usage limit reached' and 'OpenCode failed without transient/auth signature (rc=1)'; neither AUTH_RE nor NETWORK_RE on origin/main matches that string, so the wrapper neither rotated the model nor retried. No gate file, no /audit ref, integrate skipped, lab/evaluation unmoved.",
+      "name": "AUDIT_LEG_PROVIDER_QUOTA_RC1_UNCLASSIFIED",
+      "run_id": 51879788899
+    },
+    "known_control_plane_class": "factory-wide requirement 10 records rc 67 LEX_ZERO_DELTA_REPAIR as 'the producer found nothing to do', with the standing route-around 'change the QUESTION so the repair has a concrete deliverable'; this resume supplies the concrete deliverable that was missing (the diagnosis of itself and of the coupled audit-leg failure)",
+    "mechanism": "run 51880814588 resumed snapshot cycle/core/evaluation/51880814588/team (8b78f421), which already contained the complete deliverable committed by run 51879788899. The control-plane wrapper exports LEX_REQUIRE_DELTA=1 for every evaluation run, which sets REPAIR_INTENT=true, so after a clean agent exit it compares HEAD and `git status --porcelain` with their values at step start; both were unchanged, so it printed ##[error]LEX_ZERO_DELTA_REPAIR and exited 67. Persist team snapshot then reported 'nothing to commit, working tree clean' and force-pushed the same parent head, so no producer work was lost.",
+    "name": "ZERO_DELTA_GUARD_ON_ALREADY_COMMITTED_DELIVERABLE",
+    "not": "not a model/provider failure, not an evidence failure, not a validation or write-scope failure (both steps were skipped, so no such verdict exists for this run), not a frozen-bar problem and not a human-gate decision"
+  },
+  "generated_at_utc": "2026-12-26T02:44:53Z",
+  "lane": "evaluation",
+  "n_checks": 32,
+  "n_failed": 0,
+  "n_passed": 32,
+  "no_bar_movement": true,
+  "no_frozen_edits": true,
+  "no_universal_174k_benchmarks": true,
+  "posture": {
+    "human_gate_ready": false,
+    "machine_gate_ready": false,
+    "owner_decision_required": false,
+    "packet_admitted": false,
+    "ready_for_owner_session": false
+  },
+  "preserved_valid_work": {
+    "accepted_base_commit": "ad2568e62a43b13ba5f1f9f095377daaac462c4b",
+    "lab_evaluation_head_unmoved": true,
+    "out_of_scope_paths_preserved_as_quarantined": [
+      "results/audit/evaluation/CYCLE_51873947997_GATE.json",
+      "reports/audit/evaluation/CYCLE_51873947997.md"
+    ],
+    "prior_resume_verdict": "OPERATIONAL_RESUME_DIAGNOSED_AND_SNAPSHOT_AUDIT_READY",
+    "prior_snapshot_commit": "71d14f1050f2a5715f60e206e5c8aa3dcff7c71f",
+    "restart_avoided": true,
+    "snapshot_commit": "8b78f4216b4c02d244e02a1004c6f1334d198936",
+    "snapshot_delta_vs_accepted_base_paths": 61,
+    "snapshot_delta_vs_parent_snapshot_paths": 18
+  },
+  "resumed_run_id": 51880814588,
+  "run_id": 51881282084,
+  "schema": "lex-evaluation-operational-resume/1",
+  "serve_verdict_issued": false,
+  "verdict": "OPERATIONAL_RESUME_DIAGNOSED_AND_SNAPSHOT_AUDIT_READY"
+}
