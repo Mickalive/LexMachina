@@ -1,0 +1,24 @@
+{
+  "archive_sha256": "7918972bef9b56141f37952aa38818a540061cd2caf9836d72114e2789f2c8e9",
+  "excerpt": ";1m  SNAP=\"cycle/core/${LANE}/${GITHUB_RUN_ID}/team\"\u001b[0m\n2026-12-26T04:03:27.6230929Z \u001b[36;1m  if git ls-remote --exit-code --heads origin \"refs/heads/$SNAP\" >/dev/null 2>&1; then\u001b[0m\n2026-12-26T04:03:27.6232825Z \u001b[36;1m    gh workflow run core-lane.yml --repo \"$GITHUB_REPOSITORY\" --ref main \\\u001b[0m\n2026-12-26T04:03:27.6234967Z \u001b[36;1m      -f lane=\"$LANE\" -f direction_version=\"$DIRV\" -f resume_from_run_id=\"$GITHUB_RUN_ID\" -f repair_round=\"$ROUND\"\u001b[0m\n2026-12-26T04:03:27.6237255Z \u001b[36;1m    echo \"Operational recovery dispatched from snapshot $SNAP\"\u001b[0m\n2026-12-26T04:03:27.6238505Z \u001b[36;1m  else\u001b[0m\n2026-12-26T04:03:27.6239644Z \u001b[36;1m    gh workflow run core-lane.yml --repo \"$GITHUB_REPOSITORY\" --ref main \\\u001b[0m\n2026-12-26T04:03:27.6241408Z \u001b[36;1m      -f lane=\"$LANE\" -f direction_version=\"$DIRV\" -f repair_round=\"$ROUND\"\u001b[0m\n2026-12-26T04:03:27.6243324Z \u001b[36;1m    echo \"Operational recovery dispatched fresh because no producer snapshot survived.\"\u001b[0m\n2026-12-26T04:03:27.6244876Z \u001b[36;1m  fi\u001b[0m\n2026-12-26T04:03:27.6245580Z \u001b[36;1m  fi\u001b[0m\n2026-12-26T04:03:27.6246439Z \u001b[36;1mfi\u001b[0m\n2026-12-26T04:03:27.6247128Z \u001b[36;1m\u001b[0m\n2026-12-26T04:03:27.6248329Z \u001b[36;1mgh workflow run factory-supervisor.yml --repo \"$GITHUB_REPOSITORY\" --ref main\u001b[0m\n2026-12-26T04:03:27.6249916Z \u001b[36;1mecho \"Supervisor explicitly awakened.\"\u001b[0m\n2026-12-26T04:03:27.6290379Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}\n2026-12-26T04:03:27.6291737Z env:\n2026-12-26T04:03:27.6292496Z   LEX_MODEL: opencode/x-preview-f-free\n2026-12-26T04:03:27.6301116Z   GH_TOKEN: ***\n2026-12-26T04:03:27.6301871Z   LANE: evaluation\n2026-12-26T04:03:27.6302599Z   DIRV: 68\n2026-12-26T04:03:27.6303266Z   ROUND: 0\n2026-12-26T04:03:27.6303958Z   TEAM_RESULT: success\n2026-12-26T04:03:27.6304740Z   AUDIT_RESULT: failure\n2026-12-26T04:03:27.6305545Z   INTEGRATE_RESULT: skipped\n2026-12-26T04:03:27.6306457Z ##[endgroup]\n2026-12-26T04:03:27.6385016Z Core finalizer: team=success audit=failure integrate=skipped\n2026-12-26T04:03:31.4524945Z https://github.com/Mickalive/LexMachina/actions/runs/51894140315\n2026-12-26T04:03:31.4545622Z Operational recovery dispatched from snapshot cycle/core/evaluation/51893327853/team\n2",
+  "excerpt_is_verbatim_slice": true,
+  "fetched_at_utc": "2026-12-26T04:10:03Z",
+  "http_status": 200,
+  "job_name": "resilience",
+  "log_archive_source_note": "job-level /actions/jobs/<id>/logs answers 401/403 for this checkout token, so the run-level logs zip is used and the exact per-step file is extracted from it; hashes below are over that extracted step file bytes",
+  "log_bytes": 4076,
+  "log_sha256": "d2b728e5cfd1d8ee9a2c1aa85998dc8a42be34f144a8352c04e5ca773425dc23",
+  "matching_lines": [
+    "2026-12-26T04:03:27.6203108Z \u001b[36;1mecho \"Core finalizer: team=$TEAM_RESULT audit=$AUDIT_RESULT integrate=$INTEGRATE_RESULT\"\u001b[0m",
+    "2026-12-26T04:03:27.6237255Z \u001b[36;1m    echo \"Operational recovery dispatched from snapshot $SNAP\"\u001b[0m",
+    "2026-12-26T04:03:27.6243324Z \u001b[36;1m    echo \"Operational recovery dispatched fresh because no producer snapshot survived.\"\u001b[0m",
+    "2026-12-26T04:03:27.6385016Z Core finalizer: team=success audit=failure integrate=skipped",
+    "2026-12-26T04:03:31.4545622Z Operational recovery dispatched from snapshot cycle/core/evaluation/51893327853/team"
+  ],
+  "matching_lines_are_verbatim": true,
+  "needle": "Operational recovery dispatched",
+  "needle_offset": 2220,
+  "run_id": 51893327853,
+  "source": "GET https://api.github.com/repos/Mickalive/LexMachina/actions/runs/51893327853/logs",
+  "step_file": "resilience/3_Recover failed chain and wake supervisor.txt"
+}
