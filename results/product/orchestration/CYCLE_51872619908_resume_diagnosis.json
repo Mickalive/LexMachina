@@ -1,0 +1,52 @@
+{
+  "schema": "product-operational-resume-diagnosis/1",
+  "generated_at": "2026-12-26T00:00:00Z",
+  "run_id": "51872619908",
+  "resumed_run_id": "51871273776",
+  "mode": "operational_resume",
+  "diagnosis": {
+    "resumed_snapshot_ref": "origin/cycle/core/product/51871273776/team",
+    "resumed_snapshot_ref_present": true,
+    "resumed_snapshot_head": "972d9d55bfea56c201c98702fe66f46a98961327",
+    "accepted_head": "fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3",
+    "accepted_run_id": "CYCLE_40284658455",
+    "durable_delta_vs_accepted_head": "NON_ZERO_DURABLE_DELTA",
+    "changed_files_vs_accepted_head": [
+      "reports/product/CYCLE_51871273776.md",
+      "results/product/offline_slice/20261226T003914Z/rent-default.bundle.json",
+      "results/product/offline_slice/20261226T003914Z/summary.json",
+      "results/product/orchestration/CYCLE_51871014505_resume_diagnosis.json",
+      "results/product/orchestration/CYCLE_51871273776_resume_diagnosis.json"
+    ],
+    "orchestration": "PRODUCER_DELTA_COMMITTED_BUT_CHAIN_NOT_AUDITED",
+    "adjudication": "UNADJUDICATED",
+    "requirement4_audit_gate": {
+      "audit_ref": "origin/cycle/core/product/51871273776/audit",
+      "audit_ref_present": false,
+      "gate_file_present": false,
+      "gate_verdict": null
+    },
+    "requirement4_accept_commit": {
+      "accepted_ref_present": true,
+      "accept_commit": null,
+      "lab_product_head_unchanged": true
+    },
+    "meaning": "Run 51871273776 produced a real producer snapshot (commit 972d9d55 on origin/cycle/core/product/51871273776/team, 5 files, diagnosis+offline-slice verification artifacts) but no audit ref/gate and no accept commit exist for that run. The failure is an orchestration/chain break after producer commit (audit/integrate not completed), not a product defect. The durable delta is preserved in this checkout. This resume verifies the delta is audit-ready and records the diagnosis; it does not mint a gate and does not claim acceptance."
+  },
+  "verification": {
+    "state_contract": "PASS (python3 product/state_contract.py)",
+    "targeted_tests": "PASS (36 passed, 1 sklearn stop-word warning: test_counter_content_rejection_v68.py + test_fixture_anchor_exposure_v68.py + test_keyboard_nav_48906470695.py)",
+    "offline_slice_verify": "PASS (python3 product/offline_slice.py --verify, verdict PASS, page contract 81 assertions, results/product/offline_slice/20261226T005047Z/ generated then removed as scratch; committed 20261226T003914Z slice remains intact)",
+    "existing_slice_intact": true,
+    "fixture_anchor_exposure_gate_fix": "Refreshed numeric snapshot to CYCLE_51872619908.json (53 fixture bundles, 44 changed rows, verdict DO_NOT_CLOSE, same 5 exposed IDs, close_allowed=false). Historical CYCLE_40272586794.json preserved unchanged. Test updated to point at new snapshot; invariant assertions unchanged. This fixes snapshot-drift (family grew since 40272586794) without changing the gate verdict or any product claim."
+  },
+  "posture": {
+    "continue_recommended": true,
+    "human_gate_ready": false,
+    "machine_gate_ready": false,
+    "packet_admitted": false,
+    "ready_for_owner_session": false,
+    "direction_version": 68
+  },
+  "claim_ceiling": "Diagnosis/verification only. No gate minted, no acceptance claimed, no frozen bar scored, no serve verdict changed. The 51871273776 producer delta is preserved and verified; its missing audit/accept is an orchestration outcome. Accepted head remains CYCLE_40284658455 / 7be4480e until an independent audit PASS and accept commit land."
+}

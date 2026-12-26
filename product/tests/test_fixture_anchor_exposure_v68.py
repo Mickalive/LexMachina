@@ -42,8 +42,11 @@ import product.fixture_anchor_exposure as fae  # noqa: E402
 from product.query.counter_anchor import FROZEN_LABEL_RULES_SHA256  # noqa: E402
 
 #: The committed artifact of this cycle (also readable from any later checkout).
+#: Historical baseline CYCLE_40272586794.json is preserved; this cycle's artifact
+#: refreshes the numeric snapshot to the current fixture family while the gate
+#: invariants (verdict DO_NOT_CLOSE, same exposed IDs) remain unchanged.
 ARTIFACT = ROOT / "results" / "product" / "fixture_anchor_exposure" / (
-    "CYCLE_40272586794.json"
+    "CYCLE_51872619908.json"
 )
 
 #: The five decisions whose counter claims change on the fixture fixed-path
