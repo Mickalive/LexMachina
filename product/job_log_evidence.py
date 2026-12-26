@@ -106,11 +106,21 @@ _EMBEDDED_TS_RE = re.compile(
     r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z"
 )
 _QUOTED_LINE_PREFIX_RE = re.compile(r"^\s*\d+:")
+_ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
+#: Timestamp plus the runner's single separator space, WITHOUT stripping any
+#: further leading spaces from the line body.
+_RAW_TS_RE = re.compile(
+    r"^\ufeff?\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z ?")
 
 
 def _line_payload(line: str) -> str:
     """The line with the runner's own leading timestamp removed."""
     return _ACTIONS_TS_RE.sub("", line, count=1).lstrip("\ufeff \t")
+
+
+def _raw_body(line: str) -> str:
+    """The line body after the timestamp, preserving its own indentation."""
+    return _RAW_TS_RE.sub("", line, count=1)
 
 
 def _is_quoted_evidence(line: str) -> bool:
@@ -120,7 +130,17 @@ def _is_quoted_evidence(line: str) -> bool:
     the agent prints a fetched log (or the wrapper source), the quoted lines
     carry either a ``<n>:`` prefix or a second embedded RFC3339 timestamp.
     Those must never be classified as THIS job's failure signature.
+
+    A runner-emitted marker/error line starts at column 0 after the runner's
+    timestamp; agent-formatted prose and source/doc excerpts printed by the
+    producer are indented (or markdown-quoted).  Run 51902163671's successful
+    team log quoted the docstring line ``    Error: Free usage limit reached``
+    and JSON summaries carrying the phrase; the indentation guard keeps those
+    from being read as that job's own failure.
     """
+    raw_body = _raw_body(line)
+    if raw_body[:1] in (" ", "\t"):
+        return True
     body = _line_payload(line)
     if _QUOTED_LINE_PREFIX_RE.match(body):
         return True
@@ -133,6 +153,7 @@ def _is_quoted_evidence(line: str) -> bool:
         return True
     return False
 
+
 #: Lower depth = closer to the actual failure.  A provider/quota line printed by
 #: opencode is INNERMOST; the wrapper's own "failed without signature" line is
 #: one layer out; a preflight/registry message never reached opencode at all.
@@ -143,7 +164,12 @@ SIGNATURES: tuple[dict[str, Any], ...] = (
         "name": "FREE_USAGE_LIMIT_REACHED",
         "depth": 0,
         "kind": "provider_quota",
-        "pattern": r"Free usage limit reached",
+        # The real opencode error line begins with its own (ANSI-coloured)
+        # "Error:" prefix at column 0.  Anchoring keeps the phrase inside agent
+        # JSON/prose from being read as this job's failure.
+        "pattern": (r"^(?:\x1b\[[0-9;]*m)*"
+                    r"(?:Error:\s*(?:\x1b\[[0-9;]*m\s*)*)?"
+                    r"Free usage limit reached"),
         "meaning": (
             "the selected free model's usage quota was exhausted before the "
             "agent produced a verdict"
@@ -189,7 +215,12 @@ SIGNATURES: tuple[dict[str, Any], ...] = (
         "name": "WORK_QUANTUM_EXPIRED",
         "depth": 1,
         "kind": "wrapper_exit",
-        "pattern": _WF + r"LEX_WORK_QUANTUM_EXPIRED seconds=(?P<seconds>\d+)",
+        # The wrapper prints this marker as a standalone annotation line.
+        # Anchoring the end of the line keeps agent prose that cites the marker
+        # inline (e.g. ``##[warning]LEX_WORK_QUANTUM_EXPIRED ... `), with ...``)
+        # from being classified as this job's own quantum expiry.
+        "pattern": (_WF + r"LEX_WORK_QUANTUM_EXPIRED seconds=(?P<seconds>\d+)"
+                           r"(?:\s+pid=\d+)?\s*$"),
         "meaning": "the wrapper's work-quantum watchdog stopped the agent (exit 78)",
         "not": "not a verdict about the work already committed",
     },
