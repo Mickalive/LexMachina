@@ -106,6 +106,9 @@ _EMBEDDED_TS_RE = re.compile(
     r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z"
 )
 _QUOTED_LINE_PREFIX_RE = re.compile(r"^\s*\d+:")
+#: ``212 'OpenCode failed ...'`` - a line-numbered repr echo of a fetched log
+#: line printed by an agent (run 51903862402 team log, line 7024).
+_NUMBERED_ECHO_RE = re.compile(r"^\d+ ['\"`]")
 _ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
 #: Timestamp plus the runner's single separator space, WITHOUT stripping any
 #: further leading spaces from the line body.
@@ -143,6 +146,14 @@ def _is_quoted_evidence(line: str) -> bool:
         return True
     body = _line_payload(line)
     if _QUOTED_LINE_PREFIX_RE.match(body):
+        return True
+    # A numbered echo of a fetched log line: an agent that prints a prior
+    # artifact line-by-line (``for n, line in ...: print(n, repr(line))``)
+    # produces ``212 'OpenCode failed without transient/auth signature (rc=1)'``
+    # - measured on run 51903862402's SUCCESSFUL team log, line 7024.  The
+    # runner never prefixes its own marker lines with a line number, so a
+    # leading ``<digits><space><quote>`` is evidence the agent printed.
+    if _NUMBERED_ECHO_RE.match(body):
         return True
     if _EMBEDDED_TS_RE.search(body):
         return True
@@ -228,7 +239,14 @@ SIGNATURES: tuple[dict[str, Any], ...] = (
         "name": "OPENCODE_PASSTHROUGH_FAILURE",
         "depth": 1,
         "kind": "wrapper_exit",
-        "pattern": r"OpenCode failed without transient/auth signature \(rc=(?P<rc>-?\d+)\)",
+        # Anchored like the quota signature: the wrapper prints this as its own
+        # line, while an agent that quotes it mid-sentence (run 51903862402's
+        # successful team log line 1463: "followed by `OpenCode failed without
+        # transient/auth signature (rc=1)` (exit code 1).") is reproducing
+        # history, not reporting where this job's chain stopped.
+        "pattern": (r"^(?:\x1b\[[0-9;]*m)*"
+                    r"OpenCode failed without transient/auth signature "
+                    r"\(rc=(?P<rc>-?\d+)\)"),
         "meaning": (
             "opencode exited non-zero with no transient/auth signature the "
             "wrapper recognises, so the wrapper passed the code through"
@@ -452,7 +470,7 @@ def http_fetch_any(url: str, header: str | None, timeout: float = 30.0
 # --------------------------------------------------------------------------
 
 
-def classify_log(text: str) -> dict:
+def classify_log(text: str, *, job_conclusion: str | None = None) -> dict:
     """Classify a job log.  Pure: no network, no filesystem, no secrets.
 
     Returns every signature the text matches (with the matching line numbers and
@@ -461,10 +479,24 @@ def classify_log(text: str) -> dict:
     default cause: absence of a signature is not a cause.
 
     Quoted evidence is skipped: agent output that prints a fetched prior log
-    carries a ``<line-number>:`` prefix or an embedded timestamp, and must not
+    carries a ``<line-number>:`` prefix, a numbered repr echo
+    (``212 'OpenCode failed ...'``) or an embedded timestamp, and must not
     be mistaken for this job's own failure.  For each signature the LAST
     occurrence is kept, because a job's terminal annotations and exit line are
     emitted at the end after any quoted history the agent printed.
+
+    Attribution is conclusion-aware (``job_conclusion``): a job that concluded
+    ``success`` publishes NO attributed cause even when its log contains
+    marker-shaped lines.  Measured on run 51903862402: the SUCCESSFUL team job
+    (every step green, 812 s inside a 2700 s quantum) still carried
+    ``##[warning]LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2397`` and
+    ``212 'OpenCode failed without transient/auth signature (rc=1)'`` because
+    the agent was re-emitting prior runs' evidence while diagnosing them and
+    the runner renders any ``::warning::`` text on stdout as a real annotation.
+    With ``job_conclusion="success"`` the matched lines stay published under
+    ``signatures`` (a reader may disagree), ``innermost_*`` become ``None`` and
+    ``attribution_suppressed`` records why: a wrapper exit cannot describe a
+    job that exited green.
     """
     matches: list[dict] = []
     lines = text.splitlines()
@@ -508,16 +540,42 @@ def classify_log(text: str) -> dict:
 
     matches.sort(key=lambda m: (m["depth"], m["line_number"]))
     innermost = matches[0] if matches else None
-    return {
+    # A green job cannot have a wrapper/provider cause of its own: every
+    # signature describes how an agent process ENDED, and this one ended OK.
+    suppressed = job_conclusion == "success" and bool(matches)
+    out = {
         "signatures": matches,
         "context": context,
-        "innermost_cause": innermost["name"] if innermost else None,
-        "innermost_kind": innermost["kind"] if innermost else None,
-        "innermost_depth": innermost["depth"] if innermost else None,
-        "innermost_meaning": innermost["meaning"] if innermost else None,
-        "innermost_evidence": innermost["line"] if innermost else None,
+        "innermost_cause": (None if suppressed
+                            else innermost["name"] if innermost else None),
+        "innermost_kind": (None if suppressed
+                           else innermost["kind"] if innermost else None),
+        "innermost_depth": (None if suppressed
+                            else innermost["depth"] if innermost else None),
+        "innermost_meaning": (None if suppressed
+                              else innermost["meaning"] if innermost else None),
+        "innermost_evidence": (None if suppressed
+                               else innermost["line"] if innermost else None),
         "matched_any": bool(matches),
     }
+    if suppressed:
+        # Additive key only: a log with no match (or a failing job) keeps the
+        # exact historical schema, so absence-of-cause stays absence-of-cause.
+        out["attribution_suppressed"] = {
+            "suppressed": True,
+            "reason": "job_conclusion_success",
+            "job_conclusion": job_conclusion,
+            "n_matches": len(matches),
+            "matched_names": [m["name"] for m in matches],
+            "detail": (
+                "the job concluded success, so these marker-shaped lines are "
+                "not attributed to it: they are quoted/re-emitted history in "
+                "the agent's own stdout (or an annotation the runner rendered "
+                "from it). signatures and context are retained unattributed "
+                "so a reader can disagree; innermost_* stay None"
+            ),
+        }
+    return out
 
 
 def classify_status(status: int) -> str:
@@ -582,7 +640,8 @@ def collect(run_id: int | str, *, repo: str = DEFAULT_REPO,
             "log_bytes": len(text.encode("utf-8")),
             "log_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest()
             if status == 200 else None,
-            "classification": classify_log(text) if status == 200 else None,
+            "classification": (classify_log(text, job_conclusion=job.get("conclusion"))
+                               if status == 200 else None),
         }
         if status != 200:
             row["unavailable_meaning"] = (
@@ -602,13 +661,19 @@ def innermost_overall(collection: dict) -> dict | None:
 
     Ordering is ``(depth, failing-job first, job order)``: depth decides which
     LAYER of the stack is named, and a job that actually concluded failure wins
-    a same-depth tie because that is the job the chain stopped in.
+    a same-depth tie because that is the job the chain stopped in.  A job that
+    concluded ``success`` is never a candidate at any depth: its marker-shaped
+    lines are quoted/re-emitted history in the agent's stdout, not where the
+    chain stopped (run 51903862402's successful team log is the measured
+    example), so an overall cause is reported only from a job that failed.
     """
     best = None
     best_key = None
     for index, row in enumerate(collection.get("jobs") or []):
         verdict = row.get("classification") or {}
         if not verdict.get("matched_any"):
+            continue
+        if row.get("job_conclusion") == "success":
             continue
         first = verdict["signatures"][0]
         key = (first["depth"],

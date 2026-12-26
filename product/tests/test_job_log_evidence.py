@@ -286,8 +286,17 @@ def test_collect_reads_both_jobs_and_classifies_each_without_network() -> None:
     )
     assert got["n_jobs"] == 2
     by_job = {row["job"]: row for row in got["jobs"]}
-    assert by_job["team"]["classification"]["innermost_cause"] == "WORK_QUANTUM_EXPIRED"
+    # The fixture pair is deliberate: job 111 concluded SUCCESS while its log
+    # text is a real quantum-expired team log.  A green job never publishes an
+    # attributed cause (run 51903862402 measured exactly this), so the matches
+    # are retained but unattributed; the failing job 222 still attributes.
+    team_cls = by_job["team"]["classification"]
+    assert team_cls["innermost_cause"] is None
+    assert team_cls["matched_any"] is True
+    assert [m["name"] for m in team_cls["signatures"]] == ["WORK_QUANTUM_EXPIRED"]
+    assert team_cls["attribution_suppressed"]["reason"] == "job_conclusion_success"
     assert by_job["audit"]["classification"]["innermost_cause"] == "FREE_USAGE_LIMIT_REACHED"
+    assert "attribution_suppressed" not in by_job["audit"]["classification"]
     assert by_job["audit"]["log_status"] == "LOG_FETCHED"
     assert by_job["audit"]["log_sha256"] == hashlib.sha256(
         AUDIT_LOG_EXCERPT.encode("utf-8")).hexdigest()
@@ -295,6 +304,112 @@ def test_collect_reads_both_jobs_and_classifies_each_without_network() -> None:
     assert overall["job"] == "audit"
     assert overall["name"] == "FREE_USAGE_LIMIT_REACHED"
     assert overall["depth"] == 0
+
+
+def test_success_job_never_publishes_an_attributed_cause() -> None:
+    """The measured defect of run 51903862402: echoes in a GREEN team log.
+
+    Real lines from that run's successful team job (job 160473356928, every
+    step green, 812 s inside a 2700 s quantum): the agent was diagnosing prior
+    runs and printed their evidence, and the runner rendered its
+    ``::warning::``/``::error::`` text as real log lines.  Before the
+    conclusion-aware guard the artifact attributed
+    ``OPENCODE_PASSTHROUGH_FAILURE`` to that successful job, which the
+    audit-readiness check ``job_logs_team_cause`` rejects.
+    """
+    echo = (
+        "2026-12-26T05:42:55.7061148Z 212 'OpenCode failed without "
+        "transient/auth signature (rc=1)'\n"
+        "2026-12-26T05:43:35.3860732Z ##[warning]LEX_WORK_QUANTUM_EXPIRED "
+        "seconds=2700 pid=2397\n"
+    )
+    green = jle.classify_log(echo, job_conclusion="success")
+    assert green["innermost_cause"] is None
+    assert green["innermost_evidence"] is None
+    assert green["matched_any"] is True
+    # the numbered repr echo is filtered outright; the interleaved marker line
+    # is retained as an unattributed match a reader can still inspect
+    assert [m["name"] for m in green["signatures"]] == ["WORK_QUANTUM_EXPIRED"]
+    assert green["attribution_suppressed"] == {
+        "suppressed": True,
+        "reason": "job_conclusion_success",
+        "job_conclusion": "success",
+        "n_matches": 1,
+        "matched_names": ["WORK_QUANTUM_EXPIRED"],
+        "detail": green["attribution_suppressed"]["detail"],
+    }
+
+    # Same bytes, a job that really failed: attribution is unchanged.
+    failing = jle.classify_log(echo, job_conclusion="failure")
+    assert failing["innermost_cause"] == "WORK_QUANTUM_EXPIRED"
+    assert failing["innermost_depth"] == 1
+    assert "attribution_suppressed" not in failing
+
+    # An unknown conclusion stays conservative: attribute what matched.
+    unknown = jle.classify_log(echo)
+    assert unknown["innermost_cause"] == "WORK_QUANTUM_EXPIRED"
+
+
+def test_numbered_repr_echo_of_a_fetched_log_line_never_classifies() -> None:
+    line = ("2026-12-26T05:42:55.7061148Z 212 'OpenCode failed without "
+            "transient/auth signature (rc=1)'\n")
+    verdict = jle.classify_log(line, job_conclusion="failure")
+    assert verdict["matched_any"] is False
+    assert verdict["innermost_cause"] is None
+    # the un-numbered, genuinely runner-emitted form still classifies
+    real = "2026-12-26T05:42:55.7061148Z OpenCode failed without transient/auth signature (rc=1)\n"
+    assert jle.classify_log(real)["innermost_cause"] == "OPENCODE_PASSTHROUGH_FAILURE"
+
+
+def test_innermost_overall_never_names_a_successful_job() -> None:
+    collection = {"jobs": [
+        {"job": "team", "job_conclusion": "success",
+         "classification": jle.classify_log(
+             "##[warning]LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2397\n",
+             job_conclusion="success")},
+        {"job": "audit", "job_conclusion": "failure",
+         "classification": jle.classify_log(
+             "Error: Free usage limit reached. try again\n",
+             job_conclusion="failure")},
+    ]}
+    overall = jle.innermost_overall(collection)
+    assert overall["job"] == "audit"
+    assert overall["name"] == "FREE_USAGE_LIMIT_REACHED"
+
+    only_green = {"jobs": [collection["jobs"][0]]}
+    assert jle.innermost_overall(only_green) is None
+
+
+def test_collect_passes_the_conclusion_into_the_classifier() -> None:
+    """collect() must hand the job conclusion to classify_log, or the guard
+    above is unreachable from the artifact the auditor actually reads."""
+    def jobs(run_id, repo, header, conclusions=("failure", "failure")):  # noqa: ANN001
+        return {"status": 200, "jobs": [
+            {"id": 111, "name": "team", "conclusion": conclusions[0],
+             "started_at": None, "completed_at": None},
+            {"id": 222, "name": "audit", "conclusion": conclusions[1],
+             "started_at": None, "completed_at": None},
+        ]}
+
+    text = "##[warning]LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2397\n"
+    factory = _fake_text_factory({"/jobs/111/": (200, text),
+                                  "/jobs/222/": (200, text)})
+
+    failed = jle.collect("1", fetch_text=factory,
+                         fetch_jobs=lambda r, rp, h: jobs(r, rp, h, ("failure", "failure")))
+    assert {row["job"]: row["classification"]["innermost_cause"]
+            for row in failed["jobs"]} == {
+                "team": "WORK_QUANTUM_EXPIRED",
+                "audit": "WORK_QUANTUM_EXPIRED"}
+
+    green = jle.collect("1", fetch_text=factory,
+                        fetch_jobs=lambda r, rp, h: jobs(r, rp, h, ("success", "failure")))
+    by_job = {row["job"]: row["classification"] for row in green["jobs"]}
+    assert by_job["team"]["innermost_cause"] is None
+    assert by_job["team"]["attribution_suppressed"]["reason"] == (
+        "job_conclusion_success")
+    assert by_job["audit"]["innermost_cause"] == "WORK_QUANTUM_EXPIRED"
+    assert jle.innermost_overall(green)["job"] == "audit"
 
 
 def test_collect_records_an_unavailable_log_as_a_gap_not_a_cause() -> None:

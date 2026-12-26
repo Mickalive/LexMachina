@@ -497,7 +497,57 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
-    "51903862402": {"alias_of": "51902163671"},
+    "51903862402": {
+        "resumed_run_id": "51903862402",
+        "predecessor_run_id": "51902163671",
+        "raw": ORCH / "CYCLE_51903862402_team_step_raw.json",
+        "resume_diag": ORCH / "CYCLE_51903862402_resume_diagnosis.json",
+        "job_logs": ORCH / "CYCLE_51903862402_job_logs.json",
+        # The resumed snapshot 51903862402 is the prior operational resume
+        # (13-file delta over c6f2fb7c: conclusion-aware job-log attribution,
+        # the 51902163671 profile, cycle test, report, dossier, orchestration
+        # evidence, served fixture slice, state update).  Its committed report
+        # is the last report on this lineage; this resume writes
+        # CYCLE_51903862402.md.
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_51902163671.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_51903862402.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        # Same observed failure mode as 51900407849/51902163671: the team job
+        # SUCCEEDED (812 s inside a 2700 s quantum) with state validation and
+        # write scope green, committing 13 durable files; the independent-audit
+        # job then died inside 'Independent audit' after 16 s with
+        # FREE_USAGE_LIMIT_REACHED in its HTTP-200 job log.  No gate written.
+        "mechanism_kind": "observed_audit_log",
+        "log_cause": "FREE_USAGE_LIMIT_REACHED",
+        "delta_kind": "committed",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "changed_files": 13,
+        "changed_paths_include": (
+            "product/audit_readiness.py",
+            "product/job_log_evidence.py",
+            "product/tests/test_cycle_51903862402_resume.py",
+            "results/product/orchestration/",
+            "state/product.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_51905646307_resume.py",
+        "state_block": "cycle_51905646307_operational_resume",
+        # No new counter-content family this cycle: consume the accepted
+        # fixed-path family pins unchanged (REPORTED-ONLY).
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
+    "51905646307": {"alias_of": "51903862402"},
 }
 
 # Active profile; empty means "the module constants above" (the original

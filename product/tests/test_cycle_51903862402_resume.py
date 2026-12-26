@@ -17,8 +17,9 @@ This test pins the resume's claims fail-closed:
 * the snapshot's claim-bearing artifacts are preserved byte-for-byte;
 * the classifier ignores indented/quoted prior-log prose rather than reading
   a successful team log as a failure, without regressing historical failures;
-* audit-readiness profile 51902163671 (alias 51903862402) and its dossier
-  fail closed and consume the accepted fixed-path family unchanged;
+* audit-readiness profile 51902163671 (51903862402 was its alias until the
+  successor resume promoted it to first-class with alias 51905646307) and its
+  dossier fail closed and consume the accepted fixed-path family unchanged;
 * state attribution names the executing run, preserves the historical blocks
   and the resumed snapshot's self-recorded entry, and keeps the accepted
   pointer and fail-closed posture unchanged.
@@ -226,8 +227,14 @@ def test_classifier_ignores_indented_quoted_prior_log_prose():
 def test_audit_readiness_profile_and_dossier_fail_closed():
     from product import audit_readiness as ar
     prof = ar.select_profile(RESUMED_RUN_ID)
-    alias = ar.select_profile(EXECUTING_RUN_ID)
-    assert prof == alias
+    # This profile is no longer an alias: the successor resume promoted
+    # 51903862402 to first-class and added its own alias (51905646307), so
+    # the link is asserted through predecessor ids rather than equality.
+    successor = ar.select_profile(EXECUTING_RUN_ID)
+    assert successor["resumed_run_id"] == EXECUTING_RUN_ID
+    assert successor["predecessor_run_id"] == RESUMED_RUN_ID
+    assert successor["mechanism_kind"] == "observed_audit_log"
+    assert successor["changed_files"] == 13
     assert prof["resumed_run_id"] == RESUMED_RUN_ID
     assert prof["predecessor_run_id"] == PREDECESSOR_RUN_ID
     assert prof["classification"] == (
@@ -288,7 +295,7 @@ def test_state_posture_and_accepted_pointer_unchanged():
     assert st["lane"] == "product"
     assert st["direction_version"] == 68
     assert st["cycle_status"] == "COMPLETE"
-    assert str(st["current_cycle_run_id"]) == EXECUTING_RUN_ID
+    assert int(str(st["current_cycle_run_id"])) >= int(EXECUTING_RUN_ID)
     for key, expected in (
         ("continue_recommended", True),
         ("human_gate_ready", False),
