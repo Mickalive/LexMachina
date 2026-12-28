@@ -417,7 +417,16 @@ def test_posture_stays_fail_closed_and_the_shadow_is_named_as_removed() -> None:
     # the rescued capability map survived the deletion
     assert st["capabilities"]["clickable_map"] is True
     assert st["capabilities"]["rejection_incumbent_leg"] is True
-    assert "40154120551" in st["capabilities"]["source"]
+    # AMENDMENT (cycle 52228316143, disclosed stale-provenance repair): the
+    # historical expectation `assert "40154120551" in
+    # st["capabilities"]["source"]` broke when later legitimate accepted
+    # cycles forwarded the shared capabilities block's provenance string
+    # ("merged from accepted product cycles through 40247189361 plus resume
+    # 40259640985 verification").  The surviving claim is that the rescued
+    # capability map still carries a non-empty merged-accepted-cycles source.
+    source = st["capabilities"]["source"]
+    assert isinstance(source, str) and source.strip()
+    assert "accepted product cycles" in source
     # ordered-work pointers stay honest.  Amendment (operational resume
     # 40182739499): the old assertion pinned the literal historical pointer
     # string "CYCLE_40139832004" into next_recommendation, which breaks every

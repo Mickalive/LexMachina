@@ -560,6 +560,53 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    "52228316143": {
+        # Operational resume of run 52222604597 (FAST MVP).  That run's team
+        # job failed at "Run lane cycle" after 2705.0 s of the 2700 s work
+        # quantum and the public job page renders the workflow's own
+        # annotations ("LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2320" and
+        # "Process completed with exit code 78.").  The producer
+        # state-validation and write-scope steps were skipped and the audit
+        # job never ran, while the always-run persist step published a
+        # 20-file committed delta over predecessor 52221539440 (head 4422a7b1
+        # vs 53d1d02d).  Job logs still refuse this producer (HTTP 403), so
+        # the mechanism is OBSERVED from the public check-run annotations as
+        # a work-quantum expiry - not a provider/auth/timeout cause.  That
+        # snapshot's technical delta was committed; this resume completes its
+        # report, state block and audit-readiness dossier and adds fresh
+        # slice verification for itself.
+        "resumed_run_id": "52222604597",
+        "predecessor_run_id": "52221539440",
+        "raw": ORCH / "CYCLE_52222604597_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_52222604597_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports/product/CYCLE_52222604597.md",
+        "current_report": ROOT / "reports/product/CYCLE_52228316143.md",
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        "failed_job": "team",
+        "mechanism_kind": "observed",
+        "logs_endpoint_status": 403,
+        "quantum_seconds": 2700,
+        "exit_code": 78,
+        "delta_kind": "committed",
+        "changed_files": 20,
+        "changed_paths_include": (
+            "product/audit_step_diagnosis.py",
+            "product/audit_readiness.py",
+            "product/run_jobs_snapshot.py",
+            "product/tests/test_cycle_52222604597.py",
+            "results/product/server_slice/52222604597",
+        ),
+        "cycle_test": "product/tests/test_cycle_52228316143.py",
+        "state_block": "cycle_52228316143_operational_resume",
+        "content_family": ROOT / "results/product/counter_content_family/CYCLE_52203788424.json",
+        "content_family_expected": {
+            "n_bundles": 52,
+            "n_decisions": 5200,
+            "n_verified": 64,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
