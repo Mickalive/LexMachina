@@ -653,6 +653,48 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    "52234403108": {
+        # Operational resume of run 52234403108 (FAST MVP).  The team job
+        # completed green and persisted snapshot 938b1102 (34 query-cache
+        # files over cee89439), but the independent audit job failed at step
+        # "Independent audit" after 17.0 s and the gate/persist steps were
+        # skipped - so no gate file, no audit ref and no accept commit exist
+        # (UNADJUDICATED, both halves of factory-wide requirement 4 absent).
+        # Job logs are not downloadable without admin rights (HTTP 403); the
+        # public check-run annotation records only "Process completed with
+        # exit code 1." so the mechanism is UNOBSERVED and no provider/auth/
+        # timeout/token cause is claimed.  This resume diagnoses the failure
+        # from the public run/jobs snapshot, preserves the committed work, and
+        # re-verifies the runnable query->bundle->clickable-map slice.
+        "resumed_run_id": "52234403108",
+        "predecessor_run_id": "52230428542",
+        "raw": ORCH / "CYCLE_52234403108_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_52234403108_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports/product/CYCLE_52230428542.md",
+        "current_report": ROOT / "reports/product/CYCLE_52237126237.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "failed_job": "audit",
+        "mechanism_kind": "observed_steps",
+        "logs_endpoint_status": 403,
+        "audit_step_seconds": 17.0,
+        "exit_code": 1,
+        "delta_kind": "committed",
+        "changed_files": 88,
+        "changed_paths_include": (
+            "results/product/query_cache/",
+        ),
+        "cycle_test": "product/tests/test_cycle_52237126237.py",
+        "state_block": "cycle_52237126237_operational_resume",
+        "content_family": ROOT / "results/product/counter_content_family/CYCLE_52203788424.json",
+        "content_family_expected": {
+            "n_bundles": 52,
+            "n_decisions": 5200,
+            "n_verified": 64,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
+    "52237126237": {"alias_of": "52234403108"},
 }
 
 # Active profile; empty means "the module constants above" (the original
