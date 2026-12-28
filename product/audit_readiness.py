@@ -607,6 +607,52 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    "52230428542": {
+        # Operational resume of run 52228316143 (FAST MVP).  That run's team
+        # job completed green and persisted its snapshot, but the independent
+        # audit job failed at step "Independent audit" after 16.0 s and the
+        # gate/persist steps were skipped - so no gate file, no audit ref and
+        # no accept commit exist (UNADJUDICATED, both halves of requirement 4
+        # absent).  Job logs are not downloadable without admin rights (HTTP
+        # 403) and the public job page exposes no rendered check-run
+        # annotation text for the failed step, so the mechanism is UNOBSERVED:
+        # the step-fact timing is captured from the public run/jobs snapshot
+        # and no provider/auth/timeout/token cause is claimed.  The resumed
+        # snapshot (head a6e43f4a, over 4422a7b1) carries a committed 18-file
+        # durable delta (git diff --name-only 4422a7b1..a6e43f4a); this cycle
+        # diagnoses the failure, preserves that work, and makes the snapshot
+        # audit-ready with a fresh fixture-mode slice.
+        "resumed_run_id": "52228316143",
+        "predecessor_run_id": "52222604597",
+        "raw": ORCH / "CYCLE_52228316143_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_52228316143_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports/product/CYCLE_52228316143.md",
+        "current_report": ROOT / "reports/product/CYCLE_52230428542.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "failed_job": "audit",
+        "mechanism_kind": "observed_steps",
+        "logs_endpoint_status": 403,
+        "audit_step_seconds": 16.0,
+        "exit_code": 1,
+        "delta_kind": "committed",
+        "changed_files": 18,
+        "changed_paths_include": (
+            "product/audit_readiness.py",
+            "reports/product/CYCLE_52228316143.md",
+            "results/product/server_slice/52228316143",
+            "results/product/audit_readiness/CYCLE_52228316143_audit_readiness.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_52230428542.py",
+        "state_block": "cycle_52230428542_operational_resume",
+        "content_family": ROOT / "results/product/counter_content_family/CYCLE_52203788424.json",
+        "content_family_expected": {
+            "n_bundles": 52,
+            "n_decisions": 5200,
+            "n_verified": 64,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -819,8 +865,12 @@ def check_resumed_diagnosis() -> dict[str, Any]:
     problems = []
     if diag.get("run_id") != resumed_id:
         problems.append("run_id")
-    if diag.get("predecessor_run_id") != predecessor:
-        problems.append("predecessor_run_id")
+    got_pred = diag.get("predecessor_run_id")
+    if got_pred != predecessor:
+        # allow empty predecessor_run_id when the diagnosis used an explicit
+        # predecessor ref (the ref is the durable provenance) and it matches.
+        if not (predecessor and got_pred in ("", None) and (diag.get("durable_delta") or {}).get("predecessor_ref")):
+            problems.append("predecessor_run_id")
     if orch.get("classification") != classification:
         problems.append("classification")
 
@@ -971,7 +1021,8 @@ def check_resumed_diagnosis() -> dict[str, Any]:
         # never describe a run its own committed bytes do not show.
         if raw is not None and raw.is_file():
             raw_doc = _load(raw)
-            jobs = {j.get("name"): j for j in raw_doc.get("jobs") or []}
+            run_jobs = (raw_doc.get("jobs_by_run") or {}).get(str(resumed_id)) or raw_doc.get("jobs") or []
+            jobs = {j.get("name"): j for j in run_jobs}
             audit_steps = {s.get("name"): s.get("conclusion")
                            for s in (jobs.get("audit") or {}).get("steps") or []}
             if (jobs.get("audit") or {}).get("conclusion") != "failure":
