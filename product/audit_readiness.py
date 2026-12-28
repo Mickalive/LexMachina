@@ -451,6 +451,37 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    "52216657654": {
+        "resumed_run_id": "52214076059",
+        "predecessor_run_id": "52208209799",
+        "raw": ROOT / "results/product/orchestration/CYCLE_52216657654_run_jobs_raw.json",
+        "resume_diag": ROOT / "results/product/orchestration/CYCLE_52214076059_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports/product/CYCLE_52214076059.md",
+        "current_report": ROOT / "reports/product/CYCLE_52216657654.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "failed_job": "audit",
+        "mechanism_kind": "observed_steps",
+        "logs_endpoint_status": 403,
+        "audit_step_seconds": 16.0,
+        "exit_code": None,
+        "delta_kind": "committed",
+        "changed_files": 15,
+        "changed_paths_include": (
+            "product/audit_readiness.py",
+            "results/product/server_slice/52214076059",
+            "results/product/offline_slice/20261228T031038Z",
+        ),
+        "cycle_test": "product/tests/test_cycle_52214076059.py",
+        "state_block": "cycle_52214076059_operational_resume",
+        "content_family": ROOT / "results/product/counter_content_family/CYCLE_52203788424.json",
+        "content_family_expected": {
+            "n_bundles": 52,
+            "n_decisions": 5200,
+            "n_verified": 64,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
