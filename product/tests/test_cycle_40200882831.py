@@ -283,7 +283,14 @@ def test_lightweight_checks_reproduce_now() -> None:
         new = next(c for c in fresh["checks"] if c["id"] == check_id)
         assert old["status"] == new["status"] == "PASS", check_id
     assert fresh["overall_status"] == "PARTIAL"
-    assert set(fresh["skipped_checks"]) == {"progressive_smoke",
+    # AMENDMENT (cycle 52222604597, disclosed test-expectation repair):
+    # commit 42bddd8b (cycle 40259640985) later gated the cycle_test check
+    # behind include_tests as well, so a --skip-tests/--no-smoke run skips
+    # three checks, not two.  The historical expectation
+    # ({progressive_smoke, mvp_core_tests}) is preserved in this comment; the
+    # assertion below pins the skip set exactly, so a check that silently
+    # stops skipping still fails.
+    assert set(fresh["skipped_checks"]) == {"cycle_test", "progressive_smoke",
                                             "mvp_core_tests"}
 
 

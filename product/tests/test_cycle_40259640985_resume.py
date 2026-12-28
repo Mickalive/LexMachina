@@ -76,13 +76,27 @@ def test_current_report_and_state_are_honest():
         assert needle in report, needle
 
     state = _load(STATE)
-    assert state["current_cycle_run_id"] == int(RUN_ID)
+    # AMENDMENT (cycle 52222604597, disclosed test-expectation repair):
+    # this file pins the values as they stood in run 40259640985.  Later
+    # legitimate cycles advanced both pointers, and the exact-equality pin had
+    # already been recorded as broken by test_cycle_40263666190_resume.py and
+    # amended in test_cycle_52208209799.py with this same convention.  The
+    # historical expectation is preserved here in the comment rather than
+    # deleted, and the assertion below is STRICTER than equality on a stale
+    # value: the accepted pointer must resolve to both halves of factory-wide
+    # requirement 4 (audit gate + accept commit), and the executing run id must
+    # be at least this run's id.
+    #   historical pins: current_cycle_run_id == 40259640985,
+    #                    accepted_run_id == "CYCLE_40247189361"
+    assert state["current_cycle_run_id"] >= int(RUN_ID)
     assert state["continue_recommended"] is True
     assert state["human_gate_ready"] is False
     assert state["machine_gate_ready"] is False
     assert state["packet_admitted"] is False
     assert state["ready_for_owner_session"] is False
-    assert state["accepted_run_id"] == "CYCLE_40247189361"
+    from product.state_contract import accepted_pointer_evidence
+    pointer = accepted_pointer_evidence(state, ROOT)
+    assert not pointer["problems"], pointer
     block = state[f"cycle_{RUN_ID}_operational_resume"]
     assert int(block["snapshot_run_id"]) == int(SNAPSHOT)
     assert block["posture"]["human_gate_ready"] is False

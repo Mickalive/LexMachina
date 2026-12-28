@@ -145,3 +145,115 @@ def test_capture_keeps_html_fallback_in_multi_run_shape(monkeypatch):
     assert snap["logs_endpoint_status"]["123"] == 0
     assert snap["logs_endpoint_status"]["124"] == 0
     assert set(snap["fetch_fallback"]) == {"123", "124"}
+
+
+# ---------------------------------------------------------------------------
+# REST-success annotation enrichment (run 52221539440: REST answers, the
+# annotations endpoint answers 404, so the annotation text is read from the
+# public job page for the failing job only).
+# ---------------------------------------------------------------------------
+
+GUARD_JOB_HTML = """
+<a href="/Mickalive/LexMachina/commit/4b31179203819fbabfe41bc547351101da859516/checks/161488400045/logs/1">commit</a>
+<check-steps data-job-status="completed">
+  <check-step data-name="Run lane cycle" data-number="6" data-conclusion="failure"
+    data-started-at="2026-12-28T03:52:10Z" data-completed-at="2026-12-28T03:58:41Z"></check-step>
+  <check-step data-name="Validate active MVP producer state" data-number="7" data-conclusion="skipped"></check-step>
+  <check-step data-name="Persist team snapshot" data-number="10" data-conclusion="success"></check-step>
+</check-steps>
+<div class="annotation annotation--contracted js-annotate">
+  <div>Process completed with exit code 67.</div>
+</div>
+<div class="annotation annotation--contracted js-annotate">
+  <div>LEX_ZERO_DELTA_REPAIR</div>
+</div>
+"""
+
+
+def test_enrichment_reads_only_the_jobs_that_lack_annotations(monkeypatch):
+    jobs = [
+        {"id": 111, "name": "team", "conclusion": "failure", "steps": []},
+        {"id": 222, "name": "audit", "conclusion": "skipped", "steps": [],
+         "annotations": [{"message": "already captured", "source": "rest"}]},
+        {"id": None, "name": "resilience", "conclusion": "success",
+         "steps": []},
+    ]
+    fetched: list[str] = []
+    monkeypatch.setattr(
+        rjs, "_get_html",
+        lambda url: fetched.append(url) or (200, GUARD_JOB_HTML))
+
+    meta = rjs.enrich_annotations_from_html("52221539440", jobs)
+
+    # the failing job gains the public annotation text, tagged with provenance
+    assert [a["message"] for a in jobs[0]["annotations"]] == [
+        "Process completed with exit code 67.", "LEX_ZERO_DELTA_REPAIR"]
+    assert jobs[0]["annotations_source"] == "public_job_page_html"
+    # an annotated job is left byte-identical and never re-fetched
+    assert jobs[1]["annotations"] == [
+        {"message": "already captured", "source": "rest"}]
+    assert "annotations_source" not in jobs[1]
+    assert meta["skipped_job_ids"] == [222, None]
+    assert meta["enriched_job_ids"] == [111]
+    assert meta["pages_fetched"] == 1
+    assert fetched == [f"{rjs.HTML_ROOT}/52221539440/job/111"]
+
+
+def test_capture_rest_success_enriches_and_records_provenance(monkeypatch):
+    rest_run = {
+        "id": 52221539440, "node_id": "RD_kw", "run_attempt": 1,
+        "head_sha": "4b31179203819fbabfe41bc547351101da859516",
+        "event": "workflow_dispatch", "status": "completed",
+        "conclusion": "failure", "display_title": "Core product dirV68 repair0",
+        "created_at": "2026-12-28T03:51:00Z",
+        "updated_at": "2026-12-28T04:00:00Z",
+    }
+    rest_jobs = {"jobs": [
+        {"id": 111, "run_id": 52221539440, "name": "team",
+         "status": "completed", "conclusion": "failure",
+         "started_at": "2026-12-28T03:52:10Z",
+         "completed_at": "2026-12-28T03:58:41Z",
+         "steps": [
+             {"name": "Run lane cycle", "status": "completed",
+              "conclusion": "failure", "number": 6,
+              "started_at": "2026-12-28T03:52:10Z",
+              "completed_at": "2026-12-28T03:58:41Z"},
+             {"name": "Persist team snapshot", "status": "completed",
+              "conclusion": "success", "number": 10}]},
+        {"id": 222, "run_id": 52221539440, "name": "audit",
+         "status": "completed", "conclusion": "skipped", "steps": []},
+    ]}
+    monkeypatch.setattr(
+        rjs, "_get",
+        lambda url: (200, rest_jobs) if url.endswith("/jobs?per_page=50")
+        else (200, rest_run))
+    monkeypatch.setattr(
+        rjs, "_status_probe",
+        lambda url: 404 if url.endswith("/annotations") else 403)
+    monkeypatch.setattr(
+        rjs, "_get_html",
+        lambda url: (200, GUARD_JOB_HTML) if "/job/111" in url else (404, ""))
+
+    snap = rjs.capture(["52221539440"])
+
+    assert "public GitHub Actions HTML-page fallback" not in snap["fetched_via"]
+    assert "annotation enrichment" in snap["fetched_via"]
+    jobs = {j["name"]: j for j in snap["jobs"]}
+    assert jobs["team"]["annotations"][1]["message"] == "LEX_ZERO_DELTA_REPAIR"
+    assert jobs["team"]["annotations_source"] == "public_job_page_html"
+    # a job whose page refuses stays untouched: no annotation is invented
+    assert "annotations" not in jobs["audit"]
+    assert snap["logs_endpoint_status"] == 403
+    assert snap["annotations_endpoint_status"] == 404
+    enrich = snap["annotations_enrichment"]["52221539440"]
+    assert enrich["enriched_job_ids"] == [111]
+    assert enrich["job_page_status"] == {"111": 200, "222": 404}
+    assert enrich["pages_fetched"] == 2
+
+    # the CLI switch keeps the old behaviour: no page fetch, no enrichment key
+    monkeypatch.setattr(rjs, "_get_html",
+                        lambda url: (_ for _ in ()).throw(
+                            AssertionError("page fetched despite the flag")))
+    lean = rjs.capture(["52221539440"], html_annotations=False)
+    assert "annotations_enrichment" not in lean
+    assert "annotations" not in {j["name"]: j for j in lean["jobs"]}["team"]

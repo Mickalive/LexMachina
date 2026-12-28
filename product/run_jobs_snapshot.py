@@ -30,6 +30,17 @@ the SAME evidence surface as the REST step record plus the publicly rendered
 step annotation; the job *logs* endpoint remains unread and no log-derived
 mechanism is invented.
 
+Annotation enrichment (REST-successful runs)
+--------------------------------------------
+When REST succeeds it returns no annotation text at all, and the dedicated
+annotations endpoint answers HTTP 404 for this producer, so a healthy REST
+capture used to ship with ``annotations_endpoint_status=404`` and nothing to
+explain the failure.  Unless ``--no-html-annotations`` is passed, ``capture()``
+then reads the *annotation list only* from each public job page that has none
+yet, tags those jobs ``annotations_source=public_job_page_html`` and records
+what it did under ``annotations_enrichment``.  Nothing else on the job record is
+touched, so the REST step facts stay byte-identical.
+
 What it does NOT do
 -------------------
 * it never downloads job logs or claims a log-derived mechanism when the logs
@@ -411,12 +422,65 @@ def capture_html(run_id: str) -> tuple[dict[str, Any] | None,
     return run, jobs, logs_status, ann_status, meta
 
 
-def capture(run_ids: list[str]) -> dict[str, Any]:
+def enrich_annotations_from_html(run_id: str, jobs: list[dict]) -> dict[str, Any]:
+    """Attach public check-run annotations to REST-captured jobs that lack them.
+
+    Why this exists
+    ---------------
+    The REST ``/actions/runs/<id>/jobs`` payload does NOT carry annotations and
+    the ``/actions/jobs/<id>/annotations`` endpoint answers HTTP 404 for this
+    producer, so a REST-successful capture used to record
+    ``annotations_endpoint_status=404`` and the diagnosis instrument then had to
+    report the mechanism as ``UNOBSERVED`` even though the *public job page*
+    renders the very annotation text (``LEX_ZERO_DELTA_REPAIR``,
+    ``Process completed with exit code 67.``) that explains the failure.
+
+    The public job page is read with the same pure parser the HTML fallback
+    already uses, only the annotation list is taken from it, and every enriched
+    job is tagged ``annotations_source=public_job_page_html`` so the provenance
+    of the message stays visible in the committed artifact.  Jobs that already
+    carry annotations (including everything captured through the HTML fallback)
+    are left byte-identical and no page is fetched for them.
+    """
+    meta: dict[str, Any] = {
+        "run_id": str(run_id),
+        "enriched_job_ids": [],
+        "skipped_job_ids": [],
+        "job_page_status": {},
+        "pages_fetched": 0,
+    }
+    for job in jobs:
+        jid = job.get("id")
+        if job.get("annotations"):
+            meta["skipped_job_ids"].append(jid)
+            continue
+        if jid is None:
+            meta["skipped_job_ids"].append(None)
+            continue
+        code, page = _get_html(f"{HTML_ROOT}/{run_id}/job/{jid}")
+        meta["job_page_status"][str(jid)] = code
+        meta["pages_fetched"] += 1
+        if code != 200 or not page:
+            continue
+        parsed = parse_job_html(
+            page, run_id=run_id, job_id=jid,
+            name=job.get("name"), conclusion=job.get("conclusion"),
+        )
+        annotations = parsed.get("annotations")
+        if annotations:
+            job["annotations"] = annotations
+            job["annotations_source"] = "public_job_page_html"
+            meta["enriched_job_ids"].append(jid)
+    return meta
+
+
+def capture(run_ids: list[str], *, html_annotations: bool = True) -> dict[str, Any]:
     runs: dict[str, Any] = {}
     jobs_by_run: dict[str, list[dict]] = {}
     logs_status: dict[str, int] = {}
     ann_status: dict[str, int] = {}
     fallback_meta: dict[str, Any] = {}
+    enrich_meta: dict[str, Any] = {}
     for run_id in run_ids:
         code, run = _get(f"{API_ROOT}/actions/runs/{run_id}")
         rest_jobs_code: int | None = None
@@ -461,6 +525,13 @@ def capture(run_ids: list[str]) -> dict[str, Any]:
                     )
                     if audit_job_id else 0
                 )
+                # REST succeeded but carries no annotation text and the
+                # annotations endpoint answers 404 for this producer, so the
+                # public job pages are read for the annotation list only.
+                if html_annotations:
+                    enrich_meta[run_id] = enrich_annotations_from_html(
+                        run_id, jobs_by_run[run_id]
+                    )
                 continue
 
         # REST refused or returned no jobs (e.g. unauthenticated rate limit):
@@ -500,6 +571,8 @@ def capture(run_ids: list[str]) -> dict[str, Any]:
             "GitHub REST actions API (public endpoints, unauthenticated)"
             + (" with public GitHub Actions HTML-page fallback where REST "
                "refused or was rate-limited" if fallback_meta else "")
+            + (" and public job-page check-run annotation enrichment where "
+               "the REST payload carried none" if enrich_meta else "")
         ),
         "artifact_note": (
             "Public run/jobs snapshot captured by the product lane's own "
@@ -510,7 +583,12 @@ def capture(run_ids: list[str]) -> dict[str, Any]:
             "unobserved rather than invented. Where fetch_fallback records a "
             "REST refusal, the same public job/step facts and the publicly "
             "rendered check-run annotation text were parsed from the public "
-            "Actions HTML pages and cited as such in job annotations."
+            "Actions HTML pages and cited as such in job annotations. Where "
+            "annotations_enrichment records a run, the REST payload carried no "
+            "annotation text (and the annotations endpoint answered 404), so "
+            "the annotation list only was read from the public job page and "
+            "every enriched job is tagged annotations_source="
+            "public_job_page_html."
         ),
         "runs": runs,
         "jobs_by_run": jobs_by_run,
@@ -519,6 +597,8 @@ def capture(run_ids: list[str]) -> dict[str, Any]:
     }
     if fallback_meta:
         snapshot["fetch_fallback"] = fallback_meta
+    if enrich_meta:
+        snapshot["annotations_enrichment"] = enrich_meta
     if not multi:
         # Single-run shape: exactly what product.audit_step_diagnosis reads.
         only = run_ids[0]
@@ -534,8 +614,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--run-id", action="append", required=True,
                     help="repeat for a chain of runs")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--no-html-annotations", action="store_true",
+                    help="do not read check-run annotation text from the "
+                         "public job pages when the REST payload has none")
     args = ap.parse_args(argv)
-    snap = capture(args.run_id)
+    snap = capture(args.run_id,
+                   html_annotations=not args.no_html_annotations)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(snap, indent=2, ensure_ascii=False) + "\n",
@@ -546,6 +630,10 @@ def main(argv: list[str] | None = None) -> int:
         "job_counts": {rid: len(snap["jobs_by_run"][rid]) for rid in args.run_id},
         "logs_endpoint_status": snap["logs_endpoint_status"],
         "fetch_fallback": snap.get("fetch_fallback", {}),
+        "annotations_enrichment": {
+            rid: {k: v for k, v in meta.items() if k != "job_page_status"}
+            for rid, meta in snap.get("annotations_enrichment", {}).items()
+        },
     }, indent=2))
     return 0
 

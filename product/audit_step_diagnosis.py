@@ -40,6 +40,11 @@ AUDIT_JOB = "audit"
 AUDIT_STEP = "Independent audit"
 QUANTUM_RE = re.compile(r"LEX_WORK_QUANTUM_EXPIRED\s+seconds=(\d+)")
 EXIT_CODE_RE = re.compile(r"exit code\s+(\d+)", re.IGNORECASE)
+# The workflow wrapper's own delta guard.  It is emitted as a check-run
+# annotation by .github/scripts/run-ox-with-retry.sh (control-plane scope,
+# recorded never edited) together with exit code 67, so the annotation text
+# alone identifies WHICH guard rejected the run - without needing the job logs.
+ZERO_DELTA_RE = re.compile(r"LEX_ZERO_DELTA_REPAIR")
 
 
 def _step(job: dict, name: str) -> dict | None:
@@ -153,6 +158,25 @@ def classify(snapshot: dict) -> dict:
     annotations = _failure_annotations(
         snapshot, team, audit, audit_step_failed, failed_team_step
     )
+    # The guard's FULL observed signature, deliberately NOT a new key on
+    # ``observed_failure``/``mechanism`` so every historical artifact that
+    # re-classifies its own snapshot keeps comparing equal to it.
+    #
+    # Annotation text alone is never sufficient: the public job page of the
+    # all-green team job of run 52219304836 renders exactly this annotation
+    # text (anchored to its successful "Run lane cycle" step), so a stray
+    # ``::error::`` line can appear without the guard ever firing.  The guard
+    # is the only place in the workflow that emits BOTH the annotation and
+    # exit code 67 (``.github/scripts/run-ox-with-retry.sh:108``, control
+    # plane, recorded never edited), so both must be observed on the failing
+    # job before the mechanism may be called observed.
+    messages = [str(message) for message in annotations.get("messages") or []]
+    annotation_seen = any(ZERO_DELTA_RE.search(m) for m in messages)
+    exit_67_seen = any(
+        (m := EXIT_CODE_RE.search(text)) is not None and m.group(1) == "67"
+        for text in messages
+    )
+    zero_delta_guard = annotation_seen and exit_67_seen
     quantum_seconds = annotations.get("quantum_seconds")
     quantum_expired = bool(annotations.get("quantum_expired"))
     # HTTP 200 on the run-jobs logs endpoint means the producing cycle (or a
@@ -203,6 +227,33 @@ def classify(snapshot: dict) -> dict:
                      "then published the tree it had."
             )
             + " No provider or auth cause is claimed."
+        )
+    elif not team_ok and zero_delta_guard:
+        # Observed from the public check-run annotations, not from logs: the
+        # wrapper announces LEX_ZERO_DELTA_REPAIR and exits 67 only when the
+        # agent ended with HEAD unchanged and an empty working tree on a repair
+        # round.  That is an OBSERVED mechanism ("the producer found nothing to
+        # do") and it is explicitly NOT a provider/auth/timeout cause, which is
+        # why the log-level question stays open rather than being guessed.
+        mechanism_status = "OBSERVED_ZERO_DELTA_GUARD"
+        mechanism_claim = (
+            "The lane-cycle (producer) agent ended without a durable delta and "
+            "the workflow's own delta guard rejected the run: the public "
+            "check-run annotations read "
+            + ", ".join(repr(m.strip()) for m in annotations.get("messages") or [])
+            + (f" after {failed_team_step_seconds} s"
+               if failed_team_step_seconds is not None else "")
+            + ". That wrapper emits exactly this annotation and exits 67 only "
+            "when HEAD is unchanged and `git status --porcelain` is empty at "
+            "the end of a repair round, so the observed mechanism is 'the "
+            "producer finished with nothing to commit'. It is NOT a provider, "
+            "auth, timeout or token failure and NOT a product defect. Job logs "
+            f"are not downloadable without admin rights (HTTP "
+            f"{snapshot.get('logs_endpoint_status')}), so WHY the agent "
+            "produced no delta inside its run window is not observable from "
+            "the public surface and is not claimed here. The producer-side "
+            "state-validation and write-scope steps were skipped and the "
+            "always-run persist step republished the predecessor tree."
         )
     elif not team_ok:
         # The mechanism block's vocabulary used to be binary: observed quantum
@@ -316,19 +367,37 @@ def classify(snapshot: dict) -> dict:
             "audit job."
         )
     else:
-        control_plane_attention = (
-            "resume from the persisted snapshot and verify whether it "
-            "carries a durable delta; `if: always()` can publish a "
-            "failed producer's unchanged tree, which the producer-side "
-            "scope and validation steps never get to reject"
-        )
-        next_action = (
-            "Resume from the persisted team snapshot, prove whether it "
-            "has a durable delta against its predecessor, re-verify the "
-            "lane deliverable and make the snapshot audit-ready; do not "
-            "infer a REVISE, a BLOCKED verdict or a product regression "
-            "from a failed producer step."
-        )
+        if zero_delta_guard:
+            control_plane_attention = (
+                "the producer-side delta guard fired (LEX_ZERO_DELTA_REPAIR, "
+                "exit 67), which means the agent finished a repair round with "
+                "nothing to commit: the persisted tree is the predecessor "
+                "unchanged. That is a dispatch/question problem, not a product "
+                "defect - .github/** is control-plane scope and is recorded, "
+                "never edited from a lane."
+            )
+            next_action = (
+                "Resume from the persisted team snapshot, give the next "
+                "dispatch a concrete deliverable instead of re-issuing the "
+                "identical repair, re-verify the lane deliverable and make the "
+                "snapshot audit-ready; do not infer a REVISE, a BLOCKED "
+                "verdict or a product regression from an rc-67 zero-delta "
+                "guard, and never read it as a model/provider failure."
+            )
+        else:
+            control_plane_attention = (
+                "resume from the persisted snapshot and verify whether it "
+                "carries a durable delta; `if: always()` can publish a "
+                "failed producer's unchanged tree, which the producer-side "
+                "scope and validation steps never get to reject"
+            )
+            next_action = (
+                "Resume from the persisted team snapshot, prove whether it "
+                "has a durable delta against its predecessor, re-verify the "
+                "lane deliverable and make the snapshot audit-ready; do not "
+                "infer a REVISE, a BLOCKED verdict or a product regression "
+                "from a failed producer step."
+            )
 
     return {
         "schema": SCHEMA,

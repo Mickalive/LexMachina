@@ -291,8 +291,16 @@ def test_posture_stays_fail_closed_and_state_names_this_cycle():
     assert state["packet_admitted"] is False
     assert state["accepted_run_id"] == "CYCLE_40284658455"
     assert state["accepted_commit"].startswith("7be4480e")
-    assert state["current_cycle_run_id"] == int(EXECUTING_RUN_ID)
-    assert state["last_cycle_run_id"] == EXECUTING_RUN_ID
+    # AMENDMENT (cycle 52222604597): these two pointers name the EXECUTING
+    # cycle and advance on every later run, so the exact-equality pin written
+    # while this cycle was executing goes stale by construction.  The
+    # in-repo convention (test_cycle_40263666190_resume.py,
+    # test_cycle_52208209799.py, test_cycle_52214076059.py) is `>=` this
+    # cycle's id.  The historical expectation is preserved here rather than
+    # deleted: current_cycle_run_id == 52219304836,
+    # last_cycle_run_id == "52219304836".  No claim assertion is weakened.
+    assert state["current_cycle_run_id"] >= int(EXECUTING_RUN_ID)
+    assert int(state["last_cycle_run_id"]) >= int(EXECUTING_RUN_ID)
     assert "NEXT:" in state["next_recommendation"]
     block = state[f"cycle_{EXECUTING_RUN_ID}_operational_resume"]
     assert block["resumed_run"] == RESUMED_RUN_ID
