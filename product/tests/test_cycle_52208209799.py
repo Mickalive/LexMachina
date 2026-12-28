@@ -384,8 +384,15 @@ def test_posture_stays_fail_closed_and_pointer_unchanged():
     # isinstance/int/>=).  And the recommendation must still name a next action
     # (test_cycle_40200882831 requires the "NEXT:" prefix).
     assert isinstance(state["current_cycle_run_id"], int)
-    assert state["current_cycle_run_id"] == int(EXECUTING_RUN_ID)
-    assert state["last_cycle_run_id"] == EXECUTING_RUN_ID
+    # POINTER-PIN AMENDMENT (product cycle 52214076059), following the same
+    # convention as test_cycle_40263666190_resume.py: later cycles legitimately
+    # advance ``current_cycle_run_id`` and ``last_cycle_run_id`` past this
+    # cycle's executing run, so equality pins break once the lane advances.
+    # What survives is stronger: the pointer can never REGRESS below this
+    # cycle's executing run, and the durable pin for this cycle remains its own
+    # cycle_records entry asserted below.
+    assert state["current_cycle_run_id"] >= int(EXECUTING_RUN_ID)
+    assert int(state["last_cycle_run_id"]) >= int(EXECUTING_RUN_ID)
     assert "NEXT:" in state["next_recommendation"]
     # the machine-readable register carries this cycle next to the last three
     assert f"cycle_{EXECUTING_RUN_ID}_operational_resume" in state["cycle_records"]

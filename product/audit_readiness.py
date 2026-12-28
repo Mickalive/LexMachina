@@ -411,6 +411,46 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    "52214076059": {
+        # Operational resume of the persisted producer snapshot of run
+        # 52208209799 (the previous operational-resume cycle, which added the
+        # public run/jobs capture instrument and the observed_steps kind).
+        # That run's team job was green end to end and persisted a 15-file
+        # durable delta; its independent-audit step failed after 17.0 s with
+        # the gate step skipped, so there is no audit ref and no accept commit.
+        "resumed_run_id": "52208209799",
+        "predecessor_run_id": "52206511268",
+        "raw": ORCH / "CYCLE_52208209799_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_52208209799_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_52208209799.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_52214076059.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "failed_job": "audit",
+        "mechanism_kind": "observed_steps",
+        "logs_endpoint_status": 403,
+        "audit_step_seconds": 17.0,
+        "exit_code": None,
+        "delta_kind": "committed",
+        "changed_files": 15,
+        "changed_paths_include": (
+            "product/run_jobs_snapshot.py",
+            "results/product/server_slice/52208209799",
+        ),
+        "cycle_test": "product/tests/test_cycle_52214076059.py",
+        "state_block": "cycle_52214076059_operational_resume",
+        "content_family": ROOT / "results" / "product"
+                          / "counter_content_family"
+                          / "CYCLE_52203788424.json",
+        "content_family_expected": {
+            "n_bundles": 52,
+            "n_decisions": 5200,
+            "n_verified": 64,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
