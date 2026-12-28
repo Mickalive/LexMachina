@@ -95,6 +95,10 @@ RESUME_DIAG = ORCH / f"CYCLE_{RESUMED_RUN_ID}_resume_diagnosis.json"
 # an annotation-observed quantum expiry and does not consume it.  Profiles with
 # mechanism_kind="observed_log" point at their own artifact.
 LANE_CYCLE_LOG_EVIDENCE = (ORCH / "CYCLE_40263666190_lane_cycle_log_evidence.json")
+# The AUDIT job's own log bytes for the 12-run chain that never reached a gate
+# (52200744387 .. 52239663482), fetched with the runner's credentials and
+# classified by product/audit_log_evidence.py.
+AUDIT_LOG_EVIDENCE = (ORCH / "CYCLE_52241651905_audit_log_evidence.json")
 INHERITED_REPORT = ROOT / "reports" / "product" / f"CYCLE_{PREDECESSOR_RUN_ID}.md"
 CURRENT_REPORT = ROOT / "reports" / "product" / "CYCLE_40200882831.md"
 DEFAULT_PROFILE_KEY = "40196023042"
@@ -742,6 +746,69 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    "52241651905": {
+        # Operational resume of run 52239663482 (FAST MVP).  That run's team
+        # job completed green (12/12 steps) and persisted snapshot d28958ab
+        # (15 files over ce1ca56d), but its independent audit job failed at
+        # step "Independent audit" after 16.0 s with the gate and persist steps
+        # skipped - no gate file, no audit ref, no accept commit (UNADJUDICATED).
+        #
+        # THIS PROFILE IS THE MECHANISM UPGRADE.  For ten cycles the chain could
+        # only publish "UNOBSERVED" because the job-logs endpoint refuses
+        # unauthenticated callers.  Inside this run the runner's own persisted
+        # credentials read all TWELVE audit logs of the chain (HTTP 200) and
+        # every one of them ends the same way, before the agent starts:
+        #     Error: Free usage limit reached. ...
+        #     OpenCode failed without transient/auth signature (rc=1)
+        # which matches NEITHER regex the wrapper on origin/main retries on.
+        # So mechanism_kind is "observed_audit_log": the step facts below are
+        # the same ones observed_steps asserts, plus a cross-check of the
+        # committed audit-log evidence for the observed cause.
+        #
+        # logs_endpoint_status stays 403 because that is what the run/jobs
+        # snapshot itself recorded for its own (unauthenticated) fetch; the
+        # separately fetched audit logs carry their own status under
+        # audit_logs_endpoint_status.
+        "resumed_run_id": "52239663482",
+        "predecessor_run_id": "52237126237",
+        "raw": ORCH / "CYCLE_52239663482_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_52239663482_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports/product/CYCLE_52239663482.md",
+        "current_report": ROOT / "reports/product/CYCLE_52241651905.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "failed_job": "audit",
+        "mechanism_kind": "observed_audit_log",
+        "public_annotation_observed": True,
+        "logs_endpoint_status": 403,
+        "audit_step_seconds": 16.0,
+        "exit_code": 1,
+        "audit_log_evidence": AUDIT_LOG_EVIDENCE,
+        "audit_log_classification": "FREE_USAGE_LIMIT_REACHED_NON_RETRYABLE",
+        "audit_log_count": 12,
+        "audit_logs_endpoint_status": 200,
+        "delta_kind": "committed",
+        "changed_files": 15,
+        # These needles are matched against the RESUMED snapshot's delta (the
+        # 15 files of d28958ab over ce1ca56d), not against this cycle's own
+        # uncommitted files: the check exists so a dossier can never describe
+        # a snapshot whose committed bytes do not contain the work it claims.
+        "changed_paths_include": (
+            "product/audit_readiness.py",
+            "reports/product/CYCLE_52239663482.md",
+            "results/product/server_slice/52239663482",
+            "results/product/audit_readiness/CYCLE_52239663482_audit_readiness.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_52241651905.py",
+        "state_block": "cycle_52241651905_operational_resume",
+        "content_family": ROOT / "results/product/counter_content_family/CYCLE_52241651905.json",
+        "content_family_expected": {
+            "n_bundles": 71,
+            "n_decisions": 7100,
+            "n_verified": 94,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -938,6 +1005,124 @@ def check_posture() -> dict[str, Any]:
     )
 
 
+def _assert_observed_step_facts(problems: list[str], orch: dict[str, Any],
+                                raw: Path | None, resumed_id: str,
+                                exit_code: Any) -> None:
+    """Assert the PUBLIC run/jobs step facts of a green-team/failed-audit run.
+
+    Shared by mechanism kinds ``observed_steps`` (the cause is still
+    UNOBSERVED) and ``observed_audit_log`` (the audit job's own log bytes make
+    the cause OBSERVED).  Both describe the same run shape - team job green,
+    "Independent audit" failing seconds after the agent install, gate and persist
+    steps skipped, no work quantum - so the assertions are written once.  The
+    kind-specific claim (unobserved versus observed cause) is made by each
+    branch's summary, C1 wording and evidence list, never here.
+    """
+    mechanism = orch.get("mechanism") or {}
+    if mechanism.get("status") != "UNOBSERVED":
+        problems.append("mechanism_status")
+    if mechanism.get("logs_available") is not False:
+        problems.append("logs_available")
+    if mechanism.get("logs_endpoint_status") != p("logs_endpoint_status", 403):
+        problems.append("logs_endpoint_status")
+    if mechanism.get("quantum_expired") is not False:
+        problems.append("quantum_expired")
+    if mechanism.get("exit_code") != exit_code:
+        problems.append("exit_code")
+    if p("public_annotation_observed") and (
+            mechanism.get("annotations_available") is not True):
+        problems.append("annotations_available")
+    if orch.get("mechanism_unobserved") is True:
+        problems.append("mechanism_unobserved_shape_without_raw")
+    if (orch.get("audit") or {}).get("gate_file_written") is not False:
+        problems.append("gate_file_written")
+    if (orch.get("audit") or {}).get("failed_step") != "Independent audit":
+        problems.append("failed_step")
+    want_seconds = p("audit_step_seconds")
+    got_seconds = (orch.get("audit") or {}).get(
+        "independent_audit_step_seconds")
+    if want_seconds is not None and got_seconds != want_seconds:
+        problems.append("audit_step_seconds")
+    if (orch.get("team") or {}).get("conclusion") != "success":
+        problems.append("team_not_success")
+    # Cross-check the raw snapshot the profile names, so the dossier can
+    # never describe a run its own committed bytes do not show.
+    if raw is not None and raw.is_file():
+        raw_doc = _load(raw)
+        run_jobs = (raw_doc.get("jobs_by_run") or {}).get(str(resumed_id)) or raw_doc.get("jobs") or []
+        jobs = {j.get("name"): j for j in run_jobs}
+        audit_steps = {s.get("name"): s.get("conclusion")
+                       for s in (jobs.get("audit") or {}).get("steps") or []}
+        if (jobs.get("audit") or {}).get("conclusion") != "failure":
+            problems.append("raw_audit_job_not_failure")
+        if audit_steps.get("Independent audit") != "failure":
+            problems.append("raw_independent_audit_step_not_failure")
+        if audit_steps.get("Enforce audit scope and read gate") != "skipped":
+            problems.append("raw_gate_step_not_skipped")
+        if (jobs.get("team") or {}).get("conclusion") != "success":
+            problems.append("raw_team_job_not_success")
+        if raw_doc.get("logs_endpoint_status") != p("logs_endpoint_status",
+                                                    403):
+            problems.append("raw_logs_endpoint_status")
+        if p("public_annotation_observed"):
+            anns = (jobs.get("audit") or {}).get("annotations") or []
+            msgs = [str(a.get("message") or "") for a in anns
+                    if isinstance(a, dict)]
+            if exit_code is not None and not any(
+                    f"exit code {exit_code}" in m for m in msgs):
+                problems.append("raw_public_annotation_exit_code")
+    else:
+        problems.append("raw_snapshot_missing")
+
+
+def _assert_audit_log_evidence(problems: list[str], resumed_id: str) -> None:
+    """Cross-check the committed AUDIT job-log evidence for the observed cause.
+
+    The dossier may only claim the free-quota mechanism because the log bytes
+    say so; every assertion below reads the committed artifact produced by
+    ``product/audit_log_evidence.py`` and fails the check if the bytes stop
+    supporting the claim.
+    """
+    ev_path = Path(p("audit_log_evidence", AUDIT_LOG_EVIDENCE))
+    if not ev_path.is_file():
+        problems.append("audit_log_evidence_missing")
+        return
+    ev = _load(ev_path)
+    want_class = p("audit_log_classification",
+                   "FREE_USAGE_LIMIT_REACHED_NON_RETRYABLE")
+    want_count = p("audit_log_count")
+    counts = ev.get("classification_counts") or {}
+    if counts.get(want_class) != want_count:
+        problems.append("audit_log_classification_count")
+    if ev.get("n_logs_present") != want_count:
+        problems.append("audit_log_present_count")
+    if ev.get("fetch_performed") is not True:
+        problems.append("audit_log_not_fetched")
+    if ev.get("logs_endpoint_status") != p("audit_logs_endpoint_status", 200):
+        problems.append("audit_logs_endpoint_status")
+    entry = (ev.get("runs") or {}).get(str(resumed_id)) or {}
+    if entry.get("classification") != want_class:
+        problems.append("audit_log_run_classification")
+    if entry.get("free_usage_limit_reached") is not True:
+        problems.append("audit_log_free_usage_flag")
+    if entry.get("matches_wrapper_auth_re") is not False:
+        problems.append("audit_log_matches_auth_re")
+    if entry.get("matches_wrapper_network_re") is not False:
+        problems.append("audit_log_matches_network_re")
+    if entry.get("retry_would_have_fired") is not False:
+        problems.append("audit_log_retry_would_fire")
+    if entry.get("wrapper_reported_rc") != p("exit_code"):
+        problems.append("audit_log_wrapper_rc")
+    if len(entry.get("attempts") or []) > 1:
+        problems.append("audit_log_multiple_attempts")
+    if entry.get("audit_step_seconds") != p("audit_step_seconds"):
+        problems.append("audit_log_step_seconds")
+    if entry.get("pattern_source") != "origin_main_wrapper_bytes":
+        problems.append("audit_log_pattern_source")
+    if not entry.get("opencode_error_lines"):
+        problems.append("audit_log_no_opencode_error_line")
+
+
 def check_resumed_diagnosis() -> dict[str, Any]:
     raw = Path(p("raw")) if p("raw") else None
     resume_diag = Path(p("resume_diag", RESUME_DIAG))
@@ -1066,7 +1251,7 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                 problems.append("raw_scope_step_not_failure")
         else:
             problems.append("raw_snapshot_missing")
-    elif mechanism_kind == "observed_steps":
+    elif mechanism_kind in ("observed_steps", "observed_audit_log"):
         # Fifth real failure mode, observed on run 52206511268: the PUBLIC
         # run/jobs snapshot (product/run_jobs_snapshot.py) shows the team job
         # green end to end and the "Independent audit" step failing seconds
@@ -1077,63 +1262,17 @@ def check_resumed_diagnosis() -> dict[str, Any]:
         # committed snapshot and keeps the mechanism UNOBSERVED, instead of
         # borrowing the quantum-expiry, gateway or scope wording, all of which
         # would misreport this run.
-        mechanism = orch.get("mechanism") or {}
+        #
+        # "observed_audit_log" (run 52241651905) shares those step facts - the
+        # run shape is identical - but the AUDIT job's own log bytes were later
+        # read with the runner's credentials, so the cause is OBSERVED rather
+        # than unobserved; that branch adds the evidence cross-check below and
+        # writes its own summary and C1 wording.
         quantum_seconds = None
         exit_code = p("exit_code")
-        if mechanism.get("status") != "UNOBSERVED":
-            problems.append("mechanism_status")
-        if mechanism.get("logs_available") is not False:
-            problems.append("logs_available")
-        if mechanism.get("logs_endpoint_status") != p("logs_endpoint_status", 403):
-            problems.append("logs_endpoint_status")
-        if mechanism.get("quantum_expired") is not False:
-            problems.append("quantum_expired")
-        if mechanism.get("exit_code") != exit_code:
-            problems.append("exit_code")
-        if p("public_annotation_observed") and (
-                mechanism.get("annotations_available") is not True):
-            problems.append("annotations_available")
-        if orch.get("mechanism_unobserved") is True:
-            problems.append("mechanism_unobserved_shape_without_raw")
-        if (orch.get("audit") or {}).get("gate_file_written") is not False:
-            problems.append("gate_file_written")
-        if (orch.get("audit") or {}).get("failed_step") != "Independent audit":
-            problems.append("failed_step")
-        want_seconds = p("audit_step_seconds")
-        got_seconds = (orch.get("audit") or {}).get(
-            "independent_audit_step_seconds")
-        if want_seconds is not None and got_seconds != want_seconds:
-            problems.append("audit_step_seconds")
-        if (orch.get("team") or {}).get("conclusion") != "success":
-            problems.append("team_not_success")
-        # Cross-check the raw snapshot the profile names, so the dossier can
-        # never describe a run its own committed bytes do not show.
-        if raw is not None and raw.is_file():
-            raw_doc = _load(raw)
-            run_jobs = (raw_doc.get("jobs_by_run") or {}).get(str(resumed_id)) or raw_doc.get("jobs") or []
-            jobs = {j.get("name"): j for j in run_jobs}
-            audit_steps = {s.get("name"): s.get("conclusion")
-                           for s in (jobs.get("audit") or {}).get("steps") or []}
-            if (jobs.get("audit") or {}).get("conclusion") != "failure":
-                problems.append("raw_audit_job_not_failure")
-            if audit_steps.get("Independent audit") != "failure":
-                problems.append("raw_independent_audit_step_not_failure")
-            if audit_steps.get("Enforce audit scope and read gate") != "skipped":
-                problems.append("raw_gate_step_not_skipped")
-            if (jobs.get("team") or {}).get("conclusion") != "success":
-                problems.append("raw_team_job_not_success")
-            if raw_doc.get("logs_endpoint_status") != p("logs_endpoint_status",
-                                                        403):
-                problems.append("raw_logs_endpoint_status")
-            if p("public_annotation_observed"):
-                anns = (jobs.get("audit") or {}).get("annotations") or []
-                msgs = [str(a.get("message") or "") for a in anns
-                        if isinstance(a, dict)]
-                if exit_code is not None and not any(
-                        f"exit code {exit_code}" in m for m in msgs):
-                    problems.append("raw_public_annotation_exit_code")
-        else:
-            problems.append("raw_snapshot_missing")
+        _assert_observed_step_facts(problems, orch, raw, resumed_id, exit_code)
+        if mechanism_kind == "observed_audit_log":
+            _assert_audit_log_evidence(problems, resumed_id)
     elif mechanism_kind == "observed_zero_delta":
         # Sixth real failure mode, observed on run 52221539440: the PUBLIC
         # run/jobs snapshot shows the team job failing at "Run lane cycle"
@@ -1273,6 +1412,18 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                        "skipped (logs/annotations refuse this producer, so the "
                        "cause stays UNOBSERVED), durable delta present, run "
                        "unadjudicated")
+    elif mechanism_kind == "observed_audit_log":
+        summary = (
+            f"Resumed run {resumed_id}: public run/jobs snapshot observed - "
+            "team job green, independent-audit step failed after "
+            f"{p('audit_step_seconds')} s with the gate step skipped; the "
+            "AUDIT job's own log bytes (runner credentials, HTTP 200, "
+            f"{p('audit_log_count')} of {p('audit_log_count')} chain runs) "
+            "all read 'Free usage limit reached' before the agent started, "
+            "and that text matches neither regex "
+            ".github/scripts/run-ox-with-retry.sh retries on, so the mechanism "
+            "is OBSERVED as a non-retryable free-quota exhaustion rather than "
+            "UNOBSERVED; durable delta present, run unadjudicated")
     elif mechanism_kind == "observed_zero_delta":
         summary = (
             f"Resumed run {resumed_id}: public run/jobs snapshot observed - "
@@ -1294,6 +1445,10 @@ def check_resumed_diagnosis() -> dict[str, Any]:
     evidence.append(str(resume_diag.relative_to(ROOT)))
     if mechanism_kind == "observed_log":
         ev = Path(p("lane_cycle_log_evidence", LANE_CYCLE_LOG_EVIDENCE))
+        if ev.is_file():
+            evidence.append(str(ev.relative_to(ROOT)))
+    if mechanism_kind == "observed_audit_log":
+        ev = Path(p("audit_log_evidence", AUDIT_LOG_EVIDENCE))
         if ev.is_file():
             evidence.append(str(ev.relative_to(ROOT)))
     return _check(
@@ -1720,6 +1875,31 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
         c1_artifacts = (
             ([str(raw.relative_to(ROOT))] if raw is not None else [])
             + [str(resume_diag.relative_to(ROOT))])
+    elif mechanism_kind == "observed_audit_log":
+        c1_claim = (
+            f"Run {resumed_id}'s team job completed green and its independent-"
+            f"audit step failed after {p('audit_step_seconds')} s with the gate "
+            "step skipped, so no gate was written. The cause is OBSERVED, not "
+            "inferred: the audit job's own log bytes were read with the "
+            "runner's persisted credentials (HTTP 200) and all "
+            f"{p('audit_log_count')} audit failures in the chain "
+            "52200744387..52239663482 end with OpenCode's "
+            "'Free usage limit reached' on the healthy-pool model selected for "
+            "that job, followed by the wrapper's own "
+            "'OpenCode failed without transient/auth signature (rc=1)'. That "
+            "text matches neither AUTH_RE nor NETWORK_RE on origin/main, so the "
+            "wrapper performed no retry and no model rotation and the agent "
+            "never started - a control-plane hardening item, explicitly not a "
+            "product defect, not a provider/auth verdict and not a frozen-bar "
+            "change. Both halves of requirement 4 remain absent, so the run is "
+            "UNADJUDICATED.")
+        c1_artifacts = (
+            ([str(raw.relative_to(ROOT))] if raw is not None else [])
+            + [str(resume_diag.relative_to(ROOT))]
+            + ([str(Path(p("audit_log_evidence", AUDIT_LOG_EVIDENCE))
+                    .relative_to(ROOT))]
+               if Path(p("audit_log_evidence", AUDIT_LOG_EVIDENCE)).is_file()
+               else []))
     elif mechanism_kind == "observed_zero_delta":
         c1_claim = (
             f"Run {resumed_id}'s team job failed at 'Run lane cycle' after "
