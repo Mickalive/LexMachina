@@ -1,0 +1,69 @@
+{
+  "run_id": "52203788424",
+  "direction_version": 68,
+  "lane": "product",
+  "type": "operational_resume",
+  "resumed_snapshot_run_id": "52202392712",
+  "snapshot_head_commit": "3f5bc3dab01030e54ec99951cafd21f28773c75d",
+  "snapshot_team_ref": "refs/remotes/origin/cycle/core/product/52202392712/team",
+  "snapshot_team_attempt_ref_present": false,
+  "classification": "UNADJUDICATED_NO_AUDIT_REF_NO_ACCEPT_COMMIT",
+  "diagnosis": {
+    "audit_ref_present": false,
+    "accept_commit_present_on_lab_product": false,
+    "lab_product_head": "fe3e10306cb1ade91ad4f329b2ad323a33a954fd",
+    "snapshot_contains_run_specific_artifacts": false,
+    "missing_expected_run_specific_artifacts": [
+      "results/product/orchestration/CYCLE_52202392712_resume_diagnosis.json",
+      "reports/product/CYCLE_52202392712.md",
+      "results/product/counter_content_family/CYCLE_52202392712.json"
+    ],
+    "product_code_damage": false,
+    "restart_from_scratch": false,
+    "gh_logs_accessible": false,
+    "conclusion": "52202392712 producer snapshot points at 3f5bc3da (which carries 52200744387 deliverable) but has no 52202392712-specific diagnosis/report/probe/audit ref/accept commit. Prior 52200744387 snapshot was also UNADJUDICATED_NO_AUDIT_REF_NO_ACCEPT_COMMIT. No product-code defect evidenced; no restart. Preserve valid landed P0 work and record verification for audit readiness."
+  },
+  "preserved_valid_work": {
+    "commit": "d22b4a58f1968969f606fc7be6513566050e69f3",
+    "description": "v68 P0 rejection/incumbent leg landed + 52199952511 verification; 52200744387 resume diagnosis/report/probe added by 3f5bc3da",
+    "accepted_pointer_unchanged": {
+      "accepted_run_id": "CYCLE_40284658455",
+      "accepted_cycle_id": "7be4480e"
+    }
+  },
+  "verification": {
+    "bootstrap": "pinned numpy/scipy/scikit-learn/pytest present; pytest installed this resume",
+    "tests": {
+      "command": "python -m pytest -q product/tests/test_counter_content_rejection_v68.py product/tests/test_counter_evidence_span.py product/tests/test_state_contract.py",
+      "result": "59 passed, 1 warning (sklearn stop_words tokenization warning, known)"
+    },
+    "state_contract_check": {
+      "command": "python product/state_contract.py --check --direction-version 68",
+      "result": "PASS"
+    },
+    "offline_slice_verify": {
+      "command": "python product/offline_slice.py --verify",
+      "result": "PASS 81 assertions (100 rows xy+cluster+source, 1 counter row/8 counter-status-bearing, answer ready 4 cited ids, geometry preserved, fixture replay network none cache misses 0)"
+    },
+    "content_family_probe": {
+      "command": "python product/content_family_probe.py --run-id 52203788424 --direction-version 68",
+      "artifact": "results/product/counter_content_family/CYCLE_52203788424.json",
+      "fixed_path_family": {"bundles": 52, "decisions": 5200, "verified_rows": 64, "verified_defective_rows": 0},
+      "defect_histogram": {"D1": 0, "D2": 0, "D3": 0, "D4": 0},
+      "confirmed_false_rejects": 0,
+      "sound_row_preserved": "bstger_SK.2023.49",
+      "ordered_work_2_full_success_rule_met": true,
+      "historical_all_committed_preserved": {"bundles": 150, "D2": 44, "D3": 31, "D4": 7, "note": "preserved historical evidence, not conflated with fixed-path family"}
+    }
+  },
+  "claim_ceiling": "Operational resume + local verification only. No frozen bar/rubric/threshold/verdict contract edited. No serve verdict re-run. No 174k work. P0 rejection/incumbent leg landed and verified on committed fixed-path family; packet-level emission effect on packet-of-record bytes remains ZERO (accepted lineage) and serve verdict remains BOUNDED-NEGATIVE. DO-NOT-SERVE in force. No human gate staged. 52202392712 and 52203788424 UNADJUDICATED.",
+  "posture": {
+    "continue_recommended": true,
+    "human_gate_ready": false,
+    "machine_gate_ready": false,
+    "ready_for_owner_session": false,
+    "packet_admitted": false,
+    "owner_decision_required": false,
+    "do_not_serve": true
+  }
+}
