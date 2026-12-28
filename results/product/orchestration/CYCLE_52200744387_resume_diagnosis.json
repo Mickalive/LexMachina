@@ -1,0 +1,78 @@
+{
+  "schema": "product-operational-resume-diagnosis/1",
+  "run_id": "52200744387",
+  "lane": "product",
+  "direction_version": 68,
+  "resumed_from": {
+    "persisted_snapshot_run_id": "52200744387",
+    "snapshot_head_commit": "d22b4a58f1968969f606fc7be6513566050e69f3",
+    "snapshot_head_subject": "product: operational resume 52199952511 (diagnose unadjudicated snapshot, verify v68 P0)",
+    "snapshot_note": "The team/team-attempt-1 refs for 52200744387 point to d22b4a58, which is the 52199952511 operational-resume deliverable commit. No new product-code delta was committed under 52200744387; this resume preserves that valid work and adds run-specific diagnosis/verification evidence."
+  },
+  "orchestration_failure_diagnosis": {
+    "observable_facts": {
+      "team_ref": "refs/heads/cycle/core/product/52200744387/team -> d22b4a58f1968969f606fc7be6513566050e69f3",
+      "team_attempt_ref": "refs/heads/cycle/core/product/52200744387/team-attempt-1 -> d22b4a58f1968969f606fc7be6513566050e69f3",
+      "audit_ref": null,
+      "accept_commit_for_run": null,
+      "lab_product_head_observed_by_state": "fe3e1030b55760a1d4bc4d6e29ad98693bb0c9d3 (accept product cycle 48906470695, last accepted by both halves of req 4; not re-fetched as a ref in this checkout)",
+      "local_cycle_audit_gate": false,
+      "local_cycle_audit_report": false,
+      "local_cycle_product_report_before_resume": false,
+      "gh_logs_accessible": false
+    },
+    "classification": "UNADJUDICATED_NO_AUDIT_REF_NO_ACCEPT_COMMIT",
+    "mechanism": "The 52200744387 team snapshot contains the valid 52199952511 deliverable (d22b4a58) but no run-specific diagnosis/report/audit artifacts and no audit ref or accept commit exists for 52200744387. GH job logs were not readable in this shell (no GH_TOKEN exposed), so the exact step-level failure is not directly observable; the durable observable evidence is absence of audit ref/gate/accept commit plus the team ref pointing at an already-diagnosed snapshot. This indicates the workflow ended before/without an independent audit verdict (or a no-delta/quantum stop before audit), not a product-code defect.",
+    "product_code_damage": false,
+    "restart_from_scratch": false
+  },
+  "verification_performed_this_resume": {
+    "bootstrap": "product/bootstrap_query_env.sh installed pinned numpy==2.5.4 scipy==1.18.1 scikit-learn==1.9.1 pytest==9.1.1 into user site (missing in this runner); re-check OK.",
+    "tests": {
+      "rejection_span_state_contract": "59 passed, 1 warning in 22.25s (test_counter_content_rejection_v68.py + test_counter_evidence_span.py + test_state_contract.py)",
+      "mvp_core_9_files": "not rerun this resume (already 170 passed in 52199952511 snapshot on same code; no code delta since d22b4a58)"
+    },
+    "state_contract_check": "PASS (direction_version=68, cycle_status=COMPLETE, write-scope/audit-ownership ok)",
+    "offline_slice_verify": "PASS 81 assertions (100 rows xy+cluster+source, answer_status ready 4 cited ids, 1 counter row / 5 counter-status-bearing rows, fixture replay network none cache misses 0, enriched true, geometry preserved)",
+    "content_family_probe": {
+      "artifact": "results/product/counter_content_family/CYCLE_52200744387.json",
+      "fixed_path_family_n_bundles": 52,
+      "fixed_path_family_n_decisions": 5200,
+      "fixed_path_family_verified_rows": 64,
+      "fixed_path_family_verified_defective": 0,
+      "defect_histogram": {
+        "D1_empty_evidence": 0,
+        "D2_letterhead_zone": 0,
+        "D3_markup_residue": 0,
+        "D4_language_marker_mismatch": 0
+      },
+      "false_reject_count_on_confirmed_set": 0,
+      "ordered_work_2_success_rule_met": true,
+      "named_four_after": [
+        {"decision_id": "gr_gerichte_ERZ 2010 25", "after_verified": false, "after_reason_code": "pivot_absent", "observed_defects": ["D2_letterhead_zone"], "present": true},
+        {"decision_id": "bge_BGE_110_II_391", "after_verified": false, "after_reason_code": "pivot_absent", "observed_defects": ["D2_letterhead_zone"], "present": true},
+        {"decision_id": "ge_gerichte_CAPH_107_2004", "after_verified": false, "after_reason_code": "d3_markup_residue", "observed_defects": ["D3_markup_residue"], "present": true},
+        {"decision_id": "bge_BGE_121_III_260", "after_verified": false, "after_reason_code": "no_intent_marker", "observed_defects": ["D3_markup_residue", "D4_language_marker_mismatch"], "present": true}
+      ],
+      "sound_row": {"decision_id": "bstger_SK.2023.49", "path": "results/product/offline_slice/20261024T185300Z/corporate-criminal-liability.bundle.json", "still_verified": true, "defects": []}
+    }
+  },
+  "direction_v68_ordered_work_status": {
+    "1_p0_rejection_incumbent_leg": "LANDED (accepted chain 8b5b08dd / integrated 51d306c) and re-verified by tests + content-family probe; no re-diagnosis.",
+    "2_full_family_regeneration": "MET on committed fixed-path family (52 bundles / 5200 decisions, D1-D4 histogram zero, 0 false rejects, sound row bstger_SK.2023.49 preserved). No new full-family regeneration executed; existing committed family already satisfies ordered-work-2 rule.",
+    "3_consume_accepted_findings": "Consumed only: eval 40070818687 (routing leg closed at 8b5b08dd), 40068038783, 40105794124, D2 profile 40089391202. No re-derivation.",
+    "4_state_pointer_hygiene": "Canonical accepted pointer unchanged (CYCLE_40284658455 / 7be4480e, both halves of req 4). next_recommendation refreshed to name 52200744387; cycle record added. No fake accept/run-id minted.",
+    "5_live_latency_precision": "DEFERRED, recorded, budget 8 unchanged.",
+    "6_frozen_rules_profile_coverage_gap": "DISCLOSED and TRANSFERRED to evaluation; product never re-derives a profile."
+  },
+  "claim_ceiling": "Operational resume + local verification only. P0 rejection/incumbent leg is landed in committed code and verified by tests and content_family_probe on the committed fixed-path bundle family (52 bundles, histogram D1-D4 all zero, false_reject 0, sound row preserved). No new full-family regeneration executed this cycle; existing committed fixed-path family already satisfies the ordered-work-2 histogram/false-reject rule per probe. No frozen bar/rubric/threshold/verdict contract edited. No serve verdict. No human gate staged. DO-NOT-SERVE remains in force. 52200744387 is UNADJUDICATED (no audit ref, no accept commit).",
+  "posture": {
+    "continue_recommended": true,
+    "human_gate_ready": false,
+    "machine_gate_ready": false,
+    "ready_for_owner_session": false,
+    "packet_admitted": false,
+    "owner_decision_required": false,
+    "do_not_serve": true
+  }
+}
