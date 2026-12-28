@@ -1,0 +1,48 @@
+{
+  "run_id": "52196918291",
+  "type": "OPERATIONAL_RESUME_DIAGNOSIS",
+  "resumed_from_run_id": "52195516544",
+  "resumed_snapshot_commit": "895957c93a1abab18c7c907cd124f7d9eb89c9ac",
+  "diagnosis": {
+    "prior_run_outcome": "VALID_DELIVERABLE_BUT_STATE_REGRESSION",
+    "what_52195516544_did": [
+      "Implemented/landed v68 P0 rejection/incumbent leg in product/query/counter_evidence_span.py (deterministic D1-D4 frozen predicates).",
+      "Added/kept passing product/tests/test_counter_content_rejection_v68.py (13 tests).",
+      "Regenerated 4 flagship offline slugs locally and recorded per-row before/after evidence showing the 4 named defective rows no longer verified with defective content and sound row bstger_SK.2023.49 preserved.",
+      "Committed artifacts results/product/v68_p0/named_row_before_after.json and results/product/v68_p0/local_regen_check.json."
+    ],
+    "failure_mode": "STATE_REGRESSION_ONLY",
+    "details": "Commit 895957c9 rolled accepted_run_id back from CYCLE_40284658455 to CYCLE_40100397058 (while leaving accepted_commit unchanged at 7be4480e) and left current_cycle_run_id stale at 48906470695. The code/test/artifact deliverable itself is valid and preserved.",
+    "orchestration_failure_external": "The prompt reports prior workflow orchestration/validation failure for run 52195516544; no /audit ref or gate file for 52195516544 exists in this checkout. No restart-from-scratch performed."
+  },
+  "verification_performed_this_resume": {
+    "tests": {
+      "command": "python3 -m pytest product/tests/test_counter_content_rejection_v68.py -q",
+      "result": "13 passed, 1 warning (sklearn stop_words tokenization warning, pre-existing)"
+    },
+    "regression_spot_checks": {
+      "command": "python3 -m pytest product/tests/test_counter_evidence_span.py product/tests/test_keyboard_nav_48906470695.py product/tests/test_query_map_mvp.py -q",
+      "result": "64 passed, 17 warnings (pre-existing sklearn warning)"
+    },
+    "named_row_evidence_rechecked": "results/product/v68_p0/named_row_before_after.json confirms 4 defective rows downgraded (gr_gerichte_ERZ 2010 25 D1_empty_evidence/pivot_absent path; bge_BGE_110_II_391 D2_letterhead_zone; ge_gerichte_CAPH_107_2004 D3_markup_residue; bge_BGE_121_III_260 path covered in local_regen_check) and bstger_SK.2023.49 remains verified with no defects."
+  },
+  "corrections_applied_this_resume": [
+    "Restored state.accepted_run_id to CYCLE_40284658455 (was regressed to CYCLE_40100397058 by 895957c9).",
+    "Set current_cycle_run_id to 52196918291 and recorded run_history entry with diagnosis.",
+    "Did not modify any v68 P0 code, tests, or committed v68_p0 artifacts."
+  ],
+  "remaining_work": [
+    "Regenerate full flagship offline/server slice family (49 fixed-path bundles per CYCLE_40257275384 family definition) on fixed path and publish per-class before/after histogram + false-reject count=0 on confirmed set.",
+    "Then evaluation re-measure (conditional per direction)."
+  ],
+  "posture": {
+    "continue_recommended": true,
+    "human_gate_ready": false,
+    "machine_gate_ready": false,
+    "ready_for_owner_session": false,
+    "packet_admitted": false,
+    "do_not_serve_in_force": true,
+    "frozen_bars_untouched": true
+  },
+  "claim_ceiling": "Operational resume diagnosis only. Confirms preserved v68 P0 code/tests/artifacts and corrects state regression. No full-family regeneration, no frozen bar scored, no serve verdict, no human gate."
+}
