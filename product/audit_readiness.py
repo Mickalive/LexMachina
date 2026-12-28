@@ -482,6 +482,43 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    "52219304836": {
+        "resumed_run_id": "52216657654",
+        "predecessor_run_id": "52214076059",
+        "raw": ROOT / "results/product/orchestration/CYCLE_52219304836_run_jobs_raw.json",
+        "resume_diag": ROOT / "results/product/orchestration/CYCLE_52216657654_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports/product/CYCLE_52216657654.md",
+        "current_report": ROOT / "reports/product/CYCLE_52219304836.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "failed_job": "audit",
+        # Same observed_steps family, upgraded evidence surface: the REST
+        # budget was exhausted for this capture, so the lane's own public
+        # HTML fallback parsed the job/step facts and the publicly rendered
+        # check-run annotation ("Process completed with exit code 1.").  The
+        # job LOGS endpoint still refuses (403), so no provider/auth cause is
+        # asserted; only the observed exit code and step facts are pinned.
+        "mechanism_kind": "observed_steps",
+        "public_annotation_observed": True,
+        "logs_endpoint_status": 403,
+        "audit_step_seconds": 16.0,
+        "exit_code": 1,
+        "delta_kind": "committed",
+        "changed_files": 13,
+        "changed_paths_include": (
+            "product/audit_readiness.py",
+            "results/product/server_slice/52216657654",
+        ),
+        "cycle_test": "product/tests/test_cycle_52219304836.py",
+        "state_block": "cycle_52219304836_operational_resume",
+        "content_family": ROOT / "results/product/counter_content_family/CYCLE_52203788424.json",
+        "content_family_expected": {
+            "n_bundles": 52,
+            "n_decisions": 5200,
+            "n_verified": 64,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -824,6 +861,11 @@ def check_resumed_diagnosis() -> dict[str, Any]:
             problems.append("logs_endpoint_status")
         if mechanism.get("quantum_expired") is not False:
             problems.append("quantum_expired")
+        if mechanism.get("exit_code") != exit_code:
+            problems.append("exit_code")
+        if p("public_annotation_observed") and (
+                mechanism.get("annotations_available") is not True):
+            problems.append("annotations_available")
         if orch.get("mechanism_unobserved") is True:
             problems.append("mechanism_unobserved_shape_without_raw")
         if (orch.get("audit") or {}).get("gate_file_written") is not False:
@@ -855,6 +897,13 @@ def check_resumed_diagnosis() -> dict[str, Any]:
             if raw_doc.get("logs_endpoint_status") != p("logs_endpoint_status",
                                                         403):
                 problems.append("raw_logs_endpoint_status")
+            if p("public_annotation_observed"):
+                anns = (jobs.get("audit") or {}).get("annotations") or []
+                msgs = [str(a.get("message") or "") for a in anns
+                        if isinstance(a, dict)]
+                if exit_code is not None and not any(
+                        f"exit code {exit_code}" in m for m in msgs):
+                    problems.append("raw_public_annotation_exit_code")
         else:
             problems.append("raw_snapshot_missing")
     else:
@@ -912,12 +961,22 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                    "work quantum reached, audit skipped), durable delta "
                    "present, run unadjudicated")
     elif mechanism_kind == "observed_steps":
-        summary = (f"Resumed run {resumed_id}: public run/jobs snapshot "
-                   "observed - team job green, independent-audit step failed "
-                   f"after {p('audit_step_seconds')} s with the gate step "
-                   "skipped (logs/annotations refuse this producer, so the "
-                   "cause stays UNOBSERVED), durable delta present, run "
-                   "unadjudicated")
+        if p("public_annotation_observed"):
+            summary = (f"Resumed run {resumed_id}: public run/jobs snapshot "
+                       "observed - team job green, independent-audit step "
+                       f"failed after {p('audit_step_seconds')} s with the "
+                       "gate step skipped; the public job page renders the "
+                       f"annotation 'Process completed with exit code "
+                       f"{p('exit_code')}.' while job logs refuse this "
+                       "producer (403), so the cause stays UNOBSERVED; "
+                       "durable delta present, run unadjudicated")
+        else:
+            summary = (f"Resumed run {resumed_id}: public run/jobs snapshot "
+                       "observed - team job green, independent-audit step failed "
+                       f"after {p('audit_step_seconds')} s with the gate step "
+                       "skipped (logs/annotations refuse this producer, so the "
+                       "cause stays UNOBSERVED), durable delta present, run "
+                       "unadjudicated")
     else:
         summary = (f"Resumed run {resumed_id}: raw run/jobs snapshot "
                    "unavailable (mechanism unobserved), team ref carries zero "
@@ -1328,6 +1387,19 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
             ([str(raw.relative_to(ROOT))] if raw is not None else [])
             + [str(resume_diag.relative_to(ROOT))])
     elif mechanism_kind == "observed_steps":
+        if p("public_annotation_observed"):
+            annotation_clause = (
+                "The public job page renders the check-run annotation "
+                f"'Process completed with exit code {p('exit_code')}.'; the "
+                "job logs endpoint still refuses this producer (HTTP "
+                f"{p('logs_endpoint_status', 403)}), so the log-level cause "
+                "is UNOBSERVED and NO provider, auth, timeout or token "
+                "mechanism is claimed.")
+        else:
+            annotation_clause = (
+                "The job logs and check-run annotations are not downloadable "
+                "for this producer, so NO provider, auth, timeout or token "
+                "mechanism is claimed and the cause stays UNOBSERVED.")
         c1_claim = (
             f"Run {resumed_id}'s team job completed green (producer state "
             "validation and write-scope enforcement both success) and its "
@@ -1335,10 +1407,7 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
             f"{p('audit_step_seconds')} s, with the gate step skipped, so no "
             "gate was written. The step facts come from the run's own public "
             "run/jobs snapshot (logs endpoint HTTP "
-            f"{p('logs_endpoint_status', 403)}); the job logs and check-run "
-            "annotations are not downloadable for this producer, so NO "
-            "provider, auth, timeout or token mechanism is claimed and the "
-            "cause stays UNOBSERVED.")
+            f"{p('logs_endpoint_status', 403)}). {annotation_clause}")
         c1_artifacts = (
             ([str(raw.relative_to(ROOT))] if raw is not None else [])
             + [str(resume_diag.relative_to(ROOT))])
