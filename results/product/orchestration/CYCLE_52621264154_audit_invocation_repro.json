@@ -1,0 +1,48 @@
+{
+ "claim_ceiling": "Operational reproduction evidence for an orchestration diagnosis only. No frozen bar, rubric, threshold or verdict contract is touched; no run is labelled accepted or rejected; posture flags stay FALSE.",
+ "generated_at": "2026-12-29T22:34:50Z",
+ "generated_by": "product cycle 52623376915 (operational resume of 52621264154)",
+ "reproduction": {
+  "audit_namespace_writes": 0,
+  "command": "OX_MAX_ATTEMPTS=1 timeout 240 bash .github/scripts/run-ox-with-retry.sh run --model opencode/x-preview-f-free --agent independent_auditor '<bounded audit prompt>'",
+  "duration_s": 240,
+  "gate_files_written": 0,
+  "github_workspace_note": "this producer runs inside GitHub Actions, so GITHUB_WORKSPACE pointed at the lane checkout and the wrapper's run_once cd'd there; stage_control had overlaid AGENTS.md and .opencode/agents from origin/main exactly as the audit job does",
+  "log": "results/product/orchestration/CYCLE_52621264154_audit_invocation_repro.log",
+  "log_lines": 1182,
+  "log_sha256": "28a5bb5cb866b9db7468bf4670f93ef0088c186a91d11a31bcb741bf9b670c4a",
+  "observed_agent_banner_present": true,
+  "observed_model_line_present": true,
+  "observed_wrapper_lines": [
+   "LEX_AGENT_CARD_OK agent=independent_auditor",
+   "LEX_MODEL_RESOLVED requested=opencode/x-preview-f-free resolved=opencode/mimo-v2.6-flash-free fallback=true",
+   "LEX_OX_ATTEMPT=1/1"
+  ],
+  "started_at": "2026-12-29T22:13Z",
+  "termination": "external `timeout 240` sent SIGTERM; wrapper reports 'OpenCode failed without transient signature (rc=143)'. 143 is the external timeout's own signal, not a provider, registry or scope signature.",
+  "working_tree_after": "clean (git status --porcelain empty in both the worktree and the lane checkout)",
+  "workspace": "detached git worktree at origin/lab/product (0d60cefb), i.e. the same accepted base the audit job checks out as audit-base"
+ },
+ "schema": "product-audit-invocation-repro/1",
+ "target_failure_of_record": {
+  "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+  "exit_code": 1,
+  "failed_job": "audit",
+  "failed_step": "Independent audit",
+  "gate_step": "skipped",
+  "logs_endpoint_status": 403,
+  "persist_step": "skipped",
+  "source": "results/product/orchestration/CYCLE_52621264154_resume_diagnosis.json",
+  "step_seconds": 17.0
+ },
+ "target_run_id": "52621264154",
+ "what_this_does_not_prove": [
+  "it does NOT reproduce, explain or classify run 52621264154's exit-1 failure: the job logs are admin-only (HTTP 403), so the CI mechanism stays UNOBSERVED in the diagnosis and no provider, auth, timeout or quantum cause is claimed here",
+  "it is NOT an audit verdict, NOT a gate, and NOT an acceptance: nothing was written under results/audit/** or reports/audit/**",
+  "the 240 s run is a timeout-truncated invocation smoke, not a completed audit of any run; its rc=143 says nothing about what CI observed"
+ ],
+ "what_this_proves": [
+  "the committed wrapper, agent registry and model-health resolution used by run 52621264154's audit job are runnable in this environment today: LEX_AGENT_CARD_OK agent=independent_auditor, LEX_MODEL_RESOLVED requested=opencode/x-preview-f-free resolved=opencode/mimo-v2.6-flash-free fallback=true",
+  "the independent_auditor agent starts and performs real audit work under that invocation, so the CI exit-1 is not a missing-agent, missing-card, missing-model-argument or scope defect visible in the committed tree"
+ ]
+}

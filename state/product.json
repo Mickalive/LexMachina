@@ -181,7 +181,14 @@
     "product/verify_query_page.js (section 11 local-evidence assertions; page contract 85 assertions)",
     "reports/product/CYCLE_52431781119.md",
     "results/product/orchestration/CYCLE_52615908720_resume_diagnosis.json",
-    "product/tests/test_cycle_52615908720_resume.py"
+    "product/tests/test_cycle_52615908720_resume.py",
+    "results/product/orchestration/CYCLE_52621264154_team_step_raw.json",
+    "results/product/orchestration/CYCLE_52621264154_resume_diagnosis.json",
+    "results/product/orchestration/CYCLE_52621264154_audit_invocation_repro.json (+ .log sha256 28a5bb5c...)",
+    "product/audit_readiness.py (mechanism_kind=observed_annotation + profile 52623376915)",
+    "product/tests/test_cycle_52623376915.py (6 tests)",
+    "results/product/progressive_smoke/CYCLE_52623376915_progressive_smoke.json",
+    "reports/product/CYCLE_52623376915.md"
   ],
   "evidence_tier": "REPRODUCED",
   "human_gate_ready": false,
@@ -202,7 +209,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 52615908720 (this cycle). WHAT THIS CYCLE DID: the decision detail panel now discloses when filters or cluster focus hide/dim an authority opened from the answer/counter/adversarial/cluster/relation lists and offers a one-click revealOnMap that resets only the blocking controls and repaints the selection ring, with one shared matchesFilters predicate; display-state only, 93 assertions PASS, 16/16 probe invariants, 70+15 tests pass. NEXT: keep shipping FAST-MVP deltas reusing the shipped server/UI/clustering; consume Evaluation conditional full-family re-measure when it lands; adopt Frontier mounts when /tmp/lex_accepted/frontier carries an artifact. No human gate while both frozen bars are unmet. Resume diagnosis (CYCLE_52615908720_resume_diagnosis.json) confirms no audit ref/accept commit and no self-minted gate; snapshot is audit-ready for independent audit.",
+  "next_recommendation": "Direction v68 / FAST MVP, operational resume of run 52621264154 (this cycle 52623376915). WHAT THIS CYCLE DID: (1) diagnosed the orchestration failure of 52621264154 from the public run/jobs/annotations snapshot - team job SUCCESS (state validation, write scope, persist all green, snapshot 748d1979 with a 3-file committed delta preserved), audit job FAILED at step 'Independent audit' with exit code 1 after 17.0 s, gate + persist steps skipped, logs endpoint HTTP 403 so the mechanism stays UNOBSERVED and no provider/auth/timeout/quantum cause is claimed; classification AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE, adjudication UNADJUDICATED (no /audit ref, no gate file, no accept commit). (2) Recorded a local reproduction: the committed wrapper + independent_auditor agent + model-health resolution run fine here (LEX_AGENT_CARD_OK, LEX_MODEL_RESOLVED fallback, real audit work for 240 s until an external timeout rc=143), so the CI exit-1 is not a missing-agent/card/model defect visible in the tree. (3) Added mechanism_kind='observed_annotation' + profile 52623376915 to product/audit_readiness.py so this now-dominant failure mode is described instead of mis-reported (was falling into the raw-free branch). (4) Verified the runnable vertical slice end to end: offline_slice --verify PASS (100 decisions/8 clusters, page contract 93 assertions), progressive_smoke PASS 23/23 with budgets met, 72+6 focused tests pass. NEXT: keep shipping FAST-MVP deltas on the shipped server/UI/clustering; the audit leg is a control-plane gap (CP-AUDIT-LOGS-403) that this lane records but never edits; consume Evaluation's conditional full-family re-measure when it lands; adopt Frontier mounts when /tmp/lex_accepted/frontier carries an artifact. No human gate while either frozen bar is unmet; continue_recommended stays true.",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -402,6 +409,20 @@
       "finding": "the workflow's 'Clean generated junk' step does not cover zero-byte server*.log files at the repository root, and 'Enforce lane write scope' is skipped whenever the producer step fails, so out-of-scope root files land in the team ref (observed: 4 such files in commit d4e8a86).",
       "scope": ".github/** is control-plane scope and is recorded, never edited from a lane",
       "route_around": "product-owned code writes its server logs under results/ or a temp dir; the lane additionally re-checks root-level junk before committing"
+    },
+    {
+      "id": "CP-AUDIT-LOGS-403",
+      "recorded_by": "product cycle 52623376915 (operational resume of 52621264154)",
+      "gap": ".github/workflows/core-lane.yml job 'audit' step 'Independent audit' exits 1 in seconds on the run-52621264154 chain (and on the evaluation lane the same way), while the job logs endpoint answers HTTP 403 'Must have admin rights' to an unauthenticated producer, so the mechanism cannot be diagnosed from any artifact a lane can commit; 'Enforce audit scope and read gate' and 'Persist audit snapshot' are then skipped and no /audit ref is ever published (0 cycle/core/**/audit refs repo-wide, 70 of 74 core-lane runs conclude failure).",
+      "observed_in": [
+        "52621264154",
+        "52621906337",
+        "52615908720",
+        "52613340702",
+        "52596765504"
+      ],
+      "scope": ".github/** is control-plane scope and is recorded, never edited, from this lane. Product-side mitigation shipped: product/audit_readiness.py mechanism_kind='observed_annotation' records the observable facts (step conclusions + annotation exit code) and claims no mechanism.",
+      "status": "RECORDED_AWAITING_CONTROL_PLANE"
     }
   ],
   "evidence_ref_counts_40143042888": {
@@ -1088,9 +1109,9 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": "52615908720",
+  "current_cycle_run_id": 52623376915,
   "last_repair_round": 0,
-  "last_updated": "2026-12-29T00:00:00Z",
+  "last_updated": "2026-12-29T22:37:43Z",
   "cycle_47617844948_cluster_label_legibility": {
     "run_id": 47617844948,
     "direction_version": 68,
@@ -1306,6 +1327,14 @@
       "audit_gate": "NONE_YET",
       "summary": "Decision detail panel now discloses when active toolbar filters or cluster focus hide/dim the opened decision and offers a one-click display-only revealOnMap that resets only the excluding controls, clears a blocking focus and repaints the selection ring; one shared matchesFilters predicate prevents drift from draw(). Probe artifact results/product/detail_reveal/CYCLE_52615908720.json (16/16 invariants, synthetic + real bundles, 3 discrimination controls); page contract 93 assertions PASS on fixture and 88 PASS on fresh rent-default offline slice; 70+15 test batches pass. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
       "date": "2026-12-29T00:00:00Z"
+    },
+    {
+      "run_id": 52623376915,
+      "repair_round": 0,
+      "status": "OPERATIONAL_RESUME_AUDIT_READY",
+      "audit_gate": "NONE_YET",
+      "summary": "Operational resume of 52621264154. Diagnosis: team job SUCCESS with a 3-file committed delta preserved at 748d1979; audit job FAILED at 'Independent audit' (exit 1, 17.0 s), gate+persist skipped, logs HTTP 403 -> mechanism UNOBSERVED, UNADJUDICATED. Local reproduction shows the committed audit invocation is runnable (real work, external-timeout rc=143), so the CI failure is not a tree-visible agent/card/model defect. Added observed_annotation mechanism kind + profile to audit_readiness. Verified the runnable slice: offline_slice --verify PASS, progressive_smoke 23/23, 72+6 tests pass. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
+      "date": "2026-12-29"
     }
   ],
   "cycle_40247041354_resume": {
@@ -2395,5 +2424,56 @@
       "packet_admitted": false,
       "ready_for_owner_session": false
     }
+  },
+  "cycle_52623376915_operational_resume": {
+    "run_id": "52623376915",
+    "resumed_run_id": "52621264154",
+    "predecessor_run_id": "52615908720",
+    "direction_version": 68,
+    "mode": "FAST MVP / operational resume",
+    "date": "2026-12-29",
+    "orchestration": {
+      "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+      "failed_job": "audit",
+      "failed_step": "Independent audit",
+      "failed_step_seconds": 17.0,
+      "exit_code": 1,
+      "gate_step": "skipped",
+      "persist_step": "skipped",
+      "team_job": "success",
+      "team_snapshot": "cycle/core/product/52621264154/team @ 748d1979",
+      "logs_endpoint_status": 403,
+      "mechanism_status": "UNOBSERVED",
+      "mechanism_claimed": "none: no provider, auth, timeout or work-quantum cause is asserted",
+      "adjudication": "UNADJUDICATED (no audit ref, no gate file, no accept commit)",
+      "systemic": "0 cycle/core/**/audit refs repo-wide; 70 of 74 core-lane runs conclude failure; evaluation lane fails the same way",
+      "raw": "results/product/orchestration/CYCLE_52621264154_team_step_raw.json",
+      "diagnosis": "results/product/orchestration/CYCLE_52621264154_resume_diagnosis.json"
+    },
+    "reproduction": {
+      "artifact": "results/product/orchestration/CYCLE_52621264154_audit_invocation_repro.json",
+      "log": "results/product/orchestration/CYCLE_52621264154_audit_invocation_repro.log",
+      "log_sha256": "28a5bb5cb866b9db7468bf4670f93ef0088c186a91d11a31bcb741bf9b670c4a",
+      "proves": "wrapper + independent_auditor card + model resolution are runnable from the committed tree; real audit work observed for 240 s",
+      "does_not_prove": "anything about the CI exit-1 mechanism; not a verdict, no audit-namespace writes"
+    },
+    "delta": {
+      "kind": "COMMITTED_DELTA",
+      "files": 3,
+      "over_predecessor": "0d60cefb",
+      "instrument": "product/audit_readiness.py: mechanism_kind='observed_annotation' + profile '52623376915' (5th failure mode; the raw-free branch would have misreported it as 'no snapshot available')",
+      "test": "product/tests/test_cycle_52623376915.py (6 tests, re-derives diagnosis, repro hash, mechanism kind, smoke record)",
+      "report": "reports/product/CYCLE_52623376915.md"
+    },
+    "verification": {
+      "offline_slice_verify": "PASS - 1.522s, network none, 100 decisions / 8 clusters, page contract 93 assertions",
+      "progressive_smoke": "PASS 23/23 - boot 0.809s, start->map_ready 0.400s, expand 0.265s, enrich 0.255s",
+      "tests": "72 inherited focused tests + 6 new cycle tests, 0 failed",
+      "runtime": "python 3.14.4, numpy 2.5.4, scipy 1.18.1, scikit-learn 1.9.1, pytest 9.1.1 (bash product/bootstrap_query_env.sh)"
+    },
+    "audit_gate": "NONE_YET",
+    "human_gate_ready": false,
+    "continue_recommended": true,
+    "accepted_pointer_advanced": false
   }
 }

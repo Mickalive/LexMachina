@@ -369,6 +369,49 @@ PROFILES: dict[str, dict[str, Any]] = {
                              / "self_minted_gate_40278460732_producer_"
                                "40283048553.QUARANTINED.json",
     },
+    "52623376915": {
+        # Operational resume of run 52621264154, itself the resume of
+        # 52615908720.  The chain's fifth (and currently dominant) failure
+        # mode: team success, independent-audit step exit 1 in 17 s, gate and
+        # persist steps skipped, logs endpoint HTTP 403.  Nothing here is a
+        # verdict: the resumed run stays UNADJUDICATED.
+        "resumed_run_id": "52621264154",
+        "predecessor_run_id": "52615908720",
+        "raw": ORCH / "CYCLE_52621264154_team_step_raw.json",
+        "resume_diag": ORCH / "CYCLE_52621264154_resume_diagnosis.json",
+        # No producer report was committed by the resumed run; the last
+        # committed producer report on the lineage is its predecessor's.
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_52615908720.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_52623376915.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed_annotation",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "logs_endpoint_status": 403,
+        "changed_files": 3,
+        "changed_paths_include": (
+            "results/product/orchestration/CYCLE_52615908720_resume_"
+            "diagnosis.json",
+            "product/tests/test_cycle_52615908720_resume.py",
+        ),
+        "cycle_test": "product/tests/test_cycle_52623376915.py",
+        "state_block": "cycle_52623376915_operational_resume",
+        # No new counter-content family this cycle: consume the accepted
+        # fixed-path family pins unchanged (REPORTED-ONLY, never re-derived).
+        "content_family": ROOT / "results" / "product"
+                          / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -689,6 +732,59 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                 problems.append("raw_scope_step_not_failure")
         else:
             problems.append("raw_snapshot_missing")
+    elif mechanism_kind == "observed_annotation":
+        # Fifth real failure mode, first seen on the run-52621264154 chain and
+        # now the dominant one: the TEAM job succeeds (state validation and
+        # write scope both green, snapshot persisted) and the AUDIT job dies
+        # at the 'Independent audit' step with exit code 1 in seconds, while
+        # the logs endpoint answers HTTP 403 (admin-only) so no log line, no
+        # quantum and no gateway signature is observable.  The only durable
+        # facts are the step conclusions and the check-run annotation's exit
+        # code; 'observed' (quantum), 'observed_log' (gateway) and
+        # 'observed_scope' (scope guard) would each misreport it, and the
+        # raw-free branch would misreport it as 'no snapshot available'.
+        mechanism = orch.get("mechanism") or {}
+        observed = orch.get("observed_failure") or {}
+        quantum_seconds = None
+        exit_code = p("exit_code")
+        if mechanism.get("logs_available") is not False:
+            problems.append("logs_available")
+        if mechanism.get("logs_endpoint_status") != p("logs_endpoint_status",
+                                                      403):
+            problems.append("logs_endpoint_status")
+        if mechanism.get("quantum_expired") is not False:
+            problems.append("quantum_expired")
+        if mechanism.get("exit_code") != exit_code:
+            problems.append("exit_code")
+        if observed.get("source") != "github_actions_check_run_annotations":
+            problems.append("observed_failure_source")
+        if observed.get("exit_code") != exit_code:
+            problems.append("observed_failure_exit_code")
+        audit = orch.get("audit") or {}
+        if audit.get("failed_step") != "Independent audit":
+            problems.append("failed_step")
+        if audit.get("gate_file_written") is not False:
+            problems.append("gate_file_written")
+        if audit.get("gate_step") != "skipped" or audit.get("persist_step") != "skipped":
+            problems.append("gate_or_persist_not_skipped")
+        if (orch.get("team") or {}).get("conclusion") != "success":
+            problems.append("team_not_success")
+        # Cross-check the raw snapshot the profile names: the audit job must
+        # read failure at exactly that step, with the gate step skipped, and
+        # the team job must read success.
+        if raw is not None and raw.is_file():
+            raw_doc = _load(raw)
+            jobs = {j.get("name"): j for j in raw_doc.get("jobs") or []}
+            audit_steps = {s.get("name"): s.get("conclusion")
+                           for s in (jobs.get("audit") or {}).get("steps") or []}
+            if audit_steps.get("Independent audit") != "failure":
+                problems.append("raw_independent_audit_not_failure")
+            if audit_steps.get("Enforce audit scope and read gate") != "skipped":
+                problems.append("raw_gate_step_not_skipped")
+            if (jobs.get("team") or {}).get("conclusion") != "success":
+                problems.append("raw_team_not_success")
+        else:
+            problems.append("raw_snapshot_missing")
     else:
         # Raw-free resume: the public run/jobs snapshot is unavailable. The
         # only honest record is that the mechanism is unobserved; asserting a
@@ -742,6 +838,13 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                    "succeeded, team job failed at write-scope enforcement "
                    "on a producer-minted auditor-namespace gate file (no "
                    "work quantum reached, audit skipped), durable delta "
+                   "present, run unadjudicated")
+    elif mechanism_kind == "observed_annotation":
+        summary = (f"Resumed run {resumed_id}: team job succeeded and "
+                   "persisted its snapshot, the independent-audit step "
+                   f"failed with exit code {p('exit_code')} before the gate "
+                   "step could run (logs endpoint HTTP 403, so no provider, "
+                   "auth or quantum mechanism is claimed), durable delta "
                    "present, run unadjudicated")
     else:
         summary = (f"Resumed run {resumed_id}: raw run/jobs snapshot "
@@ -1098,10 +1201,11 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
     cf_expected = dict(p("content_family_expected", CONTENT_FAMILY_EXPECTED))
     live_state = _load(STATE)
 
-    # C1 wording follows the observed mechanism kind: the three real failure
-    # modes this dossier has now measured are a work-quantum expiry, an
-    # unobserved stop, and a model-gateway request rejection.  Wording all
-    # three as "work quantum" would misreport the last one.
+    # C1 wording follows the observed mechanism kind: the failure modes this
+    # dossier has now measured are a work-quantum expiry, an unobserved stop,
+    # a model-gateway request rejection, a write-scope enforcement failure and
+    # an independent-audit step exit with admin-only logs.  Wording all five
+    # as "work quantum" would misreport the last four.
     if mechanism_kind == "observed_log":
         log_ev_path = Path(p("lane_cycle_log_evidence",
                              LANE_CYCLE_LOG_EVIDENCE))
@@ -1149,6 +1253,22 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
             f"{p('exit_code', 78)}) before an independent gate could "
             "be written; observed from the public check-run "
             "annotations, not inferred.")
+        c1_artifacts = (
+            ([str(raw.relative_to(ROOT))] if raw is not None else [])
+            + [str(resume_diag.relative_to(ROOT))])
+    elif mechanism_kind == "observed_annotation":
+        c1_claim = (
+            f"Run {resumed_id}'s team job succeeded (producer state "
+            "validation and write-scope enforcement both green, snapshot "
+            f"persisted with {p('changed_files', 0)} changed files) and its "
+            "audit job then failed at the 'Independent audit' step with exit "
+            f"code {p('exit_code')} after "
+            f"{((resumed.get('orchestration') or {}).get('audit') or {}).get('independent_audit_step_seconds')} s, so the gate step and the audit "
+            "snapshot were skipped and no independent verdict exists for "
+            "that run. Observed from the public job records and the "
+            "check-run annotation, not inferred; the logs endpoint answers "
+            "HTTP 403, so no provider, auth, timeout or work-quantum "
+            "mechanism is claimed.")
         c1_artifacts = (
             ([str(raw.relative_to(ROOT))] if raw is not None else [])
             + [str(resume_diag.relative_to(ROOT))])
