@@ -108,6 +108,13 @@ if (clusterDefs.length) {
         "clicking a cluster focuses that branch on the map");
   check(focusedClusters.indexOf('class="clear-focus"') !== -1,
         "a focused map offers a clear-focus control");
+  check(focusedClusters.indexOf('data-cluster-members="') !== -1,
+        "focused cluster lists its member decisions");
+  const firstMemberIds = Array.isArray(clusterDefs[0].member_ids) ? clusterDefs[0].member_ids : [];
+  if (firstMemberIds.length) {
+    check(/data-member-id="/.test(focusedClusters),
+          "cluster member rows are clickable decision links");
+  }
   check(page.evaluate("focusActive()") === true,
         "cluster focus state is active after selection");
   page.evaluate("resetClusterFocus();");
@@ -115,6 +122,8 @@ if (clusterDefs.length) {
         "clear-focus returns the map to all clusters");
   check((clusterList.innerHTML || "").indexOf('aria-pressed="true"') === -1,
         "no cluster stays pressed after the clear control");
+  check((clusterList.innerHTML || "").indexOf('data-cluster-members="') === -1,
+        "clearing focus removes the member list");
 }
 
 const listEl = documentShim.getElementById("lexListView");

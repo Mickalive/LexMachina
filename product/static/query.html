@@ -35,6 +35,15 @@ button.cluster{width:100%;text-align:left;font-family:inherit;font-size:12px;fon
 button.cluster:hover{border-color:#c7ccd6}
 button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #17191f inset;background:#eef1f7}
 #clusterList .clear-focus{width:100%;text-align:left;font-family:inherit;font-size:12px;margin:6px 0;padding:7px 9px;background:#fff;border:1px dashed #b8bfca;border-radius:8px;cursor:pointer}
+/* Focused-cluster member list (FAST-MVP map legibility): focusing a branch
+   dims the other points, and this list names the branch's own decisions so a
+   jurist can inspect them without hunting overlapping points.  Display only:
+   it is derived from the bundle's member_ids and never mutates the bundle. */
+.cluster-members{margin:2px 0 10px 17px;font-size:11px;line-height:1.5}
+.cluster-members ul{list-style:none;padding:0;margin:4px 0}
+.cluster-members .member-row{margin:2px 0}
+.cluster-members a{color:#2459a8;text-decoration:none}
+.cluster-members a:hover{text-decoration:underline}
 #toolbar{height:54px;background:#fff;border-bottom:1px solid #e2e5ea;display:flex;gap:7px;align-items:center;padding:9px 12px}
 #toolbar input{border:1px solid #d7dbe2;border-radius:7px;padding:7px;width:220px}#toolbar select{border:1px solid #d7dbe2;border-radius:7px;padding:7px}
 #mapWrap{position:relative;flex:1;min-height:0}canvas{width:100%;height:100%;display:block;background:#fafbfc}
@@ -740,6 +749,37 @@ function renderAdversarial(){
       +', accessible'+(hidden>1?"s":"")+' via le filtre « passe contradictoire ».</div>':"");
 }
 function openDiscovered(id){showDetail(id);status("Passe contradictoire : "+id,"carte");return false}
+function openClusterMember(id){if(!id)return false;showDetail(id);status("Cluster : "+id,"cluster");return false}
+/* Resolve a cluster's declared member_ids against the rows actually on the map.
+   member_ids is capped server-side (50 per cluster); a cluster whose size is
+   larger than the listed ids is disclosed, never silently truncated. */
+function clusterMemberRows(c){
+  const ids=Array.isArray(c&&c.member_ids)?c.member_ids:[];
+  const byId=new Map((BUNDLE?.decisions||[]).map(d=>[d.decision_id,d]));
+  const rows=ids.map(id=>byId.get(id)).filter(Boolean);
+  rows.sort((a,b)=>(a.rank??1e9)-(b.rank??1e9)||String(a.decision_id).localeCompare(String(b.decision_id)));
+  const size=Number(c&&c.size);
+  const declared=Number.isFinite(size)?size:rows.length;
+  return {rows, omitted:Math.max(0,declared-rows.length)};
+}
+/* Member list for the focused cluster ONLY, rendered as a sibling of the
+   cluster <button> (never nested interactive markup).  Every row is a direct
+   link into the same decision panel a map click opens. */
+function clusterMembersPanel(c){
+  const m=clusterMemberRows(c);
+  const rows=m.rows.length?m.rows.map(d=>{
+    const marks=[];
+    if(counterEvidenced(d))marks.push('<span class="pill red">'+esc(d.counter_status)+'</span>');
+    else if(isCounter(d))marks.push('<span class="pill amber">non étayée</span>');
+    if(isAdversarial(d))marks.push('<span class="pill disc">passe contradictoire</span>');
+    if(d.is_outlier)marks.push('<span class="pill">outlier</span>');
+    return '<li class="member-row"><a href="#" data-member-id="'+esc(d.decision_id)+'" onclick="return openClusterMember(this.dataset.memberId)">'+esc(d.decision_id)+'</a> '+rankPill(d)+marks.join("")+'</li>';
+  }).join(""):'<li class="muted">Aucune décision membre listée dans le bundle pour ce cluster.</li>';
+  const omission=m.omitted>0?'<div class="muted">… '+m.omitted+' autre'+(m.omitted>1?'s':'')+' décision'+(m.omitted>1?'s':'')+' du cluster non listée'+(m.omitted>1?'s':'')+' ici (liste limitée aux identifiants membres du bundle).</div>':"";
+  return '<div class="cluster-members" data-cluster-members="'+esc(c.cluster_id)+'">'
+    +'<div class="muted">Membres du cluster ('+m.rows.length+' listé'+(m.rows.length>1?'s':'')+')</div>'
+    +'<ul>'+rows+'</ul>'+omission+'</div>';
+}
 function renderClusters(){
   const cs=BUNDLE?.clusters||[];
   const clear=focusActive()
@@ -751,7 +791,8 @@ function renderClusters(){
       +' aria-pressed="'+(on?"true":"false")+'" title="'+(on?"Cliquer pour afficher toutes les décisions":"Cliquer pour isoler ce cluster sur la carte")+'"'
       +' onclick="return focusCluster('+Number(c.cluster_id)+')">'
       +'<span class="dot" style="background:'+colorFor(c.cluster_id)+'"></span><div><b>C'+esc(c.cluster_id)+'</b> · '+esc(c.size)+' décisions'
-      +(on?' · <b>sélectionné</b>':"")+'<br>'+esc(c.label)+'</div></button>';
+      +(on?' · <b>sélectionné</b>':"")+'<br>'+esc(c.label)+'</div></button>'
+      +(on?clusterMembersPanel(c):"");
   }).join("");
 }
 /* Display-only cluster focus.  Same bundle, same coordinates, same cluster ids:
