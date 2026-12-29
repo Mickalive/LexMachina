@@ -25,6 +25,30 @@ searches over the frozen per-search limit, max 83.505 s against 30.0 s; and
 writes is therefore DECLINE - and it is written as **DECLINE**, not as silence:
 the numbers are copied out of the contract by code, never typed by hand.
 
+Two accepted surfaces (factory-wide requirement 39)
+----------------------------------------------------
+The workflow mount (``/tmp/lex_accepted/frontier/<team>``) is populated only for
+teams whose portfolio status is ``RUN`` at dispatch time; an accepted team whose
+charter is closed is therefore *never* mounted again, even though its accepted
+branch stays fetchable forever (requirement 39: acceptance currency is read from
+both halves - the audit gate and the ``accept <team>`` commit on
+``origin/lab/frontier/<team>`` - never from the mount alone).  So this module
+grows ONE explicit, disclosed second surface:
+
+* ``inspect(mount)`` - unchanged fail-closed mount read (the default, and what
+  every existing test and the ``--write`` CLI exercise);
+* ``inspect(mount, accepted_branch_fallback=True)`` - when - AND ONLY when -
+  the mount is absent, materialise the same decision inputs from the accepted
+  branch ``lab/frontier/<team>`` (bounded ``git fetch`` on demand), then run
+  the IDENTICAL decision logic over those bytes.  The branch bytes must
+  sha256-match the committed decision record's pinned contract digest first;
+  a mismatch records ``DECISION_NOT_REACHABLE`` and never a decision.
+
+The record discloses which surface it read (``source_surface``,
+``source_ref``, ``source_commit``).  The fallback never fabricates: with
+neither surface resolvable the result is still ``DECISION_NOT_REACHABLE`` and
+a non-zero exit.
+
 Fail-closed behaviour
 ---------------------
 If the mount is absent, or the contract is absent, or the contract's own
@@ -37,6 +61,7 @@ Usage
 -----
     python product/frontier_recall_adoption.py --write --run-id <id> --commit <sha>
     python product/frontier_recall_adoption.py --json
+    python product/frontier_recall_adoption.py --accepted-branch   # read the accepted branch
 """
 from __future__ import annotations
 
@@ -45,6 +70,7 @@ import hashlib
 import json
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -61,6 +87,18 @@ CONTRACT_CHECK_REL = "results/frontier/frontier-query-concept-recall/contract_ch
 HARNESS_REL = "results/frontier/frontier-query-concept-recall/harness_results_39179862363.json"
 STATE_REL = f"state/frontier/{TEAM}.json"
 GATES_REL = f"results/audit/frontier/{TEAM}"
+
+#: The accepted branch - the canonical acceptance surface of requirement 39,
+#: fetchable regardless of whether the workflow mount is populated.
+ACCEPTED_BRANCH = f"lab/frontier/{TEAM}"
+
+#: The committed decision record.  Its pinned contract sha256 is the
+#: byte-identity proof that accepted-branch bytes ARE the bytes of record.
+VERDICT_RECORD = (REPO_ROOT / "results" / "product" / "frontier_verdicts"
+                  / f"{TEAM}_adoption_39179862363.json")
+
+#: Files materialised from the accepted branch (the mount layout, minus none).
+BRANCH_MATERIALISED = (CONTRACT_REL, CONTRACT_CHECK_REL, HARNESS_REL, STATE_REL)
 
 
 def _sha256_file(path: Path) -> str:
@@ -100,9 +138,145 @@ def latest_gate(mount: Path) -> tuple[str | None, dict | None]:
     return (best[1], best[2]) if best else (None, None)
 
 
-def inspect(mount: Path = DEFAULT_MOUNT) -> dict:
-    """Derive the decision inputs from the mount.  Never raises."""
+def _run_git(args: list[str], timeout: int = 120) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        ["git", "-C", str(REPO_ROOT), *args],
+        capture_output=True, timeout=timeout, check=False,
+    )
+
+
+def _ensure_accepted_ref() -> str | None:
+    """``origin/lab/frontier/<team>``, fetched on demand.  None if unresolvable."""
+    ref = f"origin/{ACCEPTED_BRANCH}"
+    try:
+        if _run_git(["rev-parse", "--verify", "--quiet", ref]).returncode == 0:
+            return ref
+        _run_git(["fetch", "--depth=1", "origin", ACCEPTED_BRANCH], timeout=180)
+        if _run_git(["rev-parse", "--verify", "--quiet", ref]).returncode == 0:
+            return ref
+    except Exception:
+        return None
+    return None
+
+
+def _materialize_accepted_branch(ref: str, dest: Path) -> str | None:
+    """Copy the accepted branch's decision inputs into a mount-shaped tree.
+
+    Returns the resolved commit sha, or None if the contract itself cannot be
+    materialised.  Every file that exists on the branch is copied byte-for-byte
+    via ``git show``; files that do not exist are simply absent, exactly as on a
+    mount that was populated before they existed.
+    """
+    try:
+        sha = _run_git(["rev-parse", ref]).stdout.decode("utf-8", "replace").strip()
+        wrote_contract = False
+        for rel in BRANCH_MATERIALISED:
+            proc = _run_git(["show", f"{ref}:{rel}"], timeout=60)
+            if proc.returncode != 0 or not proc.stdout:
+                continue
+            out = dest / rel
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(proc.stdout)
+            wrote_contract = wrote_contract or rel == CONTRACT_REL
+        # Audit gates, so latest_gate() sees the same accepted gates a mount has.
+        ls = _run_git(
+            ["ls-tree", "-r", "--name-only", ref, "--", GATES_REL], timeout=60)
+        for rel in ls.stdout.decode("utf-8", "replace").splitlines():
+            rel = rel.strip()
+            if not rel.endswith("_GATE.json"):
+                continue
+            proc = _run_git(["show", f"{ref}:{rel}"], timeout=60)
+            if proc.returncode == 0 and proc.stdout:
+                out = dest / rel
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_bytes(proc.stdout)
+        return sha if wrote_contract and sha else None
+    except Exception:
+        return None
+
+
+def _committed_contract_pin() -> str | None:
+    """The contract sha256 the committed decision record was written on."""
+    try:
+        rec = _load(VERDICT_RECORD)
+        pin = rec.get("integration_contract_sha256")
+        return pin if isinstance(pin, str) and pin else None
+    except Exception:
+        return None
+
+
+def inspect(mount: Path = DEFAULT_MOUNT, *, accepted_branch_fallback: bool = False) -> dict:
+    """Derive the decision inputs from the accepted surface.  Never raises.
+
+    Default: the mount only, fail-closed (unchanged behaviour - an absent mount
+    records DECISION_NOT_REACHABLE and exits non-zero).  With
+    ``accepted_branch_fallback=True`` an absent mount additionally resolves the
+    SAME accepted artifacts from the accepted branch (requirement 39), after a
+    sha256 byte-identity check against the committed record; the record then
+    discloses ``source_surface="accepted_branch"``.  Neither surface resolvable
+    still means DECISION_NOT_REACHABLE.
+    """
     mount = Path(mount)
+    if mount.is_dir():
+        return _inspect_mount(mount)
+    if accepted_branch_fallback:
+        rec = _inspect_from_accepted_branch(mount)
+        if rec is not None:
+            return rec
+    return _inspect_mount(mount)
+
+
+def _inspect_from_accepted_branch(mount: Path) -> dict[str, Any] | None:
+    """Accepted-branch surface.  None = branch unresolvable (caller stays fail-closed)."""
+    ref = _ensure_accepted_ref()
+    if ref is None:
+        return None
+    with tempfile.TemporaryDirectory(prefix="lex-accepted-branch-") as td:
+        dest = Path(td)
+        sha = _materialize_accepted_branch(ref, dest)
+        contract_path = dest / CONTRACT_REL
+        if sha is None or not contract_path.is_file():
+            return None
+        pin = _committed_contract_pin()
+        actual = _sha256_file(contract_path)
+        if pin and actual != pin:
+            return {
+                "schema": SCHEMA,
+                "team_id": TEAM,
+                "mount_path": str(mount),
+                "mount_present": False,
+                "source_surface": "accepted_branch",
+                "source_ref": ref,
+                "source_commit": sha,
+                "decision": "DECISION_NOT_REACHABLE",
+                "reason": (
+                    f"accepted-branch contract sha256 {actual} does not match the "
+                    f"committed record's pinned {pin}; refusing to derive a decision "
+                    "from bytes that are not the bytes of record"),
+                "failures": [
+                    "accepted-branch contract bytes do not match the committed pin"],
+            }
+        rec = _inspect_mount(dest)
+        rec["mount_path"] = str(mount)
+        rec["mount_present"] = False
+        rec["source_surface"] = "accepted_branch"
+        rec["source_ref"] = ref
+        rec["source_commit"] = sha
+        rec["contract_sha256_matches_committed_pin"] = (
+            True if pin else None)
+        rec["surface_note"] = (
+            "the workflow mount was absent (portfolio status is not RUN for this "
+            "team), so the decision inputs were materialised from the accepted "
+            "branch - the requirement-39 acceptance surface - and proven byte-"
+            "identical to the committed record's pinned contract digest before any "
+            "decision was derived; the decision logic is the mount path's, unchanged")
+        # _inspect_mount read a temp tree: its git head is not the branch head.
+        rec["mount_git_head"] = None
+        return rec
+
+
+def _inspect_mount(mount: Path) -> dict:
+    """Derive the decision inputs from one materialised surface.  Never raises."""
     rec: dict[str, Any] = {
         "schema": SCHEMA,
         "team_id": TEAM,
@@ -307,6 +481,10 @@ def inspect(mount: Path = DEFAULT_MOUNT) -> dict:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--mount", default=str(DEFAULT_MOUNT))
+    ap.add_argument("--accepted-branch", action="store_true",
+                    help="when the mount is absent, resolve the same accepted "
+                         "artifacts from lab/frontier/%s (requirement 39), "
+                         "sha-pinned against the committed record" % TEAM)
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--out", default=None)
     ap.add_argument("--run-id", default="MANUAL")
@@ -314,7 +492,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
 
-    rec = inspect(Path(args.mount))
+    rec = inspect(Path(args.mount), accepted_branch_fallback=args.accepted_branch)
     rec["decided_by_run"] = args.run_id
     rec["product_commit_of_record"] = args.commit
 

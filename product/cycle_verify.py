@@ -976,18 +976,27 @@ def check_v57_handoffs() -> list[dict]:
     try:
         from product.frontier_recall_adoption import TEAM, inspect
 
-        live = inspect()
+        # Requirement 39: acceptance currency has two surfaces - the workflow
+        # mount (populated only while the team's portfolio status is RUN) and the
+        # accepted branch lab/frontier/<team> (fetchable forever).  The default
+        # mount-only read stays fail-closed; here the ledger reads the accepted
+        # surface with the sha-pinned branch fallback so a closed charter's
+        # accepted component still re-derives its recorded decision.
+        live = inspect(accepted_branch_fallback=True)
         rows.append(_pass_or_fail(
             live.get("decision") in ("ADOPT", "DECLINE"),
             "the accepted Frontier component has a recorded adopt/decline "
             "decision, not silence and not DECISION_NOT_REACHABLE",
             {"decision": live.get("decision"), "mount_present": live.get("mount_present"),
+             "source_surface": live.get("source_surface", "mount"),
+             "source_commit": live.get("source_commit"),
              "failures": live.get("failures"), "team_id": TEAM},
             "product/frontier_recall_adoption.py::inspect"))
         rows.append(_pass_or_fail(
             bool(live.get("decline_reasons") or live.get("decision") == "ADOPT"),
             "the decision carries at least one machine-copied measured reason",
             {"n_reasons": len(live.get("decline_reasons") or []),
+             "source_surface": live.get("source_surface", "mount"),
              "numbers": live.get("numbers_from_contract")},
             "product/frontier_recall_adoption.py::inspect"))
 
@@ -996,14 +1005,19 @@ def check_v57_handoffs() -> list[dict]:
         if art.is_file():
             committed = json.loads(art.read_text(encoding="utf-8"))
             same = committed.get("decision") == live.get("decision") and \
-                (committed.get("numbers_from_contract") or {}) == (live.get("numbers_from_contract") or {})
+                (committed.get("numbers_from_contract") or {}) == (live.get("numbers_from_contract") or {}) and \
+                (committed.get("decline_reasons") or []) == (live.get("decline_reasons") or [])
             rows.append(_pass_or_fail(
                 same,
                 "the committed adoption record matches a fresh read of the "
-                "accepted mount",
+                "accepted surface (mount, else the sha-pinned accepted branch)",
                 {"artifact": str(art.relative_to(REPO_ROOT)),
                  "committed_decision": committed.get("decision"),
-                 "recomputed_decision": live.get("decision")},
+                 "recomputed_decision": live.get("decision"),
+                 "source_surface": live.get("source_surface", "mount"),
+                 "source_commit": live.get("source_commit"),
+                 "branch_bytes_match_committed_pin":
+                     live.get("contract_sha256_matches_committed_pin")},
                 "product/frontier_recall_adoption.py::inspect"))
         else:
             rows.append(_fail("the committed adoption record exists", f"missing {art}"))
@@ -1432,6 +1446,21 @@ def check_counter_instability_disclosure() -> list[dict]:
     # provenance: the pinned accepted-state digest re-derives from git history
     src = por.load_counter_instability_source().get("source") or {}
     pin_commit = src.get("pin_commit") or ""
+    # Shallow clones do not carry arbitrary historical commits, so a missing pin
+    # object is a FETCHABLE condition, not a failed re-derivation (requirement
+    # 39: historical accepted objects stay resolvable).  Fetch the pin by sha on
+    # demand, then re-derive; a pin that still cannot be fetched fails closed.
+    pin_fetched = False
+    if pin_commit:
+        probe = subprocess.run(
+            ["git", "-C", str(REPO_ROOT), "cat-file", "-e",
+             f"{pin_commit}^{{commit}}"],
+            capture_output=True, timeout=60, check=False)
+        if probe.returncode != 0:
+            pin_fetched = subprocess.run(
+                ["git", "-C", str(REPO_ROOT), "fetch", "--depth=1", "origin",
+                 pin_commit],
+                capture_output=True, timeout=180, check=False).returncode == 0
     proc = subprocess.run(
         ["git", "-C", str(REPO_ROOT), "show",
          f"{pin_commit}:results/accepted-state/evaluation.json"],
@@ -1439,8 +1468,12 @@ def check_counter_instability_disclosure() -> list[dict]:
     if proc is None or proc.returncode != 0 or not proc.stdout:
         out.append(_fail(
             "the pinned accepted Evaluation digest re-derives from the pin commit",
-            {"pin_commit": pin_commit, "why": "git show failed or no pin commit "
-             "declared - provenance is unverifiable in this checkout"}))
+            {"pin_commit": pin_commit,
+             "fetched_on_demand": pin_fetched,
+             "why": "git show failed or no pin commit declared"
+                    + ("" if pin_fetched else
+                       " - the shallow-clone object is missing and the "
+                       "on-demand fetch failed too")}))
     else:
         digest = hashlib.sha256(proc.stdout).hexdigest()
         out.append(_pass_or_fail(
@@ -1449,6 +1482,7 @@ def check_counter_instability_disclosure() -> list[dict]:
             "the pinned accepted Evaluation digest re-derives from the pin commit "
             "and matches both the vendored copy and the code constant",
             {"pin_commit": pin_commit, "rederived": digest,
+             "fetched_on_demand": pin_fetched,
              "declared": src.get("file_sha256_at_pin"),
              "code_constant": por.COUNTER_INSTABILITY_ACCEPTED_EVALUATION_SHA256_AT_PIN,
              "evidence": (src.get("measurement_of_record") or {}).get("evidence_path")},
