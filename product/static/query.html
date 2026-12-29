@@ -161,6 +161,10 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
     </select>
     <select id="langFilter"><option value="all">Toutes langues</option><option value="de">DE</option><option value="fr">FR</option><option value="it">IT</option><option value="und">Langue non déterminée</option></select>
     <button id="fit">Ajuster</button>
+    <!-- Result count for the CURRENT filtered map (MVP §9: result count).
+         Updated inside draw() from the points actually left after filtering;
+         never a stale pre-filter total. -->
+    <span id="resultCount" class="muted" role="status" aria-live="polite">—</span>
   </div>
   <div id="mapWrap">
     <!-- tabindex makes the map itself a keyboard stop: the same detail/tooltip
@@ -233,6 +237,32 @@ function rankPill(d){
   return '<span class="pill">rang '+esc(r)+"</span>";
 }
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+/* Upstream OpenCaseLaw search snippets arrive with <mark>…</mark> highlight
+   tags around the matched terms.  The bundle keeps every field verbatim (the
+   verbatim-evidence contracts read the raw rows), but the page must show the
+   jurist readable text, not literal markup.  Strip ONLY those highlight tags
+   for DISPLAY; everything else is still escaped by esc().  Never mutates d. */
+function displayText(v){return String(v??"").replace(/<\/?mark\b[^>]*>/gi,"")}
+/* The local decision text the bundle already carries, in reading order:
+   Regeste (headnote), the search excerpt, then a bounded body excerpt.  The
+   full_text can be tens of thousands of characters, so the panel shows the
+   opening plus the exact local length; it never pretends the excerpt is the
+   whole judgment.  Fields are returned as plain data and escaped by the
+   caller. */
+const DETAIL_BODY_LIMIT=1200;
+function localEvidenceSections(d){
+  const out=[];
+  const reg=displayText(d.regeste).trim();
+  const snip=displayText(d.snippet).trim();
+  const full=displayText(d.full_text).trim();
+  const title=displayText(d.title).trim();
+  if(reg)out.push({key:"regeste",label:"Regeste",text:reg});
+  if(snip)out.push({key:"snippet",label:"Extrait de recherche",text:snip});
+  if(full)out.push({key:"full_text",label:"Texte local",text:full,
+    truncated:full.length>DETAIL_BODY_LIMIT,total_chars:full.length});
+  if(!reg&&!snip&&!full&&title)out.push({key:"title",label:"Titre",text:title});
+  return out;
+}
 let LAST_STATUS={text:"Prêt.",phase:""};
 function viewPhase(){const s=window.__LEX_GATE_SWITCH__;return s?'<span class="phase">vue '+(s.controller.viewMode==="list"?"liste":"carte")+"</span>":""}
 function status(text,phase){LAST_STATUS={text,phase:phase||""};document.getElementById("status").innerHTML=viewPhase()+(phase?'<span class="phase">'+esc(phase)+'</span>':"")+esc(text)}
@@ -290,7 +320,24 @@ function advLabel(c){return ADV_LABEL[c]||c}
 const SURFACE_RING="#7a4fd6";
 function hasSurface(d){return !!(d.counter_surface_signal&&d.counter_surface_signal.heuristic_status)}
 function surfaceOnly(d){return hasSurface(d)&&!isCounter(d)}
-function bodyText(d){return [d.decision_id,d.court,d.docket_number,d.snippet,Array.isArray(d.citation)?d.citation.join(" "):d.citation].join(" ").toLowerCase()}
+/* Search-within-results haystack (MVP §9).  The old predicate indexed only
+   id/court/docket/snippet/citation, so a term that occurs in the regeste, the
+   local body text or the counter evidence was unfindable on the map.  The
+   index is built once per bundle (renderBundle) so a keystroke never
+   re-lowercases every body; displayText drops highlight tags so a query for a
+   word is not confused by the surrounding <mark> markup. */
+let SEARCH_INDEX=new Map();
+function evidenceText(d){
+  return displayText([
+    d.decision_id,d.court,d.docket_number,d.title,d.regeste,d.snippet,
+    d.full_text,d.counter_evidence,d.legal_area,
+    Array.isArray(d.citation)?d.citation.join(" "):d.citation
+  ].join(" ")).toLowerCase();
+}
+function bodyText(d){
+  if(d&&d.decision_id!=null&&SEARCH_INDEX.has(d.decision_id))return SEARCH_INDEX.get(d.decision_id);
+  return evidenceText(d);
+}
 
 function filtered(){
   if(!BUNDLE)return[];
@@ -378,7 +425,7 @@ function tooltipHtml(d){
   if(contentState(d)==="pointer")marks.push('<span class="pill">référence seule</span>');
   const ev=counterEvidenced(d)
     ?'<div class="tt-ev"><b>Élément contraire :</b> '+esc(String(d.counter_evidence||"").slice(0,200))+'</div>'
-    :'<div>'+esc(String(d.snippet||d.title||"").slice(0,200))+'</div>';
+    :'<div>'+esc(displayText(d.snippet||d.title||d.regeste||"").slice(0,200))+'</div>';
   return '<b>'+esc(d.decision_id)+'</b>'
     +'<div class="muted">'+esc([d.court,d.language,d.decision_date].filter(Boolean).join(" · "))+'</div>'
     +'<div>'+marks.join("")+'</div>'+ev;
@@ -431,6 +478,8 @@ function draw(){
   HOVER_ID=null;HOVER_ANCHOR=null;hideTooltipElement();
   ctx.clearRect(0,0,cv.width,cv.height);
   PTS=filtered().map(d=>{const s=screenPos(d);return{...d,_px:s.x,_py:s.y}});
+  const rcEl=document.getElementById("resultCount");
+  if(rcEl)rcEl.textContent=BUNDLE?(PTS.length+" / "+((BUNDLE.decisions||[]).length)+" décisions visibles"):"—";
   if(KB_ID&&!PTS.some(p=>p.decision_id===KB_ID))KB_ID=null;
   /* Relation edges paint UNDER the points so a point is never hidden by its
      own edge.  Only while a decision is selected; a plain map is unchanged. */
@@ -565,6 +614,8 @@ cv.addEventListener("keydown",e=>{
 function renderBundle(b){
   BUNDLE=b;FOCUS_CLUSTER=null;PRE_FOCUS_STATUS=null;SELECTED_ID=null;
   KB_ID=null;PRE_KB_STATUS=null;HOVER_ID=null;HOVER_ANCHOR=null;
+  SEARCH_INDEX=new Map();
+  for(const d of (b.decisions||[]))if(d&&d.decision_id!=null)SEARCH_INDEX.set(d.decision_id,evidenceText(d));
   renderAnswer();renderCounters();renderAdversarial();renderClusters();renderContentCoverage();renderRelationChannel();draw();
   /* accepted harness contract: the conventional list must follow every bundle
      replacement, otherwise it would show the previous query's results */
@@ -804,7 +855,12 @@ function showDetail(id){
     advChannels(d).map(c=>'<span class="pill disc">passe contradictoire · '+esc(advLabel(c))+"</span>").join("")+
     (surfaceOnly(d)?'<span class="pill disc">surface contraire · '+esc((d.counter_surface_signal.intent||"")+" ("+(d.counter_surface_signal.heuristic_status||"")+")")+"</span>":"")+
     (contentState(d)==="pointer"?'<p class="warn"><b>Référence seule :</b> aucun extrait local pour cette décision dans le corpus récupéré. Le lien « Ouvrir la source » ouvre la notice OpenCaseLaw.</p>':"")+
-    '<p>'+esc(d.snippet||"")+'</p>'+
+    localEvidenceSections(d).map(sec=>{
+      const t=sec.truncated?sec.text.slice(0,DETAIL_BODY_LIMIT):sec.text;
+      const more=sec.truncated?'<br><span class="muted">… extrait limité à '+DETAIL_BODY_LIMIT
+        +' caractères sur '+esc(sec.total_chars)+' caractères locaux.</span>':"";
+      return '<p class="ev ev-'+sec.key+'"><b>'+esc(sec.label)+' :</b><br>'+esc(t)+more+'</p>';
+    }).join("")+
     (counterEvidenced(d)?'<p><b>Élément contraire :</b> '+esc(d.counter_evidence)+'</p>':"")+
     (isCounter(d)&&!counterEvidenced(d)?'<p class="warn"><b>Contre-autorité non étayée :</b> aucune preuve textuelle à l’appui (incertitude '+esc(d.counter_uncertainty??"?")+'). Ligne conservée pour visibilité, sans valeur de classification.</p>':"")+
     (isAdversarial(d)?'<p><b>Passe contradictoire indépendante :</b> trouvée par le canal '+

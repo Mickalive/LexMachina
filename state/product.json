@@ -174,7 +174,12 @@
     "product/static/query.html (canvas tabindex, keydown handler, kbFocusAt/kbStep/kbClearFocus, KB_RING focus stroke in draw, paintTooltip/HOVER_ANCHOR tooltip refactor)",
     "product/verify_query_page.js (section 6c keyboard assertions; page contract 81 assertions)",
     "results/product/offline_slice/20261212T010321Z/rent-default.bundle.json + summary.json (offline slice --verify PASS, page contract 81)",
-    "reports/product/CYCLE_48906470695.md"
+    "reports/product/CYCLE_48906470695.md",
+    "product/detail_evidence_probe.js -> results/product/detail_evidence/CYCLE_52431781119.json",
+    "product/tests/test_detail_evidence_52431781119.py (8 tests, incl. mark-cleaner and local-text discrimination controls)",
+    "product/static/query.html (displayText, localEvidenceSections, SEARCH_INDEX/evidenceText, #resultCount in draw, detail-panel local evidence sections)",
+    "product/verify_query_page.js (section 11 local-evidence assertions; page contract 85 assertions)",
+    "reports/product/CYCLE_52431781119.md"
   ],
   "evidence_tier": "REPRODUCED",
   "human_gate_ready": false,
@@ -195,7 +200,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 48906470695 (this cycle). WHAT THIS CYCLE DID: made the clickable query map keyboard-accessible end to end. product/static/query.html gives the canvas tabindex=0 + aria-label + legend key hint; a single keydown handler walks drawn points with Arrow keys (wrap, Up/Down row-neighbour), Home/End jump, Enter/Space open the same detail panel as a click (showDetail), Escape unwinds one layer (clearSelection first, then kbClearFocus restoring PRE_KB_STATUS). Focus renders as a solid r=11.5/lw=2.6 KB_RING stroke inside the real draw() (dashed_other==0 frozen-shape respected) plus the SAME preview card as hover: tooltip refactored to paintTooltip()/HOVER_ANCHOR so HOVER_ID||KB_ID share one card; draw() clears raw hover first (accepted 48791442480 byte-contract), prunes KB_ID when the point vanished after PTS rebuild, re-anchors at end; renderBundle resets KB/HOVER state. DISPLAY ONLY: geometry, ranks, cluster ids, selection and the bundle are never mutated by a key. Proof: product/keyboard_nav_probe.js boots the unmodified page via dom_shim + recording context and dispatches real keydown events; all 12 invariants true on results/product/CYCLE_fixture_bundle.json (focus+legend, traverse/wrap/home/end, ring painted, Enter opens panel, Escape layered, hover contract intact, new-bundle reset, geometry identical). Artifact results/product/keyboard_nav/CYCLE_48906470695.json; tests product/tests/test_keyboard_nav_48906470695.py (12, incl. 2 discrimination controls); page contract 81 assertions PASS; offline slice --verify PASS; 145-test map/render, 100-test server/state, 75-test gate batch pass (pre-existing failures A/B-verified at HEAD, disclosed). NEXT CANDIDATE DELTAS (not claims): consume Evaluation conditional full-family re-measure when it lands; live latency/precision leg if budget opens; Frontier mount adoption when /tmp/lex_accepted/frontier carries an artifact. The landed P0 rejection/incumbent leg is not re-diagnosed. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; accepted_run_id stays CYCLE_40284658455/7be4480e (no audit for this run).",
+  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 52431781119 (this cycle). WHAT THIS CYCLE DID: made the map's inspect-decision path show the local evidence the bundle already carries. product/static/query.html adds displayText() (strips ONLY upstream <mark> highlight tags for display; bundle rows stay byte-identical), localEvidenceSections() (Regeste / Extrait de recherche / bounded Texte local excerpt capped at DETAIL_BODY_LIMIT=1200 chars with exact local length disclosure), cleaned tooltip excerpt, SEARCH_INDEX/evidenceText() indexing title/regeste/full_text/counter_evidence/legal_area in addition to id/court/docket/snippet/citation (built once per renderBundle), and #resultCount publishing the filtered/total count from draw(). Reference-only rows still state 'Reference seule' and invent no text. Proof: product/detail_evidence_probe.js boots the unmodified page via dom_shim and drives its own showDetail()/filtered()/draw() wiring: 9/9 invariants on results/product/CYCLE_fixture_bundle.json (regeste bge_BGE_123_III_124 502 chars; full_text 13761 chars bounded with length; sz_gerichte_ZK1_2023_26 <mark>Mietvertrag</mark> cleaned in panel+tooltip with raw field unchanged; filter regeste mahnung 1/105, full_text bundesgericht 5/105; count exact; pointer bger_5A_782_2020 honest; rows+geometry unchanged); 8/8-9/9 invariants across the four offline slice slugs. Artifact results/product/detail_evidence/CYCLE_52431781119.json; tests product/tests/test_detail_evidence_52431781119.py (8, incl. 2 discrimination controls); page contract 85 assertions PASS (84-86 across the four slices); 131-test batch + 36-test render batch pass; offline_slice --verify PASS on all four slugs. NEXT CANDIDATE DELTAS (not claims): consume Evaluation conditional full-family re-measure when it lands; live latency/precision leg if budget opens; Frontier mount adoption when /tmp/lex_accepted/frontier carries an artifact. The landed P0 rejection/incumbent leg is not re-diagnosed. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; accepted_run_id stays CYCLE_40284658455/7be4480e (no audit for this run).",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -1081,9 +1086,9 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": "48906470695",
+  "current_cycle_run_id": "52431781119",
   "last_repair_round": 0,
-  "last_updated": "2026-12-12T00:00:00Z",
+  "last_updated": "2026-12-29T00:00:00Z",
   "cycle_47617844948_cluster_label_legibility": {
     "run_id": 47617844948,
     "direction_version": 68,
@@ -1275,6 +1280,14 @@
       "audit_gate": "NONE_YET",
       "summary": "Keyboard path to the detail/tooltip affordances on the query map: canvas is a focusable keyboard stop; arrow keys walk drawn points with the same preview card hover gives, Home/End jump, Enter/Space open the same detail panel as a click, Escape unwinds one layer (panel then focus card); focus ring is a solid r=11.5/lw=2.6 stroke painted by the real draw(); tooltip refactored to one paintTooltip with HOVER_ANCHOR keeping the accepted hover byte-contract (draw clears raw hover, prunes KB, re-anchors; renderBundle resets KB/HOVER). Probe artifact results/product/keyboard_nav/CYCLE_48906470695.json (12/12 invariants, 2 discrimination controls); page contract 81 assertions PASS; offline slice --verify PASS. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
       "date": "2026-12-12T00:00:00Z"
+    },
+    {
+      "run_id": 52431781119,
+      "repair_round": 0,
+      "status": "FAST_MVP_DETAIL_EVIDENCE",
+      "audit_gate": "NONE_YET",
+      "summary": "Decision detail panel now exposes the local evidence the bundle already carries (Regeste, search excerpt, bounded full_text excerpt with exact local length) and strips upstream <mark> highlight tags for display only; the map filter indexes regeste/full_text/counter_evidence too and #resultCount publishes the filtered/total count. Probe artifact results/product/detail_evidence/CYCLE_52431781119.json (9/9 invariants, 2 discrimination controls); page contract 85 assertions PASS; offline slice --verify PASS on all four slugs; 131+36 test batches pass. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
+      "date": "2026-12-29T00:00:00Z"
     }
   ],
   "cycle_40247041354_resume": {
@@ -2275,5 +2288,56 @@
     },
     "claim_ceiling": "Display-state only. No retrieval, legal-usefulness, frozen-bar, serve-verdict or human-gate claim. Pre-existing attribution/test failures disclosed with HEAD A/B evidence, not repaired. The v68 P0 rejection/incumbent leg is not re-diagnosed and the full-family regeneration is not re-run.",
     "date": "2026-12-12T00:00:00Z"
+  },
+  "cycle_52431781119_detail_evidence": {
+    "run_id": 52431781119,
+    "direction_version": 68,
+    "mode": "FAST-MVP producer cycle; deterministic model-free decision-detail evidence leg",
+    "status": "COMPLETE",
+    "adjudication": "UNADJUDICATED pending independent audit (no /audit ref and no accept commit exist for this run)",
+    "deliverable": "The decision detail panel now renders the local decision text the bundle already carries: Regeste, search excerpt, and a bounded full_text excerpt (DETAIL_BODY_LIMIT=1200) with the exact local character count; upstream <mark> highlight tags are stripped for DISPLAY only (panel + tooltip; bundle rows stay byte-identical); the map filter indexes title/regeste/full_text/counter_evidence/legal_area too via SEARCH_INDEX built once per renderBundle; #resultCount publishes the current filtered/total count from draw(); a reference-only row still says 'Reference seule' and invents no local text.",
+    "why_it_is_not_cosmetic": "MVP sections 7-9 require the jurist to inspect a decision and to search within the current result set with a result count. The bundle carried local regeste (80/105 fixture rows; 83/100 fresh rent-default) and full_text (4/105; 33/100) that the panel never showed, upstream <mark> tags leaked as literal markup text, and a term occurring only in regeste or body text was unfindable by the filter. This closes the read-the-local-decision leg of the clickable slice.",
+    "probe": "product/detail_evidence_probe.js -> results/product/detail_evidence/CYCLE_52431781119.json",
+    "probe_measurement": {
+      "bundle": "results/product/CYCLE_fixture_bundle.json",
+      "decisions": 105,
+      "clusters": 8,
+      "invariants": {
+        "result_count_initial": true,
+        "detail_renders_regeste": true,
+        "detail_renders_full_text_excerpt": true,
+        "markup_never_literal": true,
+        "filter_matches_regeste": true,
+        "result_count_filtered": true,
+        "filter_matches_full_text": true,
+        "pointer_only_stays_honest": true,
+        "no_bundle_mutation": true
+      },
+      "slices_cross_family": {
+        "rent-default": "8/8 rc=0",
+        "petty-theft-dismissal": "8/8 rc=0",
+        "corporate-criminal-liability": "8/8 rc=0",
+        "business-judgment-rule": "9/9 rc=0"
+      }
+    },
+    "tests": [
+      "product/tests/test_detail_evidence_52431781119.py (8 passed, incl. 2 discrimination controls: removed <mark> cleaner and disabled regeste/full_text reads, plus synthetic bundle and committed-artifact reproduction)",
+      "131-test batch: offline_slice + query_map_mvp + progressive_query + server_query_api + no_test_writes_into_tracked_results + counter_content_rejection_v68 + counter_evidence_span + point_hover_tooltip + relation_selection_47963798138 + keyboard_nav_48906470695 + detail_evidence_52431781119 (131 passed)",
+      "36-test render/interaction batch: counter_evidence_render + relation_direction_render + cluster_focus + cluster_label_legibility + canvas_ring_strokes + adversarial_discovery_ui + renderer_unclustered_context (36 passed)",
+      "product/verify_query_page.js (PASS 85 assertions; section 11 adds 4 local-evidence assertions; 84-86 across four offline slices)",
+      "product/offline_slice.py --verify on rent-default, petty-theft-dismissal, corporate-criminal-liability, business-judgment-rule (all PASS, network none, 100 decisions / 8 clusters / answer ready / geometry preserved)"
+    ],
+    "posture": {
+      "continue_recommended": true,
+      "human_gate_ready": false,
+      "machine_gate_ready": false,
+      "packet_admitted": false,
+      "ready_for_owner_session": false,
+      "owner_decision_required": false,
+      "frozen_bars_met": false,
+      "external_spend": "zero"
+    },
+    "claim_ceiling": "Display-state only: the panel renders local text the bundle already carried (verbatim fields, display-cleaned of <mark> tags) and the filter is a lexical substring search over those fields. No retrieval, answer, counter-authority, legal-usefulness, frozen-bar, serve-verdict or human-gate claim. Pre-existing legacy/attribution failures were not re-run and are unchanged. The v68 P0 rejection/incumbent leg is not re-diagnosed and the full-family regeneration is not re-run.",
+    "date": "2026-12-29T00:00:00Z"
   }
 }

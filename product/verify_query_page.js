@@ -644,6 +644,60 @@ setTimeout(async () => {
   cfDisc.value = "all";
   page.evaluate("renderBundle(__TEST_BUNDLE__);");
 
+  /* 11. The inspect-decision panel exposes the LOCAL text the bundle carries
+   *     (MVP §§7-9): regeste, bounded body excerpt with its exact local length,
+   *     and the search snippet without literal <mark> highlight tags; a filter
+   *     over the map publishes its visible/total count.  Display-only: the
+   *     bundle rows themselves are never mutated. */
+  const stripTags = (v) => String(v || "").replace(/<\/?mark\b[^>]*>/gi, "");
+  const regRow = (bundle.decisions || []).find((d) => stripTags(d.regeste).trim());
+  if (regRow) {
+    page.evaluate("showDetail(" + JSON.stringify(regRow.decision_id) + ");");
+    const regHtml = documentShim.getElementById("detail").innerHTML;
+    const plain = stripTags(regRow.regeste).trim();
+    check(regHtml.indexOf("Regeste") !== -1 && regHtml.indexOf(esc(plain.slice(0, 50))) !== -1,
+          "detail panel shows the local regeste for the clicked decision ("
+          + regRow.decision_id + ")");
+  } else {
+    check(true, "bundle carries no regeste row (nothing to exercise)");
+  }
+  const fullRow = (bundle.decisions || []).find(
+    (d) => stripTags(d.full_text).trim().length > 1200);
+  if (fullRow) {
+    page.evaluate("showDetail(" + JSON.stringify(fullRow.decision_id) + ");");
+    const fullHtml = documentShim.getElementById("detail").innerHTML;
+    const plain = stripTags(fullRow.full_text).trim();
+    check(fullHtml.indexOf("Texte local") !== -1
+          && fullHtml.indexOf(esc(plain.slice(0, 60))) !== -1
+          && fullHtml.indexOf("extrait limité à 1200") !== -1
+          && fullHtml.indexOf(String(plain.length)) !== -1,
+          "detail panel shows the bounded local text excerpt ("
+          + fullRow.decision_id + ", " + plain.length + " chars local)");
+  } else {
+    check(true, "bundle carries no >1200-char full_text row (nothing to exercise)");
+  }
+  const markRow = (bundle.decisions || []).find(
+    (d) => /<mark\b/i.test(String(d.snippet || "") + String(d.regeste || "")
+      + String(d.full_text || "")));
+  if (markRow) {
+    page.evaluate("showDetail(" + JSON.stringify(markRow.decision_id) + ");");
+    const markHtml = documentShim.getElementById("detail").innerHTML;
+    check(markHtml.indexOf("&lt;mark") === -1 && markHtml.indexOf("<mark") === -1,
+          "search highlight markup is cleaned in the detail panel ("
+          + markRow.decision_id + ")");
+  } else {
+    check(true, "bundle carries no <mark> highlight (nothing to exercise)");
+  }
+  page.evaluate("renderBundle(__TEST_BUNDLE__);");
+  const filterInp = documentShim.getElementById("filter");
+  if (filterInp) filterInp.value = "";
+  page.evaluate("draw()");
+  const countEl = documentShim.getElementById("resultCount");
+  const totalDecisions = (bundle.decisions || []).length;
+  const countAll = countEl ? String(countEl.textContent || "") : "";
+  check(countAll === totalDecisions + " / " + totalDecisions + " décisions visibles",
+        "filtered map publishes its visible/total decision count (" + countAll + ")");
+
   let failed = 0;
   for (const a of assertions) {
     if (!a.ok) failed += 1;
