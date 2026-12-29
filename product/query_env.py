@@ -136,6 +136,39 @@ ENSURE_REASON = (
 )
 
 
+def refresh_site_paths() -> None:
+    """Register site directories created *after* this interpreter started.
+
+    On a fresh runner ``~/.local/lib/pythonX.Y/site-packages`` often does not
+    exist when Python starts, so ``site`` neither adds it to ``sys.path`` nor
+    installs a ``FileFinder`` for it.  ``bootstrap_query_env.sh`` installs the
+    pinned wheels into that user site with ``pip install --user``, but the
+    importing process still cannot see them: ``importlib.invalidate_caches()``
+    alone does nothing for a directory that was never on ``sys.path``.  This
+    reproduced on run 52542061167's audit lineage (fresh runner, bootstrap
+    exit 0, in-process re-probe still reported numpy/sklearn/pytest missing,
+    so ``audit_readiness`` failed ``runtime_preflight`` and the audit job
+    exited before writing a gate; job logs are 403 so this is a reproduced
+    validation-failure *class*, not a claimed cause of that audit step).
+
+    Calling this after the bootstrap makes ``ensure()`` and the audit-readiness
+    preflight observe the install in the same process.  It never installs or
+    upgrades anything by itself.
+    """
+    import importlib
+    import site
+
+    user_site = site.getusersitepackages()
+    if user_site and os.path.isdir(user_site):
+        site.addsitedir(user_site)
+    # A stale None finder cache (directory absent at startup) also blocks
+    # imports for any path that appeared during the install.
+    for path, finder in list(sys.path_importer_cache.items()):
+        if finder is None and path and os.path.isdir(path):
+            sys.path_importer_cache.pop(path, None)
+    importlib.invalidate_caches()
+
+
 def ensure(*, install: bool = True, timeout_s: int = 900) -> dict:
     """Probe the pinned runtime and self-heal a *missing* required module.
 
@@ -189,6 +222,7 @@ def ensure(*, install: bool = True, timeout_s: int = 900) -> dict:
         tail = (proc.stdout + proc.stderr).strip().splitlines()[-3:]
         block["error"] = f"exit {proc.returncode}: {tail}"
         return result
+    refresh_site_paths()
     after = probe()
     block["installed_by_ensure"] = bool(after["ok"])
     after["ensured"] = block
@@ -232,6 +266,6 @@ def pip_freeze() -> dict[str, str]:
 
 
 __all__ = ["REQUIRED", "PINNED", "REMEDY", "REQUIREMENTS", "BOOTSTRAP",
-           "DISTRIBUTION_NAMES", "probe", "ensure", "ENSURE_REASON",
-           "installed_version", "requirement_name",
+           "DISTRIBUTION_NAMES", "probe", "ensure", "refresh_site_paths",
+           "ENSURE_REASON", "installed_version", "requirement_name",
            "requirements_pins", "pip_freeze"]

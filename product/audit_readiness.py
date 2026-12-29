@@ -425,6 +425,51 @@ PROFILES: dict[str, dict[str, Any]] = {
         },
     },
     "52542061167": {"alias_of": "52540242012"},
+    "52545601144": {
+        # Operational resume of snapshot 52542061167 (head 032d2676), which
+        # itself resumed snapshot 52540242012 (head 3151fff9).  The audit step
+        # of 52542061167 again failed after 16.0 s with exit 1 and no gate,
+        # logs HTTP 403; the public run/jobs record is committed alongside the
+        # 16-file durable delta over origin/lab/product (35ebf5cc).
+        # A reproducible fresh-runner self-heal validation defect was found
+        # and fixed in query_env.refresh_site_paths() + check_runtime_preflight:
+        # bootstrap installs into a user site absent from sys.path at startup.
+        "resumed_run_id": "52542061167",
+        "predecessor_run_id": "52540242012",
+        "raw": ORCH / "CYCLE_52542061167_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_52545601144_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_52542061167.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_52545601144.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "unobserved_raw",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "audit_step_seconds": 16.0,
+        "delta_kind": "committed",
+        "delta_baseline_label": "origin/lab/product (35ebf5cc, cycle 52431781119)",
+        "changed_files": 16,
+        "changed_paths_include": (
+            "product/audit_readiness.py",
+            "product/counter_emphasis_probe.js",
+            "product/static/query.html",
+            "product/tests/test_cycle_52542061167_resume.py",
+            "results/product/counter_emphasis/CYCLE_52540242012.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_52545601144.py",
+        "state_block": "cycle_52545601144_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -1005,6 +1050,10 @@ def check_runtime_preflight(auto_bootstrap: bool = True) -> dict[str, Any]:
     pytest_after = pytest_before
     if (not before["ok"] or pytest_before is None) and auto_bootstrap:
         action = _run(["bash", "product/bootstrap_query_env.sh"], 600)
+        # A fresh runner has no user-site directory at interpreter startup, so
+        # pip --user installs into a directory absent from sys.path; re-register
+        # it before re-probing (same defect class as query_env.ensure()).
+        query_env.refresh_site_paths()
         after = query_env.probe()
         pytest_after = query_env.installed_version("pytest")
     ok = bool(after["ok"]) and pytest_after is not None

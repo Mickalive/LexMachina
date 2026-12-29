@@ -1091,9 +1091,9 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": 52542061167,
+  "current_cycle_run_id": 52545601144,
   "last_repair_round": 0,
-  "last_updated": "2026-12-29T14:40:00Z",
+  "last_updated": "2026-12-29T15:10:00Z",
   "cycle_47617844948_cluster_label_legibility": {
     "run_id": 47617844948,
     "direction_version": 68,
@@ -1308,6 +1308,14 @@
       "status": "OPERATIONAL_RESUME_AUDIT_READINESS",
       "audit_gate": "NONE_YET",
       "summary": "Operational resume of snapshot 52540242012: diagnosed AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE (team job success with state validation/scope/persist; independent-audit step failed after 16 s exit 1, logs 403, no work quantum, mechanism UNOBSERVED); preserved 7-file COMMITTED_DELTA over origin/lab/product 35ebf5cc (counter-authority emphasis toggle); re-verified probe 8/8 + page contract 91 + offline slices PASS on 4 slugs + 8/139/44 test batches; added unobserved_raw mechanism kind + profile 52540242012 to audit_readiness and generated passing dossier; UNADJUDICATED, posture fail-closed, no audit gate.",
+      "date": "2026-12-29T00:00:00Z"
+    },
+    {
+      "run_id": 52545601144,
+      "repair_round": 0,
+      "status": "OPERATIONAL_RESUME_VALIDATION_REPAIR",
+      "audit_gate": "NONE_YET",
+      "summary": "Operational resume of snapshot 52542061167 (032d2676, 16-file COMMITTED_DELTA over origin/lab/product 35ebf5cc): classified AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE from public run/jobs (audit step 16 s exit 1, logs 403, no quantum, mechanism UNOBSERVED, UNADJUDICATED); reproduced and fixed a fresh-runner validation defect where bootstrap installs pinned wheels into a user site absent from sys.path at startup, so query_env.probe()/audit_readiness.runtime_preflight/ensure() could not see them (new query_env.refresh_site_paths() called by ensure() and check_runtime_preflight()); added public-REST capture CLI fetch_run_jobs_snapshot.py, audit-readiness profile 52545601144, 7-test cycle suite, passing bounded dossier; preserved emphasis toggle re-verified; posture fail-closed, no gate.",
       "date": "2026-12-29T00:00:00Z"
     }
   ],
@@ -2534,6 +2542,85 @@
       "external_spend": "zero"
     },
     "claim_ceiling": "Classifies an orchestration outcome from public records, preserves and re-verifies the snapshot's committed 7-file delta, and produces a bounded audit-readiness dossier. No gate minted, no run accepted/rejected, no retrieval/legal-usefulness/frozen-bar/serve-verdict claim.",
+    "date": "2026-12-29T00:00:00Z"
+  },
+  "cycle_52545601144_operational_resume": {
+    "schema": "product-operational-resume/1",
+    "run_id": 52545601144,
+    "snapshot_run_id": 52542061167,
+    "predecessor_run_id": 52540242012,
+    "direction_version": 68,
+    "mode": "OPERATIONAL RESUME from persisted producer snapshot of run 52542061167",
+    "status": "COMPLETE",
+    "adjudication": "UNADJUDICATED pending independent audit (no /audit ref and no accept commit exist for 52540242012, 52542061167 or 52545601144)",
+    "orchestration_of_record": {
+      "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+      "team_conclusion": "success",
+      "team_snapshot_persisted": true,
+      "producer_state_validation": "success",
+      "write_scope": "success",
+      "audit_conclusion": "failure",
+      "audit_failed_step": "Independent audit",
+      "audit_failed_step_seconds": 16.0,
+      "audit_exit_code": 1,
+      "audit_annotation": "Process completed with exit code 1.",
+      "logs_endpoint_status": 403,
+      "logs_available": false,
+      "quantum_expired": false,
+      "gate_file_written": false,
+      "mechanism": "UNOBSERVED",
+      "integrate_conclusion": "skipped",
+      "product_defect": false
+    },
+    "durable_delta": {
+      "classification": "COMMITTED_DELTA",
+      "snapshot_ref": "origin/cycle/core/product/52542061167/team",
+      "snapshot_head": "032d26764d3192382418d47b3c952b80e42b7141",
+      "baseline_ref": "origin/lab/product",
+      "baseline_head": "35ebf5ccecab69e54f681d18d72d0ea02ed44f26",
+      "changed_files": 16
+    },
+    "validation_failure_repaired": {
+      "class": "FRESH_RUNNER_USER_SITE_NOT_ON_SYSPATH_AFTER_BOOTSTRAP",
+      "observed_effect": "On a fresh runner with no user-site directory at startup, bootstrap_query_env.sh exits 0 after pip --user install, but query_env.probe() still reports numpy/sklearn/pytest missing, audit_readiness.runtime_preflight FAILs and conftest ensure() cannot self-heal.",
+      "fix": "product/query_env.py::refresh_site_paths() re-registers site.getusersitepackages() and clears stale None path-finder caches; called by query_env.ensure() and product/audit_readiness.py::check_runtime_preflight() after bootstrap.",
+      "mechanism_discipline": "A reproduced validation-failure class consistent with a fast audit-job death on a fresh runner; NOT a claimed cause of run 52542061167's 16 s exit-1 step (job logs 403, mechanism UNOBSERVED)."
+    },
+    "preserved_valid_work": [
+      "Snapshot 032d2676 is preserved unchanged: 16-file committed delta comprising the 7-file counter-authority emphasis toggle of 3151fff9 plus the 9-file operational-resume/audit-readiness delta of 52542061167.",
+      "Sibling run 52534765952 snapshot 27591fa5 (parallel emphasis implementation) left intact and unadjudicated; not merged or overwritten."
+    ],
+    "verification": {
+      "probe": "8/8 invariants true on results/product/CYCLE_fixture_bundle.json; identical invariants to committed results/product/counter_emphasis/CYCLE_52540242012.json",
+      "page_contract": "PASS 91 assertions",
+      "cycle_test": "product/tests/test_cycle_52545601144.py: 7 passed (isolated fresh-runner control + fix, end-to-end preflight self-heal, bootstrap consumers, orchestration facts, fast dossier PASS, deliverable reproduction, fail-closed state)",
+      "mvp_core_tests": "170 passed, 0 failed",
+      "progressive_smoke": "PASS 23/23 over a real socket in fixture mode"
+    },
+    "artifacts": {
+      "raw_snapshot": "results/product/orchestration/CYCLE_52542061167_run_jobs_raw.json",
+      "audit_step_diagnosis": "results/product/orchestration/CYCLE_52542061167_audit_step_diagnosis.json",
+      "resume_diagnosis": "results/product/orchestration/CYCLE_52545601144_resume_diagnosis.json",
+      "audit_readiness_dossier": "results/product/audit_readiness/CYCLE_52545601144_audit_readiness.json",
+      "cycle_test": "product/tests/test_cycle_52545601144.py",
+      "report": "reports/product/CYCLE_52545601144.md"
+    },
+    "accepted_pointer": {
+      "accepted_run_id": "CYCLE_40284658455",
+      "accepted_commit": "7be4480ed3ca623b77ea082404ca3b5b7ac5ee83",
+      "both_halves_verified_this_cycle": true
+    },
+    "posture": {
+      "continue_recommended": true,
+      "human_gate_ready": false,
+      "machine_gate_ready": false,
+      "packet_admitted": false,
+      "ready_for_owner_session": false,
+      "owner_decision_required": false,
+      "frozen_bars_met": false,
+      "external_spend": "zero"
+    },
+    "claim_ceiling": "Classifies an orchestration outcome from public records, reproduces and repairs a fresh-runner runtime-discovery validation defect, preserves the snapshot's 16-file durable delta and re-verifies its deliverable, and produces a passing bounded audit-readiness dossier. No gate minted, no run accepted/rejected, no retrieval/legal-usefulness/frozen-bar/serve-verdict claim.",
     "date": "2026-12-29T00:00:00Z"
   }
 }
