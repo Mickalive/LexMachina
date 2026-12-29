@@ -179,7 +179,12 @@
     "product/tests/test_detail_evidence_52431781119.py (8 tests, incl. mark-cleaner and local-text discrimination controls)",
     "product/static/query.html (displayText, localEvidenceSections, SEARCH_INDEX/evidenceText, #resultCount in draw, detail-panel local evidence sections)",
     "product/verify_query_page.js (section 11 local-evidence assertions; page contract 85 assertions)",
-    "reports/product/CYCLE_52431781119.md"
+    "reports/product/CYCLE_52431781119.md",
+    "product/query/relevance.py (remote safeguard channel eligibility + skipped-row provenance; thresholds unchanged)",
+    "product/safeguard_channel_probe.py -> results/product/safeguard_channel/CYCLE_52590052521.json",
+    "results/product/offline_slice/52590052521-business-judgment-rule/business-judgment-rule.bundle.json + summary.json (offline_slice --verify PASS, page contract 88)",
+    "product/tests/test_safeguard_channel_52590052521.py (5 tests, incl. unconditional-rule discrimination control)",
+    "reports/product/CYCLE_52590052521.md"
   ],
   "evidence_tier": "REPRODUCED",
   "human_gate_ready": false,
@@ -200,7 +205,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 52552405601 (this cycle). WHAT THIS CYCLE DID: made a focused cluster a navigation unit. product/static/query.html adds clusterMemberRows()/clusterMembersPanel()/openClusterMember(): focusing a cluster card renders its member decisions (bundle member_ids resolved against rows, sorted by rank then decision_id) as clickable links that open the same detail panel as a map click, with the same status marks, and discloses when declared size exceeds the listed ids (server cap). Display-state only; geometry and bundle rows byte-identical. Proof: product/cluster_members_probe.js boots the unmodified page via dom_shim and drives renderBundle()/focusCluster()/openClusterMember()/resetClusterFocus(): 6/6 invariants on results/product/CYCLE_fixture_bundle.json (105 decisions, 8 clusters, focused C7 33/33 members; member click opens bge_BGE_123_III_124 detail; absent before focus and after clear; geometry identical); synthetic oversized cluster discloses omission; synthetic empty member_ids fabricates nothing. Artifact results/product/cluster_members/CYCLE_52552405601.json; tests product/tests/test_cluster_members_52552405601.py (6, incl. discrimination control removing the member panel); page contract 88 assertions PASS; 82-test + 109-test batches pass; offline_slice --no-enrich PASS. NEXT CANDIDATE DELTAS (not claims): consume Evaluation conditional full-family re-measure when it lands; live latency/precision leg if budget opens; Frontier mount adoption when /tmp/lex_accepted/frontier carries an artifact. The landed P0 rejection/incumbent leg is not re-diagnosed. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; accepted_run_id stays CYCLE_40284658455/7be4480e (no audit for this run).",
+  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 52590052521 (this cycle). WHAT THIS CYCLE DID: fixed a measured rerank defect on the canonical BJR slice — product/query/relevance.py's remote safeguard now applies only to rows whose channel attribution includes a query-relevance channel (search / search.language_filter); global citation-count leading_case rows (and citation.* rows) are no longer lifted into the answer head, and skipped rows are disclosed in provenance (eligible_channels, n_skipped_non_relevance_channel, skipped_non_relevance_channel_ids). Thresholds and lift ceiling unchanged; rows without channel metadata keep legacy behaviour. Proof: historical 40247189361 BJR slice had BGE_121_V_362/BGE_134_V_53/BGE_137_II_353 lifted to ranks 1/2/5 and 2 of them cited; rebuilt 52590052521 BJR slice has 0 lifted, all 3 disclosed as skipped, answer cites relevance-backed BGE_110_II_391 + BGE_139_III_24, head recall still splices 4A_219_2015/4A_259_2016/4A_626_2013 at ranks 8-10, page contract 88 assertions PASS, full offline loop PASS network=none. Artifact results/product/safeguard_channel/CYCLE_52590052521.json; tests product/tests/test_safeguard_channel_52590052521.py (5, incl. unconditional-rule discrimination control); batches 90 passed + 3 pre-existing test_fixture_anchor_exposure_v68 failures reproduced at HEAD, and 83 passed. NEXT CANDIDATE DELTAS (not claims): consider channel-tiering the residual 0.04 raw_norm prior; consume Evaluation conditional full-family re-measure when it lands; live latency/precision leg if budget opens; Frontier mount adoption when /tmp/lex_accepted/frontier carries an artifact. The landed P0 rejection/incumbent leg is not re-diagnosed. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; accepted_run_id stays CYCLE_40284658455/7be4480e (no audit for this run).",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -1086,7 +1091,7 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": "52552405601",
+  "current_cycle_run_id": "52590052521",
   "last_repair_round": 0,
   "last_updated": "2026-12-29T00:00:00Z",
   "cycle_47617844948_cluster_label_legibility": {
@@ -1295,6 +1300,14 @@
       "status": "FAST_MVP_CLUSTER_MEMBERS",
       "audit_gate": "NONE_YET",
       "summary": "Focused cluster on the query map now lists its member decisions (bundle member_ids sorted by rank/id) as clickable links into the same detail panel, with rank/status marks and omission disclosure when size exceeds listed ids; display-state only. Probe artifact results/product/cluster_members/CYCLE_52552405601.json (6/6 invariants, synthetic oversized/empty-member controls); page contract 88 assertions PASS; 82+109 test batches pass; offline_slice --no-enrich PASS. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
+      "date": "2026-12-29T00:00:00Z"
+    },
+    {
+      "run_id": 52590052521,
+      "repair_round": 0,
+      "status": "FAST_MVP_SAFEGUARD_CHANNEL",
+      "audit_gate": "NONE_YET",
+      "summary": "Remote safeguard no longer lifts query-independent leading-case giants: eligibility requires a query-relevance channel (search / search.language_filter), skipped rows disclosed in provenance. Recorded BJR slice: lifted leading_case rows 3 -> 0, answer citations AVIG/ATSG BGEs -> relevance-backed BGE_110_II_391 + BGE_139_III_24, head recall still splices direct-TF authorities 8-10. Artifact results/product/safeguard_channel/CYCLE_52590052521.json; new slice bundle results/product/offline_slice/52590052521-business-judgment-rule (offline_slice --verify PASS, page contract 88); tests product/tests/test_safeguard_channel_52590052521.py (5, incl. discrimination control); batches 90 passed (+3 pre-existing fixture-anchor-exposure failures at HEAD) and 83 passed. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
       "date": "2026-12-29T00:00:00Z"
     }
   ],
@@ -2359,6 +2372,67 @@
     "probe": "product/cluster_members_probe.js -> results/product/cluster_members/CYCLE_52552405601.json",
     "tests": "product/tests/test_cluster_members_52552405601.py (6 tests inc. 1 discrimination control)",
     "page_contract_assertions": 88,
+    "posture": {
+      "continue_recommended": true,
+      "human_gate_ready": false,
+      "machine_gate_ready": false,
+      "packet_admitted": false,
+      "ready_for_owner_session": false
+    }
+  },
+  "cycle_52590052521_safeguard_channel": {
+    "run_id": 52590052521,
+    "direction_version": 68,
+    "mode": "FAST-MVP producer cycle; deterministic rerank remote-safeguard channel eligibility",
+    "status": "COMPLETE",
+    "adjudication": "UNADJUDICATED pending independent audit (no /audit ref and no accept commit exist for this run)",
+    "deliverable": "The remote safeguard in product/query/relevance.py now applies only to rows with query-relevance channel attribution (search / search.language_filter); leading_case (global citation count) and citation.* rows are no longer lifted into the evidence head, and skipped rows are disclosed in provenance. Thresholds and lift ceiling unchanged; legacy rows without channel metadata keep historical behaviour.",
+    "why_it_matters": "On the recorded business-judgment-rule slice the /leading-cases channel returned globally most-cited decisions ignoring the query; the safeguard treated their citation counts as query support and lifted three off-domain BGEs (AVIG/ATSG/DBG) to ranks 1/2/5, so the sourced answer cited two of them for a corporate-law question.",
+    "artifact": "results/product/safeguard_channel/CYCLE_52590052521.json",
+    "probe": "product/safeguard_channel_probe.py",
+    "slice_bundle": "results/product/offline_slice/52590052521-business-judgment-rule/business-judgment-rule.bundle.json",
+    "slice_summary": "results/product/offline_slice/52590052521-business-judgment-rule/summary.json",
+    "measurement": {
+      "before_lifted_leading_case_ids": [
+        "bge_BGE_121_V_362",
+        "bge_BGE_134_V_53",
+        "bge_BGE_137_II_353"
+      ],
+      "before_ranks": {
+        "bge_BGE_121_V_362": 1,
+        "bge_BGE_134_V_53": 2,
+        "bge_BGE_137_II_353": 5
+      },
+      "before_answer_cited_ids": [
+        "bge_BGE_121_V_362",
+        "bge_BGE_134_V_53",
+        "bge_BGE_139_III_24"
+      ],
+      "after_lifted_leading_case_ids": [],
+      "after_skipped_non_relevance_channel_ids": [
+        "bge_BGE_121_V_362",
+        "bge_BGE_134_V_53",
+        "bge_BGE_137_II_353"
+      ],
+      "after_ranks": {
+        "bge_BGE_121_V_362": 4,
+        "bge_BGE_134_V_53": 5,
+        "bge_BGE_137_II_353": 11
+      },
+      "after_answer_cited_ids": [
+        "bge_BGE_110_II_391",
+        "bge_BGE_139_III_24"
+      ],
+      "head_recall_moved_ids": [
+        "bger_4A_219_2015",
+        "bger_4A_259_2016",
+        "bger_4A_626_2013"
+      ],
+      "slice_network": "none",
+      "slice_cache_misses": 0,
+      "page_contract": "PASS 88 assertions"
+    },
+    "tests": "product/tests/test_safeguard_channel_52590052521.py (5 tests inc. unconditional-rule discrimination control); batch 90 passed + 3 pre-existing test_fixture_anchor_exposure_v68 failures reproduced at HEAD; batch 83 passed; offline_slice --verify PASS for BJR (committed) and rent-default (tmp scratch)",
     "posture": {
       "continue_recommended": true,
       "human_gate_ready": false,

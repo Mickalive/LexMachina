@@ -89,6 +89,23 @@ REMOTE_SAFEGUARD_MIN_REMOTE = 0.5
 #: unfilled slots go to other federal rows in global mixed-order rank.  The
 #: window bound, the max-3 cap and every other bound are unchanged.
 RECALL_RELEVANCE_CHANNELS = frozenset({"search", "search.language_filter"})
+#: CHANNEL ELIGIBILITY (2026-12-29, business-judgment-rule offline slice):
+#: the remote safeguard's premise is "the SOURCE INDEX ranked this row highly
+#: for THIS query".  Measured on the recorded BJR bundle: the ``/leading-cases``
+#: stage returned the ten globally most-cited decisions (BGE 121 V 362 AVIG
+#: Kurzarbeitsentschädigung, 6984 citations; BGE 134 V 53 ATSG, 5710; ...),
+#: ignoring the query.  Min-max normalising those citation counts put them at
+#: raw_norm 0.68-1.0 while their local similarity was silent, so the safeguard
+#: lifted three of them to ranks 1/2/5 (score 0.22) and the sourced answer
+#: cited two off-domain social-insurance BGEs for a corporate-law question.
+#: ``leading_case`` scores by global citation count and ``citation.*`` by edge
+#: confidence — neither is a query-relevance scale.  Rows that carry channel
+#: attribution are therefore eligible only when at least one channel is
+#: query-relevance scored (the same separation ``_remote_head_recall`` uses for
+#: its score-kind tiers).  Rows with no channel metadata (legacy/synthetic
+#: bundles predating channel attribution) keep the historical behaviour.  The
+#: thresholds and the lift ceiling themselves are unchanged.
+REMOTE_SAFEGUARD_ELIGIBLE_CHANNELS = RECALL_RELEVANCE_CHANNELS
 REMOTE_HEAD_RECALL_REMOTE_TOP = 15
 REMOTE_HEAD_RECALL_LOCAL_HEAD = 10
 REMOTE_HEAD_RECALL_MAX_MOVED = 3
@@ -176,6 +193,21 @@ def _anchor_score(text: str, anchors: Iterable[tuple[str, str | None]]) -> float
 def _is_relevance_backed(dec: dict) -> bool:
     channels = dec.get("channels") or []
     return any(ch in RECALL_RELEVANCE_CHANNELS for ch in channels)
+
+
+def _safeguard_channel_eligible(dec: dict) -> bool:
+    """True when the row's remote score can support the safeguard.
+
+    A row with channel attribution is eligible only if one of its channels is
+    query-relevance scored (``search`` / ``search.language_filter``); a row
+    sourced only from ``leading_case`` (global citation count) or
+    ``citation.*`` (edge confidence) has no query-relevance remote signal to
+    defer to.  Legacy rows without channel metadata keep the old behaviour.
+    """
+    channels = dec.get("channels")
+    if not channels:
+        return True
+    return any(ch in REMOTE_SAFEGUARD_ELIGIBLE_CHANNELS for ch in channels)
 
 
 def _remote_head_recall(scored: list[dict]) -> list[dict]:
@@ -294,6 +326,7 @@ def rerank_product_bundle(product_bundle: dict) -> dict:
 
     anchors = _anchors(query_doc)
     scored = []
+    skipped_non_relevance: list[str] = []
     for idx, dec in enumerate(decisions):
         text = docs[idx]
         anchor = _anchor_score(text, anchors)
@@ -305,12 +338,16 @@ def rerank_product_bundle(product_bundle: dict) -> dict:
             + 0.12 * anchor
             + 0.02 * federal
         )
-        safeguard = (
+        safeguard_conditions = (
             float(sims[idx]) < REMOTE_SAFEGUARD_SIM_THRESHOLD
             and float(raw_norm[idx]) >= REMOTE_SAFEGUARD_MIN_REMOTE
             and len(text) >= REMOTE_SAFEGUARD_MIN_TEXT
             and federal > 0.0
         )
+        channel_eligible = _safeguard_channel_eligible(dec)
+        if safeguard_conditions and not channel_eligible:
+            skipped_non_relevance.append(str(dec.get("decision_id") or ""))
+        safeguard = safeguard_conditions and channel_eligible
         lifted = False
         if safeguard:
             floor = REMOTE_SAFEGUARD_WEIGHT * float(raw_norm[idx])
@@ -354,8 +391,12 @@ def rerank_product_bundle(product_bundle: dict) -> dict:
             "min_text": REMOTE_SAFEGUARD_MIN_TEXT,
             "min_remote": REMOTE_SAFEGUARD_MIN_REMOTE,
             "requires_federal_court": True,
+            "eligible_channels": sorted(REMOTE_SAFEGUARD_ELIGIBLE_CHANNELS),
+            "legacy_rows_without_channels_eligible": True,
             "n_lifted": sum(1 for d in scored if d.get("remote_safeguard")),
             "lifted_ids": [d.get("decision_id") for d in scored if d.get("remote_safeguard")],
+            "n_skipped_non_relevance_channel": len(skipped_non_relevance),
+            "skipped_non_relevance_channel_ids": sorted(skipped_non_relevance),
         },
         "remote_head_recall": {
             "remote_top": REMOTE_HEAD_RECALL_REMOTE_TOP,
