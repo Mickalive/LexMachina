@@ -1,0 +1,55 @@
+{
+  "schema": "product-team-step-raw/1",
+  "run_id": "52555413771",
+  "captured_by_run_id": "52555887737",
+  "direction_version": 68,
+  "source": "GitHub Actions team job log of run 52555413771 (workflow 'Core product dirV68 repair0', workflow_dispatch, started 2026-12-29T15:43:25Z, conclusion failure)",
+  "source_endpoint": "https://api.github.com/repos/Mickalive/LexMachina/actions/runs/52555413771/jobs (team job) and its log",
+  "extracted_lines": [
+    "2026-12-29T15:45:17.2914223Z set -euo pipefail",
+    "2026-12-29T15:45:17.2922208Z MODE=\"OPERATIONAL RESUME from persisted producer snapshot of run ${RESUME_FROM}. Preserve all valid completed work. Diagnose the orchestration/validation failure, finish or verify the lane deliverable, and make the snapshot audit-ready. Do not restart from scratch merely because the prior workflow failed.\"",
+    "2026-12-29T15:45:17.2923749Z   export LEX_REQUIRE_DELTA=1",
+    "2026-12-29T15:45:17.2959262Z   LEX_MODEL: opencode/x-preview-f-free",
+    "2026-12-29T15:45:17.2959759Z   DIRECTION_VERSION: 68",
+    "2026-12-29T15:45:17.2959991Z   REPAIR_FROM: ",
+    "2026-12-29T15:45:17.2960276Z   RESUME_FROM: ",
+    "2026-12-29T15:45:17.2960493Z   REPAIR_ROUND: 0",
+    "2026-12-29T15:45:18.3405690Z LEX_AGENT_CARD_OK agent=product_engineer",
+    "2026-12-29T15:45:18.3511970Z LEX_MODEL_POOL size=4 slot=core:product:v68:52555413771 requested=opencode/x-preview-f-free selected=opencode/mimo-v2.6-flash-free index=0",
+    "2026-12-29T15:45:18.3513283Z LEX_OX_ATTEMPT=1/8 quantum=2700s",
+    "2026-12-29T15:45:18.3544965Z LEX_AGENT_SESSION_PID=2493 quantum=2700s",
+    "2026-12-29T15:45:19.7856063Z > product_engineer · mimo-v2.6-flash-free",
+    "2026-12-29T15:45:19.8163622Z Error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+    "2026-12-29T15:45:33.3665255Z OpenCode failed without transient/auth signature (rc=1)",
+    "2026-12-29T15:45:33.3917166Z ##[error]Process completed with exit code 1.",
+    "2026-12-29T15:45:33.4482335Z On branch cycle/core/product/52555413771/team",
+    "2026-12-29T15:45:33.4482764Z nothing to commit, working tree clean",
+    "2026-12-29T15:45:36.8665860Z  * [new branch]        HEAD -> cycle/core/product/52555413771/team-attempt-1",
+    "2026-12-29T15:45:39.8127349Z  * [new branch]        HEAD -> cycle/core/product/52555413771/team"
+  ],
+  "job_steps_team": [
+    ["Set up job", "success"],
+    ["Run actions/checkout@v6", "success"],
+    ["Validate lane and initialize working base", "success"],
+    ["Mount accepted peer evidence", "success"],
+    ["Install Ox/OpenCode", "success"],
+    ["Run lane cycle", "failure"],
+    ["Validate active MVP producer state", "skipped"],
+    ["Clean generated junk", "success"],
+    ["Enforce lane write scope", "skipped"],
+    ["Persist team snapshot", "success"],
+    ["Post Run actions/checkout@v6", "success"],
+    ["Complete job", "success"]
+  ],
+  "other_jobs": [
+    ["resilience", "success"],
+    ["audit", "skipped"],
+    ["integrate", "skipped"]
+  ],
+  "notes": [
+    "The lane-cycle step ran 15:45:17.29 -> 15:45:33.39 (16.1 s of the 2700 s LEX_WORK_QUANTUM); the failure is upstream model quota, not a product or validation defect.",
+    "RESUME_FROM and REPAIR_FROM were both empty in the dispatched env although the run name reads 'repair0', so the lane prompt carried FAST-MVP text plus an empty MODE; LEX_REQUIRE_DELTA=1 was still exported because LANE=product.",
+    "Because no work happened, the persist step found a clean tree and published the predecessor snapshot byte-identically: cycle/core/product/52555413771/team == 4d2fd833 (== lab/product at that moment).",
+    "No state-validation, scope-enforcement or gate step ran for this run; audit and integrate were skipped."
+  ]
+}

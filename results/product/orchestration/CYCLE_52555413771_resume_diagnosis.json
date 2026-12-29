@@ -1,0 +1,129 @@
+{
+  "schema": "product-resume-diagnosis/2",
+  "run_id": "52555413771",
+  "resumed_by_run_id": "52555887737",
+  "predecessor_run_id": "52552405601",
+  "direction_version": 68,
+  "generated_at": "2026-12-29T16:05:00Z",
+  "mode": "OPERATIONAL RESUME from persisted producer snapshot of run 52555413771 (this file diagnoses 52555413771 and the surrounding chain; it is committed by resuming run 52555887737).",
+  "orchestration": {
+    "classification": "TEAM_JOB_MODEL_QUOTA_EXHAUSTED_BEFORE_ANY_WORK",
+    "failed_job": "team",
+    "failed_step": "Run lane cycle",
+    "failed_step_seconds": 16.1,
+    "team_job_conclusion": "failure",
+    "audit_job_conclusion": "skipped",
+    "integrate_job_conclusion": "skipped",
+    "raw_snapshot": "results/product/orchestration/CYCLE_52555413771_team_step_raw.json",
+    "mechanism": {
+      "status": "OBSERVED_MODEL_QUOTA_EXHAUSTED",
+      "logs_available": true,
+      "quantum_expired": false,
+      "quantum_seconds": 2700,
+      "lane_cycle_step_conclusion": "failure",
+      "lane_cycle_step_seconds": 16.1,
+      "state_validation_step_conclusion": "skipped",
+      "scope_step_conclusion": "skipped",
+      "exit_code": 1,
+      "requested_model": "opencode/x-preview-f-free",
+      "selected_model": "opencode/mimo-v2.6-flash-free",
+      "pool": "LEX_MODEL_POOL size=4 slot=core:product:v68:52555413771 index=0",
+      "explanation": "The product_engineer session never started a turn: 1.5 s after launch the provider returned 'Free usage limit reached' and the wrapper reported 'OpenCode failed without transient/auth signature (rc=1)'. Because the signature carries no transient/auth class, run-ox-with-retry.sh does not retry it (attempt 1 of 8 was the only one), the step exited 1 after 16.1 s of a 2700 s quantum, 'Validate active MVP producer state' and 'Enforce lane write scope' were skipped, and the if:always() persist step found a CLEAN tree ('nothing to commit, working tree clean') and force-published the predecessor snapshot byte-identically as cycle/core/product/52555413771/team. Audit and integrate were skipped. This is an external free-model usage-quota condition, not a product, test or state-validation defect: no product file was touched and no gate was minted."
+    },
+    "team": {
+      "failed_step_seconds": 16.1,
+      "lane_cycle_step_seconds": 16.1
+    },
+    "audit": {
+      "gate_file_written": false,
+      "skipped": true,
+      "skip_reason": "needs.team.result != success"
+    }
+  },
+  "durable_delta": {
+    "classification": "ZERO",
+    "changed_files": 0,
+    "snapshot_head": "4d2fd833fa4c7f594a11ce444b465d8308f536a3",
+    "predecessor_head": "4d2fd833fa4c7f594a11ce444b465d8308f536a3",
+    "predecessor_team_ref": "cycle/core/product/52552405601/team (never published; see failure_chain_diagnosis)",
+    "changed_paths_sample": [],
+    "note": "The published team ref equals the predecessor snapshot 4d2fd833 (run 52552405601's cluster-member work), because the agent produced nothing before the quota error. That is why run 52555887737 had to author its own delta instead of reusing a snapshot delta from 52555413771."
+  },
+  "adjudication": {
+    "status": "UNADJUDICATED",
+    "accepted": false,
+    "audit_ref_exists": false,
+    "reason": "team job failed in the lane-cycle step; state validation, scope enforcement and audit never ran, and no results/audit/product/CYCLE_52555413771_GATE.json exists"
+  },
+  "failure_chain_diagnosis": {
+    "chain": "52540242012 -> 52542061167 -> 52545601144 -> 52552405601 -> 52555413771 -> (this resume) 52555887737",
+    "accepted_base_at_chain_start": "7be4480e (accept product cycle 40284658455)",
+    "chain_is_external_not_product": true,
+    "runs": [
+      {
+        "run_id": "52540242012",
+        "team_ref_head": "3151fff971fdf47f09e7c5718af34b4313185417",
+        "outcome": "AUDIT_JOB_MODEL_QUOTA_EXHAUSTED_NO_GATE",
+        "mechanism": "OBSERVED_MODEL_QUOTA_EXHAUSTED",
+        "mechanism_detail": "team job fully succeeded (lane cycle, state validation, scope enforcement, persist all success) and delivered the counter-authority emphasis toggle on the query map; the 'Independent audit' step then failed with 'Free usage limit reached' -> rc=1 after 7 s on opencode/mimo-v2.6-flash-free (pool index 0). audit ref never created; integrate skipped.",
+        "durable_delta": "COMMITTED on the team ref (emphasis toggle: product/counter_emphasis_probe.js, query.html, verify_query_page.js, test, report, artifact, state)"
+      },
+      {
+        "run_id": "52542061167",
+        "team_ref_head": "032d26764d3192382418d47b3c952b80e42b7141",
+        "outcome": "AUDIT_JOB_MODEL_QUOTA_EXHAUSTED_NO_GATE",
+        "mechanism": "OBSERVED_MODEL_QUOTA_EXHAUSTED",
+        "mechanism_detail": "team job success (repair-0 resume diagnosis of 52540242012); 'Independent audit' failed with 'Free usage limit reached' -> rc=1 on opencode/nemotron-3.5-lightning-free (pool index 1) at 14:50:43Z. audit ref never created; integrate skipped.",
+        "durable_delta": "COMMITTED on the team ref (resume/audit-step diagnosis + run-jobs raw evidence + state rewrite)"
+      },
+      {
+        "run_id": "52545601144",
+        "team_ref_head": "c1fd50d7dfb42bddcf7cb12e518b36e93e324f49",
+        "outcome": "AUDIT_JOB_MODEL_QUOTA_EXHAUSTED_NO_GATE",
+        "mechanism": "OBSERVED_MODEL_QUOTA_EXHAUSTED",
+        "mechanism_detail": "team job success (repair-0 resume diagnosis of 52542061167); 'Independent audit' failed with 'Free usage limit reached' -> rc=1 on opencode/nemotron-3.5-lightning-free (pool index 1) at 15:13:07Z. audit ref never created; integrate skipped.",
+        "durable_delta": "COMMITTED on the team ref (resume diagnosis + run-jobs raw evidence + state rewrite)"
+      },
+      {
+        "run_id": "52552405601",
+        "team_ref_head": null,
+        "outcome": "PERSIST_PUSH_REJECTED_NO_TEAM_REF",
+        "mechanism": "OBSERVED_PERSIST_PUSH_REJECTED",
+        "mechanism_detail": "The producer did real work (cluster member list), ran its batches green (74 passed; 82 passed; 109 passed/1 skipped; state contract 35 passed; offline_slice --no-enrich PASS) and committed 4d2fd833, then pushed it out-of-band with 'git push origin HEAD:lab/product' (35ebf5cc..4d2fd833) at 15:42:52Z. The workflow's own persist step then failed at 15:43:10Z: '! [remote rejected] HEAD -> cycle/core/product/52552405601/team-attempt-1 (Unable to determine if workflow can be created or updated due to timeout; `workflows` scope may be required.)'. Because the step is under set -euo pipefail, the team branch was never created (git ls-remote shows no refs/heads/cycle/core/product/52552405601/team), audit never ran and no gate exists.",
+        "durable_delta": "COMMITTED on lab/product (4d2fd833) but NOT on a cycle team ref; the producer's self-push to lab/product is out-of-band and confers no acceptance - only an integrator 'accept product cycle <run_id>' commit promotes a cycle.",
+        "durable_delta_on_team_ref": "ZERO (ref absent)"
+      },
+      {
+        "run_id": "52555413771",
+        "team_ref_head": "4d2fd833fa4c7f594a11ce444b465d8308f536a3",
+        "outcome": "TEAM_JOB_MODEL_QUOTA_EXHAUSTED_NO_GATE",
+        "mechanism": "OBSERVED_MODEL_QUOTA_EXHAUSTED",
+        "mechanism_detail": "Quota error 1.5 s into the product_engineer session on opencode/mimo-v2.6-flash-free; rc=1 at 16.1 s; state validation and scope enforcement skipped; persist published a byte-identical copy of 4d2fd833 ('nothing to commit, working tree clean').",
+        "durable_delta": "ZERO (team ref byte-identical to 4d2fd833)"
+      }
+    ],
+    "shared_external_condition": "Every failure in this chain is the same free-model usage quota ('Free usage limit reached' -> 'OpenCode failed without transient/auth signature (rc=1)') or a GitHub-side persist push rejection, hit by both producer and auditor jobs between 14:31Z and 15:45Z on 2026-12-29. No test, state-contract, scope or gate check failed on its merits in this chain, and no frozen bar, rubric, threshold or posture flag is implicated."
+  },
+  "discovered_unadjudicated_producer_work": {
+    "summary": "Run 52555413771's snapshot pointed at lab/product, but three earlier team refs of the same dispatch chain sit on a DIVERGENT line off 35ebf5cc and were never audited. One of them carries a complete MVP-required feature that lab/product does not have.",
+    "divergent_line": "35ebf5cc -> 3151fff9 (52540242012) -> 032d2676 (52542061167) -> c1fd50d7 (52545601144)",
+    "lab_line": "35ebf5cc -> 4d2fd833 (52552405601) -> lab/product",
+    "feature": "Counter-authority emphasis toggle on the query map (MVP §9 required item 'toggle / emphasis for counter-authorities'): one toolbar button dims every point carrying no counter-relevant mark while keeping ALL points on the map as context, with aria-pressed state, reset on new bundle, display-state-only.",
+    "integrated_this_cycle": true,
+    "integration_method": "git cherry-pick -n 3151fff9 onto this cycle's tree; conflicts resolved by hand in product/static/query.html (merged legend + aria-label), product/verify_query_page.js (kept BOTH assertion blocks: navigation as 12, emphasis as 13) and state/product.json (kept this line's state, then extended it for this run).",
+    "verification_after_merge": "product/verify_query_page.js PASS 100 assertions (94 navigation-era + 6 emphasis); product/counter_emphasis_probe.js all invariants true; product/map_view_probe.js all invariants true; pytest batch 74 passed including both test_counter_emphasis_52540242012.py and test_map_view_52555887737.py.",
+    "not_integrated": "The state/product.json rewrites and the pure diagnosis files of 032d2676 and c1fd50d7 were NOT copied: they describe runs whose claims this diagnosis already carries, and taking their state would have discarded this line's accepted pointer. They remain readable on their team refs.",
+    "adjudication_note": "3151fff9 is a producer snapshot with no audit ref and no accept commit, so integrating it is REUSE, not acceptance: it enters this cycle's tree as part of the delta the independent auditor now judges."
+  },
+  "this_cycle": {
+    "run_id": "52555887737",
+    "work": [
+      "product/static/query.html + product/map_view_probe.js + product/tests/test_map_view_52555887737.py: query-map navigation (wheel zoom anchored on the cursor, drag pan, keyboard +/-/0, Ajuster reset) as DISPLAY state, identity branch of screenPos() byte-identical to the legacy fit view.",
+      "product/verify_query_page.js: shipped page contract extended to 100 assertions covering both the navigation leg and the merged emphasis toggle.",
+      "Integration of the counter-authority emphasis toggle from 3151fff9 (probe, test, report, artifact).",
+      "results/product/map_view/CYCLE_52555887737.json + results/product/orchestration/CYCLE_52555413771_team_step_raw.json + this diagnosis + reports/product/CYCLE_52555887737.md + state/product.json update."
+    ],
+    "tests": "new navigation module 6 passed; merged batch 74 passed; full product/tests run recorded in reports/product/CYCLE_52555887737.md against a HEAD-baseline run of the same suite (no new failures attributable to this cycle)."
+  },
+  "claim_ceiling": "Diagnosis and reuse only: this file records observed orchestration evidence and an integrated producer artifact. It asserts no retrieval, legal-usefulness, frozen-bar, serve or acceptance claim, mints no audit gate, and does not promote any run."
+}

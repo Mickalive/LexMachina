@@ -15,7 +15,7 @@ These tests execute the REAL shipped page through
 ``product/map_view_probe.js`` (dom_shim) and drive its own wheel / mousedown /
 mousemove / mouseleave / keydown / onclick / fit wiring, plus a committed-artifact
 reproduction, a discrimination control that neuters the pan and leaves the rest
-of the contract green, and the shipped page contract (now 94 assertions).
+of the contract green, and the shipped page contract (100 assertions after the merged emphasis toggle).
 Display-only delta: no retrieval, legal-usefulness, frozen-bar or serve claim.
 """
 from __future__ import annotations
@@ -143,7 +143,7 @@ def test_shipped_page_contract_covers_the_navigation_leg():
         capture_output=True, text=True, cwd=str(ROOT), timeout=180,
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert "PASS 94 assertions" in proc.stdout, proc.stdout
+    assert "PASS 100 assertions" in proc.stdout, proc.stdout
     assert "the default view is the untouched fit view" in proc.stdout, proc.stdout
     assert "wheel zoom scales the map and keeps the point under the cursor fixed" in proc.stdout
     assert "a drag pans every drawn point by the same screen delta" in proc.stdout

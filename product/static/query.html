@@ -46,6 +46,7 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
 .cluster-members a:hover{text-decoration:underline}
 #toolbar{height:54px;background:#fff;border-bottom:1px solid #e2e5ea;display:flex;gap:7px;align-items:center;padding:9px 12px}
 #toolbar input{border:1px solid #d7dbe2;border-radius:7px;padding:7px;width:220px}#toolbar select{border:1px solid #d7dbe2;border-radius:7px;padding:7px}
+#counterEmphasis[aria-pressed="true"]{background:#17191f;color:#fff;border-color:#17191f}
 #mapWrap{position:relative;flex:1;min-height:0}canvas{width:100%;height:100%;display:block;background:#fafbfc}
 /* host sizing for the accepted baseline list view (the harness styles it as a
    scrolling pane; inside this flex column it must claim the same row as #mapWrap) */
@@ -170,6 +171,12 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
     </select>
     <select id="langFilter"><option value="all">Toutes langues</option><option value="de">DE</option><option value="fr">FR</option><option value="it">IT</option><option value="und">Langue non déterminée</option></select>
     <button id="fit">Ajuster</button>
+    <!-- Counter-authority emphasis (MVP §9: "toggle / emphasis for
+         counter-authorities").  Unlike the counter filter (which removes
+         unmarked decisions), this toggle dims the unmarked points while keeping
+         EVERY point on the map as context, so marked rows stand out without
+         hiding the surrounding jurisprudence.  Display state only. -->
+    <button id="counterEmphasis" type="button" aria-pressed="false" title="Atténue les points sans marque contraire (contre-autorité, découverte contradictoire, surface contraire) sans les retirer de la carte">Surligner contre-autorités</button>
     <!-- Result count for the CURRENT filtered map (MVP §9: result count).
          Updated inside draw() from the points actually left after filtering;
          never a stale pre-filter total. -->
@@ -180,7 +187,7 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
          affordances a mouse user reaches by hover/click must be reachable with
          arrows + Enter (FAST-MVP accessibility path). -->
     <canvas id="cv" tabindex="0" aria-label="Carte des décisions : flèches pour parcourir les points, Entrée pour ouvrir le détail, Échap pour effacer, plus/moins pour zoomer, 0 pour la vue d’ensemble"></canvas><div id="tooltip"></div><div id="detail"></div>
-    <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic · survolez un point pour l’aperçu de la preuve · molette = zoom autour du curseur, glisser = déplacer, « Ajuster » ou 0 = vue d’ensemble · clavier : ← → ↑ ↓ parcourir, Entrée ouvrir le détail, Échap effacer</div>
+    <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic · « Surligner contre-autorités » atténue les points sans marque contraire sans les retirer · survolez un point pour l’aperçu de la preuve · molette = zoom autour du curseur, glisser = déplacer, « Ajuster » ou 0 = vue d’ensemble · clavier : ← → ↑ ↓ parcourir, Entrée ouvrir le détail, Échap effacer</div>
     <!-- Relation-channel disclosure. MVP §7 asks for "citation/relation edges
          available on selection". When the channel is genuinely empty the jurist
          must be told WHY at the point of use, with the measured counts — an
@@ -215,6 +222,14 @@ let BUNDLE=null,PTS=[],RUN_ID=null,VIEW={scale:1,ox:0,oy:0};
    every new bundle because cluster ids are query-specific. */
 let FOCUS_CLUSTER=null,PRE_FOCUS_STATUS=null;
 const FOCUS_DIM_ALPHA=0.12;
+/* Counter-authority emphasis (MVP §9: "toggle / emphasis for
+   counter-authorities").  One toolbar toggle dims every point that carries NO
+   counter-relevant mark — qualified counter-authority, independent adversarial
+   discovery, or heuristic contrary surface — while keeping EVERY point on the
+   map as context (unlike the counter filter, which removes them).  DISPLAY
+   state only: geometry, ranks, cluster ids and the bundle are never mutated,
+   and it resets on every new bundle. */
+let COUNTER_EMPHASIS=false,PRE_EMPHASIS_STATUS=null,EMPHASIS_IDS=new Set();
 /* Selected-decision relation trace (MVP §7: citation/relation edges available on
    selection).  Clicking a point selects it; the map then paints the citation /
    shared-authority edges incident to that decision, with the selected point
@@ -329,6 +344,44 @@ function advLabel(c){return ADV_LABEL[c]||c}
 const SURFACE_RING="#7a4fd6";
 function hasSurface(d){return !!(d.counter_surface_signal&&d.counter_surface_signal.heuristic_status)}
 function surfaceOnly(d){return hasSurface(d)&&!isCounter(d)}
+/* Counter-authority emphasis target: any row carrying a counter-relevant mark
+   the page already renders (qualified counter-authority, independent
+   adversarial discovery, or heuristic contrary surface).  This is a DISPLAY
+   predicate over marks the bundle already carries; it never qualifies a row. */
+function counterMark(d){return isCounter(d)||isAdversarial(d)||hasSurface(d)}
+function emphasisActive(){return COUNTER_EMPHASIS&&EMPHASIS_IDS.size>0}
+function emphasisDimmed(d){
+  return emphasisActive()&&!(d&&EMPHASIS_IDS.has(d.decision_id));
+}
+function updateEmphasisButton(){
+  const b=document.getElementById("counterEmphasis");if(!b)return;
+  b.setAttribute("aria-pressed",COUNTER_EMPHASIS?"true":"false");
+}
+/* Toggle the emphasis state.  With zero marked rows there is nothing to stand
+   out, so the toggle stays off and the status says so instead of dimming the
+   whole map.  Off restores the previous status exactly. */
+function toggleCounterEmphasis(){
+  if(!COUNTER_EMPHASIS&&EMPHASIS_IDS.size===0){
+    updateEmphasisButton();
+    status("Surlignage : aucune contre-autorité ni découverte contraire sur cette carte.","surlignage");
+    return false;
+  }
+  if(!COUNTER_EMPHASIS){
+    PRE_EMPHASIS_STATUS={...LAST_STATUS};
+    COUNTER_EMPHASIS=true;
+    updateEmphasisButton();draw();
+    status("Surlignage contre-autorités : "+EMPHASIS_IDS.size+" décision(s) marquée(s) sur "
+      +((BUNDLE?.decisions||[]).length)+" — les autres restent visibles, atténuées","surlignage");
+    return false;
+  }
+  COUNTER_EMPHASIS=false;
+  updateEmphasisButton();draw();
+  if(PRE_EMPHASIS_STATUS){LAST_STATUS=PRE_EMPHASIS_STATUS;PRE_EMPHASIS_STATUS=null;restoreStatus()}
+  else restoreStatus();
+  return false;
+}
+const COUNTER_EMPHASIS_BTN=document.getElementById("counterEmphasis");
+if(COUNTER_EMPHASIS_BTN)COUNTER_EMPHASIS_BTN.addEventListener("click",toggleCounterEmphasis);
 /* Search-within-results haystack (MVP §9).  The old predicate indexed only
    id/court/docket/snippet/citation, so a term that occurs in the regeste, the
    local body text or the counter evidence was unfindable on the map.  The
@@ -539,7 +592,7 @@ function draw(){
   for(const p of PTS){
     const s={x:p._px,y:p._py};
     const r=p.counter_status==="cited"?7:5;
-    const isDim=focusDimmed(p);
+    const isDim=focusDimmed(p)||emphasisDimmed(p);
     ctx.globalAlpha=isDim?FOCUS_DIM_ALPHA:(p.is_outlier?.48:.88);
     ctx.beginPath();ctx.arc(s.x,s.y,r,0,Math.PI*2);
     ctx.fillStyle=colorFor(p.cluster_id);ctx.fill();
@@ -712,12 +765,16 @@ cv.addEventListener("keydown",e=>{
 
 function renderBundle(b){
   BUNDLE=b;FOCUS_CLUSTER=null;PRE_FOCUS_STATUS=null;SELECTED_ID=null;
+  COUNTER_EMPHASIS=false;PRE_EMPHASIS_STATUS=null;
+  EMPHASIS_IDS=new Set();
+  for(const d of (b.decisions||[]))if(d&&d.decision_id!=null&&counterMark(d))EMPHASIS_IDS.add(d.decision_id);
   KB_ID=null;PRE_KB_STATUS=null;HOVER_ID=null;HOVER_ANCHOR=null;
   /* A new query is a new map: the previous run's zoom/pan must not carry over,
      for the same reason the focus and the selection do not. */
   VIEW={scale:1,ox:0,oy:0};DRAG=null;DRAG_MOVED=false;
   SEARCH_INDEX=new Map();
   for(const d of (b.decisions||[]))if(d&&d.decision_id!=null)SEARCH_INDEX.set(d.decision_id,evidenceText(d));
+  updateEmphasisButton();
   renderAnswer();renderCounters();renderAdversarial();renderClusters();renderContentCoverage();renderRelationChannel();draw();
   /* accepted harness contract: the conventional list must follow every bundle
      replacement, otherwise it would show the previous query's results */
