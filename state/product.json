@@ -179,7 +179,16 @@
     "product/tests/test_detail_evidence_52431781119.py (8 tests, incl. mark-cleaner and local-text discrimination controls)",
     "product/static/query.html (displayText, localEvidenceSections, SEARCH_INDEX/evidenceText, #resultCount in draw, detail-panel local evidence sections)",
     "product/verify_query_page.js (section 11 local-evidence assertions; page contract 85 assertions)",
-    "reports/product/CYCLE_52431781119.md"
+    "reports/product/CYCLE_52431781119.md",
+    "product/counter_emphasis_probe.js -> results/product/counter_emphasis/CYCLE_52534765952.json",
+    "product/tests/test_counter_emphasis_52534765952.py (10 tests, incl. 2 discrimination controls)",
+    "product/static/query.html (#counterEmphasis, #counterEmphasisNote, counterEmphasisDimmed, COUNTER_LIST_MAX)",
+    "product/verify_query_page.js (section 12; 91 assertions on fixture bundle)",
+    "results/product/offline_slice/20261229T140137Z/rent-default.bundle.json + summary.json",
+    "results/product/offline_slice/20261229T140139Z/petty-theft-dismissal.bundle.json + summary.json",
+    "results/product/offline_slice/20261229T140141Z/corporate-criminal-liability.bundle.json + summary.json",
+    "results/product/offline_slice/20261229T140144Z/business-judgment-rule.bundle.json + summary.json",
+    "reports/product/CYCLE_52534765952.md"
   ],
   "evidence_tier": "REPRODUCED",
   "human_gate_ready": false,
@@ -200,7 +209,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 52431781119 (this cycle). WHAT THIS CYCLE DID: made the map's inspect-decision path show the local evidence the bundle already carries. product/static/query.html adds displayText() (strips ONLY upstream <mark> highlight tags for display; bundle rows stay byte-identical), localEvidenceSections() (Regeste / Extrait de recherche / bounded Texte local excerpt capped at DETAIL_BODY_LIMIT=1200 chars with exact local length disclosure), cleaned tooltip excerpt, SEARCH_INDEX/evidenceText() indexing title/regeste/full_text/counter_evidence/legal_area in addition to id/court/docket/snippet/citation (built once per renderBundle), and #resultCount publishing the filtered/total count from draw(). Reference-only rows still state 'Reference seule' and invent no text. Proof: product/detail_evidence_probe.js boots the unmodified page via dom_shim and drives its own showDetail()/filtered()/draw() wiring: 9/9 invariants on results/product/CYCLE_fixture_bundle.json (regeste bge_BGE_123_III_124 502 chars; full_text 13761 chars bounded with length; sz_gerichte_ZK1_2023_26 <mark>Mietvertrag</mark> cleaned in panel+tooltip with raw field unchanged; filter regeste mahnung 1/105, full_text bundesgericht 5/105; count exact; pointer bger_5A_782_2020 honest; rows+geometry unchanged); 8/8-9/9 invariants across the four offline slice slugs. Artifact results/product/detail_evidence/CYCLE_52431781119.json; tests product/tests/test_detail_evidence_52431781119.py (8, incl. 2 discrimination controls); page contract 85 assertions PASS (84-86 across the four slices); 131-test batch + 36-test render batch pass; offline_slice --verify PASS on all four slugs. NEXT CANDIDATE DELTAS (not claims): consume Evaluation conditional full-family re-measure when it lands; live latency/precision leg if budget opens; Frontier mount adoption when /tmp/lex_accepted/frontier carries an artifact. The landed P0 rejection/incumbent leg is not re-diagnosed. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; accepted_run_id stays CYCLE_40284658455/7be4480e (no audit for this run).",
+  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 52534765952 (this cycle). WHAT THIS CYCLE DID: added the MVP §§6,7,9 counter-authority emphasis toggle on the shipped query map. product/static/query.html gains #counterEmphasis (aria-pressed), counterEmphasisDimmed() composing with focusDimmed() so non-counter points dim to FOCUS_DIM_ALPHA without deletion, #counterEmphasisNote publishing the ranks of the emphasized counter rows over the DRAWN subset (or an honest zero-counter statement), renderBundle() resetting the toggle, and COUNTER_LIST_MAX=20 truncation disclosure in renderCounters(). Proof: product/counter_emphasis_probe.js -> results/product/counter_emphasis/CYCLE_52534765952.json (10/10 invariants, geometry identical, rank note 'rangs 3 sur 105 décisions affichées'); 10/10 invariants across four fresh offline slices (4/1/6/1 counter rows); product/tests/test_counter_emphasis_52534765952.py (10 passed, incl. 22-counter truncation + zero-counter + 2 discrimination controls); 97+160 regression batches pass; page contract 91/91/90/92 assertions PASS; offline_slice --verify PASS on all four slugs (0 cache misses). NEXT CANDIDATE DELTAS (not claims): consume Evaluation conditional full-family re-measure when it lands; live latency/precision leg if budget opens; Frontier mount adoption when /tmp/lex_accepted/frontier carries an artifact. The landed v68 P0 rejection/incumbent leg is not re-diagnosed, no frozen bar was scored and no serve verdict re-run. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; accepted_run_id stays CYCLE_40284658455/7be4480e (no audit for this run).",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -1086,7 +1095,7 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": "52431781119",
+  "current_cycle_run_id": "52534765952",
   "last_repair_round": 0,
   "last_updated": "2026-12-29T00:00:00Z",
   "cycle_47617844948_cluster_label_legibility": {
@@ -1287,6 +1296,14 @@
       "status": "FAST_MVP_DETAIL_EVIDENCE",
       "audit_gate": "NONE_YET",
       "summary": "Decision detail panel now exposes the local evidence the bundle already carries (Regeste, search excerpt, bounded full_text excerpt with exact local length) and strips upstream <mark> highlight tags for display only; the map filter indexes regeste/full_text/counter_evidence too and #resultCount publishes the filtered/total count. Probe artifact results/product/detail_evidence/CYCLE_52431781119.json (9/9 invariants, 2 discrimination controls); page contract 85 assertions PASS; offline slice --verify PASS on all four slugs; 131+36 test batches pass. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
+      "date": "2026-12-29T00:00:00Z"
+    },
+    {
+      "run_id": 52534765952,
+      "repair_round": 0,
+      "status": "FAST_MVP_COUNTER_EMPHASIS",
+      "audit_gate": "NONE_YET",
+      "summary": "Clickable-map counter-authority emphasis toggle (MVP §§6,7,9) with rank-context disclosure and sidebar truncation disclosure; 10/10 probe invariants on fixture and all four fresh offline slices; 10 new tests (2 discrimination controls), 97+160 regression batches pass, page contract 90-92 assertions PASS; posture fail-closed unchanged; UNADJUDICATED pending independent audit.",
       "date": "2026-12-29T00:00:00Z"
     }
   ],
@@ -2338,6 +2355,99 @@
       "external_spend": "zero"
     },
     "claim_ceiling": "Display-state only: the panel renders local text the bundle already carried (verbatim fields, display-cleaned of <mark> tags) and the filter is a lexical substring search over those fields. No retrieval, answer, counter-authority, legal-usefulness, frozen-bar, serve-verdict or human-gate claim. Pre-existing legacy/attribution failures were not re-run and are unchanged. The v68 P0 rejection/incumbent leg is not re-diagnosed and the full-family regeneration is not re-run.",
+    "date": "2026-12-29T00:00:00Z"
+  },
+  "cycle_52534765952_counter_emphasis": {
+    "run_id": 52534765952,
+    "direction_version": 68,
+    "mode": "FAST-MVP producer cycle; deterministic model-free counter-authority emphasis delta",
+    "status": "COMPLETE",
+    "adjudication": "UNADJUDICATED pending independent audit (no /audit ref and no accept commit exist for this run)",
+    "deliverable": "QUERY_MAP_MVP §§6,7,9 counter-authority discoverability on the clickable map: product/static/query.html gains a native #counterEmphasis toggle (aria-pressed) that dims (never removes) non-counter points to the accepted FOCUS_DIM_ALPHA, composes with cluster focus, resets on renderBundle, and publishes the ranks of the emphasized counter rows over the DRAWN subset; #counterList now discloses rows hidden past its 20-row cap instead of silently truncating. Geometry, ranks, cluster ids, counter_status and bundle rows are never mutated.",
+    "why_it_is_not_cosmetic": "The existing 'Contre-autorités' select isolated counter rows by HIDING all surrounding points, destroying the branch context the visual layer exists to show; the sidebar truncated at 20 with no disclosure. Emphasis keeps the full retrieved map visible while making lower-ranked contrary and unevidenced-but-preserved authority findable with its exact rank, which is the product's central audit hypothesis (MVP §§6-7, §9).",
+    "probe": "product/counter_emphasis_probe.js -> results/product/counter_emphasis/CYCLE_52534765952.json",
+    "probe_measurement": {
+      "schema": "product-counter-emphasis-probe/1",
+      "bundle": "results/product/CYCLE_fixture_bundle.json",
+      "n_decisions": 105,
+      "n_counter": 1,
+      "emphasized": {
+        "fills": 105,
+        "dimmed": 104,
+        "full": 1,
+        "aria_pressed": "true",
+        "note": "1 contre-autorité mise en évidence · rangs 3 sur 105 décisions affichées"
+      },
+      "composed": {
+        "cluster_id": 6,
+        "expected_full": 1,
+        "fills": 105,
+        "dimmed": 104,
+        "full": 1
+      },
+      "geometry_identical": true,
+      "invariants_all_true": true,
+      "n_invariants": 10,
+      "artifact_sha256": "7129909a340b38e4a8c5707d3daf5c9b50f1811915138dd7727e4c4037edb844"
+    },
+    "cross_family_probe": {
+      "fresh_offline_slices_20261229T140137Z_140144Z": {
+        "rent-default": {
+          "n_counter": 4,
+          "all_invariants": true,
+          "ranks": [
+            3,
+            14,
+            16,
+            17
+          ]
+        },
+        "petty-theft-dismissal": {
+          "n_counter": 1,
+          "all_invariants": true,
+          "ranks": [
+            3
+          ]
+        },
+        "corporate-criminal-liability": {
+          "n_counter": 6,
+          "all_invariants": true,
+          "ranks": [
+            3,
+            4,
+            5,
+            7,
+            8,
+            9
+          ]
+        },
+        "business-judgment-rule": {
+          "n_counter": 1,
+          "all_invariants": true,
+          "ranks": [
+            3
+          ]
+        }
+      }
+    },
+    "tests": [
+      "product/tests/test_counter_emphasis_52534765952.py (10 passed, incl. synthetic 22-counter truncation + zero-counter honesty + 2 discrimination controls: removed dim branch, removed click wiring)",
+      "97-test render/interaction batch (counter_emphasis + cluster_focus + relation_selection + point_hover + keyboard_nav + detail_evidence + canvas_ring_strokes + cluster_label_legibility + adversarial_discovery_ui + renderer_unclustered_context + relation_direction_render + counter_evidence_render + relations_labels)",
+      "160-test server/bundle/state batch (offline_slice + query_map_mvp + progressive_query + server_query_api + server_slice + no_test_writes + state_contract + test_accounting + counter_content_rejection_v68 + counter_evidence_span)",
+      "product/verify_query_page.js: PASS 91 / 91 / 90 / 92 assertions across the four fresh offline slices (90-92; fixture 91), section 12 adds 6 emphasis/truncation assertions",
+      "python3 product/offline_slice.py --slug <4 slugs> --verify: all PASS (network none, 100 decisions each, 0 search cache misses)"
+    ],
+    "posture": {
+      "continue_recommended": true,
+      "human_gate_ready": false,
+      "machine_gate_ready": false,
+      "packet_admitted": false,
+      "ready_for_owner_session": false,
+      "owner_decision_required": false,
+      "frozen_bars_met": false,
+      "external_spend": "zero"
+    },
+    "claim_ceiling": "Display-state only: the toggle alters canvas alpha of already-rendered points and publishes rank/context text from the bundle. No retrieval, answer, counter-classification, legal-usefulness, frozen-bar, serve-verdict or human-gate claim. The v68 P0 rejection/incumbent leg is not re-diagnosed and the full-family regeneration is not re-run.",
     "date": "2026-12-29T00:00:00Z"
   }
 }

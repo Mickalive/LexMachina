@@ -698,6 +698,67 @@ setTimeout(async () => {
   check(countAll === totalDecisions + " / " + totalDecisions + " décisions visibles",
         "filtered map publishes its visible/total decision count (" + countAll + ")");
 
+  /* 12. Counter-authority emphasis toggle (MVP §§6,7,9).  The 'Contre-autorités'
+   *     select HIDES surrounding points; the emphasis toggle instead dims (never
+   *     removes) non-counter points and publishes the ranks of the emphasized
+   *     rows over the currently drawn set, so lower-ranked contrary authority
+   *     becomes findable without losing its branch context.  Canvas-level alpha
+   *     painting is asserted by product/counter_emphasis_probe.js; here the
+   *     contract checks the shipped toggle wiring, aria state, honest note and
+   *     sidebar truncation disclosure. */
+  const ceBtn = documentShim.getElementById("counterEmphasis");
+  const ceNote = documentShim.getElementById("counterEmphasisNote");
+  const isCounterRow = (d) => !!(d && d.counter_status
+    && !["none", "cited", "supporting-candidate", "context", "unclassified"].includes(d.counter_status));
+  const ceRows = (bundle.decisions || []).filter(isCounterRow);
+  check(!!ceBtn && ceBtn.getAttribute("aria-pressed") === "false"
+        && page.evaluate("COUNTER_EMPHASIS") === false,
+        "the map exposes an unpressed counter-authority emphasis toggle");
+  if (ceBtn) {
+    ceBtn.click();
+    check(ceBtn.getAttribute("aria-pressed") === "true"
+          && page.evaluate("COUNTER_EMPHASIS") === true,
+          "the emphasis toggle switches on through the shipped click listener");
+    const note = String(ceNote ? ceNote.textContent || "" : "");
+    if (ceRows.length) {
+      check(note.includes("rangs ") && note.includes("sur " + totalDecisions + " décisions affichées"),
+            "counter emphasis publishes its ranks over the drawn map (" + ceRows.length + " rows)");
+    } else {
+      check(note.includes("Aucune contre-autorité qualifiée"),
+            "counter emphasis with zero qualified rows says so without claiming no contrary authority exists");
+    }
+    const nonCounter = (bundle.decisions || []).find((d) => !isCounterRow(d));
+    if (nonCounter) {
+      check(page.evaluate("counterEmphasisDimmed(" + JSON.stringify(nonCounter) + ")") === true
+            && page.evaluate("counterEmphasisDimmed(" + JSON.stringify(ceRows[0] || nonCounter) + ")") === (ceRows.length ? false : true),
+            "counter emphasis dims non-counter rows and keeps qualified counter rows at full alpha");
+    } else {
+      check(true, "bundle carries no non-counter row (nothing to dim)");
+    }
+    ceBtn.click();
+    check(ceBtn.getAttribute("aria-pressed") === "false"
+          && page.evaluate("COUNTER_EMPHASIS") === false
+          && String(ceNote ? ceNote.textContent || "" : "") === "",
+          "toggling counter emphasis off clears the pressed state and the disclosure");
+  }
+  const truncSynth = JSON.parse(JSON.stringify(bundle));
+  const baseRow = truncSynth.decisions[0];
+  if (baseRow) {
+    truncSynth.decisions = Array.from({ length: 22 }, (_, i) => ({
+      ...baseRow,
+      decision_id: "synth_counter_" + i,
+      counter_status: "candidate-limiting",
+      rank: i + 1,
+    }));
+    page.evaluate("renderBundle(" + JSON.stringify(truncSynth) + ");");
+    const truncHtml = documentShim.getElementById("counterList").innerHTML;
+    check(truncHtml.includes("2 autres contre-autorités sur la carte"),
+          "the sidebar discloses counter authorities hidden past its 20-row cap");
+    page.evaluate("renderBundle(__TEST_BUNDLE__);");
+  } else {
+    check(true, "bundle carries no row to build the truncation control");
+  }
+
   let failed = 0;
   for (const a of assertions) {
     if (!a.ok) failed += 1;

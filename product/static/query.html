@@ -35,6 +35,10 @@ button.cluster{width:100%;text-align:left;font-family:inherit;font-size:12px;fon
 button.cluster:hover{border-color:#c7ccd6}
 button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #17191f inset;background:#eef1f7}
 #clusterList .clear-focus{width:100%;text-align:left;font-family:inherit;font-size:12px;margin:6px 0;padding:7px 9px;background:#fff;border:1px dashed #b8bfca;border-radius:8px;cursor:pointer}
+/* Counter-authority emphasis toggle (MVP §9): pressed state mirrors the
+   accepted cluster-focus button so the jurist sees one consistent map-control
+   language; the toggle dims (never removes) non-counter points. */
+#counterEmphasis[aria-pressed="true"]{border-color:#b72736;box-shadow:0 0 0 1px #b72736 inset;background:#fdecef;color:#941d2c}
 #toolbar{height:54px;background:#fff;border-bottom:1px solid #e2e5ea;display:flex;gap:7px;align-items:center;padding:9px 12px}
 #toolbar input{border:1px solid #d7dbe2;border-radius:7px;padding:7px;width:220px}#toolbar select{border:1px solid #d7dbe2;border-radius:7px;padding:7px}
 #mapWrap{position:relative;flex:1;min-height:0}canvas{width:100%;height:100%;display:block;background:#fafbfc}
@@ -160,6 +164,12 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
       <option value="outlier">Outliers</option>
     </select>
     <select id="langFilter"><option value="all">Toutes langues</option><option value="de">DE</option><option value="fr">FR</option><option value="it">IT</option><option value="und">Langue non déterminée</option></select>
+    <!-- MVP §9 "toggle / emphasis for counter-authorities": unlike the
+         'Contre-autorités' select, this keeps the WHOLE result set on the map and
+         only dims non-counter rows, so the surrounding branches and lower-ranked
+         context stay visible while the contrary line becomes findable at a glance. -->
+    <button id="counterEmphasis" type="button" aria-pressed="false" title="Mettre en évidence les contre-autorités sans masquer les autres décisions">Contre-autorités · évidence</button>
+    <span id="counterEmphasisNote" class="muted" role="status" aria-live="polite"></span>
     <button id="fit">Ajuster</button>
     <!-- Result count for the CURRENT filtered map (MVP §9: result count).
          Updated inside draw() from the points actually left after filtering;
@@ -171,7 +181,7 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
          affordances a mouse user reaches by hover/click must be reachable with
          arrows + Enter (FAST-MVP accessibility path). -->
     <canvas id="cv" tabindex="0" aria-label="Carte des décisions : flèches pour parcourir les points, Entrée pour ouvrir le détail, Échap pour effacer"></canvas><div id="tooltip"></div><div id="detail"></div>
-    <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic · survolez un point pour l’aperçu de la preuve · clavier : ← → ↑ ↓ parcourir, Entrée ouvrir le détail, Échap effacer</div>
+    <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic · « Contre-autorités · évidence » atténue les autres points sans les retirer · survolez un point pour l’aperçu de la preuve · clavier : ← → ↑ ↓ parcourir, Entrée ouvrir le détail, Échap effacer</div>
     <!-- Relation-channel disclosure. MVP §7 asks for "citation/relation edges
          available on selection". When the channel is genuinely empty the jurist
          must be told WHY at the point of use, with the measured counts — an
@@ -377,6 +387,40 @@ function focusDimmed(d){
   if(!focusActive())return false;
   const c=Number(d&&d.cluster_id);return !Number.isFinite(c)||c!==FOCUS_CLUSTER;
 }
+/* Counter-authority emphasis (MVP §9 "toggle / emphasis for counter-authorities",
+   §6 "must remain visible even when not top-ranked", §7 "counter-authorities are
+   visually discoverable").  The select filter isolates counter rows by HIDING
+   the surrounding branches, which destroys the map context the product exists
+   to show.  This toggle instead dims every non-counter point to FOCUS_DIM_ALPHA
+   and never deletes a point: evidenced (red solid), unevidenced (amber dashed)
+   and cited counter rows all keep their accepted contours and keep their rank,
+   cluster and discovery marks.  Adversarial discoveries and heuristic surface
+   rows are NOT counter-authorities and are never promoted by this predicate —
+   their separate discovery/surface semantics stay untouched.
+   Pure and side-effect free so the canvas probe can assert the actual paint. */
+let COUNTER_EMPHASIS=false;
+function isCounterEmphasisTarget(d){return isCounter(d)}
+function counterEmphasisDimmed(d){return COUNTER_EMPHASIS&&!isCounterEmphasisTarget(d)}
+function counterEmphasisNote(){
+  if(!COUNTER_EMPHASIS)return "";
+  const rows=PTS.filter(isCounterEmphasisTarget);
+  if(!rows.length)return "Aucune contre-autorité qualifiée parmi les "+PTS.length+" décisions affichées (carte complète conservée)";
+  const ranks=rows.map(d=>d.rank??"hors pool");
+  return rows.length+" contre-autorité"+(rows.length>1?"s":"")+" mise"+(rows.length>1?"s":"")+" en évidence"
+    +" · rangs "+ranks.join(", ")+" sur "+PTS.length+" décisions affichées";
+}
+function setCounterEmphasis(on){
+  COUNTER_EMPHASIS=!!on;
+  const btn=document.getElementById("counterEmphasis");
+  if(btn)btn.setAttribute("aria-pressed",COUNTER_EMPHASIS?"true":"false");
+  draw();
+  const note=document.getElementById("counterEmphasisNote");
+  if(note)note.textContent=counterEmphasisNote();
+  status(COUNTER_EMPHASIS?(counterEmphasisNote()+" · autres points atténués, non masqués"):"Mise en évidence des contre-autorités désactivée","carte");
+  return false;
+}
+function toggleCounterEmphasis(){return setCounterEmphasis(!COUNTER_EMPHASIS)}
+document.getElementById("counterEmphasis").addEventListener("click",toggleCounterEmphasis);
 /* The edges a selection should paint: every bundle relation incident to
    SELECTED_ID whose BOTH endpoints survive the current filter (so an edge is
    never drawn to a point that is not on the map).  Pure and side-effect free so
@@ -480,6 +524,8 @@ function draw(){
   PTS=filtered().map(d=>{const s=screenPos(d);return{...d,_px:s.x,_py:s.y}});
   const rcEl=document.getElementById("resultCount");
   if(rcEl)rcEl.textContent=BUNDLE?(PTS.length+" / "+((BUNDLE.decisions||[]).length)+" décisions visibles"):"—";
+  const ceNote=document.getElementById("counterEmphasisNote");
+  if(ceNote)ceNote.textContent=counterEmphasisNote();
   if(KB_ID&&!PTS.some(p=>p.decision_id===KB_ID))KB_ID=null;
   /* Relation edges paint UNDER the points so a point is never hidden by its
      own edge.  Only while a decision is selected; a plain map is unchanged. */
@@ -494,7 +540,7 @@ function draw(){
   for(const p of PTS){
     const s={x:p._px,y:p._py};
     const r=p.counter_status==="cited"?7:5;
-    const isDim=focusDimmed(p);
+    const isDim=focusDimmed(p)||counterEmphasisDimmed(p);
     ctx.globalAlpha=isDim?FOCUS_DIM_ALPHA:(p.is_outlier?.48:.88);
     ctx.beginPath();ctx.arc(s.x,s.y,r,0,Math.PI*2);
     ctx.fillStyle=colorFor(p.cluster_id);ctx.fill();
@@ -613,6 +659,9 @@ cv.addEventListener("keydown",e=>{
 
 function renderBundle(b){
   BUNDLE=b;FOCUS_CLUSTER=null;PRE_FOCUS_STATUS=null;SELECTED_ID=null;
+  COUNTER_EMPHASIS=false;
+  const ceBtn=document.getElementById("counterEmphasis");
+  if(ceBtn)ceBtn.setAttribute("aria-pressed","false");
   KB_ID=null;PRE_KB_STATUS=null;HOVER_ID=null;HOVER_ANCHOR=null;
   SEARCH_INDEX=new Map();
   for(const d of (b.decisions||[]))if(d&&d.decision_id!=null)SEARCH_INDEX.set(d.decision_id,evidenceText(d));
@@ -690,12 +739,20 @@ function counterHead(){
   if(unevid.length)h+=" · "+unevid.length+" non étayée"+(unevid.length>1?"s":"")+" (conservée"+(unevid.length>1?"s":"")+" pour visibilité)";
   return h;
 }
+const COUNTER_LIST_MAX=20;
 function renderCounters(){
   const cs=(BUNDLE?.decisions||[]).filter(isCounter);
   const head=counterHead();
-  document.getElementById("counterList").innerHTML=(head?'<div class="muted" style="margin-bottom:6px">'+esc(head)+"</div>":"")+(cs.length?cs.slice(0,20).map(d=>
+  const shown=cs.slice(0,COUNTER_LIST_MAX),hidden=cs.length-shown.length;
+  document.getElementById("counterList").innerHTML=(head?'<div class="muted" style="margin-bottom:6px">'+esc(head)+"</div>":"")
+    +(shown.length?shown.map(d=>
     '<div class="card counter"><a href="#" data-id="'+esc(d.decision_id)+'">'+esc(d.decision_id)+'</a> <b>'+esc(d.counter_status)+'</b> '+rankPill(d)+(counterEvidenced(d)?'':' <span class="pill amber">non étayée · conservée pour visibilité</span>')+'<br>'+esc(d.counter_evidence||d.snippet).slice(0,260)+'</div>'
-  ).join(""):'<span class="muted">Aucune contre-autorité qualifiée à ce stade.</span>');
+  ).join(""):'<span class="muted">Aucune contre-autorité qualifiée à ce stade.</span>')
+    /* Honesty: never silently truncate the very authorities the product exists
+       to surface.  The remainder stays reachable through the map emphasis
+       toggle (which keeps all points) and the 'Contre-autorités' filter. */
+    +(hidden?'<div class="muted">… '+hidden+' autre'+(hidden>1?"s":"")+' contre-autorité'+(hidden>1?"s":"")
+      +' sur la carte, accessible'+(hidden>1?"s":"")+' via « Contre-autorités · évidence » ou le filtre « Contre-autorités ».</div>':"");
   document.querySelectorAll("#counterList a[data-id]").forEach(a=>a.onclick=e=>{e.preventDefault();showDetail(a.dataset.id)});
 }
 /* Independent adversarial pass, as DISCOVERY (cycle 39063665073).  Before this
