@@ -53,6 +53,7 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
 #detail{position:absolute;right:14px;top:14px;width:min(360px,45%);max-height:calc(100% - 28px);overflow:auto;background:rgba(255,255,255,.98);border:1px solid #d9dde5;border-radius:10px;padding:13px;box-shadow:0 8px 30px rgba(20,25,35,.12);display:none;font-size:12px;line-height:1.45}
 #detail .close{float:right;border:0;padding:0 5px;font-size:18px}.muted{color:#737b88}.pill{display:inline-block;border-radius:20px;padding:2px 7px;background:#eef0f4;margin:2px 3px 2px 0}.pill.red{background:#fdecef;color:#941d2c}.pill.gold{background:#fff4d5;color:#815c00}.pill.amber{background:#fdf3e0;color:#7a5410;border:1px dashed #c9a24d}
 .pill.disc{background:#e2f8fb;color:#0a6b78}
+#detail .warn a{color:#8a4b00;text-decoration:underline;font-weight:650}
 #legend{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.9);border:1px solid #e2e5ea;border-radius:8px;padding:7px 9px;font-size:11px;color:#59616d}
 /* Point-hover evidence preview (FAST-MVP map legibility).  A light card that
    follows the cursor over a point; it is pointer-events:none, so it can never
@@ -348,20 +349,98 @@ function bodyText(d){
   return evidenceText(d);
 }
 
+/* One shared filter predicate for draw(), the list→map reveal audit and the
+   probe, so "is this decision visible?" can never drift from "is it painted?" */
+function filterValues(){
+  return {
+    q:document.getElementById("filter").value.trim().toLowerCase(),
+    cf:document.getElementById("counterFilter").value,
+    lf:document.getElementById("langFilter").value
+  };
+}
+function matchesFilters(d,v){
+  if(v.lf!=="all"&&d.language!==v.lf)return false;
+  if(v.q&&!bodyText(d).includes(v.q))return false;
+  if(v.cf==="counter"&&!isCounter(d))return false;
+  if(v.cf==="adversarial"&&!isAdversarial(d))return false;
+  if(v.cf==="surface"&&!hasSurface(d))return false;
+  if(v.cf==="cited"&&d.counter_status!=="cited")return false;
+  if(v.cf==="outlier"&&!d.is_outlier)return false;
+  return true;
+}
 function filtered(){
   if(!BUNDLE)return[];
-  const q=document.getElementById("filter").value.trim().toLowerCase();
-  const cf=document.getElementById("counterFilter").value,lf=document.getElementById("langFilter").value;
-  return BUNDLE.decisions.filter(d=>{
-    if(lf!=="all"&&d.language!==lf)return false;
-    if(q&&!bodyText(d).includes(q))return false;
-    if(cf==="counter"&&!isCounter(d))return false;
-    if(cf==="adversarial"&&!isAdversarial(d))return false;
-    if(cf==="surface"&&!hasSurface(d))return false;
-    if(cf==="cited"&&d.counter_status!=="cited")return false;
-    if(cf==="outlier"&&!d.is_outlier)return false;
-    return true;
-  });
+  const v=filterValues();
+  return BUNDLE.decisions.filter(d=>matchesFilters(d,v));
+}
+/* Which toolbar controls, on their own, exclude this decision?  Tested against
+   the other controls set to neutral, so combined exclusions are attributed
+   exactly without clearing controls the user did not use to hide the row. */
+const FILTER_CONTROLS=[
+  {id:"filter",field:"q",neutral:"",label:"recherche"},
+  {id:"counterFilter",field:"cf",neutral:"all",label:"statut"},
+  {id:"langFilter",field:"lf",neutral:"all",label:"langue"}
+];
+function blockingControls(d){
+  const v=filterValues(),out=[];
+  for(const c of FILTER_CONTROLS){
+    const probe={q:"",cf:"all",lf:"all"};
+    probe[c.field]=v[c.field];
+    if(!matchesFilters(d,probe))out.push(c.id);
+  }
+  return out;
+}
+function hiddenReasons(d){
+  const out=[];
+  if(blockingControls(d).length)out.push("filter");
+  if(focusDimmed(d))out.push("focus");
+  return out;
+}
+/* Answer citations, counter-authority cards, adversarial discoveries, cluster
+   members and relation hop links all open showDetail(id).  If the active map
+   filters or cluster focus hide/dim that point, the jurist sees the detail card
+   but cannot see WHERE the authority sits in the jurisprudence — breaking
+   QUERY_MAP_MVP §§7-8 (answer + map as one audit layer, counter-authorities
+   discoverable).  Disclose it here and give a one-click, display-only reveal
+   that resets ONLY the controls that hid the row and keeps it selected. */
+function detailMapNotice(d){
+  const reasons=hiddenReasons(d);
+  if(!reasons.length)return"";
+  const controls=blockingControls(d);
+  const visible=PTS.length,total=(BUNDLE.decisions||[]).length;
+  const parts=[];
+  if(controls.length)parts.push("filtre"+(controls.length>1?"s":"")+" actif"+(controls.length>1?"s":"")
+    +" ("+controls.map(id=>(FILTER_CONTROLS.find(c=>c.id===id)||{}).label||id).join(", ")+")");
+  if(reasons.indexOf("focus")!==-1)parts.push("focus sur un autre cluster");
+  return '<div class="warn" id="detailMapNotice">Cette décision n’est pas visible sur la carte actuelle : '
+    +esc(parts.join(" et "))+' ('+visible+' / '+total+' décisions affichées). '
+    +'<a href="#" data-reveal-id="'+esc(d.decision_id)+'" onclick="return revealOnMap(this.dataset.revealId)">Afficher sur la carte</a></div>';
+}
+function revealOnMap(id){
+  if(!BUNDLE)return false;
+  const d=BUNDLE.decisions.find(x=>x.decision_id===id);
+  if(!d)return false;
+  const controls=blockingControls(d);
+  const wasFocus=focusDimmed(d)&&focusActive();
+  for(const cid of controls){
+    const c=FILTER_CONTROLS.find(x=>x.id===cid);
+    const el=document.getElementById(cid);
+    if(c&&el)el.value=c.neutral;
+  }
+  if(wasFocus){
+    FOCUS_CLUSTER=null;
+    if(PRE_FOCUS_STATUS){LAST_STATUS=PRE_FOCUS_STATUS;PRE_FOCUS_STATUS=null}
+  }
+  renderClusters();
+  /* Rebuild the panel against the NEW visible map so a stale hiding notice
+     never describes the post-reveal state.  showDetail sets SELECTED_ID and
+     repaints the selection ring on the now-visible point. */
+  showDetail(id);
+  const action=[];
+  if(controls.length)action.push("filtre"+(controls.length>1?"s":"")+" réinitialisé"+(controls.length>1?"s":""));
+  if(wasFocus)action.push("focus levé");
+  status("Décision révélée sur la carte : "+id+(action.length?" ("+action.join(", ")+")":""),"carte");
+  return false;
 }
 
 function fit(){
@@ -915,7 +994,8 @@ function showDetail(id){
     (rels.length?'<p><b>Relations :</b><br>'+rels.map(relLine).join("<br>")+"</p>":''+
       (relationChannelNote()?'<p><b>Relations :</b> '+esc(relationChannelNote())+"</p>":""))+
     (cites?'<p><b>Citation :</b><br>'+cites+"</p>":"")+
-    (d.canonical_url?'<p><a target="_blank" rel="noopener" href="'+esc(d.canonical_url)+'">Ouvrir la source ↗</a></p>':"");
+    (d.canonical_url?'<p><a target="_blank" rel="noopener" href="'+esc(d.canonical_url)+'">Ouvrir la source ↗</a></p>':"")+
+    detailMapNotice(d);
   /* Relation endpoints are hop links, using the same data-id pattern as the
      counter list (a browser dispatches these; the DOM shim does not). */
   panel.querySelectorAll("a[data-rel-id]").forEach(a=>a.onclick=e=>{e.preventDefault();showDetail(a.dataset.relId);return false});

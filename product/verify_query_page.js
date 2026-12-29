@@ -707,6 +707,35 @@ setTimeout(async () => {
   check(countAll === totalDecisions + " / " + totalDecisions + " décisions visibles",
         "filtered map publishes its visible/total decision count (" + countAll + ")");
 
+  /* 12. List→map reveal audit (QUERY_MAP_MVP §§7-8): a decision opened from an
+   *     answer citation, counter-authority card, adversarial discovery or
+   *     cluster member must be reachable on the map even when active filters or
+   *     cluster focus hide it.  The probe drives the SAME html passed to this
+   *     contract, so a mutated page fails this leg too. */
+  const { measure: measureReveal, deriveOptions } = require("./detail_reveal_probe");
+  let rev = null;
+  try {
+    deriveOptions(bundle);
+    rev = measureReveal({ bundle, html: page.html });
+  } catch (err) {
+    /* Degenerate synthetic bundles (one decision, or ids that occur in other
+       rows' text) cannot exercise a hidden-vs-visible reveal; do not fail the
+       general page contract on a bundle that has no such pair. */
+    if (!/isolatable decision_ids/.test(err.message)) throw err;
+  }
+  if (rev) {
+    check(rev.invariants.filter_hidden_row_discloses_notice,
+          "a hidden decision opened from a list discloses why it is off the map");
+    check(rev.invariants.reveal_restores_point_with_selection,
+          "revealOnMap repaints the hidden decision with its selection ring");
+    check(rev.invariants.targeted_reveal_preserves_unrelated_filter,
+          "revealOnMap resets only the controls excluding the decision");
+    check(rev.invariants.focus_dim_discloses_notice && rev.invariants.focus_reveal_clears_focus,
+          "a cluster-dimmed decision is disclosed and revealed");
+    check(rev.invariants.geometry_identical && rev.invariants.bundle_rows_identical,
+          "revealOnMap never mutates bundle rows or geometry");
+  }
+
   let failed = 0;
   for (const a of assertions) {
     if (!a.ok) failed += 1;
