@@ -1,0 +1,289 @@
+/* query.css — styling for the LexMachina query-specific Swiss case law map */
+
+/* --- Root variables --- */
+:root {
+    --bg-color: #f5f7fa;
+    --text-color: #212121;
+    --muted-color: #78909c;
+    --primary-blue: #1976d2;
+    --red-verified: #d32f2f;
+    --orange-unverified: #f57c00;
+    --border-radius: 8px;
+    --transition-fast: 0.15s ease;
+}
+
+/* --- Page base --- */
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg-color);
+    color: var(--text-color);
+    min-height: 100vh;
+}
+
+/* --- App container --- */
+.app {
+    display: flex;
+    flex-direction: column;
+    max-width: 1400px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+/* --- Header --- */
+header {
+    display: flex;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    background: white;
+    border-bottom: 1px solid #e0e0e0;
+    margin-bottom: 1rem;
+}
+
+.search-wrapper {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: var(--border-radius);
+    padding: 0 1rem;
+    margin-right: 1rem;
+}
+
+.search-icon {
+    width: 20px;
+    height: 20px;
+    color: #78909c;
+    margin-right: 0.5rem;
+    flex-shrink: 0;
+}
+
+.search-wrapper input {
+    flex: 1;
+    border: none;
+    font-size: 1rem;
+    outline: none;
+    padding: 0.5rem 0;
+}
+
+.search-wrapper input:focus {
+    outline: none;
+    background: #fafafa;
+}
+
+.search-wrapper button {
+    background: none;
+    border: none;
+    padding: 0 1rem;
+    cursor: pointer;
+    color: #78909c;
+}
+
+.search-wrapper button:hover {
+    color: var(--primary-blue);
+}
+
+.result-count {
+    color: var(--muted-color);
+    font-size: 0.875rem;
+    white-space: nowrap;
+}
+
+/* --- Main area --- */
+.main {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+}
+
+/* --- Map panel --- */
+.map-panel {
+    flex: 1;
+    position: relative;
+    background: #fff;
+}
+
+#map-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* Map controls */
+.map-controls {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    z-index: 10;
+    display: flex;
+    gap: 0.5rem;
+}
+
+.control-btn {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: var(--border-radius);
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #555;
+    font-size: 0.875rem;
+    transition: var(--transition-fast);
+}
+
+.control-btn:hover {
+    border-color: var(--primary-blue);
+    color: var(--primary-blue);
+}
+
+.control-btn:focus-visible {
+    outline: 2px solid var(--primary-blue);
+    outline-offset: 2px;
+}
+
+.no-results {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    color: var(--muted-color);
+    pointer-events: none;
+}
+
+.legend {
+    position: absolute;
+    bottom: 1rem;
+    left: 1rem;
+    z-index: 20;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid #ddd;
+    border-radius: var(--border-radius);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.75rem;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.legend div {
+    margin: 2px 0;
+}
+
+/* --- Detail panel --- */
+.detail-panel {
+    flex: 0 0 320px;
+    background: white;
+    border-left: 1px solid #e0e0e0;
+    overflow-y: auto;
+    width: 320px;
+    min-width: 300px;
+    flex-shrink: 0;
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.panel-header .close-btn {
+    margin-left: auto;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    font-size: 1.25rem;
+    color: var(--muted-color);
+}
+
+.panel-header .close-btn:hover {
+    color: #b71c1c;
+}
+
+.panel-header .close-btn:focus-visible {
+    outline: 2px solid var(--primary-blue);
+    outline-offset: 2px;
+}
+
+.panel-title {
+    font-size: 1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 200px;
+}
+
+.detail-content {
+    padding: 1rem;
+}
+
+.detail-content p {
+    margin: 0.5rem 0;
+}
+
+.counter-info {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #e0e0e0;
+}
+
+.counter-badge {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    margin-right: 4px;
+}
+
+.counter-badge.verified {
+    background: var(--red-verified);
+    color: white;
+}
+
+.counter-badge.unverified {
+    background: var(--orange-unverified);
+    color: white;
+}
+
+.counter-evidence {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    color: #555;
+    line-height: 1.4;
+}
+
+/* --- Counter toggle --- */
+.counter-toggle {
+    padding: 0 1.5rem 1rem;
+    border-bottom: 1px solid #e0e0e0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.counter-toggle label {
+    cursor: pointer;
+    color: var(--muted-color);
+    font-size: 0.875rem;
+}
+
+/* --- List view (toggle) --- */
+.list-view .map-panel {
+    overflow-y: auto;
+}
+
+.list-view .detail-panel {
+    display: none;
+}
+
+/* --- Focus ring for keyboard nav --- */
+.KB_RING {
+    outline: 2.6px solid #ff9800 !important;
+    outline-offset: 2px !important;
+}

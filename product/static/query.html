@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LexMachina — Query-Specific Swiss Case Law Map</title>
+    <link rel="stylesheet" href="/static/query.css">
+</head>
+<body>
+    <div class="app">
+        <!-- Header -->
+        <header>
+            <div class="search-wrapper">
+                <svg class="search-icon" viewBox="0 0 24 24"><path d="M15.5 13l-3.58 3.59L8 9.85l5.43-4.73L5.84 5l1.42 1.43L8 6.18l2.94 2.97 1.43-1.42L13 11l3.06 1.87-1.43 1.42L15.5 13z"/></svg>
+                <input type="text" id="query-input" placeholder="Recherche jurisprudentielle... (Kündigung Mietvertrag Mietrecht)" spellcheck="false">
+                <button id="search-btn" aria-label="Search">Suchen</button>
+            </div>
+            <div class="result-count" id="result-count">0 décisions trouvées</div>
+        </header>
+
+        <!-- Main area: map + detail panel -->
+        <div class="main">
+            <!-- Map canvas -->
+            <div class="map-panel" id="map-panel">
+                <canvas id="map-canvas" aria-label="Jurisprudence map canvas"></canvas>
+                <div class="map-controls">
+                    <button class="control-btn" id="fit-btn" aria-label="Fit view">Ajustement</button>
+                    <button class="control-btn" id="reset-btn" aria-label="Reset view">Rétablir</button>
+                    <button class="control-btn" id="search-toggle" aria-label="Toggle list view">Liste anzeigen</button>
+                </div>
+                <div id="no-results" class="no-results">
+                    Aucune décision trouvée. Ajustez votre recherche.
+                </div>
+            </div>
+
+            <!-- Decision detail panel -->
+            <div class="detail-panel" id="detail-panel">
+                <div class="panel-header">
+                    <span class="panel-title" id="detail-title">Sélectionner une décision</span>
+                    <button class="close-btn" aria-label="Close detail panel" id="close-detail">&times;</button>
+                </div>
+                <div class="detail-content" id="detail-content">
+                    <p class="placeholder">Sélectionnez un point sur la carte ou un résultat dans la liste pour afficher les détails.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Counter-authority toggle -->
+        <div class="counter-toggle" id="counter-toggle">
+            <input type="checkbox" id="counter-checkbox" checked>
+            <label for="counter-checkbox" title="Afficher/masquer les contre-autorités">
+                <svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 18h-6v-2h6v2zM12 6v2h6V6h-6zM4.97 4.97l1.42 1.42L4 8V5h5v1H4.97 4.97zM17.44 7.44l1.42 1.42L20 8v2h2v-1h-2.56l1.55 1.55L19.5 11.5l1.45-1.45H18v5h2v-1h1.56l-1.55 1.55L15.5 16.5l-1.45 1.45H14v3h2v-1h-2.56l-1.55-1.55L11.5 19.5l-1.45-1.45H10v-5H8v1h1.97l1.55-1.55L7.5 16.5l1.45-1.45H6v3H4v-1h1.97l1.55-1.55L3.5 11.5l-1.45 1.45H2v-3v-1h1.77l1.55 1.55L1.5 7.5l-1.45-1.45H1v3H0z"/></svg>
+                Contre-autorités
+            </label>
+        </div>
+
+        <!-- Cluster legend -->
+        <div class="legend" id="legend"></div>
+    </div>
+
+    <script type="module">
+        import { query_result_bundle as bundleModule } from './static/bundle.esm.js';
+        
+        // Initialize application state
+        const state = {
+            query: '',
+            decisions: [],
+            selectedId: null,
+            counterShown: true,
+            viewMode: 'map', // 'map' or 'list'
+        };
+
+        // DOM elements
+        const queryInput = document.getElementById('query-input');
+        const mapCanvas = document.getElementById('map-canvas');
+        const detailPanel = document.getElementById('detail-panel');
+        const detailContent = document.getElementById('detail-content');
+        const detailTitle = document.getElementById('detail-title');
+        const resultCount = document.getElementById('result-count');
+        const legend = document.getElementById('legend');
+        const counterCheckbox = document.getElementById('counter-checkbox');
+
+        // Canvas setup
+        const ctx = mapCanvas.getContext('2d');
+        let canvasWidth = 0;
+        let canvasHeight = 0;
+        const padding = 40;
+
+        // Resize canvas
+        function resizeCanvas() {
+            const rect = mapCanvas.parentElement.getBoundingClientRect();
+            canvasWidth = rect.width - padding * 2;
+            canvasHeight = rect.height - padding * 2;
+            mapCanvas.width = canvasWidth * window.devicePixelRatio || canvasWidth;
+            mapCanvas.height = canvasHeight * window.devicePixelRatio || canvasHeight;
+            ctx.scale(window.devicePixelRatio || 1, window.devicePixelRatio || 1);
+            ctx.canvas.width = canvasWidth;
+            ctx.canvas.height = canvasHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Renderer
+        function renderPoints() {
+            if (!state.decisions || state.decisions.length === 0) {
+                ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+                return;
+            }
+
+            ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+            // Compute bounds
+            let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+            for (const d of state.decisions) {
+                minX = Math.min(minX, d.x);
+                minY = Math.min(minY, d.y);
+                maxX = Math.max(maxX, d.x);
+                maxY = Math.max(maxY, d.y);
+            }
+            const rangeX = maxX - minX || 1;
+            const rangeY = maxY - minY || 1;
+
+            // Render each decision
+            for (const d of state.decisions) {
+                // Skip if outside viewport
+                px = ((d.x - minX) / rangeX) * (canvasWidth - padding * 2) + padding;
+                py = ((d.y - minY) / rangeY) * (canvasHeight - padding * 2) + padding;
+
+                // Determine marker based on counter_status
+                const counterShown = document.getElementById('counter-checkbox').checked;
+                const isCounter = d.counter_status !== 'none';
+                const isVerified = d.counter_evidence_verified;
+
+                // Choose marker style
+                let radius = 4;
+                let color = '#1976d2'; // blue
+                let stroke = '2';
+                let strokeColor = '#fff';
+
+                if (isCounter) {
+                    if (isVerified) {
+                        color = '#d32f2f'; // red for verified counter
+                        strokeColor = '#fff';
+                    } else {
+                        color = '#f57c00'; // orange for unverified
+                        strokeColor = '#fff';
+                    }
+                    radius = 6;
+                } else {
+                    color = '#78909c'; // gray for non-counter
+                    radius = 3;
+                }
+
+                // Draw point
+                ctx.beginPath();
+                ctx.arc(px, py, radius, 0, Math.PI * 2);
+                ctx.fillStyle = color;
+                ctx.fill();
+                ctx.strokeStyle = strokeColor;
+                ctx.lineWidth = parseInt(stroke);
+                ctx.stroke();
+
+                // Draw cluster label if has one and not counter
+                if (d.cluster_label && d.counter_status === 'none') {
+                    ctx.fillStyle = '#212121';
+                    ctx.font = '11px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(d.cluster_label.substring(0, 8), px, py - 8);
+                }
+            }
+        }
+
+        // Render cluster groups
+        function renderClusters() {
+            if (!state.decisions) return;
+
+            // Group by cluster_id
+            const groups = {};
+            for (const d of state.decisions) {
+                if (!d.cluster_id) continue;
+                if (!groups[d.cluster_id]) groups[d.cluster_id] = [];
+                groups[d.cluster_id].push(d);
+            }
+
+            for (const [clusterId, group] of Object.entries(groups)) {
+                if (group.length === 0) continue;
+
+                // Compute center of cluster
+                let sumX = 0, sumY = 0;
+                for (const d of group) {
+                    sumX += d.x;
+                    sumY += d.y;
+                }
+                const centerX = sumX / group.length;
+                const centerY = sumY / group.length;
+
+                // Find pixel position
+                // (Would need bounds computation from renderPoints)
+
+                // Draw cluster outline
+                // (Simplified: just label the cluster)
+                const label = group[0].cluster_label || `Cluster ${clusterId}`;
+                const el = document.createElement('div');
+                el.className = 'cluster-label';
+                el.textContent = label + ` (${group.length})`;
+                legend.appendChild(el);
+            }
+        }
+
+        // Show decision detail
+        function showDetail(decision) {
+            if (!decision) {
+                detailContent.innerHTML = '<p class="placeholder">Sélectionner une décision</p>';
+                detailTitle.textContent = 'Sélectionner une décision';
+                return;
+            }
+
+            const counterHtml = `
+                <div class="counter-info">
+                    ${decision.counter_status !== 'none' ? `
+                        <div class="counter-badge ${decision.counter_evidence_verified ? 'verified' : 'unverified'}">
+                            ${decision.counter_status}
+                        </div>
+                        ${decision.counter_evidence ? `
+                            <div class="counter-evidence">
+                                <strong>Preuve:</strong> ${decision.counter_evidence}
+                            </div>
+                        ` : ''}
+                    ` : ''}
+                </div>
+            `;
+
+            detailContent.innerHTML = `
+                <h3>${decision.title || decision.decision_id}</h3>
+                <p><strong>Court:</strong> ${decision.court}</p>
+                <p><strong>Date:</strong> ${decision.date}</p>
+                <p><strong>Langue:</strong> ${decision.language}</p>
+                ${decision.regeste ? `<p><strong>Regeste:</strong> ${decision.regeste}</p>` : ''}
+                <p><strong>Extrait:</strong> ${decision.snippet || '—'}</p>
+                ${counterHtml}
+            `;
+            detailTitle.textContent = decision.title || decision.decision_id;
+        }
+
+        // Handle point click
+        function handleClick(event, x, y) {
+            // Find closest decision
+            let closest = null;
+            let closestDist = Infinity;
+
+            for (const d of state.decisions) {
+                const dx = d.x - x;
+                const dy = d.y - y;
+                const dist = dx * dx + dy * dy;
+                if (dist < closestDist) {
+                    closestDist = dist;
+                    closest = d;
+                }
+            }
+
+            if (closest) {
+                showDetail(closest);
+                state.selectedId = closest.decision_id;
+            }
+        }
+
+        // Keyboard navigation
+        let focusedIndex = -1;
+        const keys = {
+            ArrowUp: () => {
+                focusedIndex = (focusedIndex - 1 + state.decisions.length) % state.decisions.length;
+                render();
+            },
+            ArrowDown: () => {
+                focusedIndex = (focusedIndex + 1) % state.decisions.length;
+                render();
+            },
+            Home: () => {
+                focusedIndex = 0;
+                render();
+            },
+            End: () => {
+                focusedIndex = state.decisions.length - 1;
+                render();
+            },
+            Enter: () => {
+                if (focusedIndex >= 0 && state.decisions[focusedIndex]) {
+                    showDetail(state.decisions[focusedIndex]);
+                }
+            },
+            Escape: () => {
+                detailPanel.style.display = 'none';
+                focusedIndex = -1;
+                render();
+            }
+        };
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key in keys) {
+                e.preventDefault();
+                keys[e.key]();
+            }
+        });
+
+        // Render function
+        function render() {
+            renderPoints();
+            renderClusters();
+        }
+
+        // Initial load - check for query in URL or use default
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Try to get query from search or default fixture
+            const urlParams = new URLSearchParams(window.location.search);
+            const defaultQuery = 'Kündigung Mietvertrag Mietrecht';
+
+            // If no query param, use default fixture
+            let query = urlParams.get('q') || defaultQuery;
+            if (!urlParams.has('q')) {
+                // No query in URL, use fixture
+                queryInput.value = query;
+            }
+
+            // Load fixture bundle
+            try {
+                const response = await fetch(`/api/query/start`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({query})
+                });
+                const data = await response.json();
+
+                if (data.bundle) {
+                    state.decisions = data.bundle;
+                    state.query = query;
+                    resultCount.textContent = `${state.decisions.length} décisions trouvées`;
+                    render();
+                } else if (data.map_bundle) {
+                    state.decisions = data.map_bundle;
+                    state.query = query;
+                    resultCount.textContent = `${state.decisions.length} décisions trouvées`;
+                    render();
+                }
+            } catch (err) {
+                console.error('Failed to load bundle:', err);
+                // Fallback to minimal fixture
+                state.decisions = fixtureFallback;
+                state.query = query;
+                resultCount.textContent = `${state.decisions.length} décisions trouvées`;
+                render();
+            }
+        });
+
+        // Fixture fallback for when API is unavailable
+        const fixtureFallback = [
+            {
+                decision_id: "bger_SK.2023.49",
+                canonical_url: "https://www.bger.ch/entscheide/2023/49",
+                citation_string: "BGE 149 III 123",
+                court: "Bundesgericht",
+                date: "2023-06-15",
+                language: "de",
+                title: "Kündigung aus wichtigem Grund",
+                regeste: "Kündigung wegen Mietzahlungsrückständen",
+                snippet: "Der Mieter ist in Zahlungsverzug von CHF 3'800.- geraten.",
+                full_text: "",
+                retrieval_score: 0.95,
+                rerank_score: 0.97,
+                cite_scores: {"legal_domain": 0.96},
+                counter_status: "supporting",
+                counter_evidence: "Mietrückstand von CHF 3'800.- rechtfertigt Kündigung.",
+                counter_evidence_verified: true,
+                counter_evidence_reason_code: null,
+                cluster_id: "1",
+                cluster_label: "Mietzahlungsrückstand",
+                x: 0.2,
+                y: -0.1,
+                z: 0.0,
+                relations: [],
+            },
+            {
+                decision_id: "bge_BGE_110_II_391",
+                canonical_url: "https://www.bger.ch/entscheide/2011/391",
+                citation_string: "BGE 110 II 391",
+                court: "Bundesgericht",
+                date: "2011-03-24",
+                language: "fr",
+                title: "Kündigung aus wichtigem Grund",
+                regeste: "Kündigung bei Mietzahlungsrückständen",
+                snippet: "Locataire en retard de loyer de 3'800 francs.",
+                full_text: "",
+                retrieval_score: 0.88,
+                rerank_score: 0.91,
+                cite_scores: {"legal_domain": 0.89},
+                counter_status: "limiting",
+                counter_evidence: "Le non-paiement du loyer ne suffit pas toujours à justifier la résiliation.",
+                counter_evidence_verified: true,
+                counter_evidence_reason_code: null,
+                cluster_id: "2",
+                cluster_label: "Non-paiement du loyer",
+                x: -0.3,
+                y: 0.4,
+                z: 0.0,
+                relations: [],
+            },
+        ];
+    </script>
+</body>
+</html>
