@@ -171,6 +171,7 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
     </select>
     <select id="langFilter"><option value="all">Toutes langues</option><option value="de">DE</option><option value="fr">FR</option><option value="it">IT</option><option value="und">Langue non déterminée</option></select>
     <button id="fit">Ajuster</button>
+    <span id="zoomLevel" class="muted" title="Zoom de la carte">×1.00</span>
     <!-- Result count for the CURRENT filtered map (MVP §9: result count).
          Updated inside draw() from the points actually left after filtering;
          never a stale pre-filter total. -->
@@ -181,7 +182,7 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
          affordances a mouse user reaches by hover/click must be reachable with
          arrows + Enter (FAST-MVP accessibility path). -->
     <canvas id="cv" tabindex="0" aria-label="Carte des décisions : flèches pour parcourir les points, Entrée pour ouvrir le détail, Échap pour effacer"></canvas><div id="tooltip"></div><div id="detail"></div>
-    <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic · survolez un point pour l’aperçu de la preuve · clavier : ← → ↑ ↓ parcourir, Entrée ouvrir le détail, Échap effacer</div>
+    <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic · survolez un point pour l’aperçu de la preuve · clavier : ← → ↑ ↓ parcourir, Entrée ouvrir le détail, Échap effacer · molette ou + / − zoomer, glisser pour déplacer, 0 ou « Ajuster » pour réinitialiser la vue</div>
     <!-- Relation-channel disclosure. MVP §7 asks for "citation/relation edges
          available on selection". When the channel is genuinely empty the jurist
          must be told WHY at the point of use, with the measured counts — an
@@ -450,9 +451,44 @@ function fit(){
 window.addEventListener("resize",fit);document.getElementById("fit").onclick=fit;
 ["filter","counterFilter","langFilter"].forEach(id=>document.getElementById(id).addEventListener(id==="filter"?"input":"change",draw));
 
+/* Query-specific map viewport (MVP §9: interactive map, reset / fit view).  The
+   view is a DISPLAY transform over the bundle's fixed query-conditioned
+   coordinates: base layout -> screen pixel -> VIEW (scale about the canvas
+   centre, then pan offset).  Identity returns the base coordinates BIT-EXACTLY,
+   so every existing geometry probe stays unchanged until the jurist zooms or
+   pans.  Bundle rows, ranks, cluster ids and x/y are never mutated. */
+const MIN_ZOOM=0.5,MAX_ZOOM=8,ZOOM_STEP=1.25;
+function viewIdentity(){return VIEW.scale===1&&VIEW.ox===0&&VIEW.oy===0}
+function viewApply(x,y){
+  if(viewIdentity())return{x:x,y:y};
+  const cx=cv.width/2,cy=cv.height/2;
+  return{x:cx+(x-cx)*VIEW.scale+VIEW.ox,y:cy+(y-cy)*VIEW.scale+VIEW.oy};
+}
 function screenPos(p){
   const pad=46,W=cv.width-2*pad,H=cv.height-2*pad;
-  return{x:pad+(p.x+1)/2*W,y:pad+(1-(p.y+1)/2)*H};
+  return viewApply(pad+(p.x+1)/2*W,pad+(1-(p.y+1)/2)*H);
+}
+/* Zoom about a canvas-pixel cursor: the world point under the cursor stays
+   under the cursor.  Clamped so a wheel cannot collapse or explode the map. */
+function zoomAt(mx,my,factor){
+  const old=VIEW.scale;
+  const next=Math.min(MAX_ZOOM,Math.max(MIN_ZOOM,old*factor));
+  if(next===old)return next;
+  const cx=cv.width/2,cy=cv.height/2;
+  VIEW.ox=mx-cx-((mx-VIEW.ox-cx)/old)*next;
+  VIEW.oy=my-cy-((my-VIEW.oy-cy)/old)*next;
+  VIEW.scale=next;
+  draw();
+  return next;
+}
+function panBy(dx,dy){
+  if(!dx&&!dy)return;
+  VIEW.ox+=dx;VIEW.oy+=dy;
+  draw();
+}
+function resetView(){
+  VIEW={scale:1,ox:0,oy:0};
+  draw();
 }
 /* Focus predicates are pure so the canvas probe can assert the actual paint:
    a focused cluster keeps its normal alpha, every other point is dimmed (never
@@ -557,6 +593,35 @@ cv.addEventListener("mousemove",e=>{
 });
 cv.addEventListener("mouseleave",hideTooltip);
 
+/* Wheel zoom + drag pan (display view only).  A drag must never be read as a
+   click that selects a decision; DRAG_MOVED is armed by real pointer movement
+   and consumed by the next click.  Registered after the hover wiring so a pan
+   redraw always clears the hover card first. */
+let DRAG=null,DRAG_MOVED=false;
+cv.addEventListener("wheel",e=>{
+  const rect=cv.getBoundingClientRect();
+  const factor=(e.deltaY||0)<0?ZOOM_STEP:(1/ZOOM_STEP);
+  e.preventDefault();
+  zoomAt(e.clientX-rect.left,e.clientY-rect.top,factor);
+});
+cv.addEventListener("mousedown",e=>{
+  if(e.button!=null&&e.button!==0)return;
+  const rect=cv.getBoundingClientRect();
+  DRAG={x:e.clientX-rect.left,y:e.clientY-rect.top,ox:VIEW.ox,oy:VIEW.oy};
+  DRAG_MOVED=false;
+});
+cv.addEventListener("mousemove",e=>{
+  if(!DRAG)return;
+  const rect=cv.getBoundingClientRect();
+  const dx=(e.clientX-rect.left)-DRAG.x,dy=(e.clientY-rect.top)-DRAG.y;
+  if(!DRAG_MOVED&&Math.abs(dx)+Math.abs(dy)<3)return;
+  DRAG_MOVED=true;
+  HOVER_ID=null;HOVER_ANCHOR=null;hideTooltipElement();
+  VIEW.ox=DRAG.ox+dx;VIEW.oy=DRAG.oy+dy;draw();
+});
+cv.addEventListener("mouseup",()=>{DRAG=null});
+cv.addEventListener("mouseleave",()=>{DRAG=null});
+
 function draw(){
   /* Any redraw can change which points (and therefore which evidence) are on the
      map; drop a hover card that was painted for the previous frame.  A keyboard
@@ -568,6 +633,8 @@ function draw(){
   PTS=filtered().map(d=>{const s=screenPos(d);return{...d,_px:s.x,_py:s.y}});
   const rcEl=document.getElementById("resultCount");
   if(rcEl)rcEl.textContent=BUNDLE?(PTS.length+" / "+((BUNDLE.decisions||[]).length)+" décisions visibles"):"—";
+  const zlEl=document.getElementById("zoomLevel");
+  if(zlEl)zlEl.textContent="×"+VIEW.scale.toFixed(2);
   if(KB_ID&&!PTS.some(p=>p.decision_id===KB_ID))KB_ID=null;
   /* Relation edges paint UNDER the points so a point is never hidden by its
      own edge.  Only while a decision is selected; a plain map is unchanged. */
@@ -637,6 +704,7 @@ function draw(){
   paintTooltip();
 }
 cv.onclick=e=>{
+  if(DRAG_MOVED){DRAG_MOVED=false;return}
   const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
   let best=null,dist=Infinity;for(const p of PTS){const d=(p._px-mx)**2+(p._py-my)**2;if(d<dist){dist=d;best=p}}
   if(best&&dist<28*28)showDetail(best.decision_id);
@@ -687,6 +755,9 @@ cv.addEventListener("keydown",e=>{
     if(KB_ID){showDetail(KB_ID);status("Détail ouvert : "+KB_ID,"carte clavier")}
     return;
   }
+  if(k==="+"||k==="="){e.preventDefault();zoomAt(cv.width/2,cv.height/2,ZOOM_STEP);return}
+  if(k==="-"||k==="_"){e.preventDefault();zoomAt(cv.width/2,cv.height/2,1/ZOOM_STEP);return}
+  if(k==="0"){e.preventDefault();resetView();return}
   if(k==="Escape"){
     e.preventDefault();
     const panel=document.getElementById("detail");
@@ -702,6 +773,7 @@ cv.addEventListener("keydown",e=>{
 function renderBundle(b){
   BUNDLE=b;FOCUS_CLUSTER=null;PRE_FOCUS_STATUS=null;SELECTED_ID=null;
   KB_ID=null;PRE_KB_STATUS=null;HOVER_ID=null;HOVER_ANCHOR=null;
+  VIEW={scale:1,ox:0,oy:0};DRAG=null;DRAG_MOVED=false;
   SEARCH_INDEX=new Map();
   for(const d of (b.decisions||[]))if(d&&d.decision_id!=null)SEARCH_INDEX.set(d.decision_id,evidenceText(d));
   renderAnswer();renderCounters();renderAdversarial();renderClusters();renderContentCoverage();renderRelationChannel();draw();

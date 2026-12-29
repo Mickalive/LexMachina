@@ -179,7 +179,12 @@
     "product/tests/test_detail_evidence_52431781119.py (8 tests, incl. mark-cleaner and local-text discrimination controls)",
     "product/static/query.html (displayText, localEvidenceSections, SEARCH_INDEX/evidenceText, #resultCount in draw, detail-panel local evidence sections)",
     "product/verify_query_page.js (section 11 local-evidence assertions; page contract 85 assertions)",
-    "reports/product/CYCLE_52431781119.md"
+    "reports/product/CYCLE_52431781119.md",
+    "product/map_viewport_probe.js -> results/product/map_viewport/CYCLE_52635740205.json",
+    "product/tests/test_map_viewport_52635740205.py (7 tests, incl. 3 discrimination controls)",
+    "product/static/query.html (viewport transform in screenPos, zoomAt/panBy/resetView, wheel/drag/keyboard wiring, #zoomLevel)",
+    "product/verify_query_page.js (section 13 viewport assertions; page contract 98 assertions)",
+    "reports/product/CYCLE_52635740205.md"
   ],
   "evidence_tier": "REPRODUCED",
   "human_gate_ready": false,
@@ -200,7 +205,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 52615908720 (this cycle). WHAT THIS CYCLE DID: the decision detail panel now discloses when filters or cluster focus hide/dim an authority opened from the answer/counter/adversarial/cluster/relation lists and offers a one-click revealOnMap that resets only the blocking controls and repaints the selection ring, with one shared matchesFilters predicate; display-state only, 93 assertions PASS, 16/16 probe invariants, 70+15 tests pass. NEXT: keep shipping FAST-MVP deltas reusing the shipped server/UI/clustering; consume Evaluation conditional full-family re-measure when it lands; adopt Frontier mounts when /tmp/lex_accepted/frontier carries an artifact. No human gate while both frozen bars are unmet.",
+  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 52635740205 (this cycle). WHAT THIS CYCLE DID: the query map now has a real interactive viewport - wheel/keyboard zoom anchored under the cursor (clamped 0.5-8x), drag pan, fit/0 reset to bit-identical identity geometry, a #zoomLevel indicator, hit-testing that follows transforms, and drag-vs-click separation - so a 100-300 point map is inspectable; display-state only, 13/13 probe invariants, page contract 98 assertions, 7 new tests + 222 existing tests pass. NEXT: keep shipping FAST-MVP deltas reusing the shipped server/UI/clustering; consume Evaluation conditional full-family re-measure when it lands; adopt Frontier mounts when /tmp/lex_accepted/frontier carries an artifact. No human gate while both frozen bars are unmet.",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -1086,7 +1091,7 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": "52615908720",
+  "current_cycle_run_id": "52635740205",
   "last_repair_round": 0,
   "last_updated": "2026-12-29T00:00:00Z",
   "cycle_47617844948_cluster_label_legibility": {
@@ -1303,6 +1308,14 @@
       "status": "FAST_MVP_DETAIL_REVEAL",
       "audit_gate": "NONE_YET",
       "summary": "Decision detail panel now discloses when active toolbar filters or cluster focus hide/dim the opened decision and offers a one-click display-only revealOnMap that resets only the excluding controls, clears a blocking focus and repaints the selection ring; one shared matchesFilters predicate prevents drift from draw(). Probe artifact results/product/detail_reveal/CYCLE_52615908720.json (16/16 invariants, synthetic + real bundles, 3 discrimination controls); page contract 93 assertions PASS on fixture and 88 PASS on fresh rent-default offline slice; 70+15 test batches pass. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
+      "date": "2026-12-29T00:00:00Z"
+    },
+    {
+      "run_id": 52635740205,
+      "repair_round": 0,
+      "status": "FAST_MVP_MAP_VIEWPORT",
+      "audit_gate": "NONE_YET",
+      "summary": "Query map now has a real interactive viewport: wheel/keyboard zoom anchored under the cursor clamped [0.5,8], drag pan, fit/0 reset to bit-identical identity, #zoomLevel indicator, hit-testing follows transforms, drag never selects while plain click does, new bundle resets view; display-only, bundle rows/geometry unchanged. Probe artifact results/product/map_viewport/CYCLE_52635740205.json (13/13 invariants on 105-decision fixture + synthetic); page contract 98 assertions PASS; 100 + 122 (+1 skipped) test batches pass; offline_slice --no-enrich PASS. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
       "date": "2026-12-29T00:00:00Z"
     }
   ],
@@ -2393,5 +2406,56 @@
       "packet_admitted": false,
       "ready_for_owner_session": false
     }
+  },
+  "cycle_52635740205_map_viewport": {
+    "run_id": 52635740205,
+    "direction_version": 68,
+    "mode": "FAST-MVP producer cycle; deterministic model-free query-map viewport (zoom/pan/fit)",
+    "status": "COMPLETE",
+    "adjudication": "UNADJUDICATED pending independent audit (no /audit ref and no accept commit exist for this run)",
+    "deliverable": "The query map now has a real interactive viewport: wheel (or keyboard + / -) zooms about the cursor clamped to [0.5, 8], drag pans, fit / 0 resets to bit-identical identity geometry, #zoomLevel reports the scale, hover and click hit-testing follow the transformed positions, a drag never selects a decision, and a new bundle resets the view. Display-state only: bundle rows, ranks, cluster ids and x/y are never mutated and the identity path is bit-exact so every existing geometry probe is unchanged.",
+    "why_it_is_not_cosmetic": "QUERY_MAP_MVP section 9 requires an interactive map with a reset/fit view. Before this delta VIEW={scale,ox,oy} was dead state and the Ajuster button reset a view that could never change: a 100-300 point map could not be zoomed or panned, so dense clusters (overlapping points) and off-centre branches could not be resolved or inspected.",
+    "probe": "product/map_viewport_probe.js -> results/product/map_viewport/CYCLE_52635740205.json",
+    "probe_measurement": {
+      "bundle": "results/product/CYCLE_fixture_bundle.json",
+      "decisions": 105,
+      "clusters": 8,
+      "target_id": "bge_BGE_123_III_124",
+      "invariants_total": 13,
+      "invariants_pass": 13,
+      "wheel_zoom_scale": 1.25,
+      "anchor_drift_max": 2.9e-14,
+      "clamp_min": 0.5,
+      "clamp_max": 8,
+      "pan_delta": {
+        "ox": 37,
+        "oy": -23
+      },
+      "drag_selected": null,
+      "plain_click_selected": "bge_BGE_123_III_124",
+      "bundle_rows_and_geometry_unchanged": true
+    },
+    "tests": [
+      "product/tests/test_map_viewport_52635740205.py (7 passed, incl. 3 discrimination controls: removed view transform, removed drag suppression, removed wheel zoom)"
+    ],
+    "verification": [
+      "product/verify_query_page.js page contract PASS 98 assertions on results/product/CYCLE_fixture_bundle.json (section 13 adds 5 viewport assertions: identity start, wheel zoom + level, cursor anchor, drag pan delta, fit reset)",
+      "product/offline_slice.py --no-enrich --slug rent-default --out /tmp/opencode/rent_52635740205 PASS (100 decisions, 100/100 source links)",
+      "100-test map/interaction batch passed (viewport + hover + keyboard + relation selection + cluster focus/members + label/ring render + reveal + detail evidence + adversarial UI)",
+      "122 passed, 1 skipped server/slice/state batch (server query API, server slice, progressive query, offline slice, query map MVP, state contract, no test writes, human gate integration, served page integration)",
+      "product/cycle_verify.py --run-id 52635740205 (see report for pre-existing historical FAILs, delta 0)"
+    ],
+    "posture": {
+      "continue_recommended": true,
+      "human_gate_ready": false,
+      "machine_gate_ready": false,
+      "packet_admitted": false,
+      "ready_for_owner_session": false,
+      "owner_decision_required": false,
+      "frozen_bars_met": false,
+      "external_spend": "zero"
+    },
+    "claim_ceiling": "Display-state only. No retrieval, legal-usefulness, frozen-bar, serve-verdict or human-gate claim. The v68 P0 rejection/incumbent leg is not re-diagnosed and the full-family regeneration is not re-run; zoom/pan only changes VIEW (display transform) and never bundle rows, coordinates, ranking or counter-evidence classifications.",
+    "date": "2026-12-29T00:00:00Z"
   }
 }

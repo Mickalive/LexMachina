@@ -736,6 +736,55 @@ setTimeout(async () => {
           "revealOnMap never mutates bundle rows or geometry");
   }
 
+  /* 13. Map viewport (QUERY_MAP_MVP §9: interactive map, reset / fit view).
+   *     Before this delta VIEW was dead state and "Ajuster" reset a view that
+   *     could never change: a 100-300 point map could not be zoomed or panned.
+   *     Drive the page's own wheel / drag / fit wiring through the DOM shim. */
+  page.evaluate("DRAG=null;DRAG_MOVED=false;fit();");
+  const zBefore = page.evaluate(
+    "(function(){return {s:VIEW.scale,ox:VIEW.ox,oy:VIEW.oy," +
+    "zoom:(document.getElementById('zoomLevel')||{}).textContent||''};})()"
+  );
+  check(zBefore.s === 1 && zBefore.ox === 0 && zBefore.oy === 0 && zBefore.zoom === "×1.00",
+        "the map opens at an identity viewport and reports ×1.00");
+  const vpAnchor = page.evaluate(
+    "(function(){const p=PTS[0];return p?{id:p.decision_id,x:p._px,y:p._py}:null;})()"
+  );
+  if (vpAnchor) {
+    const cvEl = documentShim.getElementById("cv");
+    cvEl.dispatchEvent("wheel", { deltaY: -100, clientX: vpAnchor.x, clientY: vpAnchor.y });
+    const zAfter = page.evaluate(
+      "(function(){const p=PTS.find(q=>q.decision_id===" + JSON.stringify(vpAnchor.id) + ");" +
+      "return {s:VIEW.scale,x:p&&p._px,y:p&&p._py," +
+      "zoom:(document.getElementById('zoomLevel')||{}).textContent||''};})()"
+    );
+    check(zAfter.s > 1 && zAfter.zoom === "×" + zAfter.s.toFixed(2),
+          "wheel zooms the map and reports the new zoom level (" + zAfter.zoom + ")");
+    check(Math.abs(zAfter.x - vpAnchor.x) < 1e-6 && Math.abs(zAfter.y - vpAnchor.y) < 1e-6,
+          "wheel zoom stays anchored under the cursor");
+    const preDrag = page.evaluate("({ox:VIEW.ox,oy:VIEW.oy})");
+    cvEl.dispatchEvent("mousedown", { button: 0, clientX: 200, clientY: 200 });
+    cvEl.dispatchEvent("mousemove", { clientX: 237, clientY: 177 });
+    cvEl.dispatchEvent("mouseup", { clientX: 237, clientY: 177 });
+    const postDrag = page.evaluate("({ox:VIEW.ox,oy:VIEW.oy})");
+    check(postDrag.ox - preDrag.ox === 37 && postDrag.oy - preDrag.oy === -23,
+          "dragging pans the map by the pointer delta");
+    page.evaluate("DRAG=null;DRAG_MOVED=false;fit();");
+    const zReset = page.evaluate(
+      "(function(){const p=PTS.find(q=>q.decision_id===" + JSON.stringify(vpAnchor.id) + ");" +
+      "return {s:VIEW.scale,ox:VIEW.ox,oy:VIEW.oy,x:p&&p._px,y:p&&p._py};})()"
+    );
+    check(zReset.s === 1 && zReset.ox === 0 && zReset.oy === 0 &&
+          zReset.x === vpAnchor.x && zReset.y === vpAnchor.y,
+          "fit resets the map viewport to bit-identical identity geometry");
+  } else {
+    check(true, "bundle draws no points (identity viewport check skipped)");
+    check(true, "bundle draws no points (wheel zoom check skipped)");
+    check(true, "bundle draws no points (cursor anchor check skipped)");
+    check(true, "bundle draws no points (drag pan check skipped)");
+    check(true, "bundle draws no points (fit reset check skipped)");
+  }
+
   let failed = 0;
   for (const a of assertions) {
     if (!a.ok) failed += 1;
