@@ -199,6 +199,40 @@ def _adding_commit(path: str) -> dict[str, str] | None:
     return None
 
 
+def _accepted_tree_paths() -> set[str]:
+    """Paths on the accepted product branch (``origin/lab/product``).
+
+    Resolution order: the local ref, then the remote-tracking name, then the
+    remote head (a read-only ``ls-remote``, never a fetch).  A checkout that
+    does not carry the ref yet still classifies the historical
+    auditor-namespace files correctly instead of dumping every file into the
+    unadjudicated chain.
+    """
+    for ref in (ACCEPTED_REF, "origin/lab/product", "refs/remotes/origin/lab/product"):
+        proc = subprocess.run(
+            ["git", "ls-tree", "-r", "--name-only", ref],
+            cwd=str(REPO_ROOT), capture_output=True, text=True,
+        )
+        if proc.returncode == 0:
+            return set(proc.stdout.splitlines())
+    try:
+        remote = subprocess.run(
+            ["git", "ls-remote", "origin", "refs/heads/lab/product"],
+            cwd=str(REPO_ROOT), capture_output=True, text=True, timeout=30,
+        )
+        if remote.returncode == 0 and remote.stdout.strip():
+            sha = remote.stdout.splitlines()[0].split()[0]
+            proc = subprocess.run(
+                ["git", "ls-tree", "-r", "--name-only", sha],
+                cwd=str(REPO_ROOT), capture_output=True, text=True,
+            )
+            if proc.returncode == 0:
+                return set(proc.stdout.splitlines())
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return set()
+
+
 def audit_namespace_inventory() -> dict[str, Any]:
     """Classify every file under the auditor's namespace by who minted it.
 
@@ -211,12 +245,7 @@ def audit_namespace_inventory() -> dict[str, Any]:
       it would be laundered onto the accepted branch by the next promote.  These
       must be retired into ``reports/product/incidents/`` first.
     """
-    accepted_paths = set(
-        subprocess.run(
-            ["git", "ls-tree", "-r", "--name-only", ACCEPTED_REF],
-            cwd=str(REPO_ROOT), capture_output=True, text=True,
-        ).stdout.splitlines()
-    )
+    accepted_paths = _accepted_tree_paths()
     accepted: list[dict[str, Any]] = []
     chain: list[dict[str, Any]] = []
     for prefix in AUDIT_PREFIXES:
