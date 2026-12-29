@@ -642,7 +642,39 @@ setTimeout(async () => {
   check(discView === 2,
         "the discovery filter isolates the two discovered rows (" + discView + "/2)");
   cfDisc.value = "all";
+
+  /* --- counter-authority emphasis (run 52426788442) ------------------------
+   * MVP §7/§9 want contrary authority visually discoverable WITHOUT deleting
+   * the surrounding context. The toolbar toggle dims non-counter points at the
+   * page's own FOCUS_DIM_ALPHA while keeping all points drawn; it derives no
+   * new legal classification (isCounter stays the accepted emission path). */
+  const emphBtn = documentShim.getElementById("counterEmphasis");
+  check(!!emphBtn && emphBtn.getAttribute("aria-pressed") === "false"
+        && page.html.indexOf("Mettre en évidence") !== -1,
+        "counter-emphasis toggle exists with an explicit unpressed state");
+  page.evaluate("renderBundle(" + JSON.stringify(discSynth) + ");");
+  emphBtn.click();
+  const emph = page.evaluate("(function(){var b=" + JSON.stringify(discSynth) + ";return {"
+    + "pressed:document.getElementById('counterEmphasis').getAttribute('aria-pressed'),"
+    + "n:PTS.length,dimCounter:focusDimmed(b.decisions[1]),"
+    + "dimDiscOnly:focusDimmed(b.decisions[0]),dimPlain:focusDimmed(b.decisions[2]),"
+    + "status:document.getElementById('status').innerHTML};})()");
+  check(emph.pressed === "true" && emph.n === 3
+        && emph.dimCounter === false && emph.dimDiscOnly === true && emph.dimPlain === true,
+        "emphasis keeps every point drawn and dims context around counter rows (" + emph.n + "/3)");
+  check(emph.status.indexOf("1 sur 3 décisions") !== -1
+        && emph.status.indexOf("1 étayée") !== -1
+        && emph.status.indexOf("contexte atténué, pas masqué") !== -1,
+        "emphasis status discloses the evidenced/unevidenced counts and the display-only meaning");
+  emphBtn.click();
+  const afterEmph = page.evaluate("(function(){var b=" + JSON.stringify(discSynth) + ";return {"
+    + "pressed:document.getElementById('counterEmphasis').getAttribute('aria-pressed'),"
+    + "dimAny:PTS.some(p=>focusDimmed(p))};})()");
+  check(afterEmph.pressed === "false" && afterEmph.dimAny === false,
+        "toggling emphasis off restores the full-contrast map");
   page.evaluate("renderBundle(__TEST_BUNDLE__);");
+  check(documentShim.getElementById("counterEmphasis").getAttribute("aria-pressed") === "false",
+        "a new bundle resets counter emphasis");
 
   let failed = 0;
   for (const a of assertions) {
