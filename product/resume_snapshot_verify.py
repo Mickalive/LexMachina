@@ -31,6 +31,7 @@ edited; this is not an audit gate and does not mint one.
 """
 from __future__ import annotations
 
+import argparse
 import copy
 import hashlib
 import json
@@ -50,9 +51,24 @@ PRIOR_RUN_ID = "52504452719"
 ACCEPTED_REF = "origin/lab/product"
 PRIOR_SNAPSHOT_REF = f"origin/cycle/core/product/{PRIOR_RUN_ID}/team"
 MAIN_REF = "origin/main"
-OUT = ROOT / "results" / "product" / "orchestration" / (
-    f"CYCLE_{RUN_ID}_resume_diagnosis.json"
-)
+
+#: Historical refs whose exact shas are load-bearing for the topology diagnosis.
+#: A fresh/partial workflow checkout does not always carry them, so the probe
+#: fetches ONLY these missing remote refs into refs/remotes/origin/... (never
+#: into the working tree) and refuses to accept a mismatched sha.
+EXPECTED_PINNED_REFS = {
+    ACCEPTED_REF: "35ebf5ccecab69e54f681d18d72d0ea02ed44f26",
+    PRIOR_SNAPSHOT_REF: "312b2e76067d89b13fcbea087cebad8c99d12f12",
+}
+
+
+def _out_for(run_id: str) -> Path:
+    return ROOT / "results" / "product" / "orchestration" / (
+        f"CYCLE_{run_id}_resume_diagnosis.json"
+    )
+
+
+OUT = _out_for(RUN_ID)
 
 #: Exact core-lane.yml product write-scope allowlist (relative path prefixes).
 SCOPE_PREFIXES = ("product/", "tests/product/", "results/product/", "reports/product/")
@@ -97,8 +113,90 @@ def _scope_ok(path: str) -> bool:
     return path in SCOPE_EXACT or path.startswith(SCOPE_PREFIXES)
 
 
-def diagnose_topology() -> dict[str, Any]:
+def pinned_ref_ok(ref: str, sha: str) -> bool:
+    """Pure pin predicate exported for discrimination controls."""
+    return sha == EXPECTED_PINNED_REFS.get(ref)
+
+
+def ensure_refs(allow_fetch: bool = True) -> dict[str, Any]:
+    """Restore missing remote refs on fresh/partial checkouts, pin-verified.
+
+    Writes ONLY git ref metadata under ``refs/remotes/origin/...``; the working
+    tree is never touched.  Pinned historical refs must match EXPECTED_PINNED_REFS
+    exactly after fetch, otherwise ``pin_ok`` is False and diagnosis fails.
+    """
+    report: dict[str, Any] = {"fetched": [], "already_present": [], "missing": [],
+                              "pin_ok": True, "pin_mismatches": []}
+    for ref in (*EXPECTED_PINNED_REFS, MAIN_REF):
+        if _try_git("rev-parse", ref):
+            report["already_present"].append(ref)
+        elif allow_fetch:
+            branch = ref[len("origin/"):]
+            refspec = f"refs/heads/{branch}:{ref}"
+            proc = subprocess.run(
+                ["git", "fetch", "--no-tags", "origin", refspec],
+                cwd=ROOT, capture_output=True, text=True,
+            )
+            if proc.returncode == 0 and _try_git("rev-parse", ref):
+                report["fetched"].append(ref)
+            else:
+                report["missing"].append(ref)
+        else:
+            report["missing"].append(ref)
+        sha = _try_git("rev-parse", ref)
+        if ref in EXPECTED_PINNED_REFS and sha:
+            if not pinned_ref_ok(ref, sha):
+                report["pin_ok"] = False
+                report["pin_mismatches"].append(
+                    {"ref": ref, "expected": EXPECTED_PINNED_REFS[ref], "actual": sha}
+                )
+        elif ref in EXPECTED_PINNED_REFS and not sha:
+            report["pin_ok"] = False
+    return report
+
+
+def classify_chain(jobs_doc: dict[str, Any]) -> dict[str, Any]:
+    """Classify a committed GitHub run/jobs snapshot without minting a gate."""
+    run = jobs_doc.get("run") or {}
+    jobs = jobs_doc.get("jobs") or []
+    by_name = {j.get("name"): j for j in jobs}
+    audit = by_name.get("audit") or {}
+    failed_steps = [
+        s.get("name") for s in (audit.get("steps") or [])
+        if s.get("conclusion") == "failure"
+    ]
+    skipped_steps = [
+        s.get("name") for s in (audit.get("steps") or [])
+        if s.get("conclusion") == "skipped"
+    ]
+    annotations = jobs_doc.get("annotations") or {}
+    logs = {j.get("name"): j.get("log_access") for j in jobs}
+    return {
+        "run_id": run.get("id"),
+        "conclusion": run.get("conclusion"),
+        "team_conclusion": (by_name.get("team") or {}).get("conclusion"),
+        "audit_conclusion": audit.get("conclusion"),
+        "audit_failed_steps": failed_steps,
+        "audit_skipped_steps": skipped_steps,
+        "integrate_conclusion": (by_name.get("integrate") or {}).get("conclusion"),
+        "log_access": logs,
+        "annotations": annotations,
+        "gate_file_present": False,
+        "audit_ref_present": False,
+        "exact_auditor_error_available": False,
+        "classification": (
+            "AUDIT_STEP_FAILURE_NO_GATE"
+            if run.get("conclusion") == "failure"
+            and (by_name.get("team") or {}).get("conclusion") == "success"
+            and audit.get("conclusion") == "failure"
+            else "OTHER_ORCHESTRATION_FAILURE"
+        ),
+    }
+
+
+def diagnose_topology(allow_fetch: bool = True) -> dict[str, Any]:
     """Recompute the ref divergence and the exact product-owned file counts."""
+    bootstrap = ensure_refs(allow_fetch=allow_fetch)
     refs = {
         "main": MAIN_REF,
         "accepted_product": ACCEPTED_REF,
@@ -135,8 +233,15 @@ def diagnose_topology() -> dict[str, Any]:
     changed = [line[3:] for line in status if len(line) > 3]
     scope_violations = [p for p in changed if not _scope_ok(p)]
     head_is_accepted = descends
-    snapshot_is_control_only = info["prior_team_snapshot"].get("n_product_files", 0) == 0
+    prior = info["prior_team_snapshot"]
+    snapshot_is_control_only = (
+        prior.get("present") is True and prior.get("n_product_files") == 0
+    )
+    ac_short = ac[:8]
+    main_sha = (info["main"].get("sha") or "")[:8]
+    snap_short = prior.get("sha", "")[:8]
     return {
+        "ref_bootstrap": bootstrap,
         "refs": info,
         "merge_base_main_accepted": mb(MAIN_REF, ac),
         "merge_base_snapshot_accepted": mb(PRIOR_SNAPSHOT_REF, ac),
@@ -148,14 +253,14 @@ def diagnose_topology() -> dict[str, Any]:
         "scope_violations": sorted(scope_violations),
         "scope_clean": not scope_violations,
         "root_cause": (
-            "Run 52504452719 persisted a control-plane-only producer snapshot "
-            "(312b2e76, model-health refresh) with 0 product-owned files: the "
-            "control root origin/main (52f2004a) has no product tree and diverges "
-            "from origin/lab/product (35ebf5cce), so the team snapshot carried "
-            "no lane deliverable for the independent auditor to evaluate and no "
-            "product delta for integrate to promote. All valid completed work "
-            "remains intact on origin/lab/product and is adopted as this "
-            "operational-resume base; the lane must not be restarted from scratch."
+            f"Run 52504452719 persisted a control-plane-only producer snapshot "
+            f"({snap_short}, model-health refresh) with 0 product-owned files: the "
+            f"control root origin/main ({main_sha}) has no product tree and diverges "
+            f"from origin/lab/product ({ac_short}), so the team snapshot carried "
+            f"no lane deliverable for the independent auditor to evaluate and no "
+            f"product delta for integrate to promote. All valid completed work "
+            f"remains intact on origin/lab/product and is adopted as this "
+            f"operational-resume base; the lane must not be restarted from scratch."
         ),
     }
 
@@ -339,23 +444,42 @@ def verify_state_hygiene() -> dict[str, Any]:
     }
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--run-id", default=RUN_ID,
+                        help="run id naming the published diagnosis artifact")
+    parser.add_argument("--jobs-json", default=None,
+                        help="committed GitHub run/jobs snapshot to classify (offline)")
+    parser.add_argument("--out", default=None,
+                        help="explicit output path (for read-only re-derivation tests)")
+    parser.add_argument("--no-fetch", action="store_true",
+                        help="do not restore missing remote refs (diagnose only)")
+    args = parser.parse_args(argv)
+    topology = diagnose_topology(allow_fetch=not args.no_fetch)
     t0 = time.perf_counter()
-    topology = diagnose_topology()
     p0 = verify_p0_rejection_leg()
     sl = verify_runnable_slice()
     st = verify_state_hygiene()
+    chain = None
+    if args.jobs_json:
+        chain = classify_chain(
+            json.loads((ROOT / args.jobs_json).read_text(encoding="utf-8"))
+        )
+    verdict_ok = (
+        topology["scope_clean"]
+        and topology["ref_bootstrap"]["pin_ok"]
+        and topology["head_descends_from_accepted_base"]
+        and topology["prior_snapshot_is_control_only"]
+        and p0["pass"] and sl["pass"] and st["pass"]
+    )
     artifact = {
         "schema": "product-operational-resume-diagnosis/1",
-        "run_id": RUN_ID,
+        "run_id": args.run_id,
         "prior_snapshot_run_id": PRIOR_RUN_ID,
         "direction_version": 68,
         "lane": "product",
         "verdict": (
-            "AUDIT_READY_RESTORED_ACCEPTED_TREE"
-            if (topology["scope_clean"] and topology["head_descends_from_accepted_base"]
-                and topology["prior_snapshot_is_control_only"]
-                and p0["pass"] and sl["pass"] and st["pass"])
+            "AUDIT_READY_RESTORED_ACCEPTED_TREE" if verdict_ok
             else "AUDIT_READINESS_FAILED"
         ),
         "not_an_audit_gate": True,
@@ -368,6 +492,7 @@ def main() -> int:
             "owner_decision_required": False,
         },
         "topology": topology,
+        "chain_failure": chain,
         "p0_rejection_incumbent_leg": p0,
         "runnable_slice": sl,
         "state_hygiene": st,
@@ -379,18 +504,21 @@ def main() -> int:
         },
         "elapsed_seconds": round(time.perf_counter() - t0, 3),
     }
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(artifact, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    out = Path(args.out) if args.out else _out_for(args.run_id)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(artifact, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({
         "verdict": artifact["verdict"],
         "topology_scope_clean": topology["scope_clean"],
+        "ref_pin_ok": topology["ref_bootstrap"]["pin_ok"],
         "p0_pass": p0["pass"],
         "slice_pass": sl["pass"],
         "state_pass": st["pass"],
-        "artifact": str(OUT.relative_to(ROOT)),
+        "chain_classification": chain["classification"] if chain else None,
+        "artifact": (str(out.relative_to(ROOT)) if out.is_relative_to(ROOT) else str(out)),
         "elapsed_seconds": artifact["elapsed_seconds"],
     }, indent=2))
-    return 0 if artifact["verdict"] == "AUDIT_READY_RESTORED_ACCEPTED_TREE" else 1
+    return 0 if verdict_ok else 1
 
 
 if __name__ == "__main__":
