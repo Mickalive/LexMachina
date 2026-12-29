@@ -38,6 +38,7 @@ import json
 import re
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -56,11 +57,20 @@ AUDIT_PREFIXES = ("results/audit/", "reports/audit/")
 
 #: Producer-self-minted files found in the auditor's namespace on this chain and
 #: retired byte-exactly into ``reports/product/incidents/`` this cycle.
+#: The tuple ACCUMULATES across resumes (4016 chain first, 52590052521 second):
+#: each entry is retired once and then stays listed so the retirement remains
+#: machine-checkable instead of living only in prose.
 SELF_MINTED = (
     ("results/audit/product/CYCLE_40160899758_GATE.json",
      "reports/product/incidents/self_minted_gate_40160899758.RETIRED.json"),
     ("reports/audit/product/CYCLE_40160899758.md",
      "reports/product/incidents/self_minted_report_40160899758.RETIRED.md"),
+    ("results/audit/product/CYCLE_52590052521_GATE.json",
+     "reports/product/incidents/self_minted_gate_52590052521_"
+     "producer_52592697409.RETIRED.json"),
+    ("reports/audit/product/CYCLE_52590052521.md",
+     "reports/product/incidents/self_minted_report_52590052521_"
+     "producer_52592697409.RETIRED.md"),
 )
 
 ORCH_DIR = REPO_ROOT / "results" / "product" / "orchestration"
@@ -254,6 +264,44 @@ def self_minted_retirement() -> list[dict[str, Any]]:
     return out
 
 
+def perform_retirement() -> list[dict[str, Any]]:
+    """Retire every ``SELF_MINTED`` original byte-exactly, then remove it.
+
+    The copy is written first and the original removed only after the bytes
+    match, so an interrupted run can never lose the evidence.  A retired copy
+    that already exists with different bytes is a hard error: claim-bearing
+    evidence is never overwritten (AGENTS.md item 6).
+    """
+    out: list[dict[str, Any]] = []
+    for old, new in SELF_MINTED:
+        old_path, new_path = REPO_ROOT / old, REPO_ROOT / new
+        rec: dict[str, Any] = {"original_path": old, "retired_path": new}
+        if old_path.exists():
+            data = old_path.read_bytes()
+            if new_path.exists() and new_path.read_bytes() != data:
+                raise DiagnosisError(
+                    f"retired copy already exists with different bytes: {new}")
+            new_path.parent.mkdir(parents=True, exist_ok=True)
+            new_path.write_bytes(data)
+            old_path.unlink()
+            rec["action"] = "retired"
+        else:
+            rec["action"] = "already_retired" if new_path.exists() else "absent"
+        rec["original_absent"] = not old_path.exists()
+        rec["retired_present"] = new_path.exists()
+        if new_path.exists():
+            rec["retired_sha256"] = hashlib.sha256(
+                new_path.read_bytes()).hexdigest()
+        if old_path.exists() and new_path.exists():
+            rec["byte_identical"] = (
+                old_path.read_bytes() == new_path.read_bytes())
+        added = _adding_commit(old)
+        if added is not None:
+            rec["added_by_producer_snapshot"] = added
+        out.append(rec)
+    return out
+
+
 def diagnose(run_id: str) -> dict[str, Any]:
     chain: list[dict[str, Any]] = []
     for rid in CHAIN:
@@ -387,7 +435,45 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--run-id", required=True)
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--retire-self-minted", action="store_true",
+                    help="byte-exactly retire every SELF_MINTED auditor-"
+                         "namespace file a PRODUCER snapshot wrote, removing "
+                         "it from the working tree and recording a manifest")
+    ap.add_argument("--manifest", default=None,
+                    help="retirement manifest path (default results/product/"
+                         "incidents/CYCLE_<run-id>_self_minted_retirement.json)")
     args = ap.parse_args(argv)
+    if args.retire_self_minted:
+        entries = perform_retirement()
+        manifest_path = (Path(args.manifest) if args.manifest else
+                         REPO_ROOT / "results" / "product" / "incidents"
+                         / f"CYCLE_{args.run_id}_self_minted_retirement.json")
+        manifest = {
+            "schema": "product-self-minted-retirement/1",
+            "run_id": args.run_id,
+            "generated_at": datetime.now(timezone.utc).strftime(
+                "%Y-%m-%dT%H:%M:%SZ"),
+            "rule": (
+                "A file under results/audit/** or reports/audit/** whose "
+                "adding commit has a producer snapshot subject was minted by "
+                "the PRODUCER, not by an independent auditor. It is preserved "
+                "byte-exactly outside the auditor namespace and removed from "
+                "the working tree so the next promote cannot launder it onto "
+                "the accepted branch; it is never deleted and never edited."
+            ),
+            "entries": entries,
+            "all_retired": all(
+                e["original_absent"] and e["retired_present"] for e in entries),
+        }
+        manifest_path.parent.mkdir(parents=True, exist_ok=True)
+        manifest_path.write_text(
+            json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8")
+        print(f"wrote {manifest_path.relative_to(REPO_ROOT)} "
+              f"({sum(1 for e in entries if e['action'] == 'retired')} "
+              f"retired, {len(entries)} listed)")
+        if not (args.write or args.out):
+            return 0
     record = diagnose(args.run_id)
     text = json.dumps(record, indent=2, ensure_ascii=False) + "\n"
     if args.write:

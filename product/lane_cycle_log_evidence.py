@@ -27,6 +27,15 @@ repair:
   (``LEX_ZERO_DELTA_REPAIR``, exit 67).  Product: the lane's own instruments
   self-heal on a fresh runner.
 
+Cycle 52596765504 added a third class from a *different* committed log set
+(``CYCLE_52596765504_lane_cycle_logs/``): ``MODEL_POOL_QUOTA_EXHAUSTED`` -
+the pool selected ``opencode/big-pickle`` for slot
+``core:product:v68:52596337374`` and the upstream answered ``Free usage
+limit reached``, so the wrapper exited 1 non-transiently before the agent
+started.  It shares an exit code with the parameter rejection but has a
+different repair (account budget, not request shape), so folding the two
+together would mis-aim the control-plane fix.
+
 Design notes
 ------------
 * ``parse_lane_cycle_log`` is a **pure function** of log text: no network, no
@@ -70,6 +79,12 @@ POOL_RE = re.compile(
     r"requested=(?P<requested>\S+) selected=(?P<selected>\S+) index=(?P<index>\d+)"
 )
 EXIT_RE = re.compile(r"Process completed with exit code\s+(-?\d+)")
+#: Observed on run 52596337374 (2026-12-29): the pool line selects a model
+#: and the upstream answers with the account's own free-usage ceiling rather
+#: than with a request-parameter rejection.  It is a DIFFERENT death class from
+#: ``unsupported_parameter``: the request shape was fine, the budget was not,
+#: and no amount of retrying the same slot fixes it.
+QUOTA_RE = re.compile(r"Free usage limit reached")
 UPSTREAM_RE = re.compile(
     r"Upstream request failed: \[(?P<signature>[^\]]+)\]\s*(?P<detail>.*)"
 )
@@ -89,6 +104,7 @@ ANNOTATION_LINE_RE = re.compile(
 
 CLASS_ZERO_DELTA = "AGENT_FINISHED_ZERO_DURABLE_DELTA"
 CLASS_MODEL_PARAMETER = "MODEL_UPSTREAM_REJECTED_REQUEST_PARAMETER"
+CLASS_QUOTA = "MODEL_POOL_QUOTA_EXHAUSTED"
 CLASS_QUANTUM = "WORK_QUANTUM_EXPIRED"
 CLASS_UNCLASSIFIED = "UNCLASSIFIED_LANE_CYCLE_FAILURE"
 
@@ -165,6 +181,7 @@ def parse_lane_cycle_log(text: str) -> dict[str, Any]:
         "persist_nothing_to_commit": "nothing to commit, working tree clean" in
                                      text,
         "quantum_expired": _annotation("LEX_WORK_QUANTUM_EXPIRED"),
+        "quota_exhausted": bool(QUOTA_RE.search(text)),
         "map_data_missing_positions": "Map data missing positions" in text,
         "markers_quoted_from_history_only": sorted(
             m for m in ("LEX_ZERO_DELTA_REPAIR", "LEX_WORK_QUANTUM_EXPIRED")
@@ -185,6 +202,14 @@ def parse_lane_cycle_log(text: str) -> dict[str, Any]:
         why = (
             "the selected upstream rejected a request argument OpenCode sent; "
             "the wrapper treats it as non-transient, so the agent never starts"
+        )
+    elif markers["quota_exhausted"]:
+        classification = CLASS_QUOTA
+        why = (
+            "the model pool's selected upstream refused the request because "
+            "the free-usage quota for that account is exhausted (the pool "
+            "line names the slot); the wrapper exits non-transiently, so the "
+            "agent never starts and no retry of the same slot can succeed"
         )
     elif markers["zero_delta_guard"]:
         classification = CLASS_ZERO_DELTA

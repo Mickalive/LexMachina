@@ -369,6 +369,65 @@ PROFILES: dict[str, dict[str, Any]] = {
                              / "self_minted_gate_40278460732_producer_"
                                "40283048553.QUARANTINED.json",
     },
+    "52596765504": {
+        "resumed_run_id": "52596337374",
+        "predecessor_run_id": "52592697409",
+        "raw": ORCH / "CYCLE_52596337374_team_step_raw.json",
+        "resume_diag": ORCH / "CYCLE_52596337374_resume_diagnosis.json",
+        # Neither failed run committed a report of its own; the last committed
+        # producer report on this lineage is 52590052521's.
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_52590052521.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_52596765504.md",
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        # Fifth real failure mode: the model pool selected a slot whose
+        # upstream had no free usage left, so the agent never started.  The
+        # request shape was fine (that is 40263666190's class) and no work
+        # quantum was reached, so both the gateway-rejection and the quantum
+        # wording would misreport this run.
+        "mechanism_kind": "observed_log_quota",
+        "lane_cycle_log_evidence": ORCH
+                                   / "CYCLE_52596765504_lane_cycle_log_evidence.json",
+        "lane_cycle_classification": "MODEL_POOL_QUOTA_EXHAUSTED",
+        "pool_slot": "core:product:v68:52596337374",
+        "pool_selected": "opencode/big-pickle",
+        "quota_message": "Free usage limit reached",
+        "failed_step_seconds": 16.0,
+        "mechanism_chain_note": (
+            "The same snapshot chain shows the two other deaths this resume "
+            "had to repair: predecessor 52592697409's lane-cycle step "
+            "SUCCEEDED and the team job died at 'Enforce lane write scope' "
+            "(exit 3) on the producer-minted results/audit/product/"
+            "CYCLE_52590052521_GATE.json + reports/audit/product/"
+            "CYCLE_52590052521.md, which this cycle retired byte-exactly; "
+            "and 52590052521 itself is UNADJUDICATED (its audit job was "
+            "skipped by that same failure)."
+        ),
+        "delta_kind": "zero",
+        "failed_job": "team",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "changed_files": 0,
+        "changed_paths_include": (),
+        "cycle_test": "product/tests/test_cycle_52596765504.py",
+        "state_block": "cycle_52596765504_operational_resume",
+        # No new counter-content family this cycle: consume the accepted
+        # fixed-path family pins unchanged (REPORTED-ONLY).
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        # Retired this cycle, not quarantined-in-place: the file is no longer
+        # in the auditor namespace at all, so the next promote cannot carry it.
+        "self_minted_gate": ROOT / "results" / "product" / "incidents"
+                             / "CYCLE_52596765504_self_minted_retirement.json",
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -600,7 +659,7 @@ def check_resumed_diagnosis() -> dict[str, Any]:
             problems.append("exit_code")
         if (orch.get("audit") or {}).get("gate_file_written") is not False:
             problems.append("gate_file_written")
-    elif mechanism_kind == "observed_log":
+    elif mechanism_kind in ("observed_log", "observed_log_quota"):
         # Third real-world failure mode, observed on runs 40263308953 and
         # 40263483436: the logs endpoint answered HTTP 200, the committed job
         # logs show the agent NEVER reached the work quantum, and the log-level
@@ -737,6 +796,12 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                    "rejection observed in the run's own job logs (no work "
                    "quantum reached), team ref carries zero durable delta "
                    "over its predecessor, run unadjudicated")
+    elif mechanism_kind == "observed_log_quota":
+        summary = (f"Resumed run {resumed_id}: model-pool free-usage quota "
+                   "exhaustion observed in the run's own job logs (no work "
+                   "quantum reached, agent never started), team ref carries "
+                   "zero durable delta over its predecessor, run "
+                   "unadjudicated")
     elif mechanism_kind == "observed_scope":
         summary = (f"Resumed run {resumed_id}: lane-cycle agent step "
                    "succeeded, team job failed at write-scope enforcement "
@@ -749,7 +814,7 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                    "durable delta over its predecessor, run unadjudicated")
     evidence = ([str(raw.relative_to(ROOT))] if raw is not None else [])
     evidence.append(str(resume_diag.relative_to(ROOT)))
-    if mechanism_kind == "observed_log":
+    if mechanism_kind in ("observed_log", "observed_log_quota"):
         ev = Path(p("lane_cycle_log_evidence", LANE_CYCLE_LOG_EVIDENCE))
         if ev.is_file():
             evidence.append(str(ev.relative_to(ROOT)))
@@ -1098,10 +1163,11 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
     cf_expected = dict(p("content_family_expected", CONTENT_FAMILY_EXPECTED))
     live_state = _load(STATE)
 
-    # C1 wording follows the observed mechanism kind: the three real failure
-    # modes this dossier has now measured are a work-quantum expiry, an
-    # unobserved stop, and a model-gateway request rejection.  Wording all
-    # three as "work quantum" would misreport the last one.
+    # C1 wording follows the observed mechanism kind: the real failure modes
+    # this dossier has now measured are a work-quantum expiry, an unobserved
+    # stop, a model-gateway request rejection, a write-scope enforcement, and
+    # an exhausted model-pool quota.  Wording all of them as "work quantum"
+    # would misreport every one of them.
     if mechanism_kind == "observed_log":
         log_ev_path = Path(p("lane_cycle_log_evidence",
                              LANE_CYCLE_LOG_EVIDENCE))
@@ -1121,6 +1187,29 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
             + [str(resume_diag.relative_to(ROOT))]
             + ([str(log_ev_path.relative_to(ROOT))]
                if log_ev_path.is_file() else []))
+    elif mechanism_kind == "observed_log_quota":
+        # Fifth real failure mode (run 52596337374): the pool picked a slot
+        # whose account had no free usage left.  The request shape was fine,
+        # so the "unrecognized request parameter" wording above would misreport
+        # both the cause and the repair.
+        c1_claim = (
+            f"Run {resumed_id}'s lane-cycle agent never started: the model "
+            f"pool selected {p('pool_selected', 'unknown')} for slot "
+            f"{p('pool_slot', 'unknown')} and the upstream answered "
+            f"{p('quota_message', 'Free usage limit reached')!r}, so the "
+            f"wrapper exited {p('exit_code', 1)} non-transiently after "
+            f"{p('failed_step_seconds', 0)} s, before the independent audit "
+            "could run; observed from the run's own job logs (logs endpoint "
+            "HTTP 200), not inferred, and no work quantum was reached. "
+            + (p("mechanism_chain_note") or "")
+        ).strip()
+        c1_artifacts = (
+            ([str(raw.relative_to(ROOT))] if raw is not None else [])
+            + [str(resume_diag.relative_to(ROOT))]
+            + ([str(Path(p("lane_cycle_log_evidence",
+                            LANE_CYCLE_LOG_EVIDENCE)).relative_to(ROOT))]
+               if Path(p("lane_cycle_log_evidence",
+                         LANE_CYCLE_LOG_EVIDENCE)).is_file() else []))
     elif mechanism_kind == "observed_scope":
         c1_claim = (
             f"Run {resumed_id}'s lane-cycle agent step SUCCEEDED ("
