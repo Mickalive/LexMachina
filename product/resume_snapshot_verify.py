@@ -194,6 +194,61 @@ def classify_chain(jobs_doc: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+FREE_QUOTA_ERROR = (
+    "Free usage limit reached. Connect a provider or subscribe to OpenCode Go "
+    "to keep going, or switch models."
+)
+
+
+def classify_free_quota_reproduction(repro_doc: dict[str, Any]) -> dict[str, Any]:
+    """Classify a committed LOCAL reproduction of the auditor's free-quota failure.
+
+    This is a chain-failure diagnosis, NOT an audit gate and NOT a claim about
+    CI log contents (those are HTTP 403 unauthenticated).  Discrimination
+    controls: the exact error string, >=2 attempts on >=2 distinct healthy
+    free models, and a trivial-prompt PASS control on those same models.
+    """
+    attempts = repro_doc.get("attempts") or []
+    err = repro_doc.get("error_string")
+    models = sorted({a.get("model") for a in attempts if a.get("model")})
+    probe_models = sorted(
+        p.get("model") for p in (repro_doc.get("healthy_probe_controls") or [])
+        if p.get("model")
+    )
+    all_quota = bool(attempts) and all(
+        a.get("error") == FREE_QUOTA_ERROR and a.get("returncode") == 1
+        for a in attempts
+    )
+    distinct_models = len(models) >= 2
+    probe_control = bool(probe_models) and set(models).issubset(set(probe_models))
+    wrapper_non_transient = (
+        "NON_TRANSIENT" in str(repro_doc.get("wrapper_classification") or "")
+    )
+    ok = (
+        err == FREE_QUOTA_ERROR
+        and all_quota
+        and distinct_models
+        and probe_control
+        and wrapper_non_transient
+        and repro_doc.get("not_an_audit_gate") is True
+    )
+    return {
+        "classification": "FREE_MODEL_QUOTA_EXHAUSTION" if ok else "UNCLASSIFIED",
+        "error_string": err,
+        "n_attempts": len(attempts),
+        "models": models,
+        "trivial_probe_control_models": probe_models,
+        "wrapper_classification": repro_doc.get("wrapper_classification"),
+        "model_health_last_checked_run_id": (
+            (repro_doc.get("model_health_snapshot") or {}).get("last_checked_run_id")
+        ),
+        "model_health_resolved_model": (
+            (repro_doc.get("model_health_snapshot") or {}).get("resolved_model")
+        ),
+        "pass": ok,
+    }
+
+
 def diagnose_topology(allow_fetch: bool = True) -> dict[str, Any]:
     """Recompute the ref divergence and the exact product-owned file counts."""
     bootstrap = ensure_refs(allow_fetch=allow_fetch)
@@ -450,6 +505,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="run id naming the published diagnosis artifact")
     parser.add_argument("--jobs-json", default=None,
                         help="committed GitHub run/jobs snapshot to classify (offline)")
+    parser.add_argument("--repro-json", default=None,
+                        help="committed local free-quota reproduction snapshot (offline)")
     parser.add_argument("--out", default=None,
                         help="explicit output path (for read-only re-derivation tests)")
     parser.add_argument("--no-fetch", action="store_true",
@@ -465,12 +522,18 @@ def main(argv: list[str] | None = None) -> int:
         chain = classify_chain(
             json.loads((ROOT / args.jobs_json).read_text(encoding="utf-8"))
         )
+    quota = None
+    if args.repro_json:
+        quota = classify_free_quota_reproduction(
+            json.loads((ROOT / args.repro_json).read_text(encoding="utf-8"))
+        )
     verdict_ok = (
         topology["scope_clean"]
         and topology["ref_bootstrap"]["pin_ok"]
         and topology["head_descends_from_accepted_base"]
         and topology["prior_snapshot_is_control_only"]
         and p0["pass"] and sl["pass"] and st["pass"]
+        and (quota is None or quota["pass"])
     )
     artifact = {
         "schema": "product-operational-resume-diagnosis/1",
@@ -493,6 +556,7 @@ def main(argv: list[str] | None = None) -> int:
         },
         "topology": topology,
         "chain_failure": chain,
+        "auditor_quota_reproduction": quota,
         "p0_rejection_incumbent_leg": p0,
         "runnable_slice": sl,
         "state_hygiene": st,
@@ -515,6 +579,7 @@ def main(argv: list[str] | None = None) -> int:
         "slice_pass": sl["pass"],
         "state_pass": st["pass"],
         "chain_classification": chain["classification"] if chain else None,
+        "quota_classification": quota["classification"] if quota else None,
         "artifact": (str(out.relative_to(ROOT)) if out.is_relative_to(ROOT) else str(out)),
         "elapsed_seconds": artifact["elapsed_seconds"],
     }, indent=2))

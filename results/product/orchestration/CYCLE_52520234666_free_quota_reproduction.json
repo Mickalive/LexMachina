@@ -1,0 +1,69 @@
+{
+  "attempts": [
+    {
+      "command": "opencode run --model <model> --agent independent_auditor \"<core-lane.yml audit prompt, run=52520234666, lane=product>\"",
+      "error": "Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+      "log_tail_sha256": "3fefbe1110e3c79adb2a49d424a880d9a406f7f6482285ae672ce5213a502c50",
+      "model": "opencode/mimo-v2.6-flash-free",
+      "returncode": 1
+    },
+    {
+      "command": "opencode run --model <model> --agent independent_auditor \"<core-lane.yml audit prompt, run=52520234666, lane=product>\"",
+      "error": "Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+      "log_tail_sha256": "00fa9313eb1bda0e4aa6f4705a004680f0201207b44dc1f8b0237e3da947d7d4",
+      "model": "opencode/mimo-v2.6-flash-free",
+      "returncode": 1
+    },
+    {
+      "command": "opencode run --model <model> --agent independent_auditor \"<core-lane.yml audit prompt, run=52520234666, lane=product>\"",
+      "error": "Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+      "log_tail_sha256": "ae87b0ee661eca4a2f1b5c3ef83148b31a8a6af26cddc4e7d8705af02a8e52cf",
+      "model": "opencode/big-pickle",
+      "returncode": 1
+    }
+  ],
+  "diagnosed_run_id": 52520234666,
+  "error_string": "Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+  "healthy_probe_controls": [
+    {
+      "agent": "independent_auditor",
+      "model": "opencode/mimo-v2.6-flash-free",
+      "result": "OK",
+      "trivial_prompt": "Reply OK only"
+    },
+    {
+      "agent": "independent_auditor",
+      "model": "opencode/nemotron-3.5-lightning-free",
+      "result": "OK",
+      "trivial_prompt": "Reply OK only"
+    },
+    {
+      "agent": "independent_auditor",
+      "model": "opencode/big-pickle",
+      "result": "OK",
+      "trivial_prompt": "Reply OK only"
+    },
+    {
+      "agent": "independent_auditor",
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "result": "OK",
+      "trivial_prompt": "Reply OK only"
+    }
+  ],
+  "interpretation": "Free tool-model quota exhaustion on the shared pool during full audit-context work; trivial health probes pass while multi-tool audit runs fail, so state/model_health.json healthy=true does not predict audit capacity. Control-plane/account-level issue, not a product-code defect or a human decision.",
+  "lane": "product",
+  "model_health_snapshot": {
+    "free_only": true,
+    "healthy": true,
+    "healthy_model_count": 4,
+    "last_checked_at": "2026-12-29T12:44:01Z",
+    "last_checked_run_id": 52523090676,
+    "policy_version": 2,
+    "resolved_model": "opencode/mimo-v2.6-flash-free",
+    "using_fallback": true
+  },
+  "not_an_audit_gate": true,
+  "reproduction_scope": "LOCAL diagnostic reproduction against a scratch copy of the accepted base (35ebf5cc) with the persisted producer snapshot 0541a1ea at /tmp/lex_team; NOT CI job logs (HTTP 403 unauthenticated).",
+  "schema": "product-free-quota-reproduction/1",
+  "wrapper_classification": "NON_TRANSIENT: .github/scripts/run-ox-with-retry.sh NETWORK_RE does not match \"Free usage limit reached\", so run_once returns rc=1 and the retry loop exits immediately without attempting a model rotation."
+}

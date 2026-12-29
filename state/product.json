@@ -56,9 +56,20 @@
       "id": "product-root-junk-logs-40221519475",
       "route_around": "product-owned code writes its server logs under results/ or a temp dir; the lane additionally re-checks root-level junk before committing",
       "scope": ".github/** is control-plane scope and is recorded, never edited from a lane"
+    },
+    {
+      "finding": "core-lane.yml audit step 5 \"Independent audit\" fails with no gate across both core lanes (verified on product 52517403268, 52520234666 and evaluation 52520162356). Local reproduction of the exact audit prompt on pinned accepted base + persisted producer snapshot yields \"Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.\" on two distinct healthy free models (opencode/mimo-v2.6-flash-free, opencode/big-pickle) while trivial health probes on those same models PASS. .github/scripts/run-ox-with-retry.sh NETWORK_RE does not match the quota string, so run_once returns rc=1 and the retry loop exits immediately without rotating to one of the other healthy free models.",
+      "id": "CP-FREE-MODEL-QUOTA-AUDIT-STEP5",
+      "intended_upstream_fix_for_the_control_plane_maintainer": [
+        "classify \"Free usage limit reached\" (and equivalent provider quota errors) as retryable in run-ox-with-retry.sh and rotate resolved_model across the healthy free pool on that error",
+        "make the model-health probe exercise a realistic multi-tool budget rather than a one-line reply so healthy=true reflects audit capacity"
+      ],
+      "recorded_by": "product cycle 52523015346 (operational resume of 52520234666)",
+      "route_around_used": "the producer publishes an audit-ready, self-re-deriving, network-free diagnosis and complete verification transcript so the next audit run can succeed when quota resets or the resolved model rotates; no lane or human decision is raised",
+      "why_a_lane_cannot_fix_it": ".github/** and model-health policy are control-plane scope and are recorded, never edited from a lane"
     }
   ],
-  "current_cycle_run_id": "52520234666",
+  "current_cycle_run_id": "52523015346",
   "cycle_38764203_verification": {
     "accepted_by_both_halves": false,
     "adjudication": {
@@ -629,7 +640,7 @@
     "defects_repaired": [
       "BGE identity: court \"bge\" resolved through the raw docket before the citation, so docket-shaped aliases (\"113 II 52\" and \"BGE 113 II 52\") became two map points for one decision. Court \"bge\" now resolves through the canonical citation first; the merge is exported in provenance.identity_merge (method court_docket_or_bge_identity_merge_v2).",
       "Local inspectability: every row now carries content_state in {full_text,regeste,snippet,pointer} and provenance.content_coverage; bundle_summary publishes the same tally. Annotation is applied on the initial, progressive and enriched paths, and refreshed after lazy hydration.",
-      "UI honesty: the page labels reference-only points \"référence seule\", prints a coverage line (local vs total), and the detail panel states that no local excerpt exists while still offering the public source link.",
+      "UI honesty: the page labels reference-only points \"r\u00e9f\u00e9rence seule\", prints a coverage line (local vs total), and the detail panel states that no local excerpt exists while still offering the public source link.",
       "Offline summary honesty: rows_with_source_url is now the true source_url count; rows_with_source_link and rows_with_canonical_url are separate; fixture replay degraded/cache-miss/failure counts are surfaced, with degraded_scope=fixture_replay_only at the summary top level."
     ],
     "direction_version": 68,
@@ -1015,18 +1026,18 @@
         "Kundigung Mietvertrag Mietrecht",
         "Kundigung Mietvertrag Mietrecht miete loyer bail locazione mietzins",
         "kundigung mietvertrag mietrecht eccezione limite abuso di diritto buona fede restrizione miete loyer bail locazione mietzins",
-        "kündigung bger nicht ausgesprochen abweichend a contrario contrario entgegen contraire respinto anderer auffassung contrairement inammissibile",
-        "kündigung bger nicht ausgesprochen ausnahme exception eccezione vorbehalt réserve riserva einschränkung excepté fatta eccezione",
-        "kündigung bger nicht ausgesprochen minderheit minorité minoranza minderheitsmeinung minoritaire dissenso dissens avis minoritaire abweichende meinung",
-        "kündigung bger nicht ausgesprochen ältere rechtsprechung ancienne jurisprudence precedente giurisprudenza früher autrefois in passato früheren rechtsprechung désormais mittlerweile",
-        "kündigung bger nicht kann abweichend a contrario contrario entgegen contraire respinto anderer auffassung contrairement inammissibile",
-        "kündigung bger nicht kann ausnahme exception eccezione vorbehalt réserve riserva einschränkung excepté fatta eccezione",
-        "kündigung bger nicht kann minderheit minorité minoranza minderheitsmeinung minoritaire dissenso dissens avis minoritaire abweichende meinung",
-        "kündigung bger nicht kann ältere rechtsprechung ancienne jurisprudence precedente giurisprudenza früher autrefois in passato früheren rechtsprechung désormais mittlerweile",
-        "kündigung nicht bger wenn abweichend a contrario contrario entgegen contraire respinto anderer auffassung contrairement inammissibile",
-        "kündigung nicht bger wenn ausnahme exception eccezione vorbehalt réserve riserva einschränkung excepté fatta eccezione",
-        "kündigung nicht bger wenn minderheit minorité minoranza minderheitsmeinung minoritaire dissenso dissens avis minoritaire abweichende meinung",
-        "kündigung nicht bger wenn ältere rechtsprechung ancienne jurisprudence precedente giurisprudenza früher autrefois in passato früheren rechtsprechung désormais mittlerweile"
+        "k\u00fcndigung bger nicht ausgesprochen abweichend a contrario contrario entgegen contraire respinto anderer auffassung contrairement inammissibile",
+        "k\u00fcndigung bger nicht ausgesprochen ausnahme exception eccezione vorbehalt r\u00e9serve riserva einschr\u00e4nkung except\u00e9 fatta eccezione",
+        "k\u00fcndigung bger nicht ausgesprochen minderheit minorit\u00e9 minoranza minderheitsmeinung minoritaire dissenso dissens avis minoritaire abweichende meinung",
+        "k\u00fcndigung bger nicht ausgesprochen \u00e4ltere rechtsprechung ancienne jurisprudence precedente giurisprudenza fr\u00fcher autrefois in passato fr\u00fcheren rechtsprechung d\u00e9sormais mittlerweile",
+        "k\u00fcndigung bger nicht kann abweichend a contrario contrario entgegen contraire respinto anderer auffassung contrairement inammissibile",
+        "k\u00fcndigung bger nicht kann ausnahme exception eccezione vorbehalt r\u00e9serve riserva einschr\u00e4nkung except\u00e9 fatta eccezione",
+        "k\u00fcndigung bger nicht kann minderheit minorit\u00e9 minoranza minderheitsmeinung minoritaire dissenso dissens avis minoritaire abweichende meinung",
+        "k\u00fcndigung bger nicht kann \u00e4ltere rechtsprechung ancienne jurisprudence precedente giurisprudenza fr\u00fcher autrefois in passato fr\u00fcheren rechtsprechung d\u00e9sormais mittlerweile",
+        "k\u00fcndigung nicht bger wenn abweichend a contrario contrario entgegen contraire respinto anderer auffassung contrairement inammissibile",
+        "k\u00fcndigung nicht bger wenn ausnahme exception eccezione vorbehalt r\u00e9serve riserva einschr\u00e4nkung except\u00e9 fatta eccezione",
+        "k\u00fcndigung nicht bger wenn minderheit minorit\u00e9 minoranza minderheitsmeinung minoritaire dissenso dissens avis minoritaire abweichende meinung",
+        "k\u00fcndigung nicht bger wenn \u00e4ltere rechtsprechung ancienne jurisprudence precedente giurisprudenza fr\u00fcher autrefois in passato fr\u00fcheren rechtsprechung d\u00e9sormais mittlerweile"
       ]
     },
     "interrupted_run": 40254231396,
@@ -1487,7 +1498,7 @@
       "product/tests/test_cluster_label_legibility.py + test_cycle_47617844948.py + test_canvas_ring_strokes.py + test_renderer_unclustered_context.py (26 passed)",
       "product/tests/test_human_gate_integration.py + test_adversarial_discovery_ui.py + test_counter_evidence_render.py (23 passed, 1 skipped)"
     ],
-    "why_it_is_not_cosmetic": "MVP section 7/9 requires an interactive map with cluster labels and §7 says the label is what a jurist uses to decide whether a group is the branch they care about. Before this cycle the label was a dead end: the jurist could read 'C3 - 26 decisions' but could not act on it. Focus lets the jurist isolate a branch without re-querying, while dimming preserves the counter-authority context the product exists to keep visible."
+    "why_it_is_not_cosmetic": "MVP section 7/9 requires an interactive map with cluster labels and \u00a77 says the label is what a jurist uses to decide whether a group is the branch they care about. Before this cycle the label was a dead end: the jurist could read 'C3 - 26 decisions' but could not act on it. Focus lets the jurist isolate a branch without re-querying, while dimming preserves the counter-authority context the product exists to keep visible."
   },
   "cycle_47963798138_relation_selection": {
     "adjudication": "UNADJUDICATED pending independent audit (no /audit ref and no accept commit exist for this run)",
@@ -1735,6 +1746,70 @@
       "verdict": "AUDIT_READY_RESTORED_ACCEPTED_TREE"
     }
   },
+  "cycle_52520234666_operational_resume": {
+    "adjudication": "UNADJUDICATED (no independent audit gate exists for run 52520234666; no gate minted)",
+    "chain_failure_diagnosis": {
+      "audit": "failure at step 5 Independent audit; steps 6 and 7 skipped; no /audit ref",
+      "classification": "AUDIT_STEP_FAILURE_NO_GATE",
+      "failed_run_id": 52517403268,
+      "integrate": "skipped",
+      "jobs_snapshot": "results/product/orchestration/CYCLE_52517403268_run_jobs.json",
+      "log_access": "HTTP 403 unauthenticated; annotations HTTP 404; exact auditor error unavailable",
+      "team": "success (10/10 steps; team ref 40078277)"
+    },
+    "delta": [
+      "product/resume_snapshot_verify.py (pin-verified ensure_refs, classify_chain, --run-id/--jobs-json/--out/--no-fetch)",
+      "product/tests/test_cycle_52520234666_resume.py (5 tests incl. pin and re-derivation controls)",
+      "results/product/orchestration/CYCLE_52517403268_run_jobs.json",
+      "results/product/orchestration/CYCLE_52520234666_resume_diagnosis.json",
+      "reports/product/CYCLE_52520234666.md"
+    ],
+    "diagnosis_artifact": "results/product/orchestration/CYCLE_52520234666_resume_diagnosis.json",
+    "direction_version": 68,
+    "mode": "OPERATIONAL RESUME from persisted producer snapshot run 52517403268 (40078277); inherited accepted work preserved, not restarted",
+    "prior_snapshot_run_id": 52517403268,
+    "report": "reports/product/CYCLE_52520234666.md",
+    "reproducible_validation_failure_fixed": "resume_snapshot_verify.py crashed KeyError(\"sha\") on fresh/partial checkouts missing pinned remote refs origin/lab/product and origin/cycle/core/product/52504452719/team (19-test batch 1 failed / 18 passed); pin-verified ensure_refs restores those refs into refs/remotes/origin without touching the working tree and refuses mismatched shas",
+    "root_cause": "Run 52517403268 team job succeeded with 10/10 steps, but its audit job failed at step 5 Independent audit, so no /audit ref, no gate file and no accept commit exist; origin/lab/product remains at 35ebf5cce. Logs are HTTP 403 unauthenticated, so the exact auditor error is not observable. This is an audit-chain failure, not a product-code defect or a human decision.",
+    "runnable_verification": {
+      "detail_evidence_probe": "PASS 9/9 invariants",
+      "mvp_core_batch": "178 passed",
+      "new_and_guard_tests": "24 passed (5 new + 6 prior resume + 13 tracked-results guard)",
+      "offline_slice": "PASS (100 decisions, 8 clusters, answer ready, 4 citations, network: none)",
+      "p0_rejection_incumbent_leg": "PASS (4 defective downgraded, 1 sound retained)",
+      "page_contract": "PASS 85 assertions",
+      "scope_clean": true,
+      "state_contract": "exit 0 (direction_version=68)",
+      "verdict": "AUDIT_READY_RESTORED_ACCEPTED_TREE"
+    },
+    "schema": "product-operational-resume/1"
+  },
+  "cycle_52523015346_operational_resume": {
+    "adjudication": "UNADJUDICATED (no independent audit gate exists for run 52523015346; no gate minted)",
+    "chain_snapshot": "results/product/orchestration/CYCLE_52520234666_run_jobs.json",
+    "diagnosis_artifact": "results/product/orchestration/CYCLE_52523015346_resume_diagnosis.json",
+    "direction_version": 68,
+    "fixes": [
+      "product/resume_snapshot_verify.py: classify_free_quota_reproduction + --repro-json seam",
+      "product/tests/test_cycle_52520234666_resume.py: fresh-checkout pin bootstrap and head-drift canonicalization for the historical artifact",
+      "product/tests/test_cycle_52523015346_resume.py: 5 executable tests incl. discrimination controls and one-command offline re-derivation"
+    ],
+    "mode": "OPERATIONAL RESUME from persisted producer snapshot run 52520234666 (0541a1ea); inherited accepted work preserved, not restarted",
+    "quota_reproduction": "results/product/orchestration/CYCLE_52520234666_free_quota_reproduction.json",
+    "report": "reports/product/CYCLE_52523015346.md",
+    "root_cause": "AUDIT_STEP_FAILURE_NO_GATE caused by FREE_MODEL_QUOTA_EXHAUSTION on the shared free tool-model pool: local reproduction of the exact core-lane.yml audit prompt against a scratch accepted base failed with \"Free usage limit reached\" on both opencode/mimo-v2.6-flash-free (2 attempts) and opencode/big-pickle (1 attempt), while trivial independent_auditor probes on the same models returned OK. The wrapper NETWORK_RE does not match this error, so step 5 exits without retry or model rotation. CI logs are HTTP 403 unauthenticated; the CI error text itself remains unobserved and this is a diagnostic reproduction, not CI log evidence.",
+    "runnable_verification": {
+      "detail_evidence_probe": "PASS 9/9 invariants",
+      "full_legacy_test_suite_disclosure": "python -m pytest -q --tb=no product/tests/: 215 failed / 1582 passed / 22 skipped on this minimal checkout; ALL failures are in pre-existing historical-cycle / state-register-retention / ref-dependent modules (e.g. test_cycle_33035450227.py, test_product.py, test_state_register_retention.py, test_cycle_40259640985_resume.py asserting current_cycle_run_id==40259640985 while HEAD already carried 52520234666). Zero failures in the new or modified modules; no regression introduced by this delta.",
+      "offline_slice": "PASS (100 decisions, 8 clusters, answer ready, 4 citations, network: none)",
+      "p0_rejection_incumbent_leg": "PASS (4 defective downgraded, bstger_SK.2023.49 sound retained, 0 verified defective)",
+      "page_contract": "PASS 85 assertions",
+      "resume_and_core_test_batches": "38 passed / 0 failed: 5 new test_cycle_52523015346_resume.py + 5 test_cycle_52520234666_resume.py + 6 test_cycle_52517403268_resume.py + 22 test_query_map_mvp.py; 16/16 resume/guard tests pass on a fresh partial checkout after pin bootstrap",
+      "scope_clean": true,
+      "state_contract": "exit 0 (direction_version=68)"
+    },
+    "schema": "product-operational-resume/1"
+  },
   "cycle_status": "COMPLETE",
   "direction_version": 68,
   "evidence_ref_counts_40143042888": {
@@ -1940,9 +2015,9 @@
   },
   "lane": "product",
   "last_repair_round": 0,
-  "last_updated": "2026-12-29T12:40:00Z",
+  "last_updated": "2026-12-29T12:56:00Z",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 52520234666 (operational resume of 52517403268). DIAGNOSIS: run 52517403268 team job succeeded (10/10 steps, snapshot 40078277) but its audit job failed at step 5 Independent audit, leaving no /audit ref, no gate file and no accept commit; origin/lab/product stays at 35ebf5cce. Exact auditor error unavailable (job logs HTTP 403). Also fixed a reproducible fresh-checkout validation failure: resume_snapshot_verify.py crashed KeyError('sha') when pinned remote refs were absent; pin-verified ensure_refs() now restores them and refuses mismatched shas. PRESERVED: full accepted product slice and v68 P0 rejection/incumbent leg on origin/lab/product (326 product files), not restarted. DELTA: hardened product/resume_snapshot_verify.py, 5-test pin product/tests/test_cycle_52520234666_resume.py, committed chain snapshot CYCLE_52517403268_run_jobs.json, diagnosis CYCLE_52520234666_resume_diagnosis.json and report CYCLE_52520234666.md. VERIFIED: 24-test resume/guard batch + 178-test MVP core batch pass, state_contract exit 0, offline slice 100 decisions/8 clusters/answer ready/4 citations/network none, page contract 85 assertions, detail evidence 9/9, P0 4 defective downgraded + 1 sound retained, scope clean. NEXT: independent audit of 52520234666 using the documented one-command offline re-derivation into /tmp/opencode (avoid audit scope violations); then continue FAST-MVP deltas on the shipped server/UI/clustering; consume Evaluation conditional full-family re-measure when it lands; adopt any accepted Frontier artifact when /tmp/lex_accepted/frontier carries one. NO gate, rubric, threshold, bar, serve verdict or posture flag changed. POSTURE FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; accepted_run_id stays CYCLE_40284658455/7be4480e.",
+  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 52523015346 (operational resume of persisted snapshot 52520234666 / 0541a1ea). DIAGNOSIS: run 52520234666 team job succeeded (10/10 steps) but audit step 5 \"Independent audit\" failed with no /audit ref, no gate and no accept commit. Root cause reproduced locally on the exact audit prompt: FREE_MODEL_QUOTA_EXHAUSTION (\"Free usage limit reached\") on two healthy free models with trivial probes PASS; the wrapper treats it as non-transient so no model rotation occurs. CI logs are HTTP 403; this is a diagnostic reproduction, recorded as control-plane hardening item CP-FREE-MODEL-QUOTA-AUDIT-STEP5. PRESERVED: full accepted product slice and v68 P0 rejection/incumbent leg on origin/lab/product (35ebf5cc), not restarted. DELTA: classify_free_quota_reproduction + --repro-json in product/resume_snapshot_verify.py; committed jobs/quota reproduction snapshots; CYCLE_52523015346_resume_diagnosis.json; 5-test product/tests/test_cycle_52523015346_resume.py with discrimination controls; fresh-checkout bootstrap and head-drift canonicalization in the prior test module; report and state hygiene. VERIFIED: v68 P0 leg (4 defective downgraded, 1 sound retained, 0 verified defective), network-blocked offline slice 100 decisions/8 clusters/answer ready/4 citations, page contract 85 assertions, detail evidence 9/9, state_contract exit 0, scope clean. NEXT: independent audit of 52523015346 using the one-command offline re-derivation into /tmp/opencode (avoid audit scope violations); continue FAST-MVP deltas on the shipped server/UI/clustering; consume Evaluation conditional full-family re-measure when it lands; adopt any accepted Frontier artifact when /tmp/lex_accepted/frontier carries one. NO gate, rubric, threshold, bar, serve verdict or posture flag changed. POSTURE FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; accepted_run_id stays CYCLE_40284658455/7be4480e.",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -2152,6 +2227,22 @@
       "run_id": 52517403268,
       "status": "OPERATIONAL_RESUME_AUDIT_READY",
       "summary": "Operational resume of persisted snapshot 52504452719 (312b2e76, control-only): adopted accepted origin/lab/product 35ebf5cce without restarting, diagnosed the zero-product-delta orchestration/validation failure, published a runnable probe and 6-test pin, re-verified the v68 P0 rejection/incumbent leg, the network-blocked offline slice (100 decisions, 8 clusters, 85 page assertions, 9/9 detail invariants) and fail-closed state. No gate minted; posture unchanged."
+    },
+    {
+      "audit_gate": "NONE_YET",
+      "date": "2026-12-29T12:40:00Z",
+      "repair_round": 0,
+      "run_id": 52520234666,
+      "status": "OPERATIONAL_RESUME_AUDIT_READY",
+      "summary": "Operational resume of snapshot 52517403268: hardened resume_snapshot_verify.py with pin-verified ensure_refs, published chain diagnosis CYCLE_52520234666_resume_diagnosis.json and 5-test pin; re-verified v68 P0 leg and offline slice. UNADJUDICATED (audit step 5 failed with no gate)."
+    },
+    {
+      "audit_gate": "NONE_YET",
+      "date": "2026-12-29T12:56:00Z",
+      "repair_round": 0,
+      "run_id": 52523015346,
+      "status": "OPERATIONAL_RESUME_QUOTA_ROOT_CAUSE",
+      "summary": "Operational resume of persisted producer snapshot 52520234666 (0541a1ea): diagnosed the recurring audit-step-5 failure as FREE_MODEL_QUOTA_EXHAUSTION by local reproduction on two healthy free models (exact \"Free usage limit reached\" error; trivial probes PASS; wrapper treats it as non-transient); fixed fresh-checkout test bootstrap and historical head-drift comparison; published committed jobs/quota snapshots, one-command re-derivable current-run diagnosis and 5-test pin; re-verified v68 P0 leg (4 defective downgraded, 1 sound retained), network-blocked offline slice (100 decisions, 8 clusters, answer ready, 85 page assertions, 9/9 detail invariants) and fail-closed state. No gate minted; posture unchanged."
     }
   ],
   "v55_delivery": {
@@ -2336,12 +2427,12 @@
         "rejected_ids": 0,
         "wall_seconds": 141.35
       },
-      "query": "Responsabilité pénale de l'entreprise selon l'art. 102 CP subsidiaire ou primaire",
+      "query": "Responsabilit\u00e9 p\u00e9nale de l'entreprise selon l'art. 102 CP subsidiaire ou primaire",
       "report": "reports/product/CYCLE_38641080245.md",
       "run_id": 38641080245,
       "server": "python product/query_app.py --port 8793 (one command, stdlib ThreadingHTTPServer)"
     },
-    "live_legs_this_run": "results/product/reality_check/summary_ci_38604340726.json (4/4 structural+truth, sequential) — durable run conclusion=success observed 2026-10-14T21:36:10Z",
+    "live_legs_this_run": "results/product/reality_check/summary_ci_38604340726.json (4/4 structural+truth, sequential) \u2014 durable run conclusion=success observed 2026-10-14T21:36:10Z",
     "pre_existing_collection_errors": "18 legacy 174k test modules fail collection with ModuleNotFoundError: sentence_transformers (optional dep, PAUSE'd legacy lane); unchanged by this cycle and not on the query-map path",
     "product_integration_tests": "91 passed (ci_reality_legs 20 + ci_run_evidence 26 + reality_check + audit_seam + query_map_mvp + answer_contract + human_gate_integration 12)",
     "resume_39014141628": "reports/product/CYCLE_39011220761_RESUME.md is this cycle's report (written by run 39014141628). Pre-existing-red follow-up: product/tests/test_cache_non_orphan claim-bundle identity (CORRECTED characterization, audit D2 repair r1: 2841 differing leaves, committed claim bundle 154 rows vs 120 from a fresh frozen-subset replay, all 120 present in the committed set - NOT only cluster label/size/member_ids) and test_audit_seam dead-model agreement fail identically at accepted base 3077b27 in this environment - re-measure in the numeric environment that produced the accepted claim artifact before quoting claim-cache identity again; never weaken content_sha256 or the seam's exclusion to make them pass.",
@@ -2371,49 +2462,11 @@
       "clusters": 8,
       "counter_authorities": 3,
       "decisions": 154,
-      "fixture_query": "Kündigung Mietvertrag Mietrecht",
+      "fixture_query": "K\u00fcndigung Mietvertrag Mietrecht",
       "map_phase_latency_s": 0.3,
       "top_n": 150
     },
     "mode": "FAST MVP MODE - fixture mode vertical slice verification",
     "run_id": "CYCLE_40100397058"
-  },
-  "cycle_52520234666_operational_resume": {
-    "adjudication": "UNADJUDICATED (no independent audit gate exists for run 52520234666; no gate minted)",
-    "chain_failure_diagnosis": {
-      "classification": "AUDIT_STEP_FAILURE_NO_GATE",
-      "failed_run_id": 52517403268,
-      "team": "success (10/10 steps; team ref 40078277)",
-      "audit": "failure at step 5 Independent audit; steps 6 and 7 skipped; no /audit ref",
-      "integrate": "skipped",
-      "log_access": "HTTP 403 unauthenticated; annotations HTTP 404; exact auditor error unavailable",
-      "jobs_snapshot": "results/product/orchestration/CYCLE_52517403268_run_jobs.json"
-    },
-    "delta": [
-      "product/resume_snapshot_verify.py (pin-verified ensure_refs, classify_chain, --run-id/--jobs-json/--out/--no-fetch)",
-      "product/tests/test_cycle_52520234666_resume.py (5 tests incl. pin and re-derivation controls)",
-      "results/product/orchestration/CYCLE_52517403268_run_jobs.json",
-      "results/product/orchestration/CYCLE_52520234666_resume_diagnosis.json",
-      "reports/product/CYCLE_52520234666.md"
-    ],
-    "diagnosis_artifact": "results/product/orchestration/CYCLE_52520234666_resume_diagnosis.json",
-    "direction_version": 68,
-    "mode": "OPERATIONAL RESUME from persisted producer snapshot run 52517403268 (40078277); inherited accepted work preserved, not restarted",
-    "prior_snapshot_run_id": 52517403268,
-    "report": "reports/product/CYCLE_52520234666.md",
-    "reproducible_validation_failure_fixed": "resume_snapshot_verify.py crashed KeyError(\"sha\") on fresh/partial checkouts missing pinned remote refs origin/lab/product and origin/cycle/core/product/52504452719/team (19-test batch 1 failed / 18 passed); pin-verified ensure_refs restores those refs into refs/remotes/origin without touching the working tree and refuses mismatched shas",
-    "root_cause": "Run 52517403268 team job succeeded with 10/10 steps, but its audit job failed at step 5 Independent audit, so no /audit ref, no gate file and no accept commit exist; origin/lab/product remains at 35ebf5cce. Logs are HTTP 403 unauthenticated, so the exact auditor error is not observable. This is an audit-chain failure, not a product-code defect or a human decision.",
-    "runnable_verification": {
-      "new_and_guard_tests": "24 passed (5 new + 6 prior resume + 13 tracked-results guard)",
-      "mvp_core_batch": "178 passed",
-      "offline_slice": "PASS (100 decisions, 8 clusters, answer ready, 4 citations, network: none)",
-      "page_contract": "PASS 85 assertions",
-      "detail_evidence_probe": "PASS 9/9 invariants",
-      "p0_rejection_incumbent_leg": "PASS (4 defective downgraded, 1 sound retained)",
-      "state_contract": "exit 0 (direction_version=68)",
-      "scope_clean": true,
-      "verdict": "AUDIT_READY_RESTORED_ACCEPTED_TREE"
-    },
-    "schema": "product-operational-resume/1"
   }
 }
