@@ -698,6 +698,39 @@ setTimeout(async () => {
   check(countAll === totalDecisions + " / " + totalDecisions + " décisions visibles",
         "filtered map publishes its visible/total decision count (" + countAll + ")");
 
+  /* 12. Counter-authority emphasis toggle (MVP §9: "toggle / emphasis for
+   *     counter-authorities").  Unlike the counter filter, which removes
+   *     unmarked rows, the toggle dims them on the SAME map so every point
+   *     stays visible as context while counter-relevant marks stand out. */
+  page.evaluate("renderBundle(__TEST_BUNDLE__);");
+  const ceBtn = documentShim.getElementById("counterEmphasis");
+  check(!!ceBtn, "toolbar exposes a counter-authority emphasis toggle");
+  const counterLike = (d) => !!d && (
+    (!!d.counter_status && ["none", "cited", "supporting-candidate", "context", "unclassified"].indexOf(d.counter_status) === -1)
+    || (Array.isArray(d.channels) && d.channels.some((c) => typeof c === "string" && c.indexOf("adversarial.") === 0))
+    || !!(d.counter_surface_signal && d.counter_surface_signal.heuristic_status));
+  const markedCount = (bundle.decisions || []).filter(counterLike).length;
+  check(!!ceBtn && ceBtn.getAttribute("aria-pressed") === "false",
+        "emphasis toggle starts unpressed");
+  page.evaluate("toggleCounterEmphasis();");
+  const emphasisOn = page.evaluate("(function(){ draw(); return { n:PTS.length, "
+    + "active:emphasisActive(), targets:(BUNDLE.decisions||[]).filter(counterMark).length, "
+    + "dimmed:PTS.filter(emphasisDimmed).length }; })()");
+  check(!!ceBtn && ceBtn.getAttribute("aria-pressed") === (markedCount > 0 ? "true" : "false")
+        && emphasisOn.active === (markedCount > 0),
+        "emphasis toggle publishes its active state via aria-pressed");
+  check(emphasisOn.n === (bundle.decisions || []).length,
+        "emphasis dims without removing any point from the map");
+  check(emphasisOn.dimmed === (emphasisOn.targets > 0 ? emphasisOn.n - emphasisOn.targets : 0),
+        "emphasis dims exactly the unmarked rows and keeps marked rows full");
+  page.evaluate("toggleCounterEmphasis();");
+  const emphasisOff = page.evaluate("(function(){ draw(); return { active:emphasisActive(), "
+    + "dimmed:PTS.filter(emphasisDimmed).length }; })()");
+  check(emphasisOff.active === false && emphasisOff.dimmed === 0
+        && !!ceBtn && ceBtn.getAttribute("aria-pressed") === "false",
+        "toggling emphasis off restores the undimmed map");
+  page.evaluate("renderBundle(__TEST_BUNDLE__);");
+
   let failed = 0;
   for (const a of assertions) {
     if (!a.ok) failed += 1;
