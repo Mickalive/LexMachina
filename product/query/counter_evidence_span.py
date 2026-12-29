@@ -815,13 +815,21 @@ def _content_rejection_sweep(out: dict) -> list[dict[str, Any]]:
     re-scored, no row is dropped and no geometry is touched.  Runs whether or
     not a frozen anchor profile exists, because the content predicates are
     deterministic and need no gate.
+
+    The previous guard ``if d.get("counter_evidence_span"): continue`` was
+    removed because the span-selection loop only iterates ``_iter_candidates``
+    (scored counter_status / adversarial signal), so rows without those statuses
+    — or with a span record from an earlier pass — were silently left verified
+    despite content defects.  Now every verified row is checked.
     """
     downgrades: list[dict[str, Any]] = []
     for d in out.get("decisions") or []:
         if d.get("counter_evidence_verified") is not True:
             continue
-        if d.get("counter_evidence_span"):
-            continue  # handled by the span-selection loop above
+        # Check the evidence field: if the row has a verified span the quote
+        # is in d["counter_evidence"], otherwise it is the incumbent string.
+        # Either way passes_content_filter grounds the check from the row's
+        # own fields exactly as the frozen classifier does.
         ev = str(d.get("counter_evidence") or "")
         ok, cf_reason = passes_content_filter(ev, d)
         if ok:
