@@ -162,12 +162,24 @@ def test_accepted_pointer_satisfies_both_halves_and_posture_stays_fail_closed():
     assert gate.get("required_fixes", []) == []
     # The named accept commit must be an ancestor of the lab/product head (the
     # accepted tree carries the gate above); it need not BE the head because
-    # later cycles advance the branch.
+    # later cycles advance the branch.  GitHub CI checkouts are SHALLOW, so the
+    # graft can sit above the accept commit and make ancestry unprovable even
+    # though the commit object is in the repository.  In that case only, fall
+    # back to the named-object subject proof and disclose it; in a complete
+    # clone the merge-base assertion below still applies unchanged.
     ancestor = subprocess.run(
         ["git", "merge-base", "--is-ancestor", st["accepted_commit"], "HEAD"],
         cwd=str(ROOT), capture_output=True, text=True)
-    assert ancestor.returncode == 0, (
-        st["accepted_commit"], ancestor.stdout, ancestor.stderr)
+    if ancestor.returncode != 0:
+        from product.state_contract import accept_commit_object_evidence
+        obj = accept_commit_object_evidence(st["accepted_commit"], acc_run, ROOT)
+        assert obj["repository_shallow"] and obj["subject_matches"], (
+            st["accepted_commit"], ancestor.stdout, ancestor.stderr, obj)
+        ancestry_proof = "named_object_subject_match_in_shallow_clone"
+    else:
+        ancestry_proof = "merge_base_is_ancestor"
+    assert ancestry_proof in (
+        "merge_base_is_ancestor", "named_object_subject_match_in_shallow_clone")
     for key, expected in (
         ("continue_recommended", True),
         ("human_gate_ready", False),

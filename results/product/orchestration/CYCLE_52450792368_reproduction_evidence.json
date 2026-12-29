@@ -1,0 +1,88 @@
+{
+ "schema": "product-orchestration-reproduction/1",
+ "run_id": "52450792368",
+ "diagnosed_run_id": "52448242312",
+ "direction_version": 68,
+ "generated_at": "2026-12-29T05:18:58Z",
+ "evidence_class": "LOCAL_REPRODUCTION_NOT_A_JOB_LOG_OBSERVATION",
+ "why": "GitHub job logs require admin rights (HTTP 403), so the cause of the failed 'Independent audit' step cannot be read from the run itself. This artifact reproduces the SAME wrapper, SAME agent, SAME audit prompt and SAME model-pool resolution locally and records what the wrapper printed. It establishes the failure class and the exact wrapper branch; it does NOT assert that every historical run printed this exact message.",
+ "environment": {
+  "workspace": "/home/runner/work/LexMachina/LexMachina",
+  "opencode_version": "opencode v2.6.7 (/home/runner/.opencode/bin/opencode)",
+  "wrapper": ".github/scripts/run-ox-with-retry.sh (re-exec'd from origin/main per its bootstrap invariant)",
+  "scratch_worktree": "/tmp/opencode/audit_ws (detached at origin/lab/product 35ebf5cc, the same accepted base the audit job switches to)",
+  "python": "3.14.4"
+ },
+ "reproductions": [
+  {
+   "id": "A_exact_audit_prompt",
+   "command": "bash .github/scripts/run-ox-with-retry.sh run --model opencode/x-preview-f-free --agent independent_auditor '<the exact core-lane audit prompt for run 52448242312>'",
+   "cwd": "/tmp/opencode/audit_ws",
+   "env": "GITHUB_RUN_ID=52448242312 (slot), LEX_REQUIRE_DELTA unset, GITHUB_WORKSPACE unset",
+   "exit_code": 1,
+   "wrapper_output_tail": "Error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.\nOpenCode failed without transient signature (rc=1)",
+   "observed": "opencode started the independent_auditor session, ran two local tool calls, then exited 1 with the free-usage-limit message; the wrapper's non-retryable branch fired",
+   "matches_workflow_exit_code": true
+  },
+  {
+   "id": "B_exact_audit_prompt_immediate",
+   "command": "same as A, rerun",
+   "cwd": "/tmp/opencode/audit_ws",
+   "exit_code": 1,
+   "elapsed_seconds": 5,
+   "wrapper_output_tail": "LEX_MODEL_RESOLVED requested=opencode/x-preview-f-free resolved=opencode/mimo-v2.6-flash-free fallback=true\nLEX_OX_ATTEMPT=1/8\nError: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.\nOpenCode failed without transient signature (rc=1)",
+   "observed": "immediate death at session start, same message and same wrapper branch",
+   "matches_workflow_exit_code": true
+  },
+  {
+   "id": "C_agent_discovery_control",
+   "command": "opencode run --model opencode/mimo-v2.6-flash-free --agent independent_auditor 'Reply with exactly the two characters: OK'",
+   "cwd": "/home/runner/work/LexMachina/LexMachina (has .opencode/agents/independent_auditor.md)",
+   "exit_code": 0,
+   "output": "independent_auditor · mimo-v2.6-flash-free -> OK",
+   "observed": "control: the agent card, model and prompt all work when quota is available, so the failure is NOT agent discovery, NOT the model id and NOT the prompt"
+  },
+  {
+   "id": "D_agent_discovery_negative_control",
+   "command": "opencode run --model opencode/mimo-v2.6-flash-free --agent independent_auditor '...'",
+   "cwd": "/tmp/opencode/ox_probe (no .opencode/agents)",
+   "exit_code": 1,
+   "output": "Error: Agent not found: \"independent_auditor\"",
+   "observed": "negative control: the OTHER way to get exit 1 from this invocation, and it prints a different message. The audit worktree carries .opencode/agents/independent_auditor.md (git ls-tree origin/lab/product), so this is not the production cause"
+  }
+ ],
+ "model_pool_probe": {
+  "when": "2026-12-29T05:18:58Z",
+  "command": "opencode run --model <m> 'Reply with exactly the two characters: OK' for each pool model",
+  "results": [
+   {
+    "model": "opencode/mimo-v2.6-flash-free",
+    "exit_code": 0
+   },
+   {
+    "model": "opencode/nemotron-3.5-lightning-free",
+    "exit_code": 0
+   },
+   {
+    "model": "opencode/big-pickle",
+    "exit_code": 0
+   },
+   {
+    "model": "opencode/deepseek-v4.1-flash-free",
+    "exit_code": 0
+   }
+  ],
+  "meaning": "all four healthy-pool models were individually usable minutes after the reproduction, so the condition is a free-quota/rate window, not a dead model. The failing runs' slot hash selects different models (nemotron-3.5-lightning-free for 52448242312, deepseek-v4.1-flash-free for 52444860968/52443274584, mimo-v2.6-flash-free for 52441893761/52433654893, big-pickle for 52435642216/52426788442), so the failure is not model-specific."
+ },
+ "wrapper_regex_gap": {
+  "file": ".github/scripts/run-ox-with-retry.sh",
+  "auth_re": "Invalid credential|authentication failed|unauthorized|forbidden|401|403|Model is unavailable|...",
+  "network_re": "network_error|fetch failed|ECONNRESET|429|500|502|503|504|rate.?limit|...",
+  "message_reproduced": "Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+  "matches_auth_re": false,
+  "matches_network_re": false,
+  "consequence": "no model quarantine, no rotation, no retry: run_once's rc=1 falls through to 'OpenCode failed without transient signature' and the wrapper exits 1 immediately, which is exactly the observed step exit code",
+  "scope": "CONTROL-PLANE ITEM, RECORDED NOT EDITED: .github/** is control-plane scope and is never edited from a lane"
+ },
+ "claim_ceiling": "Local reproduction of the failed audit step's exit path plus public run/jobs metadata. No job log was read, no run is adjudicated, no gate is minted, no product, frozen-bar, serve or legal claim is made."
+}

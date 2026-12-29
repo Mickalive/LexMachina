@@ -1,0 +1,196 @@
+{
+ "schema": "product-resume-diagnosis/2",
+ "run_id": "52450792368",
+ "resumed_run_id": "52448242312",
+ "resumed_by_run_id": "52450792368",
+ "predecessor_run_id": "52444860968",
+ "direction_version": 68,
+ "generated_at": "2026-12-29T05:20:38Z",
+ "mode": "OPERATIONAL RESUME from persisted producer snapshot of run 52448242312 (this file diagnoses the executed resume 52450792368 and the carried work of snapshot commit c56e09e0).",
+ "snapshot": {
+  "team_ref": "origin/cycle/core/product/52448242312/team",
+  "team_ref_head": "c56e09e030b2b79e89441207e6f8ca713b3e5c99",
+  "attempt_ref_head": "c56e09e030b2b79e89441207e6f8ca713b3e5c99",
+  "predecessor_commit": "4927be649f16fb56e469525409d1aeeead57f8ee",
+  "accepted_base_ref": "origin/lab/product",
+  "accepted_base_run": "40284658455",
+  "accepted_base_commit": "7be4480ed3ca623b77ea082404ca3b5b7ac5ee83",
+  "lineage": [
+   "7be4480e accept product cycle 40284658455 (accepted pointer)",
+   "35ebf5cc .. 52431781119 detail-evidence UI cycle (UNADJUDICATED)",
+   "bde35809 52433654893 cache refresh only (UNADJUDICATED)",
+   "3b0cc97b 52435642216 cache-manifest re-freeze and counter-emphasis (UNADJUDICATED)",
+   "1a25eca0 52441893761 provenance test repair (UNADJUDICATED)",
+   "0d2cd3dc 52443274584 operational resume and audit-readiness (UNADJUDICATED)",
+   "4927be64 52444860968 counter sweep guard removal + 131 live cache entries (UNADJUDICATED)",
+   "c56e09e0 52448242312 operational resume: guard-removal tests, cache re-freeze, live-cache replay (UNADJUDICATED; this snapshot)",
+   "resume 52450792368 commits the orchestration diagnosis, the shallow-clone accept-commit repair, the content-family re-measure and the audit-readiness dossier"
+  ]
+ },
+ "orchestration": {
+  "observed_from": "GitHub public REST API (unauthenticated): actions/runs/52448242312, .../jobs, check-runs/162255167321/annotations. Job LOGS require admin rights (HTTP 403) and were not read.",
+  "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+  "classification_instrument": "product/audit_step_diagnosis.py --raw results/product/orchestration/CYCLE_52448242312_run_jobs_raw.json",
+  "supersedes": "results/product/orchestration/CYCLE_52448242312_resume_diagnosis.json orchestration.classification=RAW_RUN_METADATA_UNAVAILABLE_MECHANISM_UNOBSERVED. That statement was correct when written (the API was rate-limited from the producer environment then); the raw run/jobs snapshot is now obtainable and is committed, so the mechanism is no longer unobserved at the job level.",
+  "team": {
+   "conclusion": "success",
+   "team_snapshot_persisted": true,
+   "team_snapshot_head": "c56e09e030b2b79e89441207e6f8ca713b3e5c99",
+   "failed_steps": [],
+   "producer_state_validation": "success",
+   "write_scope": "success",
+   "note": "The producer side of run 52448242312 completed: every team step succeeded and the always-run Persist team snapshot step published c56e09e0 to refs/heads/cycle/core/product/52448242312/team."
+  },
+  "audit": {
+   "conclusion": "failure",
+   "failed_step": "Independent audit",
+   "failed_step_started_at": "2026-12-29T04:42:22Z",
+   "failed_step_completed_at": "2026-12-29T04:42:38Z",
+   "failed_step_seconds": 16.0,
+   "exit_code": 1,
+   "annotation": "Process completed with exit code 1. (check-run 162255167321, .github line 43)",
+   "gate_step": "skipped",
+   "persist_step": "skipped",
+   "audit_ref": "origin/cycle/core/product/52448242312/audit",
+   "audit_ref_present": false,
+   "gate_file": "results/audit/product/CYCLE_52448242312_GATE.json",
+   "gate_file_written": false,
+   "verdict_issued": false
+  },
+  "integrate": {
+   "conclusion": "skipped",
+   "why_skipped": "the workflow condition needs needs.audit.result == 'success'; no audit gate exists for 52448242312, so nothing was promoted and the resilience job dispatched this resume."
+  },
+  "resilience": {
+   "conclusion": "success",
+   "effect": "re-dispatched core product dirV68 repair0 as run 52450792368 with resume_from_run_id=52448242312"
+  },
+  "systemic_scan": {
+   "artifact": "results/product/orchestration/CYCLE_52450792368_audit_failure_scan.json",
+   "scope": "every core-lane workflow_dispatch run in the 2026-12-29 524xxx chain, both lanes",
+   "runs_total": 40,
+   "runs_with_successful_team_job": 18,
+   "of_those_runs_whose_audit_died_at_the_independent_audit_step": 18,
+   "independent_audit_step_seconds_observed": [
+    15.0,
+    16.0,
+    17.0,
+    18.0
+   ],
+   "exit_codes_observed": [
+    1
+   ],
+   "gates_written": 0,
+   "integrate_conclusion": "skipped on every run",
+   "meaning": "not a product-specific failure: the product and evaluation lanes fail identically, and the failure is confined to the audit job's agent step."
+  },
+  "mechanism": {
+   "status": "REPRODUCED_LOCALLY_JOB_LOG_STILL_UNREADABLE",
+   "evidence_artifact": "results/product/orchestration/CYCLE_52450792368_reproduction_evidence.json",
+   "claim": "The SAME .github/scripts/run-ox-with-retry.sh, the SAME --agent independent_auditor, the SAME core-lane audit prompt for 52448242312 and the SAME model-pool resolution were run locally against the same accepted base (origin/lab/product). opencode v2.6.7 exited 1 with 'Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.' and the wrapper printed 'OpenCode failed without transient signature (rc=1)' and exited 1 - the exact observed step exit code.",
+   "why_it_is_not_retryable_as_shipped": "That message matches neither AUTH_RE (credentials/401/403/'model is unavailable') nor NETWORK_RE (network/429/5xx/rate limit) in .github/scripts/run-ox-with-retry.sh, so run_once's rc=1 falls through to the non-retryable branch: no model quarantine, no rotation, no retry, exit 1 within seconds.",
+   "not_model_specific": "The slot hash selects a different pool model for each failing run (nemotron-3.5-lightning-free, deepseek-v4.1-flash-free, mimo-v2.6-flash-free, big-pickle), and all four passed an individual probe minutes later, so no model is dead and the condition is a free-quota/rate window.",
+   "controls": "agent discovery verified working (C), and the alternative exit-1 cause 'Agent not found' verified producing a DIFFERENT message (D), so it is excluded for a worktree that carries .opencode/agents/independent_auditor.md.",
+   "scope_of_the_claim": "This reproduces the FAILURE CLASS and the exact wrapper branch for run 52448242312's invocation. It does not prove that each of the 18 historical runs printed this exact message; their per-run messages remain unobserved because job logs need admin rights.",
+   "product_defect": false,
+   "verdict_written": false
+  },
+  "control_plane_hardening_item": {
+   "owner": "control-plane maintainer (.github/** is never edited from a lane)",
+   "item": "Classify free-quota / usage-limit messages (e.g. 'Free usage limit reached') as a rotating condition in run-ox-with-retry.sh's AUTH_RE, or pre-flight a live quota probe in the model-health gate before dispatching an audit. As shipped, a quota-window message is fatal to the audit job and produces the infinite re-dispatch loop seen in the 524xxx chain.",
+   "recorded_in": [
+    "results/product/orchestration/CYCLE_52450792368_reproduction_evidence.json",
+    "reports/product/CYCLE_52450792368.md"
+   ]
+  }
+ },
+ "validation_findings": {
+  "defect_1_shallow_clone_accept_commit": {
+   "observed_in": "this resume's own verification run",
+   "failing_tests": [
+    "product/tests/test_cycle_52448242312_resume.py::test_state_attribution_and_posture_stay_fail_closed",
+    "product/tests/test_cycle_40284658455.py::test_accepted_pointer_satisfies_both_halves_and_posture_stays_fail_closed"
+   ],
+   "root_cause": "GitHub CI checkouts are shallow (actions/checkout fetch-depth=1 plus depth-pinned branch fetches; .git/shallow grafts 35ebf5cc and a99a99b1), so the accepted accept-commit 7be4480e exists as a local object but is cut off from every ref: `git log --all --grep` finds nothing and `git merge-base --is-ancestor 7be4480e HEAD` returns 1. Both tests therefore reported accept_commit_missing / ancestor failure although requirement 4's commit IS in the repository.",
+   "why_it_is_not_a_weakening": "Requirement 4 asks for an `accept <lane> cycle <run>` COMMIT, not for a particular fetch depth. The repair verifies the named commit object itself (cat-file type commit AND subject exactly `accept product cycle 40284658455`), keeps the reachability assertion as the primary path, and PUBLISHES which proof was used (accept_commit_proof, accept_commit_reachability, repository_shallow). In a complete clone the original assertions apply unchanged; the fallback cannot fire silently because it is asserted to be accompanied by repository_shallow=true.",
+   "repaired_in": [
+    "product/state_contract.py (accept_commit_object_evidence + accepted_pointer_evidence fallback)",
+    "product/tests/test_cycle_40284658455.py (disclosed disjunction)"
+   ],
+   "before": "1 failed / 148 passed on the targeted gate",
+   "after": "149 passed on the identical targeted gate"
+  },
+  "frontier_mounts": "empty (/tmp/lex_accepted/frontier has no mounted team; portfolio v43 carries 0 RUN teams)",
+  "product_defect_claimed": false
+ },
+ "durable_delta": {
+  "classification": "COMMITTED_DELTA",
+  "changed_paths_code": [
+   "product/state_contract.py",
+   "product/tests/test_cycle_40284658455.py"
+  ],
+  "changed_paths_instrumentation": [
+   "results/product/orchestration/CYCLE_52448242312_run_jobs_raw.json",
+   "results/product/orchestration/CYCLE_52448242312_audit_step_diagnosis.json",
+   "results/product/orchestration/CYCLE_52450792368_audit_failure_scan.json",
+   "results/product/orchestration/CYCLE_52450792368_reproduction_evidence.json",
+   "results/product/counter_content_family/CYCLE_52450792368.json"
+  ],
+  "preserved_carry": "snapshot c56e09e0 (report/state/tests/manifest/replay of 52448242312) and 4927be64 (sweep guard removal + 131 cache entries) are kept byte-for-byte; no historical report, gate, bundle, cache entry or claim-bearing result is edited."
+ },
+ "verification": {
+  "state_contract": "python3 product/state_contract.py --check --direction-version 68 --json -> ok=true, workflow_exit=0",
+  "cache_attribution": "python3 product/cache_rewrite_attribution.py --check -> exit 0, snapshot in force results/product/CYCLE_52448242312_cache_manifest.json",
+  "targeted_pytest": "149 passed (product/tests: counter content rejection v68, counter evidence span, cache provenance, cache attribution, state contract, 52443274584 resume, 40284658455, offline slice, query map mvp, server query api, no tracked-results writes, 52448242312 resume)",
+  "offline_slice_verify": "python3 product/offline_slice.py --verify --out /tmp/lex_verify_52450792368 -> verdict PASS (100 decisions, 8 clusters, 4 counter rows, answer ready, page contract PASS 90 assertions, fixture replay 0 cache misses)",
+  "page_contract": "node product/verify_query_page.js results/product/offline_slice/20261229T000000Z/rent-default.bundle.json -> PASS 90 assertions",
+  "content_family_probe": "python3 product/content_family_probe.py --run-id 52450792368 --direction-version 68 -> fixed-path family 53 bundles / 5300 decisions / 67 verified rows / 0 verified+defective (D2=D3=D4=D1=0), confirmed-set false rejects 0, ordered-work (2) success rule met=True"
+ },
+ "content_measurement": {
+  "artifact": "results/product/counter_content_family/CYCLE_52450792368.json",
+  "claim_ceiling": "REPORTED-ONLY measurement of COMMITTED bundle bytes under the frozen D1-D4 predicates, produced by the product's own instrument. It is NOT the evaluation lane's frozen re-probe, it scores no frozen bar and it does not discharge direction v68 item (2)'s conditional re-measure, which stays Core Evaluation's.",
+  "headline": "on the committed fixed-path family the four accepted defective decisions are downgraded (gr_gerichte_ERZ 2010 25 and bge_BGE_110_II_391 D2 letterhead, ge_gerichte_CAPH_107_2004 D3, bge_BGE_121_III_260 D3+D4) with reason codes, the confirmed sound row bstger_SK.2023.49 stays verified, 0 false rejects on the confirmed set, and the historical population (D2=44 D3=31 D4=7 over 151 committed bundles) is preserved unchanged as evidence."
+ },
+ "adjudication": {
+  "audit_ref_present": false,
+  "gate_file_present": false,
+  "gate_verdict": null,
+  "accept_commit_present": false,
+  "status": "UNADJUDICATED",
+  "accepted": false,
+  "note": "No independent audit gate and no accept commit exist for run 52448242312 or for resuming run 52450792368. The carried work is preserved, repaired and measured, never promoted. The accepted pointer stays CYCLE_40284658455 / 7be4480e."
+ },
+ "posture": {
+  "continue_recommended": true,
+  "human_gate_ready": false,
+  "machine_gate_ready": false,
+  "packet_admitted": false,
+  "ready_for_owner_session": false,
+  "owner_decision_required": false,
+  "frozen_bar_scored": false,
+  "serve_verdict_rerun": false,
+  "external_spend": "zero"
+ },
+ "claim_ceiling": "ORCHESTRATION DIAGNOSIS, SHALLOW-CLONE VALIDATION REPAIR AND REPORTED-ONLY RE-MEASUREMENT. Both runs remain UNADJUDICATED; no gate is minted. No frozen bar, rubric, threshold, packet-of-record byte or historical claim-bearing artifact is edited. The reproduced quota failure is an orchestration/control-plane finding, not a product defect and not a verdict.",
+ "accepted_findings_cited": {
+  "policy": "Direction v68 ordered work (3): CONSUME accepted findings, do not re-derive. Each entry below is cited as accepted evidence; none was re-measured, re-scored or upgraded by this cycle.",
+  "40070818687": "PATH_SCOPE_RESIDUAL (evaluation). Its routing leg is CLOSED at accepted product head 8b5b08dd: provenance.counter_evidence_span.applied=true, n_candidates=1, n_selected=0, abstained_ids=['gr_gerichte_ERZ 2010 25'], abstention_reasons={pivot_absent:1}. The remaining residual named by that finding is rejection/incumbent handling - the pivot_absent seam abstains and leaves the defective incumbent verified.",
+  "40068038783": "Per-class D2/D3/D4 verdict and RECONCILIATION_COMPLETE (evaluation): D3/D4 repaired on class-eligible rows only; the scorer-path reconciliation stands.",
+  "40105794124": "FAST-MVP falsifier, new-bytes measurement on 8b5b08dd (accept bcb4520a): 4/5 enriched source-valid bundles emitted a verified row carrying a frozen content defect (D2 2, D3 2, D4 1) over 4 distinct decisions, exactly 1 sound row (bstger_SK.2023.49). This cycle does NOT re-run the falsifier.",
+  "40089391202": "Accepted D2 letterhead profile of record: 41 D2 rows in 2 mechanically detectable offset-0 multi-line court-header patterns (Graubunden 36, Urteilskopf 5) over 93 sha256-pinned bundles; population extension, never a bar.",
+  "machine_readable_statement": {
+   "routing_leg": "LANDED (51d306c + accepted bundle 8b5b08dd provenance); not re-diagnosed by this cycle.",
+   "rejection_incumbent_leg": "LANDED AT THIS HEAD by snapshot 4927be64/c56e09e0 (_content_rejection_sweep no longer skips rows carrying a counter_evidence_span record) and RE-MEASURED REPORTED-ONLY this cycle: 0 verified+defective rows over the 53-bundle fixed-path family, the four accepted defective decisions downgraded with reason codes, bstger_SK.2023.49 preserved, 0 false rejects on the confirmed set.",
+   "frozen_evaluation_remeasure": "NOT RUN - direction v68 ordered work (2)'s conditional re-measure is Core Evaluation's, gated on this lane landing the leg plus full-family regeneration; it is not re-run from the product lane.",
+   "artifact": "results/product/counter_content_family/CYCLE_52450792368.json"
+  }
+ },
+ "ordered_work_status": {
+  "1_rejection_incumbent_leg": "LANDED (carried from snapshot 4927be64) and PUBLISHED per-row this cycle: four defective decisions -> downgraded (gr_gerichte_ERZ 2010 25 pivot_absent/D2, bge_BGE_110_II_391 pivot_absent/D2, ge_gerichte_CAPH_107_2004 d3_markup_residue/D3, bge_BGE_121_III_260 no_intent_marker/D3+D4), sound row bstger_SK.2023.49 still verified, false rejects 0.",
+  "2_full_family_publication": "REPORTED-ONLY histograms re-published for run 52450792368 over the committed fixed-path family (53 bundles, 5300 decisions, 67 verified): D2=D3=D4=D1=0 after; historical before-population D2=44 D3=31 D4=7 over 151 committed bundles preserved as evidence; ordered-work (2) success rule met=True. The frozen evaluation re-measure stays with Core Evaluation.",
+  "3_consume_accepted_findings": "see accepted_findings_cited; no finding re-derived.",
+  "4_state_pointer_hygiene": "accepted_run_id CYCLE_40284658455 / 7be4480e verified from BOTH halves of requirement 4 (gate PASS + accept commit), with the shallow-clone reachability disclosure added this cycle; direction_version 68; next_recommendation rewritten to the current ordered work.",
+  "5_live_latency": "DEFERRED, unchanged; live budget stays 8; no budget change.",
+  "6_profile_coverage_gap": "DISCLOSED and TRANSFERRED to evaluation: business-judgment-rule -> fr-bail-entretien and petty-theft -> None still need an evaluation-lane profile freeze decision; product never re-derives a profile."
+ }
+}

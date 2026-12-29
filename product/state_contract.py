@@ -99,6 +99,46 @@ def load_state(path: Path = CANONICAL_STATE) -> dict:
         raise StateContractError(f"{path} is not valid JSON: {exc}", exit_code=69) from exc
 
 
+def _git_out(root: Path, *args: str) -> str:
+    return subprocess.run(
+        ["git", *args], cwd=str(root), capture_output=True, text=True,
+        check=False,
+    ).stdout
+
+
+def accept_commit_object_evidence(
+    commit: str,
+    run_id: str,
+    repo_root: Path | None = None,
+) -> dict:
+    """Evidence about the NAMED accept commit object itself.
+
+    Factory-wide requirement 4 needs an ``accept <lane> cycle <run>`` commit to
+    exist.  Reachability of that commit (``git log --all --grep`` or
+    ``git merge-base --is-ancestor``) is a *fetch-depth* property: GitHub CI
+    checkouts are shallow, so the commit object can be present locally while
+    every ref stops short of it at the shallow graft.  This helper records what
+    can be proven about the object on its own, so a caller can fail closed when
+    the object is absent or wrong and disclose "ancestry unverifiable in a
+    shallow clone" instead of reporting a missing accept commit that is in fact
+    in the repository.
+    """
+    root = Path(repo_root) if repo_root is not None else REPO_ROOT
+    shallow = _git_out(root, "rev-parse", "--is-shallow-repository").strip()
+    obj_type = _git_out(root, "cat-file", "-t", commit).strip() if commit else ""
+    subject = _git_out(root, "show", "-s", "--format=%s", commit).strip() if obj_type == "commit" else ""
+    expected = f"accept product cycle {run_id}"
+    return {
+        "commit": commit,
+        "object_type": obj_type or None,
+        "subject": subject,
+        "expected_subject": expected,
+        "object_present": obj_type == "commit",
+        "subject_matches": bool(subject) and subject == expected,
+        "repository_shallow": shallow == "true",
+    }
+
+
 def accepted_pointer_evidence(
     state: dict,
     repo_root: Path | None = None,
@@ -136,12 +176,33 @@ def accepted_pointer_evidence(
         gate and gate.get("gate") == "PASS"
         and gate.get("safe_to_integrate") is True
     )
+    shallow = subprocess.run(
+        ["git", "rev-parse", "--is-shallow-repository"],
+        cwd=str(root), capture_output=True, text=True, check=False,
+    ).stdout.strip() == "true"
     log = subprocess.run(
         ["git", "log", "--all", "--oneline",
          f"--grep=^accept product cycle {run_id}$"],
         cwd=str(root), capture_output=True, text=True, check=False,
     ).stdout
     accept_ok = run_id in log
+    proof = "reachable_from_ref" if accept_ok else None
+    # CI checkouts are shallow (actions/checkout fetch-depth=1 plus depth-pinned
+    # branch fetches), so the accept commit can exist as a local object while
+    # being cut off from every ref by the shallow graft.  Requirement 4 asks for
+    # an ``accept <lane> cycle <run>`` commit, not for a particular fetch depth,
+    # so when reachability cannot be established we verify the NAMED commit
+    # object itself and publish which proof was used instead of silently
+    # reporting the commit as missing.  The fallback can only ever upgrade the
+    # verdict when state names a commit whose own subject is exactly the accept
+    # line, and it is reported as such.
+    reachability = "reachable_from_ref" if accept_ok else None
+    if not accept_ok and commit:
+        obj = accept_commit_object_evidence(commit, run_id, root)
+        if obj["subject_matches"]:
+            accept_ok = True
+            proof = "named_object_subject_match"
+            reachability = "unverifiable_in_shallow_clone" if obj["repository_shallow"] else "subject_match_without_reachability"
     if not gate_ok:
         out["problems"].append("accepted_gate_not_PASS_safe")
     if not accept_ok:
@@ -153,6 +214,9 @@ def accepted_pointer_evidence(
         "gate_present": gate_path.is_file(),
         "gate_ok": gate_ok,
         "accept_commit_present": accept_ok,
+        "accept_commit_proof": proof,
+        "accept_commit_reachability": reachability,
+        "repository_shallow": shallow,
         "accept_log_sample": log.splitlines()[:3],
     })
     return out
