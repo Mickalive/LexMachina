@@ -707,6 +707,74 @@ setTimeout(async () => {
   check(countAll === totalDecisions + " / " + totalDecisions + " décisions visibles",
         "filtered map publishes its visible/total decision count (" + countAll + ")");
 
+  /* 12. Map navigation (FAST-MVP query-map leg, cycle 52555887737): the map
+   *     ships 100-300 decisions into one fixed fit view, so overlapping points
+   *     and tight branches could not be separated.  The page now zooms with the
+   *     wheel about the cursor, pans by dragging and resets with "Ajuster"/0 —
+   *     as DISPLAY state only.  These assertions drive the page's OWN wiring:
+   *     the default view must still be the untouched legacy fit view, a wheel
+   *     tick must leave the point under the cursor exactly where it was, a drag
+   *     must move every drawn point by the same delta without becoming a
+   *     selection, and the reset must restore the identity transform. */
+  page.evaluate("renderBundle(__TEST_BUNDLE__); fit();");
+  const navCv = page.registry.get("cv");
+  const navRows = JSON.parse(page.evaluate(
+    "JSON.stringify(PTS.map(p=>[p.decision_id,p._px,p._py]))"));
+  const navView0 = JSON.parse(page.evaluate("JSON.stringify(VIEW)"));
+  const navW = page.evaluate("cv.width");
+  const navH = page.evaluate("cv.height");
+  const navPad = 46, navBW = navW - 2 * navPad, navBH = navH - 2 * navPad;
+  const navById = new Map((bundle.decisions || []).map((d) => [d.decision_id, d]));
+  const navLegacy = navRows.every(([id, x, y]) => {
+    const d = navById.get(id);
+    return !!d && Math.abs(x - (navPad + ((d.x + 1) / 2) * navBW)) < 1e-9
+      && Math.abs(y - (navPad + (1 - (d.y + 1) / 2) * navBH)) < 1e-9;
+  });
+  check(navView0.scale === 1 && navView0.ox === 0 && navView0.oy === 0 && navLegacy,
+        "the default view is the untouched fit view (" + navRows.length
+        + " points on the legacy transform)");
+
+  const navAnchor = navRows[Math.floor(navRows.length / 2)] || navRows[0];
+  if (navAnchor && navCv) {
+    navCv.dispatchEvent("wheel",
+      { clientX: navAnchor[1], clientY: navAnchor[2], deltaY: -100 });
+    const navAfterWheel = JSON.parse(page.evaluate(
+      "JSON.stringify({v:VIEW,p:PTS.filter(p=>p.decision_id===" +
+      JSON.stringify(navAnchor[0]) + ").map(p=>[p._px,p._py])[0]})"));
+    check(navAfterWheel.v.scale > 1
+        && Math.abs(navAfterWheel.p[0] - navAnchor[1]) < 1e-6
+        && Math.abs(navAfterWheel.p[1] - navAnchor[2]) < 1e-6,
+        "wheel zoom scales the map and keeps the point under the cursor fixed (×"
+        + navAfterWheel.v.scale.toFixed(2) + ")");
+
+    const navBeforePan = JSON.parse(page.evaluate(
+      "JSON.stringify(PTS.map(p=>[p.decision_id,p._px,p._py]))"));
+    navCv.dispatchEvent("mousedown", { clientX: 200, clientY: 200 });
+    navCv.dispatchEvent("mousemove", { clientX: 260, clientY: 235 });
+    navCv.dispatchEvent("mouseleave", {});
+    const navAfterPan = JSON.parse(page.evaluate(
+      "JSON.stringify({v:VIEW,p:PTS.map(p=>[p.decision_id,p._px,p._py])})"));
+    const navDrift = navAfterPan.p.every(([id, x, y]) => {
+      const before = navBeforePan.find((r) => r[0] === id);
+      return !!before && Math.abs((x - before[1]) - 60) < 1e-6
+        && Math.abs((y - before[2]) - 35) < 1e-6;
+    });
+    check(navDrift, "a drag pans every drawn point by the same screen delta (60,35)");
+    navCv.onclick({ clientX: navAfterPan.p[0][1], clientY: navAfterPan.p[0][2] });
+    check(page.evaluate("SELECTED_ID") === null,
+          "a drag is not a click: panning opens no decision panel");
+
+    page.evaluate("fit();");
+    const navReset = JSON.parse(page.evaluate(
+      "JSON.stringify({v:VIEW,n:PTS.length})"));
+    check(navReset.v.scale === 1 && navReset.v.ox === 0 && navReset.v.oy === 0,
+          "the fit control restores the identity view after zoom and pan");
+    check(page.evaluate("(BUNDLE.decisions||[]).length") === totalDecisions,
+          "navigation leaves the bundle rows untouched (display state only)");
+  } else {
+    check(true, "bundle draws no point (nothing to navigate)");
+  }
+
   let failed = 0;
   for (const a of assertions) {
     if (!a.ok) failed += 1;

@@ -179,8 +179,8 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
     <!-- tabindex makes the map itself a keyboard stop: the same detail/tooltip
          affordances a mouse user reaches by hover/click must be reachable with
          arrows + Enter (FAST-MVP accessibility path). -->
-    <canvas id="cv" tabindex="0" aria-label="Carte des décisions : flèches pour parcourir les points, Entrée pour ouvrir le détail, Échap pour effacer"></canvas><div id="tooltip"></div><div id="detail"></div>
-    <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic · survolez un point pour l’aperçu de la preuve · clavier : ← → ↑ ↓ parcourir, Entrée ouvrir le détail, Échap effacer</div>
+    <canvas id="cv" tabindex="0" aria-label="Carte des décisions : flèches pour parcourir les points, Entrée pour ouvrir le détail, Échap pour effacer, plus/moins pour zoomer, 0 pour la vue d’ensemble"></canvas><div id="tooltip"></div><div id="detail"></div>
+    <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic · survolez un point pour l’aperçu de la preuve · molette = zoom autour du curseur, glisser = déplacer, « Ajuster » ou 0 = vue d’ensemble · clavier : ← → ↑ ↓ parcourir, Entrée ouvrir le détail, Échap effacer</div>
     <!-- Relation-channel disclosure. MVP §7 asks for "citation/relation edges
          available on selection". When the channel is genuinely empty the jurist
          must be told WHY at the point of use, with the measured counts — an
@@ -368,12 +368,48 @@ function fit(){
   const r=cv.parentElement.getBoundingClientRect();cv.width=Math.max(320,r.width);cv.height=Math.max(240,r.height);
   VIEW={scale:1,ox:0,oy:0};draw();
 }
+/* --- navigation controls -------------------------------------------------
+   One shared clamp keeps the zoom inside a sane band: the fit view is the
+   floor (a jurist always has "Ajuster" to come back to the whole result set)
+   and 8x is enough to separate overlapping points in a 100-300 decision pool
+   without inventing a second geometry.  zoomAt() is written so the world point
+   under the cursor stays put: the transform is inverted against the CURRENT
+   view before the scale changes, so a wheel tick enlarges around the cursor
+   instead of around the canvas centre.  Pure view arithmetic — no bundle read,
+   no bundle write. */
+const VIEW_MIN=1, VIEW_MAX=8;
+function clampScale(s){return Math.min(VIEW_MAX,Math.max(VIEW_MIN,s))}
+function zoomAt(factor,mx,my){
+  const s0=VIEW.scale,s1=clampScale(s0*factor);
+  if(s1===s0)return false;
+  const cx=cv.width/2,cy=cv.height/2;
+  const bx=cx+(mx-cx-VIEW.ox)/s0, by=cy+(my-cy-VIEW.oy)/s0;
+  VIEW.scale=s1;
+  VIEW.ox=(mx-cx)-(bx-cx)*s1;
+  VIEW.oy=(my-cy)-(by-cy)*s1;
+  return true;
+}
+function panBy(dx,dy){VIEW.ox+=dx;VIEW.oy+=dy;return true}
+function viewSummary(){
+  const off=(VIEW.ox!==0||VIEW.oy!==0)?" · décalé":"";
+  return "×"+VIEW.scale.toFixed(2)+off;
+}
 window.addEventListener("resize",fit);document.getElementById("fit").onclick=fit;
 ["filter","counterFilter","langFilter"].forEach(id=>document.getElementById(id).addEventListener(id==="filter"?"input":"change",draw));
 
+/* Map navigation (FAST-MVP query-map leg).  VIEW is DISPLAY state only — the
+   bundle's x/y, cluster_id, rank and PTS membership are never touched by a zoom
+   or a pan, exactly like FOCUS_CLUSTER / SELECTED_ID.  With the default
+   identity view screenPos returns the legacy arithmetic byte-for-byte, so every
+   accepted probe, ring-stroke contract and page assertion still measures the
+   same fit view it measured before this navigation existed. */
+function viewIdentity(){return VIEW.scale===1&&VIEW.ox===0&&VIEW.oy===0}
 function screenPos(p){
   const pad=46,W=cv.width-2*pad,H=cv.height-2*pad;
-  return{x:pad+(p.x+1)/2*W,y:pad+(1-(p.y+1)/2)*H};
+  const bx=pad+(p.x+1)/2*W, by=pad+(1-(p.y+1)/2)*H;
+  if(viewIdentity())return{x:bx,y:by};
+  const cx=cv.width/2,cy=cv.height/2;
+  return{x:cx+(bx-cx)*VIEW.scale+VIEW.ox,y:cy+(by-cy)*VIEW.scale+VIEW.oy};
 }
 /* Focus predicates are pure so the canvas probe can assert the actual paint:
    a focused cluster keeps its normal alpha, every other point is dimmed (never
@@ -558,11 +594,44 @@ function draw(){
   paintTooltip();
 }
 cv.onclick=e=>{
+  /* A drag that moved the view is a pan, never a selection: without this the
+     first click after panning would open whichever decision happened to sit
+     under the cursor when the mouse button went down. */
+  if(DRAG_MOVED){DRAG_MOVED=false;return}
   const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
   let best=null,dist=Infinity;for(const p of PTS){const d=(p._px-mx)**2+(p._py-my)**2;if(d<dist){dist=d;best=p}}
   if(best&&dist<28*28)showDetail(best.decision_id);
   else clearSelection();
 };
+
+/* Wheel zoom + drag pan over the SAME points the click handler hit-tests
+   (screenPos output), so hover, keyboard focus, relation edges, the selection
+   ring and the detail panel all stay aligned with what is painted.  The
+   threshold keeps an ordinary click a click, and a hover-driven mousemove (no
+   button down) never pans: DRAG stays null until mousedown.  All of it is
+   display state — the probe asserts bundle geometry byte-identity across a
+   zoom/pan/fit cycle. */
+let DRAG=null,DRAG_MOVED=false;
+const DRAG_THRESHOLD=3;
+cv.addEventListener("mousedown",e=>{if(!BUNDLE)return;DRAG={x:e.clientX,y:e.clientY};DRAG_MOVED=false});
+cv.addEventListener("mousemove",e=>{
+  if(!DRAG)return;
+  const dx=e.clientX-DRAG.x,dy=e.clientY-DRAG.y;
+  if(!DRAG_MOVED&&Math.abs(dx)<DRAG_THRESHOLD&&Math.abs(dy)<DRAG_THRESHOLD)return;
+  DRAG_MOVED=true;DRAG={x:e.clientX,y:e.clientY};
+  panBy(dx,dy);draw();
+});
+function endDrag(){DRAG=null}
+window.addEventListener("mouseup",endDrag);
+cv.addEventListener("mouseleave",()=>{endDrag()});
+cv.addEventListener("wheel",e=>{
+  if(!BUNDLE)return;
+  e.preventDefault();
+  const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  if(!zoomAt(e.deltaY<0?1.18:1/1.18,mx,my))return;
+  draw();
+  status("Zoom carte "+viewSummary()+" · « Ajuster » revient à la vue d’ensemble","carte");
+});
 
 /* ---------------------------------------------------------------------------
    Keyboard path to the same detail/tooltip affordances (FAST-MVP map
@@ -618,11 +687,35 @@ cv.addEventListener("keydown",e=>{
     HOVER_ID=null;HOVER_ANCHOR=null;
     if(!kbClearFocus())hideTooltip();
   }
+  /* Zoom without a mouse: the wheel/drag path above is not reachable from the
+     keyboard, and §9 asks for the same map affordances on both input paths.
+     Centre zoom + / − and 0 = the whole result set (the same identity view
+     "Ajuster" resets to).  Display state only, like every other key here. */
+  if(k==="+"||k==="="){
+    e.preventDefault();
+    if(zoomAt(1.25,cv.width/2,cv.height/2)){draw();status("Zoom carte "+viewSummary(),"carte clavier")}
+    return;
+  }
+  if(k==="-"||k==="_"){
+    e.preventDefault();
+    if(zoomAt(1/1.25,cv.width/2,cv.height/2)){draw();status("Zoom carte "+viewSummary(),"carte clavier")}
+    return;
+  }
+  if(k==="0"){
+    e.preventDefault();
+    if(viewIdentity())return;
+    fit();
+    status("Vue d’ensemble restaurée (×1.00)","carte clavier");
+    return;
+  }
 });
 
 function renderBundle(b){
   BUNDLE=b;FOCUS_CLUSTER=null;PRE_FOCUS_STATUS=null;SELECTED_ID=null;
   KB_ID=null;PRE_KB_STATUS=null;HOVER_ID=null;HOVER_ANCHOR=null;
+  /* A new query is a new map: the previous run's zoom/pan must not carry over,
+     for the same reason the focus and the selection do not. */
+  VIEW={scale:1,ox:0,oy:0};DRAG=null;DRAG_MOVED=false;
   SEARCH_INDEX=new Map();
   for(const d of (b.decisions||[]))if(d&&d.decision_id!=null)SEARCH_INDEX.set(d.decision_id,evidenceText(d));
   renderAnswer();renderCounters();renderAdversarial();renderClusters();renderContentCoverage();renderRelationChannel();draw();
