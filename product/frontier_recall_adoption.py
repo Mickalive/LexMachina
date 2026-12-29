@@ -248,6 +248,7 @@ def _inspect_from_accepted_branch(mount: Path) -> dict[str, Any] | None:
                 "source_surface": "accepted_branch",
                 "source_ref": ref,
                 "source_commit": sha,
+                "contract_sha256_matches_committed_pin": False,
                 "decision": "DECISION_NOT_REACHABLE",
                 "reason": (
                     f"accepted-branch contract sha256 {actual} does not match the "

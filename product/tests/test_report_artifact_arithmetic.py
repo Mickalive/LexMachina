@@ -148,12 +148,20 @@ LIVE_SLICE_SCHEMA = "product-live-slice/1"
 #: ``CYCLE_39689729561_report_testcount_disclosure.json``; the 39422322667
 #: artifact stays on disk byte-identical and is now named in
 #: ``DISCLOSURE_HISTORY``.
+#: REPOINT RECORD (cycle 52473360388, operational resume of 52466638774): the
+#: persisted snapshot carried the fresh live full-chain slice
+#: ``results/product/live_slice/52466638774.json`` (cited by this cycle's report)
+#: and its amendment, so the citation sweep moved 19 -> 21 pairs and 12 -> 16
+#: claims on the inherited tree. The sweep was re-run over the final repaired
+#: tree and published under ``CYCLE_52473360388_report_testcount_disclosure.json``;
+#: the 39689729561 artifact stays on disk byte-identical and is now named in
+#: ``DISCLOSURE_HISTORY``.
 DISCLOSURE = (ROOT / "results" / "product" / "regression"
-               / "CYCLE_39689729561_report_testcount_disclosure.json")
+               / "CYCLE_52473360388_report_testcount_disclosure.json")
 #: The previous pin, kept as a readable constant so a reader can diff the two
 #: artifacts instead of trusting prose about them.
 DISCLOSURE_PREVIOUS_PIN = (ROOT / "results" / "product" / "regression"
-                            / "CYCLE_39422322667_report_testcount_disclosure.json")
+                            / "CYCLE_39689729561_report_testcount_disclosure.json")
 #: Every disclosure artifact this pin has ever named, oldest first, each of
 #: which must still exist. A pin move moves a CHECK; it never removes evidence.
 DISCLOSURE_HISTORY = (
@@ -173,6 +181,8 @@ DISCLOSURE_HISTORY = (
     / "CYCLE_39389625385_report_testcount_disclosure.json",
     ROOT / "results" / "product" / "regression"
     / "CYCLE_39422322667_report_testcount_disclosure.json",
+    ROOT / "results" / "product" / "regression"
+    / "CYCLE_39689729561_report_testcount_disclosure.json",
 )
 
 #: The PRE-REPAIR BYTES of the report of record, extracted once from git
