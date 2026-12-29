@@ -35,6 +35,9 @@ button.cluster{width:100%;text-align:left;font-family:inherit;font-size:12px;fon
 button.cluster:hover{border-color:#c7ccd6}
 button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #17191f inset;background:#eef1f7}
 #clusterList .clear-focus{width:100%;text-align:left;font-family:inherit;font-size:12px;margin:6px 0;padding:7px 9px;background:#fff;border:1px dashed #b8bfca;border-radius:8px;cursor:pointer}
+/* Counter-authority emphasis is a native toggle button, so it has the same
+   keyboard and screen-reader affordance as the cluster cards. */
+#toolbar button[aria-pressed="true"]{border-color:#b72736;background:#fdecef;color:#941d2c}
 #toolbar{height:54px;background:#fff;border-bottom:1px solid #e2e5ea;display:flex;gap:7px;align-items:center;padding:9px 12px}
 #toolbar input{border:1px solid #d7dbe2;border-radius:7px;padding:7px;width:220px}#toolbar select{border:1px solid #d7dbe2;border-radius:7px;padding:7px}
 #mapWrap{position:relative;flex:1;min-height:0}canvas{width:100%;height:100%;display:block;background:#fafbfc}
@@ -160,6 +163,7 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
       <option value="outlier">Outliers</option>
     </select>
     <select id="langFilter"><option value="all">Toutes langues</option><option value="de">DE</option><option value="fr">FR</option><option value="it">IT</option><option value="und">Langue non déterminée</option></select>
+    <button id="counterEmphasis" type="button" aria-pressed="false" title="Mettre en évidence les contre-autorités : atténue le contexte sans masquer les autres points" aria-label="Mettre en évidence les contre-autorités sur la carte">Mettre en évidence</button>
     <button id="fit">Ajuster</button>
     <!-- Result count for the CURRENT filtered map (MVP §9: result count).
          Updated inside draw() from the points actually left after filtering;
@@ -171,7 +175,7 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
          affordances a mouse user reaches by hover/click must be reachable with
          arrows + Enter (FAST-MVP accessibility path). -->
     <canvas id="cv" tabindex="0" aria-label="Carte des décisions : flèches pour parcourir les points, Entrée pour ouvrir le détail, Échap pour effacer"></canvas><div id="tooltip"></div><div id="detail"></div>
-    <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic · survolez un point pour l’aperçu de la preuve · clavier : ← → ↑ ↓ parcourir, Entrée ouvrir le détail, Échap effacer</div>
+    <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic · « Mettre en évidence » atténue le contexte autour des contre-autorités sans le masquer · survolez un point pour l’aperçu de la preuve · clavier : ← → ↑ ↓ parcourir, Entrée ouvrir le détail, Échap effacer</div>
     <!-- Relation-channel disclosure. MVP §7 asks for "citation/relation edges
          available on selection". When the channel is genuinely empty the jurist
          must be told WHY at the point of use, with the measured counts — an
@@ -225,6 +229,16 @@ const SELECT_RING="#111318";/* selected point ring */
    and never changes the red/amber/gold/discovery tallies. */
 let KB_ID=null,PRE_KB_STATUS=null;
 const KB_RING="#17191f";
+/* Counter-authority emphasis (FAST-MVP map legibility, run 52426788442).
+   MVP §7/§9 require contrary/limiting authority to be visually discoverable
+   without losing the surrounding jurisprudential structure.  The toolbar's
+   `counterFilter` isolates counter rows by REMOVING context; this display-only
+   emphasis keeps every drawn point and dims non-counter points instead, so
+   cluster membership and outliers stay visible as context.  Qualification is
+   never derived here: `isCounter(d)` remains the exclusive product of the
+   accepted emission path, and an unevidenced counter row is emphasized just
+   like an evidenced one while keeping its own amber dashed contour. */
+let EMPHASIS_COUNTER=false,PRE_EMPHASIS_STATUS=null;
 
 /* Retrieval rank on every counter/discovery card.  The whole product thesis is
    that contrary and minority authority sits BELOW the ranked list's fold; if the
@@ -361,6 +375,30 @@ function fit(){
 }
 window.addEventListener("resize",fit);document.getElementById("fit").onclick=fit;
 ["filter","counterFilter","langFilter"].forEach(id=>document.getElementById(id).addEventListener(id==="filter"?"input":"change",draw));
+function syncCounterEmphasisButton(){
+  const btn=document.getElementById("counterEmphasis");
+  if(btn)btn.setAttribute("aria-pressed",EMPHASIS_COUNTER?"true":"false");
+}
+function counterEmphasisSummary(){
+  const ds=BUNDLE?.decisions||[],cs=ds.filter(isCounter),ev=cs.filter(counterEvidenced).length;
+  return {total:ds.length,counters:cs.length,evidenced:ev,unevidenced:cs.length-ev};
+}
+function toggleCounterEmphasis(){
+  EMPHASIS_COUNTER=!EMPHASIS_COUNTER;
+  if(EMPHASIS_COUNTER&&PRE_EMPHASIS_STATUS===null)PRE_EMPHASIS_STATUS={...LAST_STATUS};
+  syncCounterEmphasisButton();
+  draw();
+  if(EMPHASIS_COUNTER){
+    const s=counterEmphasisSummary();
+    status("Contre-autorités mises en évidence : "+s.counters+" sur "+s.total+" décisions ("
+      +s.evidenced+" étayée"+(s.evidenced>1?"s":"")+", "+s.unevidenced+" non étayée"+(s.unevidenced>1?"s":"")
+      +") · contexte atténué, pas masqué","carte");
+  }else if(PRE_EMPHASIS_STATUS){
+    LAST_STATUS=PRE_EMPHASIS_STATUS;PRE_EMPHASIS_STATUS=null;restoreStatus();
+  }else restoreStatus();
+  return false;
+}
+document.getElementById("counterEmphasis").addEventListener("click",toggleCounterEmphasis);
 
 function screenPos(p){
   const pad=46,W=cv.width-2*pad,H=cv.height-2*pad;
@@ -373,9 +411,11 @@ function focusActive(){return FOCUS_CLUSTER!==null}
 function clusterIsFocused(cid){
   const c=Number(cid);return focusActive()&&Number.isFinite(c)&&c===FOCUS_CLUSTER;
 }
+function emphasisDimmed(d){return EMPHASIS_COUNTER&&!isCounter(d)}
 function focusDimmed(d){
-  if(!focusActive())return false;
-  const c=Number(d&&d.cluster_id);return !Number.isFinite(c)||c!==FOCUS_CLUSTER;
+  if(!focusActive()&&!EMPHASIS_COUNTER)return false;
+  const c=Number(d&&d.cluster_id);
+  return (focusActive()&&(!Number.isFinite(c)||c!==FOCUS_CLUSTER))||emphasisDimmed(d);
 }
 /* The edges a selection should paint: every bundle relation incident to
    SELECTED_ID whose BOTH endpoints survive the current filter (so an edge is
@@ -616,6 +656,9 @@ function renderBundle(b){
   KB_ID=null;PRE_KB_STATUS=null;HOVER_ID=null;HOVER_ANCHOR=null;
   SEARCH_INDEX=new Map();
   for(const d of (b.decisions||[]))if(d&&d.decision_id!=null)SEARCH_INDEX.set(d.decision_id,evidenceText(d));
+  /* counter emphasis is display state: every new bundle restores full contrast
+     and the accepted aria-pressed contract (cycle 52426788442). */
+  EMPHASIS_COUNTER=false;PRE_EMPHASIS_STATUS=null;syncCounterEmphasisButton();
   renderAnswer();renderCounters();renderAdversarial();renderClusters();renderContentCoverage();renderRelationChannel();draw();
   /* accepted harness contract: the conventional list must follow every bundle
      replacement, otherwise it would show the previous query's results */

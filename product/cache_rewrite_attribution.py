@@ -49,6 +49,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -117,15 +118,22 @@ def _git(*args: str) -> str:
     return proc.stdout
 
 
-def manifest_entries() -> dict[str, str]:
-    """``{repo-relative path: frozen sha256}`` for the frozen claim cache."""
-    if not MANIFEST_PATH.is_file():
-        raise MeasurementError(f"missing frozen cache manifest: {MANIFEST_PATH}")
-    raw = MANIFEST_PATH.read_bytes()
-    payload = json.loads(raw.decode("utf-8"))
+def entries_of(path: Path) -> dict[str, str]:
+    """``{repo-relative path: frozen sha256}`` for ANY cache-manifest snapshot.
+
+    Generic on purpose: a superseding snapshot must be read from the file it
+    was written to, never from the original frozen claim manifest.  Reading
+    ``MANIFEST_PATH`` instead of the superseded snapshot (which is what this
+    module did before run 52435642216) makes a chained re-freeze compute its
+    drift against the WRONG generation and publish a supersession reason that
+    names a manifest it did not replace.
+    """
+    if not path.is_file():
+        raise MeasurementError(f"missing cache manifest: {path}")
+    payload = json.loads(path.read_bytes().decode("utf-8"))
     entries = payload.get("entries")
     if not isinstance(entries, list) or not entries:
-        raise MeasurementError("the frozen cache manifest carries no entries")
+        raise MeasurementError(f"{path.name}: the cache manifest carries no entries")
     out: dict[str, str] = {}
     for entry in entries:
         try:
@@ -133,6 +141,11 @@ def manifest_entries() -> dict[str, str]:
         except (KeyError, TypeError) as exc:
             raise MeasurementError(f"malformed manifest entry: {entry!r}") from exc
     return out
+
+
+def manifest_entries() -> dict[str, str]:
+    """``{repo-relative path: frozen sha256}`` for the frozen claim cache."""
+    return entries_of(MANIFEST_PATH)
 
 
 def blob_sha(rev: str, path: str) -> str | None:
@@ -375,10 +388,26 @@ def published_artifacts() -> list[Path]:
     return sorted(OUT_DIR.glob("CYCLE_*_manifest_rewrite_attribution.json"))
 
 
+def _snapshot_rank(path: Path) -> tuple[int, int, str]:
+    """Order snapshots by their run id NUMERICALLY when the name carries one.
+
+    ``sorted()`` on the file name is lexicographic, so a newer run id with a
+    different digit count sorts BEFORE an older one (``CYCLE_40000000000`` <
+    ``CYCLE_52435642216``) and ``newest_snapshot()`` would silently verify a
+    STALE generation while reporting the "snapshot in force".  Run ids in this
+    factory are integers and only grow, so the integer is the order.
+    Non-conforming names keep a stable lexicographic tail and sort first.
+    """
+    match = re.match(r"CYCLE_(\d+)_", path.name)
+    if match:
+        return (1, int(match.group(1)), path.name)
+    return (0, 0, path.name)
+
+
 def snapshot_manifests() -> list[Path]:
     """Every frozen cache-manifest snapshot, oldest first."""
     directory = REPO_ROOT / "results" / "product"
-    return sorted(directory.glob(SNAPSHOT_PATTERN))
+    return sorted(directory.glob(SNAPSHOT_PATTERN), key=_snapshot_rank)
 
 
 def newest_snapshot() -> Path | None:
@@ -387,28 +416,132 @@ def newest_snapshot() -> Path | None:
     return snaps[-1] if snaps else None
 
 
+def current_cache_files() -> dict[str, str]:
+    """``{repo-relative path: sha256}`` for every cache file on disk NOW."""
+    out: dict[str, str] = {}
+    root = REPO_ROOT / "results" / "product" / "query_cache"
+    for path in sorted(root.rglob("*.json")):
+        out[str(path.relative_to(REPO_ROOT))] = hashlib.sha256(
+            path.read_bytes()).hexdigest()
+    return out
+
+
+def snapshot_drift(old: dict[str, str]) -> list[dict[str, Any]]:
+    """Every entry that differs from the SUPERSEDED snapshot, named by commit.
+
+    The attribution is measured with the same ``drift_attribution`` the check
+    uses, so a snapshot never claims "rewritten by e77733b and 128870a" (the
+    first supersession's history) for drift caused by a later commit.
+    """
+    current = current_cache_files()
+    drift: list[dict[str, Any]] = []
+    for path in sorted(set(old) - set(current)):
+        drift.append({"path": path, "kind": "removed_since_superseded"})
+    for path in sorted(set(current) - set(old)):
+        drift.append({"path": path, "kind": "added_since_superseded"})
+    for path in sorted(set(old) & set(current)):
+        if old[path] != current[path]:
+            drift.append({"path": path, "kind": "rewritten_since_superseded"})
+    if not drift:
+        return drift
+    named = {d["path"]: d for d in drift_attribution([d["path"] for d in drift])}
+    for entry in drift:
+        fact = named.get(entry["path"]) or {}
+        entry["last_changed_commit"] = fact.get("last_changed_commit")
+        entry["last_changed_subject"] = fact.get("last_changed_subject")
+        entry["attributed"] = bool(fact.get("attributed"))
+    return drift
+
+
+#: Most commits named inside a single supersession sentence.  The full list
+#: stays in ``drift_since_superseded[*].last_changed_commit``; the prose is
+#: bounded so a re-freeze after 400 new cache files still reads as one
+#: sentence instead of a commit log.
+MAX_COMMITS_IN_REASON = 8
+
+
+def supersedes_reason(supersedes: Path, old_entries: dict[str, str],
+                      drift: list[dict[str, Any]]) -> str:
+    """A MEASURED supersession sentence, never a constant.
+
+    The constant this replaced hard-coded the first supersession's manifest
+    name and commits, so every later re-freeze would have published a false
+    provenance sentence ("the 38759730609 manifest was superseded by e77733b
+    and 128870a") about a manifest it never touched - the binding defect class
+    of this factory, in the one field whose job is provenance.
+    """
+    counts = {"rewritten_since_superseded": 0, "added_since_superseded": 0,
+              "removed_since_superseded": 0}
+    for entry in drift:
+        counts[entry["kind"]] = counts.get(entry["kind"], 0) + 1
+    # Only commits that CHANGED FROZEN BYTES are named: a commit that merely
+    # added a new cache key did not move a frozen entry, and naming every
+    # such commit would bury the rewrites that the sentence exists for.
+    changed_bytes = [e for e in drift if e["kind"] != "added_since_superseded"]
+    commits = sorted({
+        (e["last_changed_commit"], e.get("last_changed_subject") or "")
+        for e in changed_bytes if e.get("last_changed_commit")
+    })
+    shown = commits[:MAX_COMMITS_IN_REASON]
+    commit_txt = "; ".join(
+        f"{short_sha(sha)} {subject}".strip() for sha, subject in shown)
+    if len(commits) > len(shown):
+        commit_txt += f"; +{len(commits) - len(shown)} more"
+    unattributed = [e["path"] for e in drift if not e.get("attributed")]
+    head = (
+        f"the {supersedes.name} cache manifest was superseded: of its "
+        f"{len(old_entries)} frozen entries, {counts['rewritten_since_superseded']} "
+        f"were rewritten in place, {counts['added_since_superseded']} cache files "
+        f"were added and {counts['removed_since_superseded']} removed since it "
+        "froze, so it no longer described the working tree"
+    )
+    if commit_txt:
+        head += f" (frozen bytes last changed by {commit_txt})"
+    if unattributed:
+        head += (
+            f". {len(unattributed)} drifted entr"
+            f"{'y' if len(unattributed) == 1 else 'ies'} could not be attributed "
+            "to a commit and are listed unattributed - a silent rewrite, not a "
+            "closed item"
+        )
+    return (
+        head + ". The superseding snapshot re-freezes the tree as it stands; "
+        "every superseded entry is listed with the commit that changed it."
+    )
+
+
+def snapshot_replaced_by(target: Path) -> Path:
+    """The snapshot a re-freeze into ``target`` actually replaces.
+
+    The newest snapshot in force, excluding the original frozen claim
+    manifest; ``MANIFEST_PATH`` is the fallback when no supersession exists
+    yet, and ``target`` itself is excluded so a re-freeze under its own run id
+    can never supersede itself.
+    """
+    replaced = next(
+        (p for p in reversed(snapshot_manifests())
+         if p != target and p != MANIFEST_PATH),
+        None,
+    )
+    return replaced or MANIFEST_PATH
+
+
 def snapshot_payload(supersedes: Path | None) -> dict[str, Any]:
-    """A new frozen snapshot of the CURRENT tree, superseding the old one."""
-    entries: list[dict[str, Any]] = []
-    for path in sorted((REPO_ROOT / "results" / "product" / "query_cache")
-                        .rglob("*.json")):
-        rel = str(path.relative_to(REPO_ROOT))
-        entries.append({
-            "path": rel,
-            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-        })
-    drift = []
+    """A new frozen snapshot of the CURRENT tree, superseding the old one.
+
+    ``supersedes`` is the snapshot actually being replaced (the one in force),
+    and its OWN entries - not the original frozen claim manifest's - define the
+    drift.  Passing the original manifest here (the pre-52435642216 behaviour)
+    made a chained re-freeze compare against the wrong generation.
+    """
+    files = current_cache_files()
+    entries = [{"path": path, "sha256": digest}
+               for path, digest in sorted(files.items())]
+    drift: list[dict[str, Any]] = []
+    old: dict[str, str] | None = None
     if supersedes is not None and supersedes.is_file():
-        old = manifest_entries()
-        old_paths = set(old)
-        new_paths = {e["path"] for e in entries}
-        for path in sorted(old_paths - new_paths):
-            drift.append({"path": path, "kind": "removed_since_superseded"})
-        for path in sorted(new_paths - old_paths):
-            drift.append({"path": path, "kind": "added_since_superseded"})
-        for path in sorted(old_paths & new_paths):
-            if old[path] != next(e["sha256"] for e in entries if e["path"] == path):
-                drift.append({"path": path, "kind": "rewritten_since_superseded"})
+        old = entries_of(supersedes)
+        drift = snapshot_drift(old)
     return {
         "schema": "product-cache-manifest/2",
         "n_entries": len(entries),
@@ -417,14 +550,9 @@ def snapshot_payload(supersedes: Path | None) -> dict[str, Any]:
             "path": str(supersedes.relative_to(REPO_ROOT)) if supersedes else None,
             "sha256": (hashlib.sha256(supersedes.read_bytes()).hexdigest()
                        if supersedes and supersedes.is_file() else None),
-            "reason": (
-                "the 38759730609 frozen claim-cache manifest was superseded: "
-                "accepted commits e77733b and 128870a rewrote 15 of its "
-                "manifest-covered cache entries in place, so the snapshot no "
-                "longer described the working tree. The superseding snapshot "
-                "re-freezes the tree as it stands; every superseded entry is "
-                "listed with the commit that changed it."
-            ),
+            "n_entries": len(old) if old is not None else None,
+            "reason": (supersedes_reason(supersedes, old, drift)
+                       if supersedes is not None and old is not None else None),
         },
         "drift_since_superseded": drift,
     }
@@ -506,7 +634,11 @@ def _main(argv: list[str] | None = None) -> int:
     if args.write_snapshot:
         target = (REPO_ROOT / "results" / "product" /
                   f"CYCLE_{args.run_id}_cache_manifest.json")
-        snapshot = snapshot_payload(MANIFEST_PATH)
+        # The snapshot being REPLACED is the one in force, not always the
+        # original frozen claim manifest: a chained re-freeze must read the
+        # entries of the generation it actually supersedes (run 52435642216).
+        replaced = snapshot_replaced_by(target)
+        snapshot = snapshot_payload(replaced)
         snapshot["run_id"] = int(args.run_id) if str(args.run_id).isdigit() \
             else args.run_id
         target.write_text(_canonical(snapshot), encoding="utf-8")
