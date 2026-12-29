@@ -1,0 +1,116 @@
+{
+  "schema": "product-resume-diagnosis/2",
+  "run_id": "52441893761",
+  "resumed_by_run_id": "52443274584",
+  "predecessor_run_id": "52435642216",
+  "direction_version": 68,
+  "generated_at": "2026-12-29T03:53:53Z",
+  "mode": "OPERATIONAL RESUME from persisted producer snapshot of run 52441893761 (this file diagnoses 52441893761; it is committed by resuming run 52443274584).",
+  "snapshot": {
+    "team_ref": "origin/cycle/core/product/52441893761/team",
+    "team_ref_head": "1a25eca0d771aebd2aad651a87235c6d578d2111",
+    "attempt_ref_head": "1a25eca0d771aebd2aad651a87235c6d578d2111",
+    "predecessor_commit": "3b0cc97b55bfa77fecc3d6e57a0623286875014b",
+    "accepted_base_ref": "origin/lab/product",
+    "accepted_base_head": "35ebf5ccecab69e54f681d18d72d0ea02ed44f26",
+    "lineage": [
+      "35ebf5cc product cycle 52431781119",
+      "bde35809 product cycle 52433654893 (cache refresh only)",
+      "3b0cc97b product cycle 52435642216",
+      "1a25eca0 product cycle 52441893761"
+    ]
+  },
+  "orchestration": {
+    "observed_from": "unauth GitHub REST actions run/jobs endpoints for run 52441893761, read 2026-12-29T03:46Z",
+    "run_name": "Core product dirV68 repair0",
+    "run_conclusion": "failure",
+    "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+    "team": {
+      "conclusion": "success",
+      "run_lane_cycle_step": "success",
+      "validate_active_mvp_producer_state_step": "success",
+      "clean_generated_junk_step": "success",
+      "enforce_lane_write_scope_step": "success",
+      "persist_team_snapshot_step": "success",
+      "team_snapshot_persisted": true,
+      "team_snapshot_head": "1a25eca0d771aebd2aad651a87235c6d578d2111"
+    },
+    "audit": {
+      "conclusion": "failure",
+      "failed_step": "Independent audit",
+      "failed_step_started_at": "2026-12-29T03:43:50Z",
+      "failed_step_completed_at": "2026-12-29T03:44:06Z",
+      "failed_step_seconds": 16.0,
+      "enforce_audit_scope_and_read_gate_step": "skipped",
+      "persist_audit_snapshot_step": "skipped",
+      "audit_ref": "origin/cycle/core/product/52441893761/audit",
+      "audit_ref_present": false,
+      "gate_file": "results/audit/product/CYCLE_52441893761_GATE.json",
+      "gate_file_written": false,
+      "verdict_issued": false
+    },
+    "integrate": {
+      "conclusion": "skipped",
+      "why_skipped": "integrate runs only when audit succeeds; audit failed, so no promotion or repair dispatch was issued by this run"
+    },
+    "mechanism": {
+      "status": "UNOBSERVED_AUTHENTICATED_LOGS_UNAVAILABLE",
+      "mechanism_unobserved": true,
+      "logs_endpoint_status": 403,
+      "note": "The public API job/step record establishes that the audit job failed inside the Independent audit step after ~16 s and that no gate was written. Job logs require authentication and the unauthenticated REST budget was exhausted, so the exact agent/provider error is NOT claimed. This is an orchestration/audit-execution failure, not an audit REVISE and not evidence of a product defect."
+    }
+  },
+  "durable_delta": {
+    "classification": "COMMITTED_DELTA",
+    "snapshot_head": "1a25eca0d771aebd2aad651a87235c6d578d2111",
+    "predecessor_head": "3b0cc97b55bfa77fecc3d6e57a0623286875014b",
+    "changed_files": 3,
+    "changed_paths": [
+      "product/tests/test_cache_snapshot_provenance_52435642216.py",
+      "reports/product/CYCLE_52435642216.md",
+      "state/product.json"
+    ],
+    "meaning": "Run 52441893761 repaired the two self-contradictory cache-snapshot provenance tests committed in 3b0cc97b and added a report/state block. The report filename and state block named the resumed run 52435642216 instead of the executing run 52441893761, and current_cycle_run_id was left at 52431781119. The test repair is valid work and is preserved; attribution was corrected by run 52443274584."
+  },
+  "adjudication": {
+    "audit_ref_present": false,
+    "gate_file_present": false,
+    "gate_verdict": null,
+    "accept_commit_present": false,
+    "status": "UNADJUDICATED",
+    "accepted": false,
+    "note": "No independent audit gate and no accept commit exist for run 52441893761. Its team snapshot cannot be cited as accepted."
+  },
+  "validation_findings": {
+    "state_hygiene_defects_in_snapshot": [
+      "current_cycle_run_id was left at '52431781119' (and as a string), not the executing run 52441893761 or resuming run 52443274584",
+      "cycle_52435642216_operational_resume named the resumed run id '52435642216' instead of the executing run 52441893761",
+      "report for run 52441893761 was misnamed reports/product/CYCLE_52435642216.md",
+      "state blocks claimed or needed by the carried deliverables (cycle_52426788442_counter_emphasis, cycle_52435642216 cache re-freeze) were absent from state/product.json",
+      "run_history lacked entries for the 52426788442/52433654893/52435642216/52441893761 chain"
+    ],
+    "frontier_mounts": "empty (/tmp/lex_accepted/frontier has no mounted team; portfolio v43 carries 0 RUN teams)",
+    "product_defect_claimed": false
+  },
+  "repairs_by_resume_52443274584": [
+    "state/product.json current_cycle_run_id set to integer 52443274584 (fixes the two stale type/advance contract tests test_cycle_47617844948 and test_cycle_40284658455)",
+    "renamed/corrected misattributed state block to cycle_52441893761_operational_resume with run_id 52441893761 and resumed_snapshot 52435642216 / 3b0cc97b; original values in git history at 1a25eca0",
+    "backfilled cycle_52426788442_counter_emphasis and added cycle_52435642216_cache_refreeze without editing any artifact or historical report byte",
+    "added run_history entries for 52426788442, 52433654893, 52435642216, 52441893761, 52443274584",
+    "preserved misattributed historical report reports/product/CYCLE_52435642216.md verbatim; added correction report reports/product/CYCLE_52441893761.md and resume report reports/product/CYCLE_52443274584.md",
+    "added product/tests/test_cycle_52443274584_resume.py pinning the diagnosis, attribution and fail-closed posture",
+    "added results/product/audit_readiness/CYCLE_52443274584_audit_readiness.json dossier"
+  ],
+  "posture": {
+    "continue_recommended": true,
+    "human_gate_ready": false,
+    "machine_gate_ready": false,
+    "packet_admitted": false,
+    "ready_for_owner_session": false,
+    "owner_decision_required": false,
+    "frozen_bar_scored": false,
+    "serve_verdict_rerun": false,
+    "external_spend": "zero"
+  },
+  "claim_ceiling": "ORCHESTRATION DIAGNOSIS AND ATTRIBUTION REPAIR ONLY. The team snapshot is valid committed work and UNADJUDICATED; the audit job failed before issuing any gate, with the exact mechanism unobserved. No frozen bar, rubric, threshold, packet-of-record byte or historical claim-bearing artifact is edited; not a human-gate input."
+}

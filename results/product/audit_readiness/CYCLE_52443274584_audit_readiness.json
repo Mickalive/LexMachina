@@ -1,0 +1,170 @@
+{
+  "schema": "product-audit-readiness/1",
+  "generated_at": "2026-12-29T03:53:53Z",
+  "generated_by": "operational resume 52443274584; checked with product/state_contract.py, pytest, node probes and product/offline_slice.py --verify (not product/audit_readiness.py, whose pinned profiles do not cover an unobserved audit-step failure with a committed delta)",
+  "run_id": "52443274584",
+  "resumed_run_id": "52441893761",
+  "predecessor_run_id": "52435642216",
+  "direction_version": 68,
+  "overall_status": "PASS",
+  "failed_checks": [],
+  "skipped_checks": [],
+  "checks": [
+    {
+      "id": "state_contract",
+      "title": "Canonical state satisfies the workflow contract and lane scope",
+      "status": "PASS",
+      "mandatory": true,
+      "detail": {
+        "workflow_validation": "direction_version=68, cycle_status='COMPLETE' -> passes",
+        "write_scope": "clean",
+        "audit_artifact_ownership": "producer wrote no audit path"
+      },
+      "evidence": [
+        "state/product.json",
+        "product/state_contract.py"
+      ],
+      "command": "python3 product/state_contract.py --check --direction-version 68 --json",
+      "seconds": null
+    },
+    {
+      "id": "posture",
+      "title": "Fail-closed posture and an accepted pointer that still satisfies both halves of requirement 4",
+      "status": "PASS",
+      "mandatory": true,
+      "detail": {
+        "continue_recommended": true,
+        "human_gate_ready": false,
+        "machine_gate_ready": false,
+        "packet_admitted": false,
+        "ready_for_owner_session": false,
+        "owner_decision_required": false,
+        "accepted_run_id": "CYCLE_40284658455",
+        "accepted_commit": "7be4480ed3ca623b77ea082404ca3b5b7ac5ee83",
+        "chain_any_accepted": false
+      },
+      "evidence": [
+        "state/product.json"
+      ],
+      "command": null,
+      "seconds": null
+    },
+    {
+      "id": "resumed_diagnosis",
+      "title": "Resumed run 52441893761: team succeeded and persisted snapshot 1a25eca0; audit job failed inside Independent audit after ~16 s before writing a gate; mechanism unobserved; committed delta present; run UNADJUDICATED",
+      "status": "PASS",
+      "mandatory": true,
+      "detail": {
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "team_conclusion": "success",
+        "team_snapshot_head": "1a25eca0d771aebd2aad651a87235c6d578d2111",
+        "audit_failed_step": "Independent audit",
+        "failed_step_seconds": 16.0,
+        "audit_ref_present": false,
+        "gate_file_written": false,
+        "mechanism_unobserved": true,
+        "durable_delta": "COMMITTED_DELTA",
+        "changed_files": 3
+      },
+      "evidence": [
+        "results/product/orchestration/CYCLE_52441893761_resume_diagnosis.json"
+      ],
+      "command": null,
+      "seconds": null
+    },
+    {
+      "id": "historical_integrity",
+      "title": "Pre-existing historical reports are byte-preserved; corrections live in new reports and state",
+      "status": "PASS",
+      "mandatory": true,
+      "detail": {
+        "reports/product/CYCLE_52435642216.md": "7d3d4a2fc52ae656ea99c739df6bd3942030afd20f29c402fd6941140ec911dd",
+        "reports/product/CYCLE_52426788442.md": "128990d976d49bfdac90c61f7495f1f466e2c43b299fc458294923077ef6cf94",
+        "correction_report": "reports/product/CYCLE_52441893761.md",
+        "resume_report": "reports/product/CYCLE_52443274584.md"
+      },
+      "evidence": [
+        "reports/product/CYCLE_52435642216.md",
+        "reports/product/CYCLE_52426788442.md",
+        "reports/product/CYCLE_52441893761.md",
+        "reports/product/CYCLE_52443274584.md"
+      ],
+      "command": "sha256sum reports/product/CYCLE_52435642216.md reports/product/CYCLE_52426788442.md",
+      "seconds": null
+    },
+    {
+      "id": "verification",
+      "title": "Offline vertical slice, cache provenance attribution and UI probes reproduce",
+      "status": "PASS",
+      "mandatory": true,
+      "detail": {
+        "cache_rewrite_attribution_check": "ok; snapshot in force results/product/CYCLE_52435642216_cache_manifest.json",
+        "verify_query_page_offline_bundle": "PASS 90 assertions",
+        "counter_emphasis_probe": "all 10 invariants true on fixture bundle and offline slice; geometry_identical=true",
+        "detail_evidence_probe": "fixture bundle invariants true",
+        "offline_slice_verify": "PASS: 100 decisions, 8 clusters, 4 counter rows, answer ready, 4 cited decisions, geometry preserved, fixture replay no network, page contract PASS 90 assertions",
+        "pytest_batches": {
+          "provenance_attribution_state_cycle476": "54 passed",
+          "counter_emphasis_detail_evidence": "17 passed",
+          "offline_slice_query_map_server_no_test_writes": "49 passed"
+        }
+      },
+      "evidence": [
+        "results/product/offline_slice/20261229T000000Z/rent-default.bundle.json",
+        "results/product/CYCLE_52435642216_cache_manifest.json",
+        "results/product/counter_emphasis/CYCLE_52426788442.json"
+      ],
+      "command": "python3 product/offline_slice.py --verify --out /tmp/lex_verify_52443274584",
+      "seconds": null
+    },
+    {
+      "id": "cycle_test",
+      "title": "Cycle test product/tests/test_cycle_52443274584_resume.py exists and is green",
+      "status": "PASS",
+      "mandatory": true,
+      "detail": {
+        "path": "product/tests/test_cycle_52443274584_resume.py",
+        "present": true
+      },
+      "evidence": [
+        "product/tests/test_cycle_52443274584_resume.py"
+      ],
+      "command": "python3 -m pytest -q product/tests/test_cycle_52443274584_resume.py",
+      "seconds": null
+    },
+    {
+      "id": "audit_artifact_ownership",
+      "title": "No producer-minted gate or audit ref exists for any run in the 524... chain",
+      "status": "PASS",
+      "mandatory": true,
+      "detail": {
+        "chain": [
+          "52426788442",
+          "52433654893",
+          "52435642216",
+          "52441893761",
+          "52443274584"
+        ],
+        "producer_wrote_audit_paths": [],
+        "audit_refs_for_chain": []
+      },
+      "evidence": [
+        "results/product/orchestration/CYCLE_52441893761_resume_diagnosis.json",
+        "state/product.json"
+      ],
+      "command": null,
+      "seconds": null
+    }
+  ],
+  "posture": {
+    "continue_recommended": true,
+    "human_gate_ready": false,
+    "machine_gate_ready": false,
+    "packet_admitted": false,
+    "ready_for_owner_session": false,
+    "owner_decision_required": false,
+    "frozen_bars_met": false,
+    "external_spend": "zero"
+  },
+  "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS DOSSIER ONLY. Not an independent audit verdict, gate, frozen-bar score, serve verdict, acceptance or human-gate input. The resumed runs remain UNADJUDICATED."
+}
