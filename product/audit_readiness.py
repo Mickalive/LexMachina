@@ -324,11 +324,44 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    "52567144573": {
+        # Operational resume of the persisted producer snapshot of run
+        # 52567144573: the lane-cycle agent consumed the full 2700 s work
+        # quantum (exit 78, OBSERVED_QUANTUM_EXPIRED from public check-run
+        # annotations while job logs answer HTTP 403), so state validation and
+        # write-scope enforcement were skipped, but the always-run persist step
+        # published a 12-file durable delta (product/public_run_snapshot.py and
+        # the first token-free public run/jobs snapshot + systemic audit-leg
+        # sweep).  This is distinct from the preceding run 52565279450, whose
+        # team job was green and whose AUDIT leg died in 16.0 s with exit 1:
+        # different job, different step, different mechanism.  Both runs are
+        # UNADJUDICATED; neither has an /audit ref or an accept commit.
+        "resumed_run_id": "52567144573",
+        "predecessor_run_id": "52565279450",
+        "raw": ORCH / "CYCLE_52567144573_team_step_raw.json",
+        "resume_diag": ORCH / "CYCLE_52567144573_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_52567144573.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_52575880800.md",
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed",
+        "failed_job": "team",
+        "quantum_seconds": 2700,
+        "exit_code": 78,
+        "logs_endpoint_status": 403,
+        "delta_kind": "committed",
+        "changed_files": 12,
+        "changed_paths_include": ("product/public_run_snapshot.py",),
+        "cycle_test": "product/tests/test_cycle_52575880800.py",
+        "state_block": "cycle_52575880800_public_snapshot_resume",
+    },
+    "52575880800": {"alias_of": "52567144573"},
     "52565279450": {
         # Operational resume of an operationally failed producer run whose own
         # work completed: the team job was green end to end (state validation,
         # write scope, persist) and the independent audit leg died instead.
-        # Fifth real failure mode and the first one observed on the AUDIT side
+        # Sixth real failure mode and the first one observed on the AUDIT side
         # without a work-quantum expiry: the "Independent audit" step failed in
         # 16.0 s with exit code 1 (public check-run annotation), the gate-read
         # and persist steps were skipped, no audit ref exists, and the job logs
@@ -630,6 +663,34 @@ def check_resumed_diagnosis() -> dict[str, Any]:
             problems.append("exit_code")
         if (orch.get("audit") or {}).get("gate_file_written") is not False:
             problems.append("gate_file_written")
+        # For the public (unauthenticated) snapshot shape, cross-check the
+        # annotation-observed quantum claim against the raw run/jobs evidence
+        # itself, so a diagnosis cannot drift from the committed snapshot.
+        # Older profiles use the token-captured lex-github-run-jobs-snapshot/1
+        # shape and are deliberately unchanged.
+        if (raw is not None and raw.is_file()
+                and failed_job == "team"
+                and _load(raw).get("schema") == "github-actions-run-jobs-snapshot/1"):
+            raw_doc = _load(raw)
+            team = next((j for j in raw_doc.get("jobs") or []
+                         if j.get("name") == "team"), None)
+            steps = {s.get("name"): s.get("conclusion")
+                     for s in (team or {}).get("steps") or []}
+            if steps.get("Run lane cycle") != "failure":
+                problems.append("raw_lane_cycle_not_failure")
+            if steps.get("Validate active MVP producer state") != "skipped":
+                problems.append("raw_state_validation_not_skipped")
+            if steps.get("Enforce lane write scope") != "skipped":
+                problems.append("raw_write_scope_not_skipped")
+            if steps.get("Persist team snapshot") != "success":
+                problems.append("raw_persist_not_success")
+            messages = [str(a.get("message") or "")
+                        for anns in (raw_doc.get("annotations") or {}).values()
+                        for a in anns]
+            if not any("LEX_WORK_QUANTUM_EXPIRED" in m for m in messages):
+                problems.append("raw_quantum_annotation_missing")
+            if not any(f"exit code {exit_code}" in m for m in messages):
+                problems.append("raw_exit_code_annotation_missing")
     elif mechanism_kind == "observed_log":
         # Third real-world failure mode, observed on runs 40263308953 and
         # 40263483436: the logs endpoint answered HTTP 200, the committed job
@@ -1289,7 +1350,7 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
              "artifacts": c1_artifacts},
             {"id": "C2",
              "claim": (
-                 f"Run {resumed_id} persisted an {delta_files}-file durable "
+                 f"Run {resumed_id} persisted a {delta_files}-file durable "
                  f"delta over {predecessor} and is UNADJUDICATED."
                  if delta_kind != "zero" else
                  f"Run {resumed_id}'s team ref is byte-identical to its "

@@ -193,8 +193,14 @@
     "results/product/orchestration/CYCLE_52567144573_preexisting_test_triage.json (3 suite failures reproduced identically at predecessor 73ac9353)",
     "results/product/audit_readiness/CYCLE_52565279450_audit_readiness.json (overall PASS, 9/9 checks)",
     "results/product/filtered_results/CYCLE_52567144573.json (11/11 invariants) + product/verify_query_page.js (91 assertions PASS)",
-    "product/tests/test_public_run_snapshot_52567144573.py (8 tests, incl. JOBS_UNAVAILABLE-vs-NEVER_RAN discrimination and annotation observability controls)",
-    "reports/product/CYCLE_52567144573.md"
+    "product/tests/test_public_run_snapshot_52567144573.py (9 tests; CORRECTED from the \"8 passed\"/\"8 tests\" claim in reports/product/CYCLE_52567144573.md and state/product.json by `pytest --collect-only -q` in this run per factory-wide requirement 33; the historical report is preserved verbatim, incl. JOBS_UNAVAILABLE-vs-NEVER_RAN discrimination and annotation observability controls)",
+    "reports/product/CYCLE_52567144573.md",
+    "results/product/orchestration/CYCLE_52567144573_team_step_raw.json (committed live public run/jobs snapshot, 4 jobs, check-run annotations, logs_endpoint_status=403)",
+    "results/product/orchestration/CYCLE_52567144573_resume_diagnosis.json (TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE, OBSERVED_QUANTUM_EXPIRED 2700 s / exit 78, COMMITTED_DELTA 12 files, UNADJUDICATED)",
+    "results/product/audit_readiness/CYCLE_52567144573_audit_readiness.json (overall PASS, 9/9 checks; quantum profile with raw-annotation cross-check)",
+    "results/product/filtered_results/CYCLE_52575880800.json (11/11 invariants re-verified on unchanged product surface) + product/verify_query_page.js (91 assertions PASS)",
+    "product/tests/test_cycle_52575880800.py (8 passed, incl. annotation-removal discrimination control and 52565279450-vs-52567144573 leg-distinction control)",
+    "reports/product/CYCLE_52575880800.md"
   ],
   "evidence_tier": "REPRODUCED",
   "human_gate_ready": false,
@@ -215,7 +221,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 52567144573 (operational resume of 52565279450). WHAT THIS CYCLE DID: closed the snapshot seam that had blocked every operational-resume diagnosis - product/public_run_snapshot.py fetches the unauthenticated public GitHub API (no token, no admin rights, zero spend) and writes the github-actions-run-jobs-snapshot/1 shape the existing resume_snapshot_diagnosis / audit_step_diagnosis / audit_readiness instruments already consume, plus a bounded core-lane audit-leg sweep and an offline git-ref sweep. DIAGNOSIS OF THE RESUMED RUN: 52565279450's team job was green and pushed a 7-file durable delta, then the audit job's 'Independent audit' step failed in 16.0 s with exit code 1 (public annotation), gate-read and persist skipped, no /audit ref - classification AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE with mechanism UNOBSERVED because job logs answer HTTP 403; no provider/auth/quantum cause is asserted. SYSTEMIC COUNT: of the 20 most recent core runs fetched, 8 were JOBS_UNAVAILABLE (counted separately) and 4 of 4 EXECUTED audit legs failed at exactly 16.0 s with 0 gates (systemic=true); offline, 0 cycle/core/*/audit refs exist on origin across 2199 distinct core run ids while 11 frontier audit refs do (control). AUDIT-READY DOSSIER: results/product/audit_readiness/CYCLE_52565279450_audit_readiness.json PASS 9/9. DELIVERABLE RE-VERIFIED (product surface untouched): filtered-results probe 11/11 invariants, page contract 91 assertions PASS, 8 new tests pass. DISCLOSED, NOT REPAIRED: 3 pre-existing suite failures (frozen cache manifest 21 mismatched; known-authority signal 1 vs frozen expectation 2) reproduce identically at predecessor 73ac9353 and would require editing a frozen expectation to 'fix'. CONTROL PLANE: one new hardening item records the systemic audit-leg fast fail, the 403 log boundary and the missing requirements install; .github/** is recorded, never edited. NEXT (not claims): re-run the leg sweep after this run's own audit job to get the 5th data point; repair round for the 2 pre-existing failures with evaluation; consume the Evaluation full-family re-measure and any Frontier mount when they land. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; accepted_run_id stays CYCLE_40284658455/7be4480e (neither 52565279450 nor 52567144573 has a gate or an accept commit).",
+  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 52575880800 (operational resume of 52567144573). DIAGNOSIS: run 52567144573's team \"Run lane cycle\" step ended on the 2700 s work quantum (exit 78, OBSERVED_QUANTUM_EXPIRED from public check-run annotations; logs HTTP 403, so no provider/auth/token cause is asserted), state validation and write-scope enforcement were skipped, the always-run persist step published a 12-file durable delta (product/public_run_snapshot.py + public snapshot/sweep/diagnosis/audit-readiness dossier), and audit/integrate were skipped. This is DISTINCT from run 52565279450's 16.0 s / exit 1 independent-audit leg fast fail (CP-AUDIT-LEG-FASTFAIL-16S-52565279450); CP-TEAM-QUANTUM-2700-52567144573 records the producer-side quantum leg for the control plane. AUDIT-READY SNAPSHOT: committed results/product/orchestration/CYCLE_52567144573_team_step_raw.json and CYCLE_52567144573_resume_diagnosis.json, added the 52567144573/52575880800 profile to product/audit_readiness.py with a raw-annotation cross-check, and published results/product/audit_readiness/CYCLE_52567144573_audit_readiness.json (PASS 9/9, no check skipped, no bootstrap needed after pinning the free runtime). DELIVERABLE VERIFIED: product/tests/test_public_run_snapshot_52567144573.py 9 passed (requirement 33 correction of the historical \"8 passed\" count in CYCLE_52567144573.md, whose bytes are preserved), product/tests/test_cycle_52575880800.py 8 passed incl. annotation-removal and leg-distinction controls, filtered-results probe 11/11, page contract 91 assertions PASS, progressive smoke and MVP core pytest set green; 3 pre-existing suite failures (frozen cache manifest 21 mismatched; known-authority signal 1 vs frozen expectation 2) reproduced unchanged and disclosed, never repaired by editing a frozen expectation. ACCEPTED FRONTIER MOUNT /tmp/lex_accepted/frontier inspected: empty, no artifact to adopt. NEXT (not claims): re-run the public leg sweep after the independent audit leg of this run to see whether the 16.0 s audit fast fail recurs or this run is audited; consume the Evaluation conditional full-family re-measure when it lands; repair round for the 2 pre-existing failures with evaluation; Frontier mount adoption when it carries an artifact. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; accepted_run_id stays CYCLE_40284658455/7be4480e (no /audit ref and no accept commit for 52565279450, 52567144573 or this run).",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -239,7 +245,10 @@
     "The replay is still a replay of the interrupted run's committed cache, not a fresh-network run; no live latency, answer-quality or legal-usefulness claim is made.",
     "No mechanism is asserted for run 52565279450's audit-leg failure: the job-log endpoint answers HTTP 403 to an unauthenticated reader, so the observed facts are step conclusions, a 16.0 s duration and a public exit-code annotation only; provider, auth, token and work-quantum causes are all UNOBSERVED (quantum_expired=false is an observation of the step timeline, not a cause claim).",
     "No claim that the audit never ran for the 8 JOBS_UNAVAILABLE runs of the leg sweep (rate-limited, counted separately), no claim that any run was accepted or rejected, and no gate is minted by any sweep: 52565279450 and 52567144573 are both UNADJUDICATED with no /audit ref and no accept commit.",
-    "The 3 failing product tests (frozen cache manifest mismatch, known-authority signal 1 vs frozen expectation 2) are pre-existing at predecessor 73ac9353 and disclosed, not repaired; no frozen expectation, manifest or bar was edited to make them pass."
+    "The 3 failing product tests (frozen cache manifest mismatch, known-authority signal 1 vs frozen expectation 2) are pre-existing at predecessor 73ac9353 and disclosed, not repaired; no frozen expectation, manifest or bar was edited to make them pass.",
+    "No mechanism beyond the observed 2700 s work-quantum expiry (exit 78) is asserted for run 52567144573: job logs answer HTTP 403 to an unauthenticated reader, so provider, auth and token causes remain UNOBSERVED; this is a DIFFERENT failure from run 52565279450's 16.0 s / exit 1 independent-audit leg fast fail.",
+    "No run is labelled accepted or rejected: 52565279450, 52567144573 and 52575880800 are UNADJUDICATED (no /audit ref and no accept commit), and the 4/4 audit-leg fast-fail sweep remains an orchestration observation about the executed legs only, never a product or frozen-bar verdict.",
+    "The historical \"8 passed\"/\"8 tests\" claim for product/tests/test_public_run_snapshot_52567144573.py in reports/product/CYCLE_52567144573.md is SUPERSEDED AS A COUNT by 9 collected/passing tests (requirement 33 correction of record); the historical report is preserved verbatim and no frozen expectation was edited."
   ],
   "packet_admitted": false,
   "ready_for_owner_session": false,
@@ -431,6 +440,19 @@
         "install product/requirements-query.txt (or the bootstrap) before any step that imports the query runtime, so a missing numpy/sklearn cannot masquerade as an auditor verdict"
       ],
       "route_around_used": "the lane publishes the public run/jobs snapshot, the resume diagnosis, the bounded leg+ref sweeps and a PASS audit-readiness dossier so the next auditor starts from evidence rather than from an unobservable failure, and keeps the producer's own deliverable independently re-verifiable offline (filtered-results probe 11/11, page contract 91 assertions)."
+    },
+    {
+      "id": "CP-TEAM-QUANTUM-2700-52567144573",
+      "recorded_by": "product cycle 52575880800 (operational resume of 52567144573)",
+      "gap": ".github/workflows/core-lane.yml step \"Run lane cycle\" consumed the full 2700 s agent quantum on run 52567144573 (exit 78, public check-run annotation \"LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2522\"), so \"Validate active MVP producer state\" and \"Enforce lane write scope\" were skipped; the always-run \"Persist team snapshot\" step published the 12-file producer delta and \"audit\"/\"integrate\" were skipped. Job logs answer HTTP 403, so no provider/auth/token cause is observable from a resuming producer.",
+      "distinct_from_prior_item": "CP-AUDIT-LEG-FASTFAIL-16S-52565279450 records a 16.0 s / exit 1 failure of the INDEPENDENT AUDIT step after a green team job; this item records a 2700 s / exit 78 quantum expiry of the TEAM LANE-CYCLE step. Different job, different step, different mechanism.",
+      "why_a_lane_cannot_fix_it": ".github/** is control-plane scope and is never edited from a lane, a team or the director; the job log that would show any cause behind the quantum exhaustion requires admin rights.",
+      "intended_upstream_fix_for_the_control_plane_maintainer": [
+        "surface the producer step's stdout/stderr in the step annotation (raw_details) when the work quantum is reached, so the exhausting work is visible without admin log access",
+        "persist an audit snapshot with if: always() on every core chain so a failed/ skipped audit leg is inspectable",
+        "install product/requirements-query.txt before the lane-cycle step so an unpinned fresh runner does not burn quantum on dependency diagnosis"
+      ],
+      "route_around_used": "the lane committed the public run/jobs snapshot, the resume diagnosis, the 52567144573 audit-readiness profile and a PASS 9/9 dossier, plus offline cycle tests that re-derive the classification from the committed snapshot and keep the two failure legs distinct."
     }
   ],
   "evidence_ref_counts_40143042888": {
@@ -1117,7 +1139,7 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": "52567144573",
+  "current_cycle_run_id": "52575880800",
   "last_repair_round": 0,
   "last_updated": "2026-12-29T00:00:00Z",
   "cycle_47617844948_cluster_label_legibility": {
@@ -1342,6 +1364,14 @@
       "status": "FAST_MVP_PUBLIC_SNAPSHOT_RESUME",
       "audit_gate": "NONE_YET",
       "summary": "Operational resume of 52565279450 (team green, audit leg died in 16.0 s / exit 1, gate+persist skipped). Added product/public_run_snapshot.py: token-free public run+jobs+annotation snapshot (logs_endpoint_status=403 recorded, never a cause), bounded core audit-leg sweep (4/4 executed legs failed, all 16.0 s, 0 gates, systemic=true) and offline git-ref sweep (0 core /audit refs ever vs 11 frontier control). Resume diagnosis -> AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE / mechanism UNOBSERVED / COMMITTED_DELTA 7 files / UNADJUDICATED. Audit-readiness dossier for 52565279450 PASS 9/9. Deliverable re-verified: filtered-results probe 11/11, page contract 91 assertions, 8 new tests. 3 pre-existing suite failures reproduced identically at predecessor 73ac9353 and disclosed, not repaired. No frozen bar, no gate, no audit-namespace write.",
+      "date": "2026-12-29T00:00:00Z"
+    },
+    {
+      "run_id": 52575880800,
+      "repair_round": 0,
+      "status": "FAST_MVP_QUANTUM_RESUME_AUDIT_READINESS",
+      "audit_gate": "NONE_YET",
+      "summary": "Operational resume from the persisted producer snapshot of 52567144573 (TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE, OBSERVED_QUANTUM_EXPIRED 2700 s / exit 78, COMMITTED_DELTA 12 files, UNADJUDICATED) - distinct from predecessor 52565279450's 16.0 s / exit 1 independent-audit leg failure. Committed the live public run/jobs snapshot and resume diagnosis, added the 52567144573/52575880800 audit-readiness profile with a raw-annotation cross-check, and published a PASS 9/9 dossier. Re-verified the 12-file deliverable: 9 tests in test_public_run_snapshot_52567144573.py (corrected from the historical \"8\" claim per requirement 33), filtered-results probe 11/11, page contract 91 assertions, progressive smoke and MVP core tests green; 3 pre-existing suite failures unchanged. 8 new offline cycle tests with annotation-removal and leg-distinction controls. No frozen bar, no gate, no audit-namespace write; posture FAIL-CLOSED.",
       "date": "2026-12-29T00:00:00Z"
     }
   ],
@@ -2485,6 +2515,63 @@
       "machine_gate_ready": false,
       "packet_admitted": false,
       "ready_for_owner_session": false
+    }
+  },
+  "cycle_52575880800_public_snapshot_resume": {
+    "run_id": 52575880800,
+    "resumed_run_id": 52567144573,
+    "direction_version": 68,
+    "mode": "FAST-MVP operational resume of the persisted producer snapshot of 52567144573",
+    "status": "COMPLETE",
+    "adjudication": "UNADJUDICATED pending independent audit (no /audit ref and no accept commit for 52565279450, 52567144573 or 52575880800)",
+    "diagnosis": {
+      "artifact": "results/product/orchestration/CYCLE_52567144573_resume_diagnosis.json",
+      "raw_snapshot": "results/product/orchestration/CYCLE_52567144573_team_step_raw.json",
+      "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+      "failed_step": "Run lane cycle",
+      "failed_step_seconds": 2705.0,
+      "mechanism_status": "OBSERVED_QUANTUM_EXPIRED (public check-run annotations: \"LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2522\", exit code 78; job logs HTTP 403 so no provider/auth/token cause asserted)",
+      "quantum_seconds": 2700,
+      "exit_code": 78,
+      "logs_endpoint_status": 403,
+      "producer_state_validation": "skipped",
+      "write_scope_enforcement": "skipped",
+      "persist_team_snapshot": "success",
+      "audit_and_integrate": "skipped",
+      "durable_delta": "COMMITTED_DELTA (12 files over 52565279450 / 73ac9353, incl. product/public_run_snapshot.py)",
+      "distinct_from_52565279450": "52565279450 failed in the AUDIT leg after a green team job (16.0 s, exit 1, mechanism UNOBSERVED); 52567144573 failed in the TEAM lane-cycle step at the 2700 s quantum (exit 78, mechanism annotation-observed). Different job, different step, different mechanism."
+    },
+    "audit_readiness": {
+      "artifact": "results/product/audit_readiness/CYCLE_52567144573_audit_readiness.json",
+      "profile": "52567144573 (alias 52575880800) in product/audit_readiness.py",
+      "overall_status": "PASS",
+      "checks": "9/9 (runtime_preflight, state_contract, posture, resumed_diagnosis, claim_artifacts, cycle_test, progressive_smoke, mvp_core_tests, audit_namespace)",
+      "added_control": "for github-actions-run-jobs-snapshot/1 team-quantum profiles, check_resumed_diagnosis now cross-checks the raw snapshot step conclusions and the quantum/exit-code annotations"
+    },
+    "deliverable_reverification": {
+      "resumed_cycle_tests": "product/tests/test_public_run_snapshot_52567144573.py: 9 passed",
+      "claim_correction_requirement_33": "reports/product/CYCLE_52567144573.md and state/product.json claimed \"8 passed\"/\"8 tests\"; pytest --collect-only -q collects 9 tests. Count corrected here; historical claim-bearing report preserved verbatim.",
+      "new_cycle_tests": "product/tests/test_cycle_52575880800.py: 8 passed, incl. annotation-removal discrimination control and 52565279450-vs-52567144573 leg-distinction control",
+      "filtered_results_probe": "results/product/filtered_results/CYCLE_52575880800.json (11/11 invariants, RC 0)",
+      "page_contract": "product/verify_query_page.js -> PASS 91 assertions",
+      "dossier_for_52565279450": "results/product/audit_readiness/CYCLE_52565279450_audit_readiness.json re-run PASS 9/9",
+      "bounded_full_suite": "401 passed, 3 failed, 2 skipped; identical 3 FAILED lines (frozen cache manifest 21 mismatched x2; known-authority signal 1 vs frozen expectation 2) - pre-existing, disclosed, not repaired",
+      "product_surface_untouched": "product/static/query.html and the bundle were not modified this cycle"
+    },
+    "frontier_mount": "/tmp/lex_accepted/frontier inspected: empty (no artifact to adopt)",
+    "posture": {
+      "continue_recommended": true,
+      "human_gate_ready": false,
+      "machine_gate_ready": false,
+      "packet_admitted": false,
+      "ready_for_owner_session": false,
+      "accepted_run_id": "CYCLE_40284658455",
+      "accepted_commit": "7be4480ed3ca623b77ea082404ca3b5b7ac5ee83",
+      "audit_write_scope": "producer wrote only product-owned paths",
+      "gate_minted": false,
+      "frozen_bar_scored": false,
+      "serve_verdict_rerun": false,
+      "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
     }
   }
 }
