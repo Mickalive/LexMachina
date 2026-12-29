@@ -134,11 +134,18 @@ def test_an_unattributable_drift_is_disclosed_in_the_reason():
 
 
 def test_every_drift_entry_in_a_real_re_freeze_is_named_by_a_commit():
-    """Measured on the tree this resume re-freezes: no anonymous rewrite."""
+    """Measured from the superseding snapshot's recorded drift: no anonymous rewrite.
+
+    The snapshot is the durable provenance artifact. After a successful
+    re-freeze the working tree matches the newest snapshot by construction, so
+    recomputing drift against the current tree is zero; the measurement that
+    must remain auditable is the drift the snapshot recorded at write time.
+    """
     snapshot = cra.newest_snapshot()
     assert snapshot is not None, "no snapshot in force to re-freeze from"
-    drift = cra.snapshot_drift(cra.entries_of(snapshot))
-    assert drift, "the tree matches the snapshot; nothing to attribute"
+    recorded = json.loads(snapshot.read_text(encoding="utf-8"))
+    drift = recorded.get("drift_since_superseded", [])
+    assert drift, "the superseding snapshot recorded no drift; nothing to attribute"
     kinds = {"added_since_superseded", "removed_since_superseded",
              "rewritten_since_superseded"}
     for entry in drift:
@@ -153,8 +160,10 @@ def test_the_resumed_runs_cache_refresh_is_named_in_the_drift():
     """Commit bde35809 (run 52433654893) is who moved those frozen bytes.
 
     The attribution is read from git, not asserted from prose: every path that
-    commit touched, and that is still part of the drift, must name that commit
-    as its last changer.
+    commit touched, and that is still part of the recorded supersession drift,
+    must name that commit as its last changer.  The drift is read from the
+    superseding snapshot's durable record (not recomputed against the now-clean
+    tree) so the test remains a provenance check after the re-freeze.
     """
     out = subprocess.run(
         ["git", "diff", "--name-only", "bde35809^", "bde35809"],
@@ -164,12 +173,12 @@ def test_the_resumed_runs_cache_refresh_is_named_in_the_drift():
     assert touched, "the resumed run's cache refresh is no longer in git history"
     snapshot = cra.newest_snapshot()
     assert snapshot is not None
-    drift = {e["path"]: e for e in
-             cra.snapshot_drift(cra.entries_of(snapshot))}
+    recorded = json.loads(snapshot.read_text(encoding="utf-8"))
+    drift = {e["path"]: e for e in recorded.get("drift_since_superseded", [])}
     still_drifted = [p for p in touched if p in drift]
     assert still_drifted, (
-        "none of the refreshed entries is still part of the drift - if they "
-        "were re-refreshed, the new last-changer must be named instead")
+        "none of the refreshed entries is in the recorded supersession drift - "
+        "the re-freeze would have lost the bde35809 provenance")
     for path in still_drifted:
         assert drift[path]["last_changed_commit"], path
         # whoever touched it LAST is named; that is the contract under test
