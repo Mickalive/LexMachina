@@ -39,6 +39,7 @@ TEAM_JOB = "team"
 AUDIT_JOB = "audit"
 AUDIT_STEP = "Independent audit"
 QUANTUM_RE = re.compile(r"LEX_WORK_QUANTUM_EXPIRED\s+seconds=(\d+)")
+ZERO_DELTA_RE = re.compile(r"LEX_ZERO_DELTA_REPAIR")
 EXIT_CODE_RE = re.compile(r"exit code\s+(\d+)", re.IGNORECASE)
 
 
@@ -97,15 +98,18 @@ def _failure_annotations(snapshot: dict, team: dict, audit: dict,
     quantum_seconds = None
     exit_code = None
     quantum_message = None
+    zero_delta_repair = False
     for message in messages:
         m = QUANTUM_RE.search(message)
         if m:
             quantum_seconds = int(m.group(1))
             quantum_message = message.strip()
+        if ZERO_DELTA_RE.search(message):
+            zero_delta_repair = True
         e = EXIT_CODE_RE.search(message)
         if e and exit_code is None:
             exit_code = int(e.group(1))
-    return {
+    result = {
         "source": (
             "github_actions_check_run_annotations" if messages else "none"
         ),
@@ -117,6 +121,11 @@ def _failure_annotations(snapshot: dict, team: dict, audit: dict,
         "quantum_message": quantum_message,
         "messages": messages,
     }
+    # Add the new observation key ONLY when it fires, so re-classification of
+    # historical snapshots stays shape-identical to their committed diagnoses.
+    if zero_delta_repair:
+        result["zero_delta_repair"] = True
+    return result
 
 
 def classify(snapshot: dict) -> dict:
@@ -155,6 +164,11 @@ def classify(snapshot: dict) -> dict:
     )
     quantum_seconds = annotations.get("quantum_seconds")
     quantum_expired = bool(annotations.get("quantum_expired"))
+    zero_delta_repair = bool(
+        annotations.get("zero_delta_repair")
+        and annotations.get("exit_code") == 67
+        and failed_team_step is not None
+    )
     # HTTP 200 on the run-jobs logs endpoint means the producing cycle (or a
     # later resume holding the producer token) actually downloaded the job
     # logs; "not downloadable" is then a false sentence, see the branch below.
@@ -182,7 +196,23 @@ def classify(snapshot: dict) -> dict:
         (failed_team_step or {}).get("started_at"),
         (failed_team_step or {}).get("completed_at"),
     )
-    if quantum_expired:
+    if zero_delta_repair:
+        mechanism_status = "OBSERVED_ZERO_DELTA_REPAIR"
+        mechanism_claim = (
+            "The workflow's rc-67 zero-delta repair guard fired on the "
+            "lane-cycle step: public check-run annotations read "
+            f"{annotations.get('messages')!r} and the step ended after "
+            f"{failed_team_step_seconds} s. The guard fires only on a repair "
+            "round when HEAD is unchanged and `git status --porcelain` is "
+            "empty, i.e. the producer found nothing to do -- an orchestration "
+            "outcome, NOT a product defect, a verdict or a provider/auth "
+            "failure. The `if: always()` persist step concluded "
+            f"{(snapshot_step or {}).get('conclusion')!r} and can therefore "
+            "publish the unchanged tree; whether the team ref carries a "
+            "durable delta is a separate git-ref fact reported by "
+            "resume_snapshot_diagnosis."
+        )
+    elif quantum_expired:
         who = ("the independent-audit agent" if failed_team_step is None
                else "the lane-cycle (producer) agent")
         mechanism_status = "OBSERVED_QUANTUM_EXPIRED"
@@ -268,7 +298,26 @@ def classify(snapshot: dict) -> dict:
             )
         )
 
-    if quantum_expired:
+    if zero_delta_repair:
+        control_plane_attention = (
+            "the workflow's rc-67 zero-delta repair guard fired on the "
+            "repair round (public check-run annotations "
+            "LEX_ZERO_DELTA_REPAIR / exit code 67): HEAD was unchanged and "
+            "the working tree empty, so the producer found nothing to do "
+            "for that identical question. Route-around: change the QUESTION "
+            "so the repair has a concrete deliverable; never re-dispatch the "
+            "identical repair; never treat rc 67 as a product, evidence or "
+            "human-gate problem. .github/** is control-plane scope and is "
+            "recorded, never edited from a lane."
+        )
+        next_action = (
+            "Resume from the persisted team snapshot, prove whether it "
+            "carries a durable delta against its predecessor, re-verify the "
+            "lane deliverable and make the snapshot audit-ready with a "
+            "concrete executable delta for a changed question; do not infer "
+            "a REVISE, BLOCKED verdict or a product regression from rc 67."
+        )
+    elif quantum_expired:
         # Name the agent that actually hit the quantum.  Both jobs run the
         # same 2700 s wrapper, so attributing a *team*-job expiry to "the
         # independent-audit agent" would be a false attribution of the kind
@@ -330,7 +379,7 @@ def classify(snapshot: dict) -> dict:
             "from a failed producer step."
         )
 
-    return {
+    record = {
         "schema": SCHEMA,
         "generated_at": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
         "run_id": str(run.get("id")),
@@ -409,6 +458,10 @@ def classify(snapshot: dict) -> dict:
             "product, legal or serve claim."
         ),
     }
+    if zero_delta_repair:
+        record["mechanism"]["zero_delta_repair"] = True
+        record["observed_failure"]["zero_delta_repair"] = True
+    return record
 
 
 def main(argv: list[str] | None = None) -> int:

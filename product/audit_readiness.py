@@ -357,6 +357,37 @@ PROFILES: dict[str, dict[str, Any]] = {
         "state_block": "cycle_52575880800_public_snapshot_resume",
     },
     "52575880800": {"alias_of": "52567144573"},
+    "52578304135": {
+        # Operational resume of the persisted producer snapshot of run
+        # 52578304135 (resumed by 52581567759): the workflow's rc-67
+        # zero-delta repair guard fired on the lane-cycle step (public
+        # check-run annotations LEX_ZERO_DELTA_REPAIR / exit code 67, 962.0 s),
+        # because HEAD was unchanged and `git status --porcelain` empty on that
+        # repair round. State validation and write-scope enforcement were
+        # skipped, the always-run persist step published the unchanged team
+        # ref (ZERO_DURABLE_DELTA over 52575880800), and audit/integrate were
+        # skipped. This is an orchestration outcome, NOT a product defect, a
+        # verdict or a provider/auth failure. Both runs are UNADJUDICATED.
+        "resumed_run_id": "52578304135",
+        "predecessor_run_id": "52575880800",
+        "raw": ORCH / "CYCLE_52581567759_team_step_raw.json",
+        "resume_diag": ORCH / "CYCLE_52578304135_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_52575880800.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_52581567759.md",
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed_zero_delta",
+        "failed_job": "team",
+        "quantum_seconds": None,
+        "exit_code": 67,
+        "failed_step_seconds": 962.0,
+        "logs_endpoint_status": 403,
+        "delta_kind": "zero",
+        "cycle_test": "product/tests/test_cycle_52581567759.py",
+        "state_block": "cycle_52581567759_zero_delta_resume",
+    },
+    "52581567759": {"alias_of": "52578304135"},
     "52565279450": {
         # Operational resume of an operationally failed producer run whose own
         # work completed: the team job was green end to end (state validation,
@@ -780,6 +811,47 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                 problems.append("raw_scope_step_not_failure")
         else:
             problems.append("raw_snapshot_missing")
+    elif mechanism_kind == "observed_zero_delta":
+        # Seventh real failure mode (run 52578304135): the workflow's rc-67
+        # zero-delta repair guard fired on the lane-cycle step (public
+        # check-run annotations LEX_ZERO_DELTA_REPAIR / exit code 67), meaning
+        # HEAD was unchanged and the working tree empty on that repair round.
+        # It is an orchestration outcome, not a product defect or verdict, and
+        # the if: always() persist step can still publish the unchanged tree.
+        mechanism = orch.get("mechanism") or {}
+        if mechanism.get("status") != "OBSERVED_ZERO_DELTA_REPAIR":
+            problems.append("mechanism_status")
+        if mechanism.get("zero_delta_repair") is not True:
+            problems.append("zero_delta_repair")
+        if mechanism.get("quantum_expired") is not False:
+            problems.append("quantum_expired")
+        if mechanism.get("exit_code") != p("exit_code", 67):
+            problems.append("exit_code")
+        if (orch.get("audit") or {}).get("gate_file_written") is not False:
+            problems.append("gate_file_written")
+        if (orch.get("team") or {}).get("team_snapshot_persisted") is not True:
+            problems.append("team_snapshot_not_persisted")
+        if (orch.get("team") or {}).get("failed_step") != "Run lane cycle":
+            problems.append("failed_step")
+        if raw is not None and raw.is_file():
+            raw_doc = _load(raw)
+            team_job = next((j for j in raw_doc.get("jobs") or []
+                             if j.get("name") == "team"), None)
+            steps = {s.get("name"): s.get("conclusion")
+                     for s in (team_job or {}).get("steps") or []}
+            if steps.get("Run lane cycle") != "failure":
+                problems.append("raw_lane_cycle_not_failure")
+            if steps.get("Persist team snapshot") != "success":
+                problems.append("raw_persist_not_success")
+            messages = [str(a.get("message") or "")
+                        for anns in (raw_doc.get("annotations") or {}).values()
+                        for a in anns]
+            if not any("LEX_ZERO_DELTA_REPAIR" in m for m in messages):
+                problems.append("raw_zero_delta_annotation_missing")
+            if not any("exit code 67" in m for m in messages):
+                problems.append("raw_exit_code_annotation_missing")
+        else:
+            problems.append("raw_snapshot_missing")
     elif mechanism_kind == "observed_fast_fail":
         # Fifth real failure mode (run 52565279450): the producer's team job
         # was green and published a durable delta, then the independent-audit
@@ -877,6 +949,11 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                    "on a producer-minted auditor-namespace gate file (no "
                    "work quantum reached, audit skipped), durable delta "
                    "present, run unadjudicated")
+    elif mechanism_kind == "observed_zero_delta":
+        summary = (f"Resumed run {resumed_id}: workflow rc-67 zero-delta "
+                   "repair guard observed in public check-run annotations, "
+                   "team ref carries zero durable delta over its predecessor, "
+                   "run unadjudicated")
     elif mechanism_kind == "observed_fast_fail":
         summary = (f"Resumed run {resumed_id}: producer team job green with a "
                    "durable delta, independent-audit step failed in "
@@ -1279,6 +1356,23 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
             "QUARANTINED.json. Observed from the run's own job records "
             "(logs endpoint HTTP 200), not inferred; no work quantum "
             "expired."
+        )
+        c1_artifacts = (
+            ([str(raw.relative_to(ROOT))] if raw is not None else [])
+            + [str(resume_diag.relative_to(ROOT))])
+    elif mechanism_kind == "observed_zero_delta":
+        c1_claim = (
+            f"Run {resumed_id}'s lane-cycle step ended on the workflow's "
+            "rc-67 zero-delta repair guard (public check-run annotations "
+            f"LEX_ZERO_DELTA_REPAIR / exit code {p('exit_code', 67)}): HEAD "
+            "was unchanged and `git status --porcelain` empty on that repair "
+            "round, so the producer found nothing to do for that identical "
+            "question. This is an orchestration outcome, NOT a product "
+            "defect, provider/auth failure, verdict or human-gate problem. "
+            "The `if: always()` persist step published the unchanged tree, "
+            "so the team ref carries zero durable delta over its predecessor; "
+            "the resuming cycle supplies a concrete executable delta for a "
+            "changed question."
         )
         c1_artifacts = (
             ([str(raw.relative_to(ROOT))] if raw is not None else [])
