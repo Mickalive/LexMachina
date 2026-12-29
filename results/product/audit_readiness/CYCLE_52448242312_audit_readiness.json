@@ -1,0 +1,289 @@
+{
+  "schema": "product-audit-readiness/1",
+  "generated_at": "2026-12-29T04:42:00Z",
+  "generated_by": "operational resume 52448242312 of persisted producer snapshot 52444860968 (commit 4927be649f16fb56e469525409d1aeeead57f8ee); checked with product/state_contract.py, product/cache_rewrite_attribution.py, product/live_cache_replay.py, pytest, node product/verify_query_page.js and product/offline_slice.py --verify (not product/audit_readiness.py, whose pinned profiles do not cover an unobserved run-metadata failure with a committed delta)",
+  "run_id": "52448242312",
+  "resumed_run_id": "52444860968",
+  "predecessor_run_id": "52435642216",
+  "direction_version": 68,
+  "overall_status": "PASS",
+  "failed_checks": [],
+  "skipped_checks": [],
+  "checks": [
+    {
+      "id": "state_contract",
+      "title": "Canonical state satisfies the workflow contract and lane scope",
+      "status": "PASS",
+      "mandatory": true,
+      "detail": {
+        "workflow_validation": "direction_version=68, cycle_status='COMPLETE' -> passes",
+        "write_scope": "clean",
+        "audit_artifact_ownership": "producer wrote no audit path",
+        "current_cycle_run_id": 52448242312
+      },
+      "evidence": [
+        "state/product.json",
+        "product/state_contract.py"
+      ],
+      "command": "python3 product/state_contract.py --check --direction-version 68 --json",
+      "seconds": null
+    },
+    {
+      "id": "posture",
+      "title": "Fail-closed posture and an accepted pointer that still satisfies both halves of requirement 4",
+      "status": "PASS",
+      "mandatory": true,
+      "detail": {
+        "continue_recommended": true,
+        "human_gate_ready": false,
+        "machine_gate_ready": false,
+        "packet_admitted": false,
+        "ready_for_owner_session": false,
+        "owner_decision_required": false,
+        "accepted_run_id": "CYCLE_40284658455",
+        "accepted_commit": "7be4480ed3ca623b77ea082404ca3b5b7ac5ee83",
+        "accepted_pointer_problems": [],
+        "gate_present": true
+      },
+      "evidence": [
+        "state/product.json",
+        "results/audit/product/CYCLE_40284658455_GATE.json"
+      ],
+      "command": null,
+      "seconds": null
+    },
+    {
+      "id": "resumed_diagnosis",
+      "title": "Resumed snapshot 52444860968 (commit 4927be64) carried valid work but no report/state/test/manifest; orchestration mechanism unobserved (GitHub API rate-limited); run UNADJUDICATED",
+      "status": "PASS",
+      "mandatory": true,
+      "detail": {
+        "classification": "RAW_RUN_METADATA_UNAVAILABLE_MECHANISM_UNOBSERVED",
+        "team_snapshot_persisted": true,
+        "team_snapshot_head": "4927be649f16fb56e469525409d1aeeead57f8ee",
+        "audit_ref_present": false,
+        "gate_file_written": false,
+        "mechanism_unobserved": true,
+        "durable_delta": "COMMITTED_DELTA",
+        "changed_files": 132,
+        "changed_code_files": 1,
+        "changed_cache_files": 131,
+        "cache_added": 92,
+        "cache_rewritten": 39
+      },
+      "evidence": [
+        "results/product/orchestration/CYCLE_52448242312_resume_diagnosis.json",
+        "reports/product/CYCLE_52448242312.md"
+      ],
+      "command": null,
+      "seconds": null
+    },
+    {
+      "id": "historical_integrity",
+      "title": "Pre-existing historical reports and prior cache manifest are byte-preserved; corrections live in new reports, state and a superseding snapshot",
+      "status": "PASS",
+      "mandatory": true,
+      "detail": {
+        "reports/product/CYCLE_52443274584.md": "c48968095e78f634e7c0894698d401a5cc11838a11bbd5d1dbcee3b1e0a780fa",
+        "reports/product/CYCLE_52441893761.md": "d79dbd3ac6af6d1b03bee4ce3fd2968ea90930575000ce492f8c9e98858802d2",
+        "reports/product/CYCLE_52435642216.md": "7d3d4a2fc52ae656ea99c739df6bd3942030afd20f29c402fd6941140ec911dd",
+        "reports/product/CYCLE_52426788442.md": "128990d976d49bfdac90c61f7495f1f466e2c43b299fc458294923077ef6cf94",
+        "results/product/CYCLE_52435642216_cache_manifest.json": "49efb7a51be25bc99c3b9a17b428be714137965dc1c96a32f3071b8ae075146b",
+        "resume_report": "reports/product/CYCLE_52448242312.md",
+        "superseding_manifest": "results/product/CYCLE_52448242312_cache_manifest.json",
+        "superseding_manifest_sha256": "837036e700ebff985872bc396344e3284602d0c1e0f209176b23319f24239fb8"
+      },
+      "evidence": [
+        "reports/product/CYCLE_52443274584.md",
+        "reports/product/CYCLE_52441893761.md",
+        "reports/product/CYCLE_52435642216.md",
+        "reports/product/CYCLE_52426788442.md",
+        "results/product/CYCLE_52435642216_cache_manifest.json",
+        "results/product/CYCLE_52448242312_cache_manifest.json"
+      ],
+      "command": "sha256sum reports/product/CYCLE_52443274584.md reports/product/CYCLE_52441893761.md reports/product/CYCLE_52435642216.md reports/product/CYCLE_52426788442.md results/product/CYCLE_52435642216_cache_manifest.json results/product/CYCLE_52448242312_cache_manifest.json",
+      "seconds": null
+    },
+    {
+      "id": "cache_provenance",
+      "title": "Cache manifest supersession re-freezes the tree with measured drift attributed to commit 4927be64; attribution check exits 0",
+      "status": "PASS",
+      "mandatory": true,
+      "detail": {
+        "snapshot_in_force": "results/product/CYCLE_52448242312_cache_manifest.json",
+        "n_entries": 1110,
+        "supersedes": "results/product/CYCLE_52435642216_cache_manifest.json (1018 entries)",
+        "drift_entries": 131,
+        "drift_added": 92,
+        "drift_rewritten": 39,
+        "drift_commit": "4927be649f16fb56e469525409d1aeeead57f8ee",
+        "attribution_check": "ok (exit 0)",
+        "attribution_artifact": "results/product/cache_attribution/CYCLE_52448242312_manifest_rewrite_attribution.json",
+        "prewarm_artifact": "results/product/regression/CYCLE_52444860968_query_cache_prewarm.json",
+        "prewarm_partition": {
+          "decisions_search": 34,
+          "decision_full_text": 32,
+          "structure": 21,
+          "citations": 3,
+          "leading_cases": 2
+        },
+        "prewarm_live_refetch": {
+          "n_byte_identical": 61,
+          "n_drifted": 31,
+          "n_unreachable": 0
+        },
+        "provenance_test_chain_repair": "product/tests/test_cache_snapshot_provenance_52435642216.py walks the snapshot supersession chain so bde35809 drift stays verified in CYCLE_52435642216_cache_manifest.json"
+      },
+      "evidence": [
+        "results/product/CYCLE_52448242312_cache_manifest.json",
+        "results/product/cache_attribution/CYCLE_52448242312_manifest_rewrite_attribution.json",
+        "results/product/regression/CYCLE_52444860968_query_cache_prewarm.json"
+      ],
+      "command": "python3 product/cache_rewrite_attribution.py --check",
+      "seconds": null
+    },
+    {
+      "id": "live_cache_replay",
+      "title": "Interrupted live retrieval (run 52444860968) finished offline from its own committed cache",
+      "status": "PASS",
+      "mandatory": true,
+      "detail": {
+        "query": "Kündigung Mietvertrag Mietrecht",
+        "top_n": 100,
+        "verdict": "PASS",
+        "n_checks": 16,
+        "n_failed_checks": 0,
+        "bundle_path": "results/product/live_cache_replay/CYCLE_52448242312/rent-default-live-cache.bundle.json",
+        "n_decisions": 100,
+        "n_clusters": 8,
+        "rows_with_xy": 100,
+        "rows_with_source_link": 100,
+        "answer_status": "ready",
+        "n_cited": 2,
+        "counter_evidence_span": {
+          "applied": true,
+          "verified_ids": [
+            "bger_4A_442_2025",
+            "bge_121 III 156",
+            "bge_117 II 415"
+          ],
+          "downgraded_ids": [
+            "bger_4A_747_2012"
+          ],
+          "n_verified_defective": 0
+        },
+        "network": {
+          "adapter_cache_hits": 9,
+          "adapter_cache_misses": 0,
+          "adapter_cache_writes": 0,
+          "adapter_network_calls": 0,
+          "independent_cache_files_touched": 0,
+          "trap_probe": "blocked before any packet left the machine"
+        },
+        "page_contract": "PASS 91 assertions",
+        "interrupted_run_cache_inventory": {
+          "commit": "4927be64",
+          "n_cache_files": 131,
+          "n_search": 42,
+          "n_decision": 89,
+          "missing_cache_files": 0,
+          "all_status_200": true
+        },
+        "interrupted_run_artifact_gap_all_absent": true
+      },
+      "evidence": [
+        "results/product/live_cache_replay/CYCLE_52448242312/summary.json",
+        "results/product/live_cache_replay/CYCLE_52448242312/rent-default-live-cache.bundle.json"
+      ],
+      "command": "python3 product/live_cache_replay.py --run-id 52448242312 --interrupted-run-id 52444860968 --cache-commit 4927be64 --query \"Kündigung Mietvertrag Mietrecht\" --top-n 100",
+      "seconds": null
+    },
+    {
+      "id": "verification",
+      "title": "Offline vertical slice, query page contract, attribution check and targeted tests reproduce",
+      "status": "PASS",
+      "mandatory": true,
+      "detail": {
+        "state_contract_check": "ok (direction 68, cycle_status COMPLETE, write scope clean, no producer audit path)",
+        "cache_rewrite_attribution_check": "ok; snapshot in force results/product/CYCLE_52448242312_cache_manifest.json",
+        "verify_query_page_replay_bundle": "PASS 91 assertions",
+        "verify_query_page_offline_bundle": "PASS 90 assertions",
+        "offline_slice_verify": "PASS: 100 decisions, 8 clusters, 4 counter rows, answer ready, 4 cited decisions, geometry preserved, fixture replay no network, page contract PASS 90 assertions",
+        "offline_slice_verify_out": "/tmp/lex_verify_52448242312",
+        "pytest_targeted": "141 passed (counter_content_rejection_v68, counter_evidence_span, cache_snapshot_provenance_52435642216, cache_rewrite_attribution, state_contract, cycle_52443274584_resume, cycle_40284658455, offline_slice, query_map_mvp, server_query_api, no_test_writes_into_tracked_results)",
+        "pytest_cycle_test": "8 passed (product/tests/test_cycle_52448242312_resume.py)",
+        "broad_legacy_suite_note": "pre-existing unrelated failures in old cycle/state test modules exist at baseline 0d2cd3dc and 4927be64; untouched by this resume"
+      },
+      "evidence": [
+        "results/product/live_cache_replay/CYCLE_52448242312/rent-default-live-cache.bundle.json",
+        "results/product/offline_slice/20261229T000000Z/rent-default.bundle.json",
+        "product/tests/test_cache_snapshot_provenance_52435642216.py",
+        "product/tests/test_counter_content_rejection_v68.py"
+      ],
+      "command": "python3 product/offline_slice.py --verify --out /tmp/lex_verify_52448242312",
+      "seconds": null
+    },
+    {
+      "id": "cycle_test",
+      "title": "Cycle test product/tests/test_cycle_52448242312_resume.py exists and is green",
+      "status": "PASS",
+      "mandatory": true,
+      "detail": {
+        "path": "product/tests/test_cycle_52448242312_resume.py",
+        "present": true,
+        "n_tests": 8,
+        "covers": [
+          "snapshot 132-file inventory (1 code + 131 cache, 92 added / 39 rewritten)",
+          "counter_evidence_span._content_rejection_sweep guard removal: pre-existing-span defective row downgraded, sound row retained, idempotent, shipped no-profile path also downgrades",
+          "superseding cache manifest (1110 entries, 131 drift attributed to 4927be64) and attribution check 0",
+          "live-cache replay artifact 16/16, source-linked bundle, sourced answer, clean frozen content, page contract",
+          "prewarm artifact (92 added, live re-fetch measured)",
+          "state attribution, accepted pointer, fail-closed posture",
+          "report/diagnosis/dossier and no self-minted audit artifacts"
+        ]
+      },
+      "evidence": [
+        "product/tests/test_cycle_52448242312_resume.py"
+      ],
+      "command": "python3 -m pytest -q product/tests/test_cycle_52448242312_resume.py",
+      "seconds": null
+    },
+    {
+      "id": "audit_artifact_ownership",
+      "title": "No producer-minted gate or audit ref exists for any run in the 524... chain",
+      "status": "PASS",
+      "mandatory": true,
+      "detail": {
+        "chain": [
+          "52426788442",
+          "52433654893",
+          "52435642216",
+          "52441893761",
+          "52443274584",
+          "52444860968",
+          "52448242312"
+        ],
+        "producer_wrote_audit_paths": [],
+        "audit_refs_for_chain": [],
+        "gate_files_for_chain": []
+      },
+      "evidence": [
+        "results/product/orchestration/CYCLE_52448242312_resume_diagnosis.json",
+        "state/product.json"
+      ],
+      "command": null,
+      "seconds": null
+    }
+  ],
+  "posture": {
+    "continue_recommended": true,
+    "human_gate_ready": false,
+    "machine_gate_ready": false,
+    "packet_admitted": false,
+    "ready_for_owner_session": false,
+    "owner_decision_required": false,
+    "frozen_bars_met": false,
+    "external_spend": "zero"
+  },
+  "claim_ceiling": "OPERATIONAL-RESUME, CACHE-PROVENANCE AND OFFLINE-REPLAY AUDIT-READINESS DOSSIER ONLY. Not an independent audit verdict, gate, frozen-bar score, serve verdict, acceptance or human-gate input. Runs 52444860968 and 52448242312 remain UNADJUDICATED."
+}

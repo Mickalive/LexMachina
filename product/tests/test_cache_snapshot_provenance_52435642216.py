@@ -156,14 +156,40 @@ def test_every_drift_entry_in_a_real_re_freeze_is_named_by_a_commit():
         assert entry["last_changed_subject"]
 
 
+def _snapshot_chain() -> list[tuple[Path, dict]]:
+    """The superseding snapshots from newest back to the original manifest.
+
+    A later re-freeze legitimately supersedes the generation that first
+    recorded an earlier commit's drift, so the durable provenance of commit
+    ``bde35809`` lives in that generation's own ``drift_since_superseded``
+    record.  Walking the chain preserves that history instead of demanding a
+    later generation re-list drift it never measured (resume 52448242312 of
+    snapshot 52444860968 re-froze the tree after 4927be64; the bde35809 drift
+    stayed byte-for-byte in ``CYCLE_52435642216_cache_manifest.json``).
+    """
+    chain: list[tuple[Path, dict]] = []
+    seen: set[Path] = set()
+    snapshot = cra.newest_snapshot()
+    while snapshot is not None and snapshot.is_file() and snapshot not in seen:
+        seen.add(snapshot)
+        payload = json.loads(snapshot.read_text(encoding="utf-8"))
+        chain.append((snapshot, payload))
+        superseded = (payload.get("supersedes") or {}).get("path")
+        if not superseded:
+            break
+        snapshot = REPO_ROOT / str(superseded)
+    return chain
+
+
 def test_the_resumed_runs_cache_refresh_is_named_in_the_drift():
     """Commit bde35809 (run 52433654893) is who moved those frozen bytes.
 
     The attribution is read from git, not asserted from prose: every path that
-    commit touched, and that is still part of the recorded supersession drift,
-    must name that commit as its last changer.  The drift is read from the
-    superseding snapshot's durable record (not recomputed against the now-clean
-    tree) so the test remains a provenance check after the re-freeze.
+    commit touched must appear in the recorded supersession drift of some
+    generation in the snapshot chain and name that commit as its last changer.
+    The drift is read from the superseding snapshots' durable records (not
+    recomputed against the now-clean tree) so the test remains a provenance
+    check after later re-freezes.
     """
     out = subprocess.run(
         ["git", "diff", "--name-only", "bde35809^", "bde35809"],
@@ -171,18 +197,27 @@ def test_the_resumed_runs_cache_refresh_is_named_in_the_drift():
     ).stdout.split()
     touched = [p for p in out if p.startswith("results/product/query_cache/")]
     assert touched, "the resumed run's cache refresh is no longer in git history"
-    snapshot = cra.newest_snapshot()
-    assert snapshot is not None
-    recorded = json.loads(snapshot.read_text(encoding="utf-8"))
-    drift = {e["path"]: e for e in recorded.get("drift_since_superseded", [])}
-    still_drifted = [p for p in touched if p in drift]
+    chain = _snapshot_chain()
+    assert chain, "no superseding snapshot exists to carry the bde35809 drift"
+    named: dict[str, dict] = {}
+    for _snapshot, payload in chain:
+        for entry in payload.get("drift_since_superseded", []):
+            if entry["path"] in touched:
+                named.setdefault(entry["path"], entry)
+    still_drifted = [p for p in touched if p in named]
     assert still_drifted, (
-        "none of the refreshed entries is in the recorded supersession drift - "
-        "the re-freeze would have lost the bde35809 provenance")
+        "none of the refreshed entries is in the snapshot chain's recorded "
+        "supersession drift - the re-freeze would have lost the bde35809 "
+        "provenance")
     for path in still_drifted:
-        assert drift[path]["last_changed_commit"], path
+        entry = named[path]
+        assert entry["last_changed_commit"], path
         # whoever touched it LAST is named; that is the contract under test
-        assert drift[path]["attributed"], path
+        assert entry["attributed"], path
+    assert any(
+        str(named[p]["last_changed_commit"]).startswith("bde35809")
+        for p in still_drifted
+    ), "the recorded attribution no longer names commit bde35809"
 
 
 def test_the_re_freeze_writes_a_payload_whose_entries_match_the_tree():
