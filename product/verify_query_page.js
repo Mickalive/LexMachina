@@ -707,6 +707,71 @@ setTimeout(async () => {
   check(countAll === totalDecisions + " / " + totalDecisions + " décisions visibles",
         "filtered map publishes its visible/total decision count (" + countAll + ")");
 
+  /* 12. Filtered result reading order (MVP §9 "search within current result
+   *     set"): while a filter is active the sidebar enumerates exactly the
+   *     rows that survive it, sorted by retrieval rank, each a clickable link
+   *     into the decision panel; clearing the filters hides the list and
+   *     restores the full map.  Display-only. */
+  page.evaluate("renderBundle(__TEST_BUNDLE__); clearMapFilters();");
+  const filteredPanel = documentShim.getElementById("filteredResults");
+  const filteredHeading = documentShim.getElementById("filteredHeading");
+  const langSel = documentShim.getElementById("langFilter");
+  const languages = [...new Set((bundle.decisions || []).map((d) => d.language).filter(Boolean))];
+  const langChoice = languages.find((l) =>
+    (bundle.decisions || []).some((d) => d.language === l) &&
+    (bundle.decisions || []).some((d) => d.language !== l)) || languages[0] || "all";
+  if (langSel) langSel.value = langChoice;
+  const filteredExpected = (bundle.decisions || [])
+    .filter((d) => d.language === langChoice)
+    .slice()
+    .sort((a, b) => {
+      const ra = (a.rank == null || a.rank === "" || !Number.isFinite(Number(a.rank)))
+        ? Infinity : Number(a.rank);
+      const rb = (b.rank == null || b.rank === "" || !Number.isFinite(Number(b.rank)))
+        ? Infinity : Number(b.rank);
+      if (ra !== rb) return ra < rb ? -1 : 1;
+      const ai = String(a.decision_id), bi = String(b.decision_id);
+      return ai < bi ? -1 : (ai > bi ? 1 : 0);
+    })
+    .slice(0, 60)
+    .map((d) => String(d.decision_id));
+  page.evaluate("applyMapFilters();");
+  const filteredHtml = filteredPanel ? String(filteredPanel.innerHTML || "") : "";
+  const filteredIds = [];
+  const filteredRe = /data-filtered-id="([^"]+)"/g;
+  let fm;
+  while ((fm = filteredRe.exec(filteredHtml)) !== null) {
+    filteredIds.push(fm[1].replace(/&amp;/g, "&").replace(/&quot;/g, '"')
+      .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#39;/g, "'"));
+  }
+  check(!!filteredPanel && !!filteredHeading &&
+        filteredPanel.hidden === false && filteredHeading.hidden === false &&
+        filteredIds.length === filteredExpected.length &&
+        filteredExpected.every((id, i) => filteredIds[i] === id),
+        "filtered results panel lists exactly the rows surviving the active filter ("
+        + filteredIds.length + "/" + filteredExpected.length + ")");
+
+  const firstFiltered = filteredIds[0] || null;
+  if (firstFiltered) {
+    page.evaluate("openFilteredResult(" + JSON.stringify(firstFiltered) + ");");
+    const fDetailEl = documentShim.getElementById("detail");
+    check(!!fDetailEl && fDetailEl.style.display === "block" &&
+          String(fDetailEl.innerHTML || "").indexOf(firstFiltered) !== -1 &&
+          page.evaluate("SELECTED_ID") === firstFiltered,
+          "filtered result rows are clickable decision links (" + firstFiltered + ")");
+  } else {
+    check(true, "no row survives the language filter (nothing to click)");
+  }
+
+  page.evaluate("clearMapFilters();");
+  const filterInpAfter = documentShim.getElementById("filter");
+  check(!!filteredPanel && filteredPanel.hidden === true &&
+        !!filteredHeading && filteredHeading.hidden === true &&
+        (!filterInpAfter || filterInpAfter.value === "") &&
+        (!langSel || langSel.value === "all") &&
+        page.evaluate("PTS.length") === totalDecisions,
+        "clearing filters hides the filtered list and restores the full map");
+
   let failed = 0;
   for (const a of assertions) {
     if (!a.ok) failed += 1;

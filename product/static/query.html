@@ -44,6 +44,19 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
 .cluster-members .member-row{margin:2px 0}
 .cluster-members a{color:#2459a8;text-decoration:none}
 .cluster-members a:hover{text-decoration:underline}
+/* Filtered results panel (MVP §9 "search within current result set"): a
+   filtered map can leave overlapping points with no reading order.  This list
+   enumerates exactly the rows that survive the active filter/search, sorted by
+   retrieval rank, with the same status marks as the map, each a direct link
+   into the decision detail panel.  Display-only: the bundle is never mutated. */
+#filteredResults{margin:-6px 0 4px}
+.filtered-head{display:flex;gap:6px;align-items:center;justify-content:space-between;font-size:11.5px;margin-bottom:4px}
+.filtered-clear{border:1px dashed #b8bfca;background:#fff;border-radius:7px;padding:4px 7px;font-size:11px;font-family:inherit;cursor:pointer}
+.filtered-list{list-style:none;padding:0;margin:5px 0 0}
+.filtered-row{padding:6px 8px;margin:5px 0;border-radius:8px;background:#f7f8fa;border:1px solid #eceef2;font-size:11.5px;line-height:1.45}
+.filtered-row a{color:#2459a8;text-decoration:none;font-weight:600}
+.filtered-row a:hover{text-decoration:underline}
+.filtered-row .ev{display:block;color:#59616d;margin-top:2px}
 #toolbar{height:54px;background:#fff;border-bottom:1px solid #e2e5ea;display:flex;gap:7px;align-items:center;padding:9px 12px}
 #toolbar input{border:1px solid #d7dbe2;border-radius:7px;padding:7px;width:220px}#toolbar select{border:1px solid #d7dbe2;border-radius:7px;padding:7px}
 #mapWrap{position:relative;flex:1;min-height:0}canvas{width:100%;height:100%;display:block;background:#fafbfc}
@@ -78,6 +91,8 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
     <button class="primary" id="run">Rechercher</button>
   </div>
   <div id="status">Prêt.</div>
+  <h3 id="filteredHeading" hidden>Résultats filtrés</h3>
+  <div id="filteredResults" class="muted" hidden></div>
   <h3>Réponse</h3>
   <div id="prose">La carte apparaîtra avant la réponse : LEX récupère d’abord les décisions, puis audite la réponse séparément.</div>
   <div id="answerMeta"></div>
@@ -364,12 +379,97 @@ function filtered(){
   });
 }
 
+/* Filtered result reading order (MVP §9 search within current result set).
+   A filter narrows the map to points that may overlap or cluster away from the
+   sidebar; this panel lists exactly the rows surviving the active query,
+   counter filter and language filter, sorted by retrieval rank then
+   decision_id, each row opening the same detail panel a map click opens.  It
+   is DISPLAY-only (the bundle and geometry are never mutated) and appears only
+   while a filter is active. */
+const FILTERED_LIST_MAX=60;
+function filtersActive(){
+  const q=(document.getElementById("filter").value||"").trim();
+  const cf=document.getElementById("counterFilter").value;
+  const lf=document.getElementById("langFilter").value;
+  return !!q||cf!=="all"||lf!=="all";
+}
+function filteredRank(d){
+  if(!d||d.rank==null||d.rank==="")return Infinity;
+  const n=Number(d.rank);return Number.isFinite(n)?n:Infinity;
+}
+function filteredResultRows(){
+  const rows=filtered().slice();
+  rows.sort((a,b)=>{
+    const ra=filteredRank(a),rb=filteredRank(b);
+    if(ra!==rb)return ra<rb?-1:1;
+    const ai=String(a.decision_id),bi=String(b.decision_id);
+    return ai<bi?-1:(ai>bi?1:0);
+  });
+  return rows;
+}
+function openFilteredResult(id){
+  if(!id)return false;
+  showDetail(id);
+  status("Résultat filtré : "+id,"filtre");
+  return false;
+}
+function clearMapFilters(){
+  const f=document.getElementById("filter");if(f)f.value="";
+  const cf=document.getElementById("counterFilter");if(cf)cf.value="all";
+  const lf=document.getElementById("langFilter");if(lf)lf.value="all";
+  applyMapFilters();
+  restoreStatus();
+  return false;
+}
+function renderFilteredResults(){
+  const heading=document.getElementById("filteredHeading");
+  const el=document.getElementById("filteredResults");
+  if(!el)return;
+  if(!BUNDLE||!filtersActive()){
+    if(heading)heading.hidden=true;
+    el.hidden=true;el.innerHTML="";return;
+  }
+  const total=(BUNDLE.decisions||[]).length;
+  const all=filteredResultRows();
+  const rows=all.slice(0,FILTERED_LIST_MAX);
+  const omitted=all.length-rows.length;
+  const head='<div class="filtered-head"><span>'+all.length+' / '+total
+    +' décision'+(total>1?'s':'')+' correspond'+(all.length>1?'ent':'')
+    +' au filtre</span><button type="button" class="filtered-clear" '
+    +'onclick="return clearMapFilters()">Effacer les filtres</button></div>';
+  const body=rows.length?rows.map(d=>{
+    const c=(BUNDLE.clusters||[]).find(x=>x.cluster_id===d.cluster_id);
+    const marks=[];
+    if(counterEvidenced(d))marks.push('<span class="pill red">'+esc(d.counter_status)+'</span>');
+    else if(isCounter(d))marks.push('<span class="pill amber">non étayée</span>');
+    if(d.counter_status==="cited")marks.push('<span class="pill gold">citée</span>');
+    if(isAdversarial(d))marks.push('<span class="pill disc">passe contradictoire</span>');
+    if(surfaceOnly(d))marks.push('<span class="pill disc">surface contraire</span>');
+    if(d.is_outlier)marks.push('<span class="pill">outlier</span>');
+    if(contentState(d)==="pointer")marks.push('<span class="pill">référence seule</span>');
+    const cluster=c&&c.label
+      ?'<span class="muted"> · C'+esc(c.cluster_id)+' '+esc(String(c.label).slice(0,36))+'</span>'
+      :(d.cluster_id!=null?'<span class="muted"> · C'+esc(d.cluster_id)+'</span>':"");
+    const ex=displayText(d.counter_evidence||d.snippet||d.regeste||d.title||"").slice(0,160);
+    return '<li class="filtered-row"><a href="#" data-filtered-id="'+esc(d.decision_id)
+      +'" onclick="return openFilteredResult(this.dataset.filteredId)">'+esc(d.decision_id)
+      +'</a> '+rankPill(d)+' '+marks.join("")+cluster
+      +'<span class="ev">'+esc(ex)+'</span></li>';
+  }).join(""):'<li class="filtered-row muted">Aucune décision ne correspond aux filtres actifs.</li>';
+  const more=omitted>0?'<div class="muted">… '+omitted+' autre'+(omitted>1?'s':'')
+    +' décision'+(omitted>1?'s':'')+' correspondante'+(omitted>1?'s':'')
+    +' non listée'+(omitted>1?'s':'')+' ici (liste limitée à '+FILTERED_LIST_MAX+').</div>':"";
+  if(heading)heading.hidden=false;
+  el.hidden=false;
+  el.innerHTML=head+'<ul class="filtered-list">'+body+'</ul>'+more;
+}
+function applyMapFilters(){renderFilteredResults();draw();}
 function fit(){
   const r=cv.parentElement.getBoundingClientRect();cv.width=Math.max(320,r.width);cv.height=Math.max(240,r.height);
   VIEW={scale:1,ox:0,oy:0};draw();
 }
 window.addEventListener("resize",fit);document.getElementById("fit").onclick=fit;
-["filter","counterFilter","langFilter"].forEach(id=>document.getElementById(id).addEventListener(id==="filter"?"input":"change",draw));
+["filter","counterFilter","langFilter"].forEach(id=>document.getElementById(id).addEventListener(id==="filter"?"input":"change",applyMapFilters));
 
 function screenPos(p){
   const pad=46,W=cv.width-2*pad,H=cv.height-2*pad;
@@ -625,7 +725,7 @@ function renderBundle(b){
   KB_ID=null;PRE_KB_STATUS=null;HOVER_ID=null;HOVER_ANCHOR=null;
   SEARCH_INDEX=new Map();
   for(const d of (b.decisions||[]))if(d&&d.decision_id!=null)SEARCH_INDEX.set(d.decision_id,evidenceText(d));
-  renderAnswer();renderCounters();renderAdversarial();renderClusters();renderContentCoverage();renderRelationChannel();draw();
+  renderAnswer();renderCounters();renderAdversarial();renderClusters();renderContentCoverage();renderRelationChannel();renderFilteredResults();draw();
   /* accepted harness contract: the conventional list must follow every bundle
      replacement, otherwise it would show the previous query's results */
   if(window.LexGateSwitch)LexGateSwitch.notifyBundleChanged();

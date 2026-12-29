@@ -179,7 +179,12 @@
     "product/tests/test_detail_evidence_52431781119.py (8 tests, incl. mark-cleaner and local-text discrimination controls)",
     "product/static/query.html (displayText, localEvidenceSections, SEARCH_INDEX/evidenceText, #resultCount in draw, detail-panel local evidence sections)",
     "product/verify_query_page.js (section 11 local-evidence assertions; page contract 85 assertions)",
-    "reports/product/CYCLE_52431781119.md"
+    "reports/product/CYCLE_52431781119.md",
+    "product/filtered_results_probe.js -> results/product/filtered_results/CYCLE_52565279450.json",
+    "product/tests/test_filtered_results_52565279450.py (5 tests, incl. cap disclosure and render-call discrimination control)",
+    "product/static/query.html (filtered results panel, filteredResultRows/openFilteredResult/clearMapFilters/renderFilteredResults, applyMapFilters wiring)",
+    "product/verify_query_page.js (section 12 filtered-results assertions; page contract 91 assertions)",
+    "reports/product/CYCLE_52565279450.md"
   ],
   "evidence_tier": "REPRODUCED",
   "human_gate_ready": false,
@@ -200,7 +205,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 52552405601 (this cycle). WHAT THIS CYCLE DID: made a focused cluster a navigation unit. product/static/query.html adds clusterMemberRows()/clusterMembersPanel()/openClusterMember(): focusing a cluster card renders its member decisions (bundle member_ids resolved against rows, sorted by rank then decision_id) as clickable links that open the same detail panel as a map click, with the same status marks, and discloses when declared size exceeds the listed ids (server cap). Display-state only; geometry and bundle rows byte-identical. Proof: product/cluster_members_probe.js boots the unmodified page via dom_shim and drives renderBundle()/focusCluster()/openClusterMember()/resetClusterFocus(): 6/6 invariants on results/product/CYCLE_fixture_bundle.json (105 decisions, 8 clusters, focused C7 33/33 members; member click opens bge_BGE_123_III_124 detail; absent before focus and after clear; geometry identical); synthetic oversized cluster discloses omission; synthetic empty member_ids fabricates nothing. Artifact results/product/cluster_members/CYCLE_52552405601.json; tests product/tests/test_cluster_members_52552405601.py (6, incl. discrimination control removing the member panel); page contract 88 assertions PASS; 82-test + 109-test batches pass; offline_slice --no-enrich PASS. NEXT CANDIDATE DELTAS (not claims): consume Evaluation conditional full-family re-measure when it lands; live latency/precision leg if budget opens; Frontier mount adoption when /tmp/lex_accepted/frontier carries an artifact. The landed P0 rejection/incumbent leg is not re-diagnosed. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; accepted_run_id stays CYCLE_40284658455/7be4480e (no audit for this run).",
+  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 52565279450 (this cycle). WHAT THIS CYCLE DID: added a filtered-results reading order (MVP §9 search within current result set). When any map filter is active (text, counter, language), the sidebar lists exactly the rows surviving the active filter, sorted by retrieval rank then decision_id, with map status marks, a click into the same decision detail panel, an N / total count, a clear-filters button and an omission disclosure above the 60-row cap. Display-state only; bundle rows and geometry byte-identical. Proof: product/filtered_results_probe.js drives the unmodified page via dom_shim (renderBundle/applyMapFilters/openFilteredResult/clearMapFilters): 11/11 invariants on results/product/CYCLE_fixture_bundle.json (105 decisions, 4 languages; de 55/55, counter exact, text exact, combined intersection, cap 105->60 disclosed, row click opens bge_BGE_123_III_124 detail, clear restores 105, geometry identical). Artifact results/product/filtered_results/CYCLE_52565279450.json; tests product/tests/test_filtered_results_52565279450.py (5, incl. synthetic cap and discrimination control removing the render call); page contract 91 assertions PASS; 99-test and 97-test batches pass. NEXT CANDIDATE DELTAS (not claims): consume Evaluation conditional full-family re-measure when it lands; live latency/precision leg if budget opens; Frontier mount adoption when /tmp/lex_accepted/frontier carries an artifact. The landed P0 rejection/incumbent leg is not re-diagnosed. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; accepted_run_id stays CYCLE_40284658455/7be4480e (no audit for this run).",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -1086,7 +1091,7 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": "52552405601",
+  "current_cycle_run_id": "52565279450",
   "last_repair_round": 0,
   "last_updated": "2026-12-29T00:00:00Z",
   "cycle_47617844948_cluster_label_legibility": {
@@ -1295,6 +1300,14 @@
       "status": "FAST_MVP_CLUSTER_MEMBERS",
       "audit_gate": "NONE_YET",
       "summary": "Focused cluster on the query map now lists its member decisions (bundle member_ids sorted by rank/id) as clickable links into the same detail panel, with rank/status marks and omission disclosure when size exceeds listed ids; display-state only. Probe artifact results/product/cluster_members/CYCLE_52552405601.json (6/6 invariants, synthetic oversized/empty-member controls); page contract 88 assertions PASS; 82+109 test batches pass; offline_slice --no-enrich PASS. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
+      "date": "2026-12-29T00:00:00Z"
+    },
+    {
+      "run_id": 52565279450,
+      "repair_round": 0,
+      "status": "FAST_MVP_FILTERED_RESULTS",
+      "audit_gate": "NONE_YET",
+      "summary": "Filtered-results reading order on the query map: while any filter is active, the sidebar lists exactly the rows surviving it (sorted by rank then decision_id) with map status marks, clickable links into the decision detail panel, N/total count, clear-filters button and omission disclosure beyond the 60-row cap; geometry and bundle unchanged. Probe artifact results/product/filtered_results/CYCLE_52565279450.json (11/11 invariants, discrimination control); test module 5 passed; page contract 91 assertions PASS; 99-test and 97-test batches pass. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
       "date": "2026-12-29T00:00:00Z"
     }
   ],
@@ -2359,6 +2372,25 @@
     "probe": "product/cluster_members_probe.js -> results/product/cluster_members/CYCLE_52552405601.json",
     "tests": "product/tests/test_cluster_members_52552405601.py (6 tests inc. 1 discrimination control)",
     "page_contract_assertions": 88,
+    "posture": {
+      "continue_recommended": true,
+      "human_gate_ready": false,
+      "machine_gate_ready": false,
+      "packet_admitted": false,
+      "ready_for_owner_session": false
+    }
+  },
+  "cycle_52565279450_filtered_results": {
+    "run_id": 52565279450,
+    "direction_version": 68,
+    "mode": "FAST-MVP producer cycle; deterministic model-free filtered-results reading order",
+    "status": "COMPLETE",
+    "adjudication": "UNADJUDICATED pending independent audit (no /audit ref and no accept commit exist for this run)",
+    "deliverable": "While any query-map filter is active (text search / counter filter / language filter), the sidebar now renders a 'Résultats filtrés' list of exactly the rows surviving the active filter, sorted by retrieval rank then decision_id, with the same status marks as the map, each row a direct link into the decision detail panel, an N / total count, a clear-filters button, and an omission disclosure when the 60-row cap truncates matches; display-state only (bundle rows/geometry unchanged).",
+    "why_it_is_not_cosmetic": "MVP §9 requires search within the current result set and a decision detail panel. A filtered canvas leaves overlapping points and off-view branches without a reading order and gives no way to enumerate which decisions matched; the filtered list makes the surviving subset inspectable and one click from detail without changing the map.",
+    "probe": "product/filtered_results_probe.js -> results/product/filtered_results/CYCLE_52565279450.json",
+    "tests": "product/tests/test_filtered_results_52565279450.py (5 tests inc. synthetic cap and 1 discrimination control)",
+    "page_contract_assertions": 91,
     "posture": {
       "continue_recommended": true,
       "human_gate_ready": false,
