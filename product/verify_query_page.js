@@ -698,6 +698,47 @@ setTimeout(async () => {
   check(countAll === totalDecisions + " / " + totalDecisions + " décisions visibles",
         "filtered map publishes its visible/total decision count (" + countAll + ")");
 
+  /* --- retrieval provenance panel (MVP §5: retrieval coverage is the first
+         product metric, so the jurist must see WHAT was actually searched).
+         The page escapes apostrophes, so compare with the same escaping. */
+  const pageEsc = (v) => esc(v).replace(/'/g, "&#39;");
+  const rpEl = documentShim.getElementById("retrievalProvenance");
+  check(!!rpEl, "boot exposes the retrieval provenance panel");
+  const rpHtml = rpEl ? String(rpEl.innerHTML || "") : "";
+  const rpProv = bundle.provenance || {};
+  const rpVariants = Array.isArray(rpProv.query_variants) ? rpProv.query_variants
+    : (Array.isArray(bundle.query_variants) ? bundle.query_variants : []);
+  if (rpVariants.length) {
+    check(rpHtml.indexOf("de recherche") !== -1,
+          "panel states how many query variants were searched (" + rpVariants.length + ")");
+    const rpFirst = rpVariants[0];
+    const rpText = String(typeof rpFirst === "string" ? rpFirst : (rpFirst && rpFirst.text) || "").slice(0, 40);
+    check(rpText.length < 8 || rpHtml.indexOf(pageEsc(rpText)) !== -1,
+          "panel shows the first searched variant verbatim (" + rpText.slice(0, 24) + ")");
+  } else {
+    check(rpHtml.indexOf("absente") !== -1,
+          "panel states provenance absence instead of inventing search numbers");
+  }
+  const rpSearches = Array.isArray(rpProv.searches) ? rpProv.searches : [];
+  if (rpSearches.length) {
+    check(rpHtml.indexOf("retournées") !== -1,
+          "panel lists upstream searches with returned/total counts (" + rpSearches.length + ")");
+    const rpLower = rpSearches.find((s) => s && s.total_is_lower_bound);
+    if (rpLower) {
+      check(rpHtml.indexOf("(au moins)") !== -1,
+            "panel discloses lower-bound upstream totals as lower bounds");
+    }
+  }
+  const rpRetr = (rpProv.retrieval && typeof rpProv.retrieval === "object") ? rpProv.retrieval : {};
+  if (rpRetr.n_candidates != null) {
+    check(rpHtml.indexOf("candidats uniques") !== -1,
+          "panel states the unique candidate count (" + rpRetr.n_candidates + ")");
+    if (rpRetr.candidate_languages && Object.keys(rpRetr.candidate_languages).length) {
+      check(rpHtml.indexOf("langues :") !== -1,
+            "panel states the language mix of the retrieved candidates");
+    }
+  }
+
   let failed = 0;
   for (const a of assertions) {
     if (!a.ok) failed += 1;

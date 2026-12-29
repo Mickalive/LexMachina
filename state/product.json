@@ -179,7 +179,13 @@
     "product/tests/test_detail_evidence_52431781119.py (8 tests, incl. mark-cleaner and local-text discrimination controls)",
     "product/static/query.html (displayText, localEvidenceSections, SEARCH_INDEX/evidenceText, #resultCount in draw, detail-panel local evidence sections)",
     "product/verify_query_page.js (section 11 local-evidence assertions; page contract 85 assertions)",
-    "reports/product/CYCLE_52431781119.md"
+    "reports/product/CYCLE_52431781119.md",
+    "product/retrieval_provenance_probe.js -> results/product/retrieval_provenance/CYCLE_52479208911.json (11/11 invariants on the fixture bundle, sha256-pinned)",
+    "product/tests/test_retrieval_provenance_52479208911.py (7 tests, incl. 2 discrimination controls)",
+    "product/static/query.html (renderRetrievalProvenance / #retrievalProvenance / RETRIEVAL_* caps, cleared with the answer on a new query)",
+    "product/verify_query_page.js (section 12 retrieval-provenance assertions; page contract 92 on the fixture bundle, 91-93 across four slices)",
+    "results/product/retrieval_provenance/slices_52479208911/{rent-default,petty-theft-dismissal,corporate-criminal-liability,business-judgment-rule}.summary.json (offline_slice --verify PASS, network none)",
+    "reports/product/CYCLE_52479208911.md"
   ],
   "evidence_tier": "REPRODUCED",
   "human_gate_ready": false,
@@ -200,7 +206,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 52431781119 (this cycle). WHAT THIS CYCLE DID: made the map's inspect-decision path show the local evidence the bundle already carries. product/static/query.html adds displayText() (strips ONLY upstream <mark> highlight tags for display; bundle rows stay byte-identical), localEvidenceSections() (Regeste / Extrait de recherche / bounded Texte local excerpt capped at DETAIL_BODY_LIMIT=1200 chars with exact local length disclosure), cleaned tooltip excerpt, SEARCH_INDEX/evidenceText() indexing title/regeste/full_text/counter_evidence/legal_area in addition to id/court/docket/snippet/citation (built once per renderBundle), and #resultCount publishing the filtered/total count from draw(). Reference-only rows still state 'Reference seule' and invent no text. Proof: product/detail_evidence_probe.js boots the unmodified page via dom_shim and drives its own showDetail()/filtered()/draw() wiring: 9/9 invariants on results/product/CYCLE_fixture_bundle.json (regeste bge_BGE_123_III_124 502 chars; full_text 13761 chars bounded with length; sz_gerichte_ZK1_2023_26 <mark>Mietvertrag</mark> cleaned in panel+tooltip with raw field unchanged; filter regeste mahnung 1/105, full_text bundesgericht 5/105; count exact; pointer bger_5A_782_2020 honest; rows+geometry unchanged); 8/8-9/9 invariants across the four offline slice slugs. Artifact results/product/detail_evidence/CYCLE_52431781119.json; tests product/tests/test_detail_evidence_52431781119.py (8, incl. 2 discrimination controls); page contract 85 assertions PASS (84-86 across the four slices); 131-test batch + 36-test render batch pass; offline_slice --verify PASS on all four slugs. NEXT CANDIDATE DELTAS (not claims): consume Evaluation conditional full-family re-measure when it lands; live latency/precision leg if budget opens; Frontier mount adoption when /tmp/lex_accepted/frontier carries an artifact. The landed P0 rejection/incumbent leg is not re-diagnosed. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; accepted_run_id stays CYCLE_40284658455/7be4480e (no audit for this run).",
+  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 52479208911 (this cycle). WHAT THIS CYCLE DID: added the retrieval-provenance panel the MVP §5 retrieval-first doctrine implies - product/static/query.html renders « Recherche effectuée » (#retrievalProvenance) from renderBundle(): every searched query variant (kind pill, language filter, the exact terms each expansion added, note, text capped at 240 chars with the exact character count disclosed; older bundles fall back to top-level query_variants and state « détail de provenance absent »), every upstream search with retournées X / total Y (total_is_lower_bound shown as « (au moins) », has_more and remote_degraded pills), the candidate summary (n_candidates, dedupe input→unique (merged), language mix with ? shown as n.d., candidate channels) and a source line (mode, fixture (aucun réseau), upstream adapter mode/degradation, base URL, upstream latency). Absent provenance states absence and invents nothing; caps (12 variants / 20 searches) disclose exactly how many rows they hide; the panel clears with the answer on a new query; display-only, no network, no bundle/provenance/geometry mutation. Proof: product/retrieval_provenance_probe.js -> results/product/retrieval_provenance/CYCLE_52479208911.json (11/11 invariants on the fixture bundle: 5 variants incl. expansion terms, 7 searches first retournées 20 · total 770 with « (au moins) », candidats uniques 105, dedupe 159→105 (54 fusionnées), langues ? 10 · DE 55 · FR 20 · IT 20; honest-absence, hostile-escape, plain-fallback, cap-disclosure and no-mutation controls; rc=0 on 4 committed AND 4 fresh offline-slice bundles); page contract 92 assertions PASS on the fixture bundle (was 85), 92/92/91/93 across four slices (was 84-86); offline_slice --verify PASS on all four fresh slugs (network none, page contract 91-93); one-command server smoke (query_app --fixture on :8797, /api/query/start returned a real run_id + bundle); tests product/tests/test_retrieval_provenance_52479208911.py (7 passed, incl. 2 discrimination controls: removed render call, unescaped retrunc); batches 146 + 36 + 57 (1 skipped) + 50 passed; cycle_verify 72/78 with the six named pre-existing failures (test_delta pin 1594 vs 1810 measured, 1803 with this cycle's module ignored = +7 from this cycle, pre-existing by 209). NEXT CANDIDATE DELTAS (not claims): consume Evaluation conditional full-family re-measure when it lands; live latency/precision leg if budget opens; Frontier mount adoption when /tmp/lex_accepted/frontier carries an artifact. The landed P0 rejection/incumbent leg is not re-diagnosed. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; owner_decision_required=false; accepted_run_id stays CYCLE_40284658455/7be4480e (no audit for this run).",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -1086,9 +1092,9 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": "52431781119",
+  "current_cycle_run_id": "52479208911",
   "last_repair_round": 0,
-  "last_updated": "2026-12-29T00:00:00Z",
+  "last_updated": "2026-12-29T09:00:00Z",
   "cycle_47617844948_cluster_label_legibility": {
     "run_id": 47617844948,
     "direction_version": 68,
@@ -1288,6 +1294,14 @@
       "audit_gate": "NONE_YET",
       "summary": "Decision detail panel now exposes the local evidence the bundle already carries (Regeste, search excerpt, bounded full_text excerpt with exact local length) and strips upstream <mark> highlight tags for display only; the map filter indexes regeste/full_text/counter_evidence too and #resultCount publishes the filtered/total count. Probe artifact results/product/detail_evidence/CYCLE_52431781119.json (9/9 invariants, 2 discrimination controls); page contract 85 assertions PASS; offline slice --verify PASS on all four slugs; 131+36 test batches pass. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
       "date": "2026-12-29T00:00:00Z"
+    },
+    {
+      "run_id": 52479208911,
+      "repair_round": 0,
+      "status": "FAST_MVP_RETRIEVAL_PROVENANCE",
+      "audit_gate": "NONE_YET",
+      "summary": "Retrieval-provenance panel: the sidebar now shows WHAT was actually searched - every query variant with the terms each expansion added, every upstream search with returned/total counts (lower bounds disclosed as lower bounds), and the candidate/dedupe/language/source summary - read display-only from the provenance the bundle already carries; absent provenance states absence and invents nothing, capped lists disclose hidden rows, and the panel clears with the answer on a new query. Probe artifact results/product/retrieval_provenance/CYCLE_52479208911.json (11/11 invariants, 2 discrimination controls); page contract 92 assertions PASS (91-93 across four slices); offline_slice --verify PASS on all four fresh slugs; batches 146+36+57+50 passed; cycle_verify 72/78 with the six named pre-existing failures. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
+      "date": "2026-12-29T09:00:00Z"
     }
   ],
   "cycle_40247041354_resume": {
@@ -2339,5 +2353,62 @@
     },
     "claim_ceiling": "Display-state only: the panel renders local text the bundle already carried (verbatim fields, display-cleaned of <mark> tags) and the filter is a lexical substring search over those fields. No retrieval, answer, counter-authority, legal-usefulness, frozen-bar, serve-verdict or human-gate claim. Pre-existing legacy/attribution failures were not re-run and are unchanged. The v68 P0 rejection/incumbent leg is not re-diagnosed and the full-family regeneration is not re-run.",
     "date": "2026-12-29T00:00:00Z"
+  },
+  "cycle_52479208911_retrieval_provenance": {
+    "run_id": 52479208911,
+    "direction_version": 68,
+    "mode": "FAST-MVP producer cycle; deterministic model-free retrieval-provenance panel leg",
+    "status": "COMPLETE",
+    "adjudication": "UNADJUDICATED pending independent audit (no /audit ref and no accept commit exist for this run)",
+    "deliverable": "The sidebar section « Recherche effectuée » (#retrievalProvenance) now shows what was actually searched: every query variant (kind, language filter, terms each expansion added, note, text capped at 240 chars with exact length disclosed, plain top-level fallback stating « détail de provenance absent »), every upstream search with retournées/total (total_is_lower_bound as « (au moins) », has_more, remote_degraded), the candidate summary (n_candidates, dedupe input→unique (merged), language mix with ? as n.d., candidate channels) and a source line (mode, fixture, upstream adapter mode/degradation, base URL, upstream latency). Absent provenance states absence and invents nothing; caps (12 variants / 20 searches) disclose hidden rows; the panel clears with the answer on a new query.",
+    "why_it_is_not_cosmetic": "MVP §5 makes retrieval coverage the FIRST product metric and the bundle contract requires query variants/provenance, but none of it was rendered: a jurist could not see that the search spanned FR/DE/IT with norm and lexicon variants, could not tell a retrieval gap (search ran, N upstream) from a map/answer gap, and could not answer why 105 points follow a search that returned 770. The panel closes the see-what-was-searched leg of the clickable slice.",
+    "probe": "product/retrieval_provenance_probe.js -> results/product/retrieval_provenance/CYCLE_52479208911.json",
+    "probe_measurement": {
+      "bundle": "results/product/CYCLE_fixture_bundle.json (sha256-pinned in the artifact)",
+      "n_variants": 5,
+      "n_searches": 7,
+      "first_search": "retournées 20 · total 770 (au moins)",
+      "candidates": "105 uniques; dedupe 159 → 105 (54 fusionnées); langues ? 10 · DE 55 · FR 20 · IT 20",
+      "invariants": {
+        "panel_renders": true,
+        "shows_query_variants": true,
+        "shows_expansion_terms": true,
+        "shows_upstream_search_totals": true,
+        "lower_bound_disclosed": true,
+        "shows_candidate_summary": true,
+        "honest_absent_provenance": true,
+        "hostile_text_escaped": true,
+        "plain_variant_fallback": true,
+        "caps_disclosed": true,
+        "no_bundle_mutation": true
+      },
+      "cross_family": "rc=0 on 4 committed offline-slice bundles and on the 4 fresh slices of this cycle"
+    },
+    "tests": [
+      "product/tests/test_retrieval_provenance_52479208911.py (7 passed; includes 2 discrimination controls: removed renderRetrievalProvenance call fails panel_renders+honest_absent_provenance, unescaped retrunc fails hostile_text_escaped while the real-bundle panel still renders, plus committed-artifact reproduction with bundle sha256)",
+      "146-test batch: offline_slice + query_map_mvp + progressive_query + server_query_api + no_test_writes + counter_content_rejection_v68 + counter_evidence_span + point_hover + relation_selection + keyboard_nav + detail_evidence + new module (146 passed)",
+      "36-test render/interaction batch (counter_evidence_render + relation_direction_render + cluster_focus + cluster_label_legibility + canvas_ring_strokes + adversarial_discovery_ui + renderer_unclustered_context) passed",
+      "served_page + relations_and_labels + state_contract + human_gate_integration (57 passed, 1 skipped); gate_packet + server_slice + progressive_smoke + answer_contract (50 passed)"
+    ],
+    "verification": [
+      "product/verify_query_page.js PASS 92 assertions (section 12, +7; was 85) on the fixture bundle; 92/92/91/93 across four committed slices (was 84-86)",
+      "product/offline_slice.py --verify PASS on rent-default, petty-theft-dismissal, corporate-criminal-liability, business-judgment-rule (fresh bundles in /tmp/opencode/slice52479208911, network none, page contract 92/92/91/93); summaries committed under results/product/retrieval_provenance/slices_52479208911/",
+      "one-command server smoke: python3 product/query_app.py --port 8797 --fixture served the shipped page with the panel and /api/query/start returned a real run_id + bundle (bb80332d1b7c)",
+      "product/cycle_verify.py 72/78, scope PASS; the 6 FAILs are the six named pre-existing classes; test_delta pin 1594 vs 1810 measured, 1803 with this cycle's module ignored (= +7 from this cycle, pre-existing by 209)",
+      "numeric environment: Python 3.14.4 / numpy 2.5.4 / scipy 1.18.1 / scikit-learn 1.9.1 / pytest 9.1.1 (bootstrap_query_env.sh pins) / node v24.24.0; Python minor differs from the earlier recorded 3.12.3 and is disclosed"
+    ],
+    "state_hygiene": "current_cycle_run_id advanced to this run; accepted_run_id/accepted_commit are NOT advanced (no independent audit or accept commit exists), so the accepted head stays CYCLE_40284658455 / 7be4480e. Posture flags stay FALSE.",
+    "posture": {
+      "continue_recommended": true,
+      "human_gate_ready": false,
+      "machine_gate_ready": false,
+      "packet_admitted": false,
+      "ready_for_owner_session": false,
+      "owner_decision_required": false,
+      "frozen_bars_met": false,
+      "external_spend": "zero"
+    },
+    "claim_ceiling": "Display-state only: the panel renders search provenance the bundle already carried; upstream totals are recorded search results, not a measurement of result quality. No retrieval-quality, answer, counter-authority, legal-usefulness, frozen-bar, serve-verdict or human-gate claim. The v68 P0 rejection/incumbent leg is not re-diagnosed and the full-family regeneration is not re-run.",
+    "date": "2026-12-29T09:00:00Z"
   }
 }

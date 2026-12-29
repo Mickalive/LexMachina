@@ -88,6 +88,15 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
        measures this per row; the page never lets an empty shell pass as a
        readable judgment. -->
   <div id="contentCoverage" class="muted"></div>
+  <!-- Retrieval provenance (MVP §5: retrieval coverage is the first product
+       metric — and a jurist cannot judge coverage without seeing WHAT was
+       actually searched).  Display-only read of the provenance the bundle
+       already carries: query variants (FR/DE/IT expansions, language filters,
+       with the terms each added), every upstream search with its returned /
+       total counts, and the candidate / dedupe / language summary.  Nothing is
+       invented when a field is absent; capped lists disclose the hidden rest. -->
+  <h3>Recherche effectuée</h3>
+  <div id="retrievalProvenance" class="muted">—</div>
   <!-- Owner-gate answer card (product-owned). The accepted switch exports
        answers:{} by charter — it has no form — so the four Master Prompt gate
        questions are collected here and merged into the draft at export time.
@@ -294,6 +303,108 @@ function renderContentCoverage(){
   el.innerHTML='<div class="card">Couverture locale : '+local+'/'+ds.length+' décision(s) inspectable(s) ici'
     +(ptr?' · <b>'+ptr+'</b> référence(s) seule(s) sans extrait local — le panneau de détail ouvre la source OpenCaseLaw':"")
     +"</div>";
+}
+/* Retrieval provenance (MVP §5: "the first product metric is retrieval
+   coverage").  The bundle already records every query variant it searched
+   (original, lexicon expansion with the terms added, language filters), every
+   upstream search with its returned/total counts, and the candidate / dedupe /
+   language summary — but none of it was visible, so a jurist could not tell a
+   retrieval gap (the search ran, N results upstream) from a map or answer gap.
+   Pure DISPLAY read of fields the bundle already carries: no network, no
+   bundle mutation, no invented number.  A field the bundle does not carry is
+   stated as absent, and capped lists disclose exactly how many rows they hide. */
+const RETRIEVAL_VARIANTS_MAX=12,RETRIEVAL_SEARCHES_MAX=20,RETRIEVAL_TEXT_LIMIT=240;
+function retrunc(text,cap){
+  const s=String(text==null?"":text);
+  if(s.length<=cap)return esc(s);
+  return esc(s.slice(0,cap))+' <span class="muted">… ('+s.length+' caractères)</span>';
+}
+function renderRetrievalProvenance(){
+  const el=document.getElementById("retrievalProvenance");if(!el)return;
+  const p=(BUNDLE&&BUNDLE.provenance)||{};
+  const variants=Array.isArray(p.query_variants)?p.query_variants:[];
+  const plain=Array.isArray(BUNDLE&&BUNDLE.query_variants)?BUNDLE.query_variants:[];
+  const searches=Array.isArray(p.searches)?p.searches:[];
+  const r=(p.retrieval&&typeof p.retrieval==="object")?p.retrieval:{};
+  if(!variants.length&&!plain.length&&!searches.length&&!Object.keys(r).length){
+    el.innerHTML='<div class="muted">Provenance de recherche absente de ce bundle : variantes, historique des recherches et candidats non enregistrés.</div>';
+    return;
+  }
+  let h="";
+  /* --- what was actually searched ------------------------------------- */
+  if(variants.length){
+    const shown=variants.slice(0,RETRIEVAL_VARIANTS_MAX),hidden=variants.length-shown.length;
+    h+='<div class="card"><b>'+variants.length+' variante'+(variants.length>1?"s":"")+' de recherche</b>'
+      +' <span class="muted">— ce qui a réellement été recherché (original, expansions, filtres de langue)</span><br>';
+    h+=shown.map(v=>{
+      if(v&&typeof v==="object"){
+        const bits=['<span class="pill">'+esc(String(v.kind||"variante"))+'</span>'];
+        if(v.language_filter)bits.push('<span class="pill">langue '+esc(String(v.language_filter))+'</span>');
+        if(Array.isArray(v.terms_added)&&v.terms_added.length)
+          bits.push('<span class="pill">+'+v.terms_added.length+' terme(s) : '+esc(v.terms_added.join(", "))+'</span>');
+        if(v.note)bits.push('<span class="muted">'+esc(String(v.note))+'</span>');
+        return '<div class="card" style="background:#fff">'+bits.join(" ")
+          +'<br>'+retrunc(v.text,RETRIEVAL_TEXT_LIMIT)+'</div>';
+      }
+      return '<div class="card" style="background:#fff">'+retrunc(v,RETRIEVAL_TEXT_LIMIT)+'</div>';
+    }).join("");
+    if(hidden>0)h+='<div class="muted">… '+hidden+' variante'+(hidden>1?"s":"")+' non affichée'+(hidden>1?"s":"")+'.</div>';
+    h+='</div>';
+  }else if(plain.length){
+    const shown=plain.slice(0,RETRIEVAL_VARIANTS_MAX),hidden=plain.length-shown.length;
+    h+='<div class="card"><b>'+plain.length+' variante(s) de recherche</b> <span class="muted">(détail de provenance absent)</span><br>'
+      +shown.map(t=>'<div class="card" style="background:#fff">'+retrunc(t,RETRIEVAL_TEXT_LIMIT)+'</div>').join("")
+      +(hidden>0?'<div class="muted">… '+hidden+' variante(s) non affichée(s).</div>':"")
+      +'</div>';
+  }
+  /* --- every upstream search, with its honest totals --------------------- */
+  if(searches.length){
+    const shown=searches.slice(0,RETRIEVAL_SEARCHES_MAX),hidden=searches.length-shown.length;
+    h+='<div class="card"><b>'+searches.length+' recherche'+(searches.length>1?"s":"")+' amont</b>'
+      +' <span class="muted">— retours OpenCaseLaw par variante</span><br>';
+    h+=shown.map(s=>{
+      const bits=['<span class="pill">'+esc(String((s&&s.kind)||(s&&s.stage)||"recherche"))+'</span>'];
+      if(s&&s.language_filter)bits.push('<span class="pill">langue '+esc(String(s.language_filter))+'</span>');
+      const total=s&&s.total!=null?Number(s.total):NaN;
+      const totTxt=Number.isNaN(total)?"total non renseigné"
+        :total+(s&&s.total_is_lower_bound?" (au moins)":"");
+      const ret=s&&s.returned!=null?Number(s.returned):0;
+      bits.push("retournées "+ret+" · total "+esc(totTxt));
+      if(s&&s.has_more)bits.push('<span class="pill">plus de pages</span>');
+      if(s&&s.remote_degraded)bits.push('<span class="pill amber">recherche amont dégradée</span>');
+      return '<div class="card" style="background:#fff">'+bits.join(" · ")+'</div>';
+    }).join("");
+    if(hidden>0)h+='<div class="muted">… '+hidden+' recherche(s) non affichée(s).</div>';
+    h+='</div>';
+  }else{
+    h+='<div class="card muted">Historique des recherches amont absent de ce bundle.</div>';
+  }
+  /* --- candidate / dedupe / language summary ---------------------------- */
+  const sum=[];
+  if(r.n_candidates!=null)sum.push("candidats uniques : <b>"+Number(r.n_candidates)+"</b>");
+  const dd=(r.dedupe&&typeof r.dedupe==="object")?r.dedupe:{};
+  if(dd.input_records!=null&&dd.unique_candidates!=null)
+    sum.push("dé-duplication : "+Number(dd.input_records)+" entrées → <b>"+Number(dd.unique_candidates)
+      +"</b> identités uniques"+(dd.merged_away!=null?" ("+Number(dd.merged_away)+" fusionnées)":""));
+  const langs=(r.candidate_languages&&typeof r.candidate_languages==="object")?r.candidate_languages:{};
+  const lk=Object.keys(langs);
+  if(lk.length)sum.push("langues : "+lk.map(k=>esc(k==="?"?"n.d.":String(k).toUpperCase())+" "+Number(langs[k])).join(" · "));
+  const ch=(r.candidate_channels&&typeof r.candidate_channels==="object")?r.candidate_channels:{};
+  const ck=Object.keys(ch);
+  if(ck.length)sum.push("canaux : "+ck.map(k=>esc(k)+" "+Number(ch[k])).join(" · "));
+  if(sum.length)h+='<div class="card"><b>Candidats récupérés</b><br>'+sum.join("<br>")+'</div>';
+  /* --- where the results came from (honest when degraded/fixture) -------- */
+  const src=[];
+  if(p.mode)src.push("mode "+esc(String(p.mode)));
+  if(p.fixture_mode===true)src.push("fixture (aucun réseau)");
+  const remote=(r.remote&&typeof r.remote==="object")?r.remote:{};
+  if(remote.mode)src.push("amont "+esc(String(remote.mode)));
+  if(remote.degraded===true)src.push("amont dégradé");
+  if(p.base_url)src.push(esc(String(p.base_url)));
+  const t=(p.timing&&typeof p.timing==="object")?p.timing:{};
+  if(Number.isFinite(t.upstream_retrieval_s))src.push("latence amont "+Number(t.upstream_retrieval_s).toFixed(1)+" s");
+  if(src.length)h+='<div class="card muted">Source : '+src.join(" · ")+'</div>';
+  el.innerHTML=h;
 }
 /* Independent adversarial pass — DISCOVERY provenance (cycle 39063665073).
    A row whose retrieval channels carry an `adversarial.<intent>` entry reached
@@ -616,7 +727,7 @@ function renderBundle(b){
   KB_ID=null;PRE_KB_STATUS=null;HOVER_ID=null;HOVER_ANCHOR=null;
   SEARCH_INDEX=new Map();
   for(const d of (b.decisions||[]))if(d&&d.decision_id!=null)SEARCH_INDEX.set(d.decision_id,evidenceText(d));
-  renderAnswer();renderCounters();renderAdversarial();renderClusters();renderContentCoverage();renderRelationChannel();draw();
+  renderAnswer();renderCounters();renderAdversarial();renderClusters();renderContentCoverage();renderRetrievalProvenance();renderRelationChannel();draw();
   /* accepted harness contract: the conventional list must follow every bundle
      replacement, otherwise it would show the previous query's results */
   if(window.LexGateSwitch)LexGateSwitch.notifyBundleChanged();
@@ -910,6 +1021,9 @@ async function run(){
   const q=document.getElementById("q").value.trim(),n=document.getElementById("n").value;if(!q)return;
   document.getElementById("run").disabled=true;RUN_ID=null;BUNDLE=null;draw();
   document.getElementById("prose").textContent="";document.getElementById("answerMeta").innerHTML="";
+  /* Stale provenance must not describe the previous query while the new one
+     loads: the panel is cleared with the answer it belongs to. */
+  document.getElementById("retrievalProvenance").innerHTML='<span class="muted">—</span>';
   status("Première page OpenCaseLaw…","1/3");
   try{
     const first=await getJSON("/api/query/start?q="+encodeURIComponent(q)+"&n="+n);
