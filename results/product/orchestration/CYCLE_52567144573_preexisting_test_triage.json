@@ -1,0 +1,46 @@
+{
+ "schema": "product-preexisting-test-failure-triage/1",
+ "generated_at": "2026-12-29T17:27:15Z",
+ "run_id": "52567144573",
+ "question": "Do the failing product tests of this cycle's tree fail because of this cycle's changes?",
+ "method": "same pytest invocation on the current working tree and on a detached git worktree of the predecessor commit 73ac9353 (the state the resumed run 52565279450 persisted), compared line by line",
+ "current_tree": {
+  "command": "python3 -m pytest product/tests/test_cache_rewrite_attribution.py product/tests/test_counter_surface_known.py -q",
+  "exit_code": 1,
+  "summary_lines": [
+   "FAILED product/tests/test_cache_rewrite_attribution.py::test_the_frozen_snapshot_in_force_matches_the_working_tree - AssertionError: the frozen snapshot in force (CYCLE_39799042649_cache_manifest.json) does not match the working tree: 21 mismatched, 0 missing",
+   "FAILED product/tests/test_cache_rewrite_attribution.py::test_the_published_attributions_all_verify_together - AssertionError: the published cache attribution does not verify: ['CYCLE_39799042649_cache_manifest.json: the frozen snapshot in force does not match the working tree (21 mismatched, 0 missing)']",
+   "FAILED product/tests/test_counter_surface_known.py::test_measurement_is_network_free_and_monotone - assert 1 == 2",
+   "3 failed, 15 passed, 1 warning in 15.03s"
+  ]
+ },
+ "predecessor_73ac9353": {
+  "command": "python3 -m pytest product/tests/test_cache_rewrite_attribution.py product/tests/test_counter_surface_known.py -q",
+  "exit_code": 1,
+  "summary_lines": [
+   "FAILED product/tests/test_cache_rewrite_attribution.py::test_the_frozen_snapshot_in_force_matches_the_working_tree - AssertionError: the frozen snapshot in force (CYCLE_39799042649_cache_manifest.json) does not match the working tree: 21 mismatched, 0 missing",
+   "FAILED product/tests/test_cache_rewrite_attribution.py::test_the_published_attributions_all_verify_together - AssertionError: the published cache attribution does not verify: ['CYCLE_39799042649_cache_manifest.json: the frozen snapshot in force does not match the working tree (21 mismatched, 0 missing)']",
+   "FAILED product/tests/test_counter_surface_known.py::test_measurement_is_network_free_and_monotone - assert 1 == 2",
+   "3 failed, 15 passed, 1 warning in 15.72s"
+  ]
+ },
+ "identical": true,
+ "classification": "PRE_EXISTING_AT_PREDECESSOR",
+ "findings": [
+  "test_cache_rewrite_attribution: frozen cache manifest CYCLE_39799042649_cache_manifest.json does not match the working tree (21 mismatched, 0 missing) - reproduced identically at the predecessor",
+  "test_counter_surface_known: fixture replay now signals 1 known authority (bger_4A_332_2025) where the frozen v64 expectation is 2 - reproduced identically at the predecessor; NOT repaired here because 2->1 would edit a frozen measurement expectation without evaluation"
+ ],
+ "claim_ceiling": "A reproduction comparison only. It does not adjudicate either failure, does not edit any frozen expectation, manifest or bar, and makes no claim about why the CI audit step exits 1 (job logs are admin-only).",
+ "remedy_owner": "both failures need a dedicated repair round with evaluation, outside this cycle's scope",
+ "comparison_rule": "exit_code plus the FAILED lines only; pytest's timing/count trailer is excluded because wall-clock differs run to run",
+ "failed_lines_current": [
+  "FAILED product/tests/test_cache_rewrite_attribution.py::test_the_frozen_snapshot_in_force_matches_the_working_tree - AssertionError: the frozen snapshot in force (CYCLE_39799042649_cache_manifest.json) does not match the working tree: 21 mismatched, 0 missing",
+  "FAILED product/tests/test_cache_rewrite_attribution.py::test_the_published_attributions_all_verify_together - AssertionError: the published cache attribution does not verify: ['CYCLE_39799042649_cache_manifest.json: the frozen snapshot in force does not match the working tree (21 mismatched, 0 missing)']",
+  "FAILED product/tests/test_counter_surface_known.py::test_measurement_is_network_free_and_monotone - assert 1 == 2"
+ ],
+ "failed_lines_predecessor": [
+  "FAILED product/tests/test_cache_rewrite_attribution.py::test_the_frozen_snapshot_in_force_matches_the_working_tree - AssertionError: the frozen snapshot in force (CYCLE_39799042649_cache_manifest.json) does not match the working tree: 21 mismatched, 0 missing",
+  "FAILED product/tests/test_cache_rewrite_attribution.py::test_the_published_attributions_all_verify_together - AssertionError: the published cache attribution does not verify: ['CYCLE_39799042649_cache_manifest.json: the frozen snapshot in force does not match the working tree (21 mismatched, 0 missing)']",
+  "FAILED product/tests/test_counter_surface_known.py::test_measurement_is_network_free_and_monotone - assert 1 == 2"
+ ]
+}

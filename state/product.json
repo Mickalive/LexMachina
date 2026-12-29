@@ -184,7 +184,17 @@
     "product/tests/test_filtered_results_52565279450.py (5 tests, incl. cap disclosure and render-call discrimination control)",
     "product/static/query.html (filtered results panel, filteredResultRows/openFilteredResult/clearMapFilters/renderFilteredResults, applyMapFilters wiring)",
     "product/verify_query_page.js (section 12 filtered-results assertions; page contract 91 assertions)",
-    "reports/product/CYCLE_52565279450.md"
+    "reports/product/CYCLE_52565279450.md",
+    "product/public_run_snapshot.py (public unauthenticated snapshot/sweep/refs instrument; logs status only, never a cause)",
+    "results/product/orchestration/CYCLE_52565279450_team_step_raw.json (live public run/jobs snapshot, 4 jobs, annotations, logs_endpoint_status=403)",
+    "results/product/orchestration/CYCLE_52565279450_resume_diagnosis.json (AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE, mechanism UNOBSERVED, COMMITTED_DELTA 7 files)",
+    "results/product/orchestration/CYCLE_52567144573_core_audit_leg_sweep.json (20 runs: 8 JOBS_UNAVAILABLE, 4/4 executed audit legs failed at 16.0 s, 0 gates, systemic=true)",
+    "results/product/orchestration/CYCLE_52567144573_core_audit_ref_sweep.json (offline: 0 core /audit refs vs 11 frontier control)",
+    "results/product/orchestration/CYCLE_52567144573_preexisting_test_triage.json (3 suite failures reproduced identically at predecessor 73ac9353)",
+    "results/product/audit_readiness/CYCLE_52565279450_audit_readiness.json (overall PASS, 9/9 checks)",
+    "results/product/filtered_results/CYCLE_52567144573.json (11/11 invariants) + product/verify_query_page.js (91 assertions PASS)",
+    "product/tests/test_public_run_snapshot_52567144573.py (8 tests, incl. JOBS_UNAVAILABLE-vs-NEVER_RAN discrimination and annotation observability controls)",
+    "reports/product/CYCLE_52567144573.md"
   ],
   "evidence_tier": "REPRODUCED",
   "human_gate_ready": false,
@@ -205,7 +215,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 52565279450 (this cycle). WHAT THIS CYCLE DID: added a filtered-results reading order (MVP §9 search within current result set). When any map filter is active (text, counter, language), the sidebar lists exactly the rows surviving the active filter, sorted by retrieval rank then decision_id, with map status marks, a click into the same decision detail panel, an N / total count, a clear-filters button and an omission disclosure above the 60-row cap. Display-state only; bundle rows and geometry byte-identical. Proof: product/filtered_results_probe.js drives the unmodified page via dom_shim (renderBundle/applyMapFilters/openFilteredResult/clearMapFilters): 11/11 invariants on results/product/CYCLE_fixture_bundle.json (105 decisions, 4 languages; de 55/55, counter exact, text exact, combined intersection, cap 105->60 disclosed, row click opens bge_BGE_123_III_124 detail, clear restores 105, geometry identical). Artifact results/product/filtered_results/CYCLE_52565279450.json; tests product/tests/test_filtered_results_52565279450.py (5, incl. synthetic cap and discrimination control removing the render call); page contract 91 assertions PASS; 99-test and 97-test batches pass. NEXT CANDIDATE DELTAS (not claims): consume Evaluation conditional full-family re-measure when it lands; live latency/precision leg if budget opens; Frontier mount adoption when /tmp/lex_accepted/frontier carries an artifact. The landed P0 rejection/incumbent leg is not re-diagnosed. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; accepted_run_id stays CYCLE_40284658455/7be4480e (no audit for this run).",
+  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 52567144573 (operational resume of 52565279450). WHAT THIS CYCLE DID: closed the snapshot seam that had blocked every operational-resume diagnosis - product/public_run_snapshot.py fetches the unauthenticated public GitHub API (no token, no admin rights, zero spend) and writes the github-actions-run-jobs-snapshot/1 shape the existing resume_snapshot_diagnosis / audit_step_diagnosis / audit_readiness instruments already consume, plus a bounded core-lane audit-leg sweep and an offline git-ref sweep. DIAGNOSIS OF THE RESUMED RUN: 52565279450's team job was green and pushed a 7-file durable delta, then the audit job's 'Independent audit' step failed in 16.0 s with exit code 1 (public annotation), gate-read and persist skipped, no /audit ref - classification AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE with mechanism UNOBSERVED because job logs answer HTTP 403; no provider/auth/quantum cause is asserted. SYSTEMIC COUNT: of the 20 most recent core runs fetched, 8 were JOBS_UNAVAILABLE (counted separately) and 4 of 4 EXECUTED audit legs failed at exactly 16.0 s with 0 gates (systemic=true); offline, 0 cycle/core/*/audit refs exist on origin across 2199 distinct core run ids while 11 frontier audit refs do (control). AUDIT-READY DOSSIER: results/product/audit_readiness/CYCLE_52565279450_audit_readiness.json PASS 9/9. DELIVERABLE RE-VERIFIED (product surface untouched): filtered-results probe 11/11 invariants, page contract 91 assertions PASS, 8 new tests pass. DISCLOSED, NOT REPAIRED: 3 pre-existing suite failures (frozen cache manifest 21 mismatched; known-authority signal 1 vs frozen expectation 2) reproduce identically at predecessor 73ac9353 and would require editing a frozen expectation to 'fix'. CONTROL PLANE: one new hardening item records the systemic audit-leg fast fail, the 403 log boundary and the missing requirements install; .github/** is recorded, never edited. NEXT (not claims): re-run the leg sweep after this run's own audit job to get the 5th data point; repair round for the 2 pre-existing failures with evaluation; consume the Evaluation full-family re-measure and any Frontier mount when they land. POSTURE unchanged, FAIL-CLOSED: continue_recommended=true; human_gate_ready=false; machine_gate_ready=false; packet_admitted=false; ready_for_owner_session=false; accepted_run_id stays CYCLE_40284658455/7be4480e (neither 52565279450 nor 52567144573 has a gate or an accept commit).",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -226,7 +236,10 @@
     "No claim that the 26 cache files alone are the full live retrieval: they are the interrupted run's committed cache delta (15 search + 11 decision envelopes); the replay reads the full tracked cache (1018 keys) with 8 hits and 0 misses.",
     "No mechanism is asserted for run 40257469937: no public run/jobs snapshot was reachable; it is UNADJUDICATED, not rejected.",
     "The fresh-runner dependency gap and the missing claimed cycle test are validation/orchestration facts, not product defects and not frozen-bar results.",
-    "The replay is still a replay of the interrupted run's committed cache, not a fresh-network run; no live latency, answer-quality or legal-usefulness claim is made."
+    "The replay is still a replay of the interrupted run's committed cache, not a fresh-network run; no live latency, answer-quality or legal-usefulness claim is made.",
+    "No mechanism is asserted for run 52565279450's audit-leg failure: the job-log endpoint answers HTTP 403 to an unauthenticated reader, so the observed facts are step conclusions, a 16.0 s duration and a public exit-code annotation only; provider, auth, token and work-quantum causes are all UNOBSERVED (quantum_expired=false is an observation of the step timeline, not a cause claim).",
+    "No claim that the audit never ran for the 8 JOBS_UNAVAILABLE runs of the leg sweep (rate-limited, counted separately), no claim that any run was accepted or rejected, and no gate is minted by any sweep: 52565279450 and 52567144573 are both UNADJUDICATED with no /audit ref and no accept commit.",
+    "The 3 failing product tests (frozen cache manifest mismatch, known-authority signal 1 vs frozen expectation 2) are pre-existing at predecessor 73ac9353 and disclosed, not repaired; no frozen expectation, manifest or bar was edited to make them pass."
   ],
   "packet_admitted": false,
   "ready_for_owner_session": false,
@@ -405,6 +418,19 @@
       "finding": "the workflow's 'Clean generated junk' step does not cover zero-byte server*.log files at the repository root, and 'Enforce lane write scope' is skipped whenever the producer step fails, so out-of-scope root files land in the team ref (observed: 4 such files in commit d4e8a86).",
       "scope": ".github/** is control-plane scope and is recorded, never edited from a lane",
       "route_around": "product-owned code writes its server logs under results/ or a temp dir; the lane additionally re-checks root-level junk before committing"
+    },
+    {
+      "id": "CP-AUDIT-LEG-FASTFAIL-16S-52565279450",
+      "recorded_by": "product cycle 52567144573 (operational resume of 52565279450)",
+      "gap": ".github/workflows/core-lane.yml job 'audit' step 'Independent audit' exits 1 after exactly 16.0 s on every core run whose audit leg executed in the observed window (4/4: 52565279450, 52560325142, 52552189951, 52545601144), so 'Enforce audit scope and read gate' and 'Persist audit snapshot' are skipped, integrate is skipped, and no cycle/core/<lane>/<run>/audit ref has ever been published (0 across 2199 distinct core run ids, point-in-time), while 11 cycle/frontier/*/audit refs exist on the same remote. Annotation: 'Process completed with exit code 1'. Job logs answer HTTP 403 to an unauthenticated reader, so the CAUSE is NOT OBSERVABLE from outside this repository and no provider/auth/quantum cause is asserted here.",
+      "why_a_lane_cannot_fix_it": ".github/** is control-plane scope and is never edited from a lane, a team or the director; the job log that would show the cause requires admin rights.",
+      "bounded_local_evidence": "opencode run --agent independent_auditor 'Reply with exactly: PROBE_OK' returned PROBE_OK with exit code 0 in this environment, so the agent card, model reference and permissions are not locally broken; the divergence is on the CI side and is only diagnosable from the job log.",
+      "intended_upstream_fix_for_the_control_plane_maintainer": [
+        "surface the failing command's stdout/stderr in the step annotation (raw_details), since the log endpoint is admin-only and the 16.0 s constant duration points at an immediate script exit rather than a timeout",
+        "make 'Persist audit snapshot' run with if: always() so a failed independent audit is still inspectable instead of vanishing with no ref",
+        "install product/requirements-query.txt (or the bootstrap) before any step that imports the query runtime, so a missing numpy/sklearn cannot masquerade as an auditor verdict"
+      ],
+      "route_around_used": "the lane publishes the public run/jobs snapshot, the resume diagnosis, the bounded leg+ref sweeps and a PASS audit-readiness dossier so the next auditor starts from evidence rather than from an unobservable failure, and keeps the producer's own deliverable independently re-verifiable offline (filtered-results probe 11/11, page contract 91 assertions)."
     }
   ],
   "evidence_ref_counts_40143042888": {
@@ -1091,7 +1117,7 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": "52565279450",
+  "current_cycle_run_id": "52567144573",
   "last_repair_round": 0,
   "last_updated": "2026-12-29T00:00:00Z",
   "cycle_47617844948_cluster_label_legibility": {
@@ -1308,6 +1334,14 @@
       "status": "FAST_MVP_FILTERED_RESULTS",
       "audit_gate": "NONE_YET",
       "summary": "Filtered-results reading order on the query map: while any filter is active, the sidebar lists exactly the rows surviving it (sorted by rank then decision_id) with map status marks, clickable links into the decision detail panel, N/total count, clear-filters button and omission disclosure beyond the 60-row cap; geometry and bundle unchanged. Probe artifact results/product/filtered_results/CYCLE_52565279450.json (11/11 invariants, discrimination control); test module 5 passed; page contract 91 assertions PASS; 99-test and 97-test batches pass. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
+      "date": "2026-12-29T00:00:00Z"
+    },
+    {
+      "run_id": 52567144573,
+      "repair_round": 0,
+      "status": "FAST_MVP_PUBLIC_SNAPSHOT_RESUME",
+      "audit_gate": "NONE_YET",
+      "summary": "Operational resume of 52565279450 (team green, audit leg died in 16.0 s / exit 1, gate+persist skipped). Added product/public_run_snapshot.py: token-free public run+jobs+annotation snapshot (logs_endpoint_status=403 recorded, never a cause), bounded core audit-leg sweep (4/4 executed legs failed, all 16.0 s, 0 gates, systemic=true) and offline git-ref sweep (0 core /audit refs ever vs 11 frontier control). Resume diagnosis -> AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE / mechanism UNOBSERVED / COMMITTED_DELTA 7 files / UNADJUDICATED. Audit-readiness dossier for 52565279450 PASS 9/9. Deliverable re-verified: filtered-results probe 11/11, page contract 91 assertions, 8 new tests. 3 pre-existing suite failures reproduced identically at predecessor 73ac9353 and disclosed, not repaired. No frozen bar, no gate, no audit-namespace write.",
       "date": "2026-12-29T00:00:00Z"
     }
   ],
@@ -2391,6 +2425,60 @@
     "probe": "product/filtered_results_probe.js -> results/product/filtered_results/CYCLE_52565279450.json",
     "tests": "product/tests/test_filtered_results_52565279450.py (5 tests inc. synthetic cap and 1 discrimination control)",
     "page_contract_assertions": 91,
+    "posture": {
+      "continue_recommended": true,
+      "human_gate_ready": false,
+      "machine_gate_ready": false,
+      "packet_admitted": false,
+      "ready_for_owner_session": false
+    }
+  },
+  "cycle_52567144573_public_snapshot_resume": {
+    "run_id": 52567144573,
+    "direction_version": 68,
+    "mode": "FAST-MVP operational resume of 52565279450 (its team job was green, its audit leg died)",
+    "status": "COMPLETE",
+    "adjudication": "UNADJUDICATED pending independent audit (no /audit ref and no accept commit exist for 52565279450 or for this run)",
+    "deliverable": "Closed the snapshot seam that blocked every operational resume diagnosis: product/public_run_snapshot.py fetches the UNAUTHENTICATED public GitHub REST API (no token, no admin rights, zero spend) and writes the github-actions-run-jobs-snapshot/1 shape the existing resume_snapshot_diagnosis / audit_step_diagnosis / audit_readiness instruments already consume, plus a bounded core-lane audit-leg sweep and an offline git-ref sweep with the Frontier namespace as a control.",
+    "diagnosis": {
+      "artifact": "results/product/orchestration/CYCLE_52565279450_resume_diagnosis.json",
+      "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+      "failed_step": "Independent audit",
+      "independent_audit_step_seconds": 16.0,
+      "exit_code": 1,
+      "quantum_expired": false,
+      "logs_endpoint_status": 403,
+      "mechanism_status": "UNOBSERVED (job logs are admin-only; no provider/auth/timeout cause is asserted)",
+      "durable_delta": "COMMITTED_DELTA (7 files)",
+      "missing_claimed_cycle_tests": []
+    },
+    "systemic_evidence": {
+      "leg_sweep": "results/product/orchestration/CYCLE_52567144573_core_audit_leg_sweep.json",
+      "leg_sweep_counts": "20 recent core runs fetched: 8 JOBS_UNAVAILABLE (rate-limited, counted separately), 4 of 4 EXECUTED audit legs failed, all in exactly 16.0 s with exit code 1, 0 gate steps reached, systemic=true",
+      "ref_sweep": "results/product/orchestration/CYCLE_52567144573_core_audit_ref_sweep.json",
+      "ref_sweep_counts": "0 cycle/core/*/audit refs on origin across 2199 distinct core run ids, vs 11 cycle/frontier/*/audit refs on the same remote (control)"
+    },
+    "audit_readiness": {
+      "artifact": "results/product/audit_readiness/CYCLE_52565279450_audit_readiness.json",
+      "overall_status": "PASS",
+      "checks": "9/9 (runtime_preflight, state_contract, posture, resumed_diagnosis, claim_artifacts, cycle_test, progressive_smoke, mvp_core_tests, audit_namespace)",
+      "note": "first run reported runtime_preflight=FAIL (probe saw numpy/sklearn missing although the bootstrap exited 0); with the pinned install present the identical command reports PASS - no check skipped, weakened or removed"
+    },
+    "deliverable_reverification": {
+      "filtered_results_probe": "results/product/filtered_results/CYCLE_52567144573.json (11/11 invariants, RC 0)",
+      "page_contract": "product/verify_query_page.js -> PASS 91 assertions",
+      "new_tests": "product/tests/test_public_run_snapshot_52567144573.py (8 passed)",
+      "product_surface_untouched": "product/static/query.html and the bundle were not modified this cycle"
+    },
+    "preexisting_failures": {
+      "artifact": "results/product/orchestration/CYCLE_52567144573_preexisting_test_triage.json",
+      "classification": "PRE_EXISTING_AT_PREDECESSOR (identical exit code and identical FAILED lines at 73ac9353 in a detached worktree)",
+      "failures": [
+        "test_cache_rewrite_attribution x2: frozen manifest CYCLE_39799042649_cache_manifest.json vs working tree, 21 mismatched, 0 missing",
+        "test_counter_surface_known: fixture replay signals 1 known authority (bger_4A_332_2025) where the frozen v64 expectation is 2"
+      ],
+      "action": "disclosed, NOT repaired: changing either would edit a frozen measurement expectation without evaluation; needs a dedicated repair round"
+    },
     "posture": {
       "continue_recommended": true,
       "human_gate_ready": false,

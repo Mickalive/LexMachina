@@ -1,0 +1,26 @@
+{
+ "schema": "product-core-audit-ref-sweep/1",
+ "generated_at": "2026-12-29T17:11:55Z",
+ "command": "git ls-remote --heads origin refs/heads/cycle/core/* refs/heads/cycle/frontier/*",
+ "exit_code": 0,
+ "stderr_tail": "",
+ "core_team_run_refs": 2199,
+ "core_audit_run_refs": 0,
+ "core_audit_run_ids": [],
+ "frontier_audit_run_refs": 11,
+ "by_lane": {
+  "evaluation": {
+   "team_refs": 1316,
+   "audit_refs": 0,
+   "distinct_run_ids": 658
+  },
+  "product": {
+   "team_refs": 3049,
+   "audit_refs": 0,
+   "distinct_run_ids": 1541
+  }
+ },
+ "control": "cycle/frontier/*/audit refs exist on the same remote, so the namespace and the push path are demonstrably functional; the contrast is what makes the core count an observation rather than an absence of evidence.",
+ "meaning": "Point-in-time observation from git refs only: an audit ref is pushed only after the workflow's gate-read step succeeded, so core_audit_run_refs counts the core runs whose independent gate was read and persisted to the remote. Refs can be deleted later, so this counts what is resolvable NOW and never claims that no audit ever ran.",
+ "claim_ceiling": "A ref-presence count. It writes no gate, labels no run accepted or rejected, and makes no product claim."
+}
