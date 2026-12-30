@@ -419,6 +419,62 @@ PROFILES: dict[str, dict[str, Any]] = {
                                / "query_map_diagnosis"
                                / "CYCLE_40257275384.json",
     },
+    "52646926074": {
+        # Operational resume of failed producer run 52644388345, which was
+        # itself dispatched as a verification-only resume of 52637201617.
+        # 52644388345's team job FAILED in 'Run lane cycle' (exit 67
+        # LEX_ZERO_DELTA_REPAIR): the agent restored its trial edits, the
+        # always-run persist step published an unchanged tree, and the team
+        # ref equals predecessor 52637201617's ref (1508afd0) ->
+        # ZERO_DURABLE_DELTA.  The job log also quotes the previous cycle's
+        # report containing "Free usage limit reached"/"failed without
+        # transient"; the parser is line-anchored so that quoted history does
+        # not masquerade as a fresh free-quota failure.
+        "resumed_run_id": "52644388345",
+        "predecessor_run_id": "52637201617",
+        "raw": ORCH / "CYCLE_52644388345_team_step_raw.json",
+        "resume_diag": ORCH / "CYCLE_52644388345_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_52637201617.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_52646926074.md",
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed_log",
+        "lane_cycle_log_evidence": ORCH
+                                   / "CYCLE_52646926074_lane_cycle_log_evidence.json",
+        "lane_cycle_classification": "AGENT_FINISHED_ZERO_DURABLE_DELTA",
+        "failed_job": "team",
+        "quantum_seconds": None,
+        "exit_code": 67,
+        "failed_step_seconds": 887.0,
+        "mechanism_chain_note": (
+            "The committed log quotes the previous cycle's report, which "
+            "mentions 'Free usage limit reached' and 'failed without "
+            "transient/auth signature (rc=1)'; those are quoted history, "
+            "not this run's tooling output, so the lane-cycle log classifier "
+            "is line-anchored and classifies this run by its own "
+            "LEX_ZERO_DELTA_REPAIR annotation."
+        ),
+        "delta_kind": "zero",
+        "changed_files": 0,
+        "changed_paths_include": (),
+        "cycle_test": "product/tests/test_cycle_52646926074.py",
+        "state_block": "cycle_52646926074_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        "replay_summary": ROOT / "results" / "product" / "live_cache_replay"
+                          / "CYCLE_40257275384" / "summary.json",
+        "query_map_diagnosis": ROOT / "results" / "product"
+                               / "query_map_diagnosis"
+                               / "CYCLE_40257275384.json",
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -802,6 +858,17 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                        "reported its free usage limit exhausted before any "
                        f"agent work (no work quantum reached), {delta_word}, "
                        "run unadjudicated")
+        elif lane_class == "AGENT_FINISHED_ZERO_DURABLE_DELTA":
+            delta_word = ("durable delta present over its predecessor"
+                          if delta_kind != "zero" else
+                          "team ref carries zero durable delta over its "
+                          "predecessor")
+            summary = (f"Resumed run {resumed_id}: the lane-cycle (producer) "
+                       "agent finished with an unchanged tree and the "
+                       "wrapper's delta guard rejected the cycle "
+                       f"(LEX_ZERO_DELTA_REPAIR, exit {p('exit_code', 67)}; no "
+                       f"work quantum reached), {delta_word}, run "
+                       "unadjudicated")
         else:
             summary = (f"Resumed run {resumed_id}: model-gateway request "
                        "rejection observed in the run's own job logs (no "
@@ -1192,6 +1259,19 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
                 "was produced; observed from the run's own committed job "
                 "logs (logs endpoint HTTP 200), not inferred, and no work "
                 "quantum was reached. "
+                + (p("mechanism_chain_note") or "")
+            ).strip()
+        elif p("lane_cycle_classification") == "AGENT_FINISHED_ZERO_DURABLE_DELTA":
+            c1_claim = (
+                f"Run {resumed_id}'s lane-cycle (producer) agent finished with "
+                "an unchanged working tree, so the wrapper's delta guard "
+                f"rejected the cycle (LEX_ZERO_DELTA_REPAIR, exit "
+                f"{p('exit_code', 67)}) after {p('failed_step_seconds')} s of "
+                "the 'Run lane cycle' step; validation and write-scope steps "
+                "were skipped, audit and integrate never ran, and no gate was "
+                "produced. Observed from the run's own check-run annotations "
+                "and committed job log (logs endpoint HTTP 200), not inferred, "
+                "and no work quantum was reached. "
                 + (p("mechanism_chain_note") or "")
             ).strip()
         else:

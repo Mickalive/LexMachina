@@ -105,7 +105,23 @@ CLASS_UNCLASSIFIED = "UNCLASSIFIED_LANE_CYCLE_FAILURE"
 
 #: The upstream's free-quota sentence, seen verbatim in the committed audit
 #: job logs of runs 52615908720 and 52635740205 (ANSI colour codes aside).
-FREE_USAGE_RE = re.compile(r"Free usage limit reached")
+#: Anchored to a OUTPUT LINE that begins with the upstream ``Error:`` (after
+#: the log timestamp / ANSI colour codes): run 52644388345's agent quoted the
+#: older report line containing "Free usage limit reached" and
+#: "failed without transient/auth signature (rc=1)" inside a markdown table
+#: while diagnosing it; an unanchored substring match misclassified that
+#: quoted history as a fresh free-quota failure.  Only the tooling's own line
+#: is observed evidence.
+_LINE_HEAD = r"^(?:\S+Z[ \t]+)?(?:\x1b\[[0-9;]*m)*"
+FREE_USAGE_RE = re.compile(
+    _LINE_HEAD + r"Error:\s*(?:\x1b\[[0-9;]*m)*\s*Free usage limit reached",
+    re.M,
+)
+GIVEUP_RE = re.compile(
+    _LINE_HEAD + r"OpenCode failed without transient/auth signature "
+    r"\(rc=\d+\)(?:\x1b\[[0-9;]*m)*\s*$",
+    re.M,
+)
 
 #: Candidate log files for one run, in preference order.  The team job's
 #: lane-cycle log is the historical input; the audit job's agent log is
@@ -179,7 +195,10 @@ def parse_lane_cycle_log(text: str) -> dict[str, Any]:
             "signature": match.group("signature").strip(),
             "detail": match.group("detail").strip()[:300],
         }
-    exit_codes = [int(m.group(1)) for m in EXIT_RE.finditer(text)]
+    # Exit codes are the workflow's own annotations too; text an agent merely
+    # quoted (e.g. an older report row "exit code 1") is not this run's exit.
+    annotation_texts_early = [m.group("text") for m in ANNOTATION_LINE_RE.finditer(text)]
+    exit_codes = [int(m.group(1)) for m in EXIT_RE.finditer("\n".join(annotation_texts_early))]
     attempts = [
         {"attempt": int(a), "max_attempts": int(b)}
         for a, b in ATTEMPT_RE.findall(text)
@@ -199,12 +218,12 @@ def parse_lane_cycle_log(text: str) -> dict[str, Any]:
 
     markers = {
         "zero_delta_guard": _annotation("LEX_ZERO_DELTA_REPAIR"),
-        "non_transient_failure": "failed without transient" in text,
+        "non_transient_failure": bool(GIVEUP_RE.search(text)),
         # The upstream's free-quota sentence plus the wrapper's own give-up
         # line: both are printed by the tooling, never by an agent quoting
         # history, so the pair is observed evidence rather than a resemblance.
         "free_usage_limit": bool(FREE_USAGE_RE.search(text))
-                            and "failed without transient" in text,
+                            and bool(GIVEUP_RE.search(text)),
         "agent_card_ok": "LEX_AGENT_CARD_OK" in text,
         "persist_nothing_to_commit": "nothing to commit, working tree clean" in
                                      text,

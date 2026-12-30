@@ -283,7 +283,12 @@ def test_state_records_this_resume_fail_closed_and_keeps_the_accepted_pointer():
     # The type is part of the contract: a string here broke three historical
     # non-regression assertions (str >= int) after cycle 52635740205.
     assert isinstance(st["current_cycle_run_id"], int)
-    assert st["current_cycle_run_id"] == int(EXECUTING_RUN_ID)
+    # Pointer pin, not an exact pin: later cycles legitimately advance
+    # ``current_cycle_run_id`` past this cycle's run (cf. the same amendment
+    # in test_cycle_40263666190_resume.py and test_cycle_40269774540_repair.py).
+    assert st["current_cycle_run_id"] >= int(EXECUTING_RUN_ID), (
+        "current_cycle_run_id regressed below this cycle's executing run",
+        st["current_cycle_run_id"], EXECUTING_RUN_ID)
     assert st["direction_version"] == 68
     assert st["cycle_status"] != "INITIALIZED"
     assert st["lane"] == "product"

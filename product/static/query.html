@@ -182,7 +182,7 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
          affordances a mouse user reaches by hover/click must be reachable with
          arrows + Enter (FAST-MVP accessibility path). -->
     <canvas id="cv" tabindex="0" aria-label="Carte des décisions : flèches pour parcourir les points, Entrée pour ouvrir le détail, Échap pour effacer"></canvas><div id="tooltip"></div><div id="detail"></div>
-    <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic · survolez un point pour l’aperçu de la preuve · clavier : ← → ↑ ↓ parcourir, Entrée ouvrir le détail, Échap effacer · molette ou + / − zoomer, glisser pour déplacer, 0 ou « Ajuster » pour réinitialiser la vue</div>
+    <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau vert = citée dans la réponse (sans statut « cité ») · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic · survolez un point pour l’aperçu de la preuve · clavier : ← → ↑ ↓ parcourir, Entrée ouvrir le détail, Échap effacer · molette ou + / − zoomer, glisser pour déplacer, 0 ou « Ajuster » pour réinitialiser la vue</div>
     <!-- Relation-channel disclosure. MVP §7 asks for "citation/relation edges
          available on selection". When the channel is genuinely empty the jurist
          must be told WHY at the point of use, with the measured counts — an
@@ -279,6 +279,18 @@ function viewPhase(){const s=window.__LEX_GATE_SWITCH__;return s?'<span class="p
 function status(text,phase){LAST_STATUS={text,phase:phase||""};document.getElementById("status").innerHTML=viewPhase()+(phase?'<span class="phase">'+esc(phase)+'</span>':"")+esc(text)}
 function restoreStatus(){status(LAST_STATUS.text,LAST_STATUS.phase)}
 function isCounter(d){return d.counter_status&& !["none","cited","supporting-candidate","context","unclassified"].includes(d.counter_status)}
+/* Answer-citation audit (FAST-MVP answer leg): answer.cited_decision_ids is
+   authoritative for "this decision is cited in the generated answer", while
+   counter_status="cited" is the counter-pass status field.  They can diverge
+   (a row the answer cites may carry candidate-limiting or candidate-contrary
+   from an earlier pass); neither field is overwritten, both are disclosed. */
+function answerCitedIds(){
+  const ids=BUNDLE&&BUNDLE.answer&&BUNDLE.answer.cited_decision_ids;
+  return Array.isArray(ids)?ids:[];
+}
+function citedByAnswer(d){
+  return !!(d&&d.decision_id!=null&&answerCitedIds().includes(d.decision_id));
+}
 /* v55 render-truth fix: the ring/pill state the EVIDENCE, not the status
    alone.  A counter row with no verbatim evidence (or without the verified
    flag) stays on the map for visibility, but it must never render as a
@@ -329,6 +341,11 @@ function advLabel(c){return ADV_LABEL[c]||c}
    exclusive product of the accepted emission/anchor path, so a surface-only
    row never renders as a counter ring or pill. */
 const SURFACE_RING="#7a4fd6";
+/* Answer-citation marker: a distinct solid ring at r+5.8 (never a contract
+   red/amber/gold/discovery radius or colour).  It marks a row the generated
+   answer cites whose counter_status is not "cited", so the citation fact is
+   visible on the map without overwriting the counter-pass qualification. */
+const ANSWER_RING="#1d7a46";
 function hasSurface(d){return !!(d.counter_surface_signal&&d.counter_surface_signal.heuristic_status)}
 function surfaceOnly(d){return hasSurface(d)&&!isCounter(d)}
 /* Search-within-results haystack (MVP §9).  The old predicate indexed only
@@ -365,7 +382,7 @@ function matchesFilters(d,v){
   if(v.cf==="counter"&&!isCounter(d))return false;
   if(v.cf==="adversarial"&&!isAdversarial(d))return false;
   if(v.cf==="surface"&&!hasSurface(d))return false;
-  if(v.cf==="cited"&&d.counter_status!=="cited")return false;
+  if(v.cf==="cited"&&d.counter_status!=="cited"&&!citedByAnswer(d))return false;
   if(v.cf==="outlier"&&!d.is_outlier)return false;
   return true;
 }
@@ -544,6 +561,7 @@ function tooltipHtml(d){
   if(counterEvidenced(d))marks.push('<span class="pill red">'+esc(d.counter_status)+'</span>');
   else if(isCounter(d))marks.push('<span class="pill amber">non étayée · conservée</span>');
   if(d.counter_status==="cited")marks.push('<span class="pill gold">citée</span>');
+  if(citedByAnswer(d)&&d.counter_status!=="cited")marks.push('<span class="pill gold">citée dans la réponse</span>');
   if(isAdversarial(d))marks.push('<span class="pill disc">passe contradictoire · '+esc(advChannels(d).map(advLabel).join(", "))+'</span>');
   if(surfaceOnly(d))marks.push('<span class="pill disc">surface contraire</span>');
   if(contentState(d)==="pointer")marks.push('<span class="pill">référence seule</span>');
@@ -646,6 +664,7 @@ function draw(){
     }
     ctx.globalAlpha=1;
   }
+  const answerCited=new Set(answerCitedIds());
   for(const p of PTS){
     const s={x:p._px,y:p._py};
     const r=p.counter_status==="cited"?7:5;
@@ -682,6 +701,15 @@ function draw(){
     if(surfaceOnly(p)){ctx.lineWidth=1.4;
       ctx.beginPath();ctx.arc(s.x,s.y,r+4.2,0,Math.PI*2);
       ctx.strokeStyle=SURFACE_RING;ctx.stroke()}
+    /* Answer-citation marker (authoritative answer.cited_decision_ids): a solid
+       halo at its own radius r+5.8 for rows the answer cites whose
+       counter_status is not "cited".  Distinct colour/radius from every
+       contract and provenance ring, so the accepted red/amber/gold tallies and
+       the underpaint guard are untouched; a status-cited row already carries
+       the gold ring and is not double-marked. */
+    if(answerCited.has(p.decision_id)&&p.counter_status!=="cited"){ctx.lineWidth=1.8;
+      ctx.beginPath();ctx.arc(s.x,s.y,r+5.8,0,Math.PI*2);
+      ctx.strokeStyle=ANSWER_RING;ctx.stroke()}
     ctx.globalAlpha=1;
   }
   /* Selected point ring, painted last so it is always visible.  The radius is
@@ -824,8 +852,10 @@ function linkCitedIds(prose, ids){
 }
 function renderAnswer(){
   const a=BUNDLE?.answer||{},ready=a.status==="ready",degraded=a.status==="degraded";
-  const cited=(a.cited_decision_ids||[]).filter(id=>
-    (BUNDLE?.decisions||[]).some(d=>d.decision_id===id));
+  const rawCited=Array.isArray(a.cited_decision_ids)?a.cited_decision_ids:[];
+  const known=new Set((BUNDLE?.decisions||[]).map(d=>d.decision_id));
+  const cited=rawCited.filter(id=>known.has(id));
+  const missing=rawCited.filter(id=>!known.has(id));
   document.getElementById("prose").innerHTML=a.prose
     ? linkCitedIds(a.prose,cited)
     : (ready?"":"Analyse en cours…");
@@ -837,6 +867,11 @@ function renderAnswer(){
      so clickability does not depend on how the model chose to phrase itself. */
   if(cited.length){
     meta+='<div class="card" id="answerSources"><b>Sources</b> · '+cited.map(citedLink).join(" · ")+"</div>";
+  }
+  /* A cited id absent from BUNDLE.decisions has no row to link to; disclose it
+     instead of silently filtering the citation out of the audit trail. */
+  if(missing.length){
+    meta+='<div class="warn" id="answerMissingCited"><b>Citations absentes de la carte ('+missing.length+') :</b> '+missing.map(id=>esc(String(id))).join(" · ")+"</div>";
   }
   document.getElementById("answerMeta").innerHTML=meta;
 }
@@ -1044,6 +1079,7 @@ function showDetail(id){
     (counterEvidenced(d)?'<span class="pill red">'+esc(d.counter_status)+'</span>':"")+
     (isCounter(d)&&!counterEvidenced(d)?'<span class="pill amber">non étayée · conservée pour visibilité</span>':"")+
     (d.counter_status==="cited"?'<span class="pill gold">citée</span>':"")+
+    (citedByAnswer(d)&&d.counter_status!=="cited"?'<span class="pill gold">citée dans la réponse</span>':"")+
     advChannels(d).map(c=>'<span class="pill disc">passe contradictoire · '+esc(advLabel(c))+"</span>").join("")+
     (surfaceOnly(d)?'<span class="pill disc">surface contraire · '+esc((d.counter_surface_signal.intent||"")+" ("+(d.counter_surface_signal.heuristic_status||"")+")")+"</span>":"")+
     (contentState(d)==="pointer"?'<p class="warn"><b>Référence seule :</b> aucun extrait local pour cette décision dans le corpus récupéré. Le lien « Ouvrir la source » ouvre la notice OpenCaseLaw.</p>':"")+
