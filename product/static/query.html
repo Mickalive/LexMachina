@@ -54,6 +54,21 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
 #detail .close{float:right;border:0;padding:0 5px;font-size:18px}.muted{color:#737b88}.pill{display:inline-block;border-radius:20px;padding:2px 7px;background:#eef0f4;margin:2px 3px 2px 0}.pill.red{background:#fdecef;color:#941d2c}.pill.gold{background:#fff4d5;color:#815c00}.pill.amber{background:#fdf3e0;color:#7a5410;border:1px dashed #c9a24d}
 .pill.disc{background:#e2f8fb;color:#0a6b78}
 #detail .warn a{color:#8a4b00;text-decoration:underline;font-weight:650}
+/* Proximity explanation (QUERY_MAP_MVP §7: "spatial proximity = query-conditioned
+   similarity / relation strength").  Reuses the legacy 174k page's proximity-box
+   / nearest-neighbour pattern, adapted to a query bundle: the box explains WHERE
+   this decision sits in THIS result set and WHICH local terms make its neighbours
+   close.  Display only — it reads bundle coordinates and bundle text, mutates
+   nothing and fetches nothing. */
+.prox-box{background:#f6f8fb;border:1px solid #dbe3ef;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:11.5px;line-height:1.5}
+.prox-box b.prox-title{display:block;color:#1a4f9c;font-size:11.5px;margin-bottom:4px}
+.prox-box .prox-row{margin:3px 0}
+.prox-box .prox-row a{color:#2459a8;text-decoration:none;font-weight:650}
+.prox-box .prox-row a:hover{text-decoration:underline}
+.prox-box .prox-dist{color:#59616d;font-variant-numeric:tabular-nums}
+.prox-box .prox-terms{color:#3d4450}
+.prox-box .prox-note{color:#737b88;margin-top:5px;font-size:10.5px}
+.prox-box .prox-empty{color:#737b88}
 #legend{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.9);border:1px solid #e2e5ea;border-radius:8px;padding:7px 9px;font-size:11px;color:#59616d}
 /* Point-hover evidence preview (FAST-MVP map legibility).  A light card that
    follows the cursor over a point; it is pointer-events:none, so it can never
@@ -1043,6 +1058,131 @@ function clearSelection(){
   draw();
   return false;
 }
+/* ---------------------------------------------------------------------
+ * Query-conditioned proximity explanation (QUERY_MAP_MVP §7).
+ *
+ * The map already says proximity means query-conditioned similarity, but the
+ * detail panel never said WHY a decision sits where it does: which decisions
+ * are its nearest neighbours in this result set, and which local terms they
+ * share.  The legacy 174k page answered exactly that question with a
+ * /api/neighbors + /api/proximity box (product/app/proximity_explainer.py);
+ * that server needs the 174k representation, which is forbidden on the query
+ * hot path, so the same UX is adapted here against the BUNDLE ITSELF:
+ *
+ *   - neighbours come from the bundle's own projected x/y (deterministic);
+ *   - shared terms come from the bundle's local text (regeste / snippet /
+ *     body), indexed once per bundle and cached;
+ *   - zero network, zero bundle mutation, zero geometry change.
+ *
+ * Everything is a DISPLAY state: it resets with the bundle and never touches
+ * rows, ranks, coordinates, cluster ids or counter-evidence classifications.
+ * The word "distance" is a projected distance in this map, never a legal
+ * claim; the box says so on every render.
+ * ------------------------------------------------------------------- */
+let PROX_INDEX=null;              /* {n, tf:Map<id,Map<term,count>>, df:Map} */
+let PROX_INDEX_BUNDLE=null;       /* the bundle object the index was built from */
+const PROX_TERM_MIN=4;            /* tokens shorter than this explain nothing */
+const PROX_TERM_MAX_PER_ROW=600;  /* bound the per-row map: full bodies are long */
+const PROX_COMMON_DF=0.6;         /* a term in >60% of rows is not an explanation */
+const PROX_NEIGHBORS=6;
+
+function proxText(d){
+  return displayText([d&&d.regeste,d&&d.snippet,d&&d.full_text]
+    .filter(Boolean).join(" ")).toLowerCase();
+}
+/* One local term index per bundle (lazy, built on the first detail open).
+   Document frequency is computed over the SAME rows the map shows, so "common"
+   means common in this result set — which is the only set the box talks about. */
+function proxIndex(){
+  if(PROX_INDEX&&PROX_INDEX_BUNDLE===BUNDLE)return PROX_INDEX;
+  const tf=new Map(),df=new Map();
+  const rows=(BUNDLE&&BUNDLE.decisions)||[];
+  for(const d of rows){
+    if(!d||d.decision_id==null)continue;
+    const toks=proxText(d).match(new RegExp("[\\p{L}][\\p{L}'-]{"+(PROX_TERM_MIN-1)+",}","gu"))||[];
+    const m=new Map();
+    for(const t of toks){
+      const c=m.get(t)||0;
+      if(c<PROX_TERM_MAX_PER_ROW)m.set(t,c+1);
+    }
+    tf.set(d.decision_id,m);
+    for(const t of m.keys())df.set(t,(df.get(t)||0)+1);
+  }
+  PROX_INDEX={n:rows.length,tf,df};
+  PROX_INDEX_BUNDLE=BUNDLE;
+  return PROX_INDEX;
+}
+/* Nearest neighbours in the projected map space.  Rows without finite
+   coordinates (a bundle may carry them) are simply not neighbours; ties are
+   broken by id so the box is byte-stable across runs. */
+function nearestNeighbors(id,k){
+  const rows=(BUNDLE&&BUNDLE.decisions)||[];
+  const src=rows.find(x=>x&&x.decision_id===id);
+  if(!src)return[];
+  const ax=Number(src.x),ay=Number(src.y);
+  if(!Number.isFinite(ax)||!Number.isFinite(ay))return[];
+  const out=[];
+  for(const d of rows){
+    if(!d||d.decision_id===id)continue;
+    const bx=Number(d.x),by=Number(d.y);
+    if(!Number.isFinite(bx)||!Number.isFinite(by))continue;
+    out.push({id:d.decision_id,dist:Math.hypot(bx-ax,by-ay),row:d});
+  }
+  out.sort((a,b)=>a.dist-b.dist||String(a.id).localeCompare(String(b.id)));
+  return out.slice(0,k||PROX_NEIGHBORS);
+}
+/* The terms that make two rows close: present in BOTH local texts, not common
+   across the result set, ranked by (shared frequency x inverse document
+   frequency).  Purely lexical and purely local — it explains the geometry, it
+   never asserts a legal relationship. */
+function sharedTerms(a,b,k){
+  const idx=proxIndex();
+  const A=idx.tf.get(a),B=idx.tf.get(b);
+  if(!A||!B||!idx.n)return[];
+  const out=[];
+  for(const [t,c] of A){
+    const other=B.get(t);
+    if(!other)continue;
+    const df=idx.df.get(t)||1;
+    if(df>idx.n*PROX_COMMON_DF)continue;
+    const idf=Math.log((idx.n+1)/(df+0.5));
+    out.push({t,score:Math.min(c,other)*idf});
+  }
+  out.sort((x,y)=>y.score-x.score||String(x.t).localeCompare(String(y.t)));
+  return out.slice(0,k==null?4:k);
+}
+/* The box itself.  Every branch states what it could NOT compute instead of
+   rendering an empty block the jurist would read as "no neighbourhood". */
+function proximityBlock(d){
+  if(!BUNDLE||!d)return"";
+  const idx=proxIndex();
+  const ax=Number(d.x),ay=Number(d.y);
+  const hasCoords=Number.isFinite(ax)&&Number.isFinite(ay);
+  const terms=idx.tf.get(d.decision_id);
+  const hasText=!!(terms&&terms.size);
+  let body="";
+  if(!hasCoords){
+    body='<div class="prox-empty">Aucune coordonnée dans le bundle pour cette décision : le voisinage projeté n’est pas calculable ici.</div>';
+  }else{
+    const nn=nearestNeighbors(d.decision_id,PROX_NEIGHBORS);
+    if(!nn.length){
+      body='<div class="prox-empty">Cette décision est seule avec des coordonnées dans ce résultat : aucun voisin à afficher.</div>';
+    }else{
+      body=nn.map(n=>{
+        const sh=hasText?sharedTerms(d.decision_id,n.id,4):[];
+        const shTxt=sh.length
+          ?' · <span class="prox-terms">termes partagés : '+sh.map(s=>esc(s.t)).join(", ")+"</span>"
+          :(hasText?' · <span class="prox-terms">aucun terme saillant partagé</span>':"");
+        return '<div class="prox-row"><a href="#" data-prox-id="'+esc(n.id)+'">'+esc(n.id)+'</a>'
+          +' <span class="prox-dist">· distance '+n.dist.toFixed(4)+"</span>"+shTxt+"</div>";
+      }).join("");
+    }
+  }
+  return '<div class="prox-box" id="proximityBox"><b class="prox-title">Pourquoi ici ? — voisinage dans ce résultat</b>'
+    +body
+    +'<div class="prox-note">Distance = distance dans la projection de CE résultat (similarité conditionnée par la requête), pas une qualification juridique. '
+    +'Termes calculés localement depuis le texte du bundle : aucune requête réseau, aucune modification de la carte.</div></div>';
+}
 function showDetail(id){
   const d=BUNDLE?.decisions.find(x=>x.decision_id===id);if(!d)return;
   SELECTED_ID=id;
@@ -1099,6 +1239,7 @@ function showDetail(id){
        esc(d.counter_surface_signal.text_source||"")+'). « '+esc((d.counter_surface_signal.evidence||"").slice(0,300))+' » '+
        '— surface d’exploration issue du scan du pool rendu; ce n’est JAMAIS une qualification juridique (counter_status inchangé).</p>':"")+
     (c?'<p><b>Cluster :</b> '+esc(c.label)+'</p>':"")+
+    proximityBlock(d)+
     (rels.length?'<p><b>Relations :</b><br>'+rels.map(relLine).join("<br>")+"</p>":''+
       (relationChannelNote()?'<p><b>Relations :</b> '+esc(relationChannelNote())+"</p>":""))+
     (cites?'<p><b>Citation :</b><br>'+cites+"</p>":"")+
@@ -1107,6 +1248,12 @@ function showDetail(id){
   /* Relation endpoints are hop links, using the same data-id pattern as the
      counter list (a browser dispatches these; the DOM shim does not). */
   panel.querySelectorAll("a[data-rel-id]").forEach(a=>a.onclick=e=>{e.preventDefault();showDetail(a.dataset.relId);return false});
+  /* Proximity neighbours are hop links into the SAME detail panel: clicking a
+     nearest neighbour re-opens showDetail for it, so the jurist can walk the
+     local neighbourhood without going back to the map.  (The DOM shim does not
+     dispatch these — it returns [] from querySelectorAll — so the probe calls
+     showDetail directly, exactly as it does for the cluster-member links.) */
+  panel.querySelectorAll("a[data-prox-id]").forEach(a=>a.onclick=e=>{e.preventDefault();showDetail(a.dataset.proxId);return false});
   draw();
 }
 

@@ -536,6 +536,68 @@ PROFILES: dict[str, dict[str, Any]] = {
                                / "query_map_diagnosis"
                                / "CYCLE_40257275384.json",
     },
+    "52652268852": {
+        # Operational resume of run 52650372176.  Its team job SUCCEEDED and
+        # persisted the 10-file operational-resume delta (6f15967e: the
+        # audit-readiness dossier + diagnosis for 52646926074), and the
+        # independent-audit job then failed at the Independent audit step
+        # (exit 1; gate-reader and audit-persist skipped; integrate skipped).
+        # This cycle fetched the audit job log (logs endpoint HTTP 200): the
+        # pool selected opencode/deepseek-v4.1-flash-free and the upstream
+        # answered "Error: Free usage limit reached." followed by the
+        # wrapper's "failed without transient/auth signature (rc=1)" - the
+        # fourth observation of MODEL_FREE_USAGE_LIMIT_REACHED on this
+        # lineage's audit leg (52615908720, 52635740205, 52646926074).
+        # No work quantum; no gate; both runs UNADJUDICATED.
+        "resumed_run_id": "52650372176",
+        "predecessor_run_id": "52646926074",
+        "raw": ORCH / "CYCLE_52652268852_52650372176_team_step_raw.json",
+        "resume_diag": ORCH / "CYCLE_52652268852_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_52650372176.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_52652268852.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed_log",
+        "lane_cycle_log_evidence": ORCH
+                                   / "CYCLE_52652268852_lane_cycle_log_evidence.json",
+        "lane_cycle_classification": "MODEL_FREE_USAGE_LIMIT_REACHED",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "audit_step_seconds": 16.0,
+        "failed_step_seconds": 16.0,
+        "delta_kind": "committed",
+        "changed_files": 10,
+        "changed_paths_include": ("product/audit_readiness.py",
+                                  "product/tests/test_cycle_52650372176.py",
+                                  "reports/product/CYCLE_52650372176.md"),
+        "cycle_test": "product/tests/test_cycle_52652268852.py",
+        "state_block": "cycle_52652268852_operational_resume",
+        "mechanism_chain_note": (
+            "Fourth observation of the free-quota class on this lineage's "
+            "independent-audit leg (52615908720, 52635740205, 52646926074, "
+            "52650372176): each time the team job had already succeeded and "
+            "persisted its delta, and the wrapper's auth/transient patterns "
+            "do not match the upstream 'Free usage limit reached' sentence, "
+            "so it stops without rotating the pool. Control-plane scope, "
+            "recorded here, never edited from this lane."
+        ),
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        "replay_summary": ROOT / "results" / "product" / "live_cache_replay"
+                          / "CYCLE_40257275384" / "summary.json",
+        "query_map_diagnosis": ROOT / "results" / "product"
+                               / "query_map_diagnosis"
+                               / "CYCLE_40257275384.json",
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
