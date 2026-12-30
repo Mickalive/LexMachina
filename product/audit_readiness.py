@@ -505,6 +505,52 @@ PROFILES: dict[str, dict[str, Any]] = {
                           / "query_encoding_normalization"
                           / "CYCLE_52700786391_normalization_probe.json",
     },
+    "52711469720": {
+        # Operational resume of run 52711469720.  Same recurring public
+        # signature: team success (lane cycle 422.0 s, snapshot 20b5e3f1
+        # persisted, 1-file state/product.json delta over 92928b97), audit
+        # 'Independent audit' failure at 17.0 s, gate-read and persist-audit
+        # skipped, no gate / no /audit ref / no accept commit -> UNADJUDICATED;
+        # logs HTTP 403 (cause_unobserved=true, exit_code=None).  Local wrapper
+        # forensics (INFERENCE, not CI logs) prove the free-usage-limit string
+        # falls through AUTH_RE and NETWORK_RE to exit "$rc" with no rotation.
+        "resumed_run_id": "52711469720",
+        "predecessor_run_id": "52704618253",
+        "raw": ORCH / "CYCLE_52713170387_run52711469720_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_52713170387_resume_diagnosis.json",
+        # Run 52711469720 committed no report (only state/product.json);
+        # the latest committed lineage report is CYCLE_52700786391.md.
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_52700786391.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_52713170387.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed_jobs_api",
+        "failed_job": "audit",
+        "quantum_seconds": 2700,
+        "exit_code": None,
+        "independent_audit_step_seconds": 17.0,
+        "lane_cycle_step_seconds": 422.0,
+        "delta_kind": "committed",
+        "changed_files": 1,
+        "changed_paths_include": (
+            "state/product.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_52713170387.py",
+        "state_block": "cycle_52713170387_operational_resume",
+        # No new counter-content family this cycle: consume the accepted
+        # fixed-path family pins unchanged (REPORTED-ONLY).
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
+    "52713170387": {"alias_of": "52711469720"},
     "40284658455": {
         "resumed_run_id": "40283048553",
         "predecessor_run_id": "40278460732",

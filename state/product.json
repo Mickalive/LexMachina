@@ -208,7 +208,15 @@
     "results/product/query_cache_integrity/CYCLE_52698206210_commit.json (16/16 commit-scope envelopes, 0 errors)",
     "results/product/query_cache_integrity/CYCLE_52698206210_full.json (1125/1125 tracked envelopes, 0 errors)",
     "product/tests/test_cycle_52698206210.py (11 tests: raw snapshot, diagnosis, integrity, delta audit + encoder/coverage/assessment discrimination controls, fail-closed commit, profile, posture, scope)",
-    "reports/product/CYCLE_52698206210.md"
+    "reports/product/CYCLE_52698206210.md",
+    "results/product/orchestration/CYCLE_52713170387_run52711469720_jobs_raw.json",
+    "results/product/orchestration/CYCLE_52713170387_resume_diagnosis.json",
+    "results/product/orchestration/CYCLE_52713170387_free_usage_limit_probe.json",
+    "results/product/orchestration/CYCLE_52713170387_audit_failure_forensics.json",
+    "results/product/progressive_slice/CYCLE_52713170387.json",
+    "results/product/progressive_slice/bundle_CYCLE_52713170387.json",
+    "results/product/progressive_slice/CYCLE_52713170387_dom_verify.json",
+    "reports/product/CYCLE_52713170387.md"
   ],
   "evidence_tier": "REPRODUCED",
   "human_gate_ready": false,
@@ -229,7 +237,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, operational resume of producer snapshot 52695506124 (executing run 52698206210). WHAT THIS CYCLE DID: diagnosed the recurring audit-job orchestration failure of run 52695506124 from committed public records (team success with 857 s lane-cycle step; 'Independent audit' failed at exactly 16.0 s with a single exit-code-1 annotation and NO wrapper marker; gate-read/integrate skipped; no gate/no /audit ref/no accept commit -> UNADJUDICATED; logs HTTP 403 so no log-level cause is asserted), and audited the snapshot's 16-file cache delta from commit blobs: structurally valid 16/16 HTTP 200 envelopes but 13 of 14 query-bearing entries carry Latin-1/UTF-8 mojibake query params (only fa/fac6412f limit=50 is clean), and the canonical offline probe reads 70 unique cache keys with 0 supplied by the delta (all 16 delta keys never read; pipeline still builds a valid 150-decision/8-cluster bundle from prior committed cache, 84 hits/4 misses, 0 writes, trap armed). Added product/query_cache_delta_audit.py (commit-blob encoding+provenance audit with discrimination controls), factored query_cache_integrity.validate_envelope_doc, preserved all 16 snapshot bytes untouched, and pinned the cycle with 11 tests + audit-readiness profile/dossier. NEXT: keep shipping FAST-MVP deltas against the shipped server/UI/clustering; adopt any accepted Frontier mount when /tmp/lex_accepted/frontier carries one; never attribute canonical replay from prior cache to a mojibake snapshot delta. accepted_run_id/accepted_commit unchanged (CYCLE_40284658455 / 7be4480e). No human gate while either frozen bar is unmet.",
+  "next_recommendation": "Direction v68 / FAST MVP, operational resume of run 52711469720 (snapshot 20b5e3f1; executing run 52713170387). WHAT THIS CYCLE DID: (1) diagnosed run 52711469720 from public records: team success ('Run lane cycle' 422.0 s, write scope and persist success -> snapshot 20b5e3f1, 1-file delta to state/product.json over 92928b97), audit job failed at 'Independent audit' in 17.0 s (inside the 2700 s quantum), gate-read and persist-audit skipped, integrate skipped, resilience success; single annotation 'Process completed with exit code 1.' with no LEX_* marker; logs HTTP 403 -> cause_unobserved=true, exit_code=null, UNADJUDICATED (no /audit ref, no gate, no accept commit). (2) proved locally (INFERENCE for unreadable CI logs, see product/free_usage_limit_forensics.py and CYCLE_52713170387_free_usage_limit_probe.json) that mimo-v2.6-flash-free exits rc=1 with 'Free usage limit reached...' after one tool turn in 4.425 s, and that this string matches neither wrapper AUTH_RE nor NETWORK_RE under exact grep -Eiq, taking origin/main wrapper lines 248-250 (no_signature_exit_rc: exit \"$rc\") with zero rotation and no LEX_* marker; a later 4-model pool re-probe passed 4/4 in 16-28 s, showing rolling free-quota windows rather than one dead model. (3) corrected snapshot 20b5e3f1's phantom live_clickable_slice_this_cycle pointers and refreshed stale current_cycle_run_id/next_recommendation, while preserving all non-state snapshot bytes and every 92928b97 claim artifact (and all 16 snapshot query_cache files) byte-identical. (4) ran a fresh live end-to-end slice through the shipped product/query_app.py server: query \"Responsabilite penale de l'entreprise selon l'art. 102 CP\", first clickable map 46 decisions/8 clusters in 3.898 s (local map 0.0873 s), expand to 235 (+189) in 28.2 s with 0 points moved, final map 243 decisions with 243 canonical URLs, generative answer READY (generative_audit_llm_v2, mimo-v2.6-flash-free, 2 cited IDs both in bundle, though strict citation_validation shows underscore-ID hallucinated tag and 4 '[citation removed]' prose markers), adversarial counter pass 2 challenging findings (8 adversarial-channel rows on map; only 1 counter_evidence_verified=true and 1 counter_surface_gate.passed=true row \u2014 counter-evidence verification remains thin), 186/186 health probes ok, DOM verify PASS 106 assertions. NEXT: (a) control-plane maintainer (never product lane; .github/** untouched) should route 'free usage limit / quota reached' in run-ox-with-retry.sh to model quarantine + rotation instead of no_signature_exit_rc exit 1, and make model_health probe multi-turn tool calls; (b) product lane should tighten citation-ID normalization in the answer seam (map 'bge_142_IV_333' -> canonical 'bge_142 IV 333' before strict validation and stop leaving '[citation removed]' strings in jurist prose) and strengthen verified counter-evidence grounding; (c) pre-existing failure in historical product/tests/test_cycle_52700786391.py (its git diff fcd7e50d..HEAD check now spans 92928b97's 16 query_cache files) is documented, not hidden or edited. Keep continue_recommended=true, human_gate_ready=false, accepted pointer unchanged until both requirement-4 halves exist for a fresh cycle.",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -1115,7 +1123,7 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": "52700786391",
+  "current_cycle_run_id": "52713170387",
   "last_repair_round": 0,
   "last_updated": "2026-12-30T00:00:00Z",
   "cycle_47617844948_cluster_label_legibility": {
@@ -2833,46 +2841,204 @@
   },
   "live_clickable_slice_this_cycle": {
     "artifacts": [
-      "results/product/clickable_slice/api_query_run_20261230T000000Z.json - /api/query/run endpoint serves query->bundle via fixture/live modes",
-      "results/product/clickable_slice/bundle_live_map_only_20261230T000000Z.json - 100-decision map-ready bundle from live OpenCaseLaw retrieval",
-      "results/product/clickable_slice/bundle_live_enriched_20261230T000000Z.json - adversarial + answer integrated bundle",
-      "results/product/clickable_slice/dom_smoke_20261230T000000Z.txt - DOM smoke test assertions passed against live bundle"
+      "results/product/progressive_slice/CYCLE_52713170387.json",
+      "results/product/progressive_slice/bundle_CYCLE_52713170387.json",
+      "results/product/progressive_slice/CYCLE_52713170387_dom_verify.json"
     ],
-    "claim_ceiling": "pipeline and UI verification only; no claim that the map helps a jurist (human gate not yet reached)",
-    "phase_1_start": {
-      "answer_status": "pending",
-      "canonical_urls": "100/100",
+    "run_id": "CYCLE_52713170387",
+    "executing_github_run_id": "52713170387",
+    "mode": "live",
+    "fixture_mode": false,
+    "query": "Responsabilite penale de l'entreprise selon l'art. 102 CP",
+    "command": "python3 product/slice_smoke.py --run-id CYCLE_52713170387 --n 150 --port 8797 (shipped product/query_app.py server, no pipeline shortcuts, no fixtures)",
+    "dom_verify_command": "node product/verify_query_page.js results/product/progressive_slice/bundle_CYCLE_52713170387.json",
+    "dom_verify_result": {
+      "returncode": 0,
+      "passed": true,
+      "summary": "PASS 106 assertions"
+    },
+    "first_page": {
+      "wall_seconds": 3.898,
+      "http_seconds": 3.898,
+      "decisions": 46,
       "clusters": 8,
-      "decisions": 100,
-      "fixture_mode": false,
+      "upstream_retrieval_s": 3.8076,
+      "local_map_s": 0.0873,
+      "phase": "map_ready"
+    },
+    "expand": {
+      "status": "done",
+      "seconds": 28.2,
+      "decisions_after": 235,
+      "n_added": 189,
+      "points_moved": 0
+    },
+    "final_map": {
+      "decisions": 243,
+      "clusters": 8,
+      "canonical_urls_present": 243,
+      "source_urls_present": 206,
       "languages": {
-        "de": 57,
-        "fr": 21,
-        "it": 19,
-        "und": 3
+        "de": 106,
+        "fr": 54,
+        "it": 37,
+        "und": 46
+      }
+    },
+    "answer": {
+      "status": "ready",
+      "method": "generative_audit_llm_v2",
+      "model": "opencode/mimo-v2.6-flash-free",
+      "cited_decision_ids": [
+        "bger_6B_31_2019",
+        "bge_142 IV 333"
+      ],
+      "cited_ids_present_in_bundle": [
+        "bger_6B_31_2019",
+        "bge_142 IV 333"
+      ],
+      "n_statements": 1,
+      "prose_chars": 2454,
+      "prose_citation_removed_markers": 4,
+      "strict_citation_validation": {
+        "mode": "strict_local",
+        "api_base": null,
+        "hallucinated_ids": [
+          "bge_142_IV_333"
+        ],
+        "verified_ids": [],
+        "unverified_ids": [
+          "bger_6B_31_2019"
+        ]
+      }
+    },
+    "counter_authority": {
+      "adversarial_method": "independent_llm_adversarial_v2",
+      "adversarial_model": "opencode/mimo-v2.6-flash-free",
+      "adversarial_challenging_findings": 2,
+      "adversarial_channel_rows_on_map": 8,
+      "slice_smoke_counter_authorities_loose_count": 5,
+      "slice_smoke_counter_status_bearing_rows": 6,
+      "counter_status_counts": {
+        "abstained_unevidenced": 4,
+        "candidate-limiting": 1,
+        "cited": 1,
+        "none": 237
       },
-      "mode": "live",
-      "outliers": 5,
-      "query_variants": 8,
-      "upstream_attribution": "OpenCaseLaw retrieval via ocl_adapter; 1-2 network pages; latency external to local pipeline",
-      "wall_seconds": "< 2s local overhead after first page arrives (measured on this machine)",
-      "query": "K\u00fcndigung Mietvertrag Mietrecht"
+      "counter_evidence_verified_true_rows": 1,
+      "counter_surface_gate_passed_true_rows": 1
     },
-    "phase_2_enrich": {
-      "adversarial": "independent adversarial retrieval pass completed; counter-authority rows visible in map and counter list",
-      "answer_status": "ready (extractive fallback; generative model available but not blocked)",
-      "challenging_findings": 3,
-      "cited_decision_ids": 2,
-      "counter_status_decisions": 3,
-      "degraded": false,
-      "method": "extractive TFIDF fallback",
-      "provider_error": null,
-      "rejected_ids": 0,
-      "wall_seconds": "< 3s"
+    "enrich": {
+      "status": "done",
+      "seconds": 152.1,
+      "enrich_model_s": 126.0019,
+      "enrich_non_model_s": 26.0904
     },
-    "query": "K\u00fcndigung Mietvertrag Mietrecht",
-    "report": "reports/product/FAST_MVP_CYCLE_20261230.md",
-    "run_id": 52704618253,
-    "server": "python product/server.py 8181 (stdlib ThreadingHTTPServer; query_mode endpoints /api/query/*)"
+    "responsiveness_and_stability": {
+      "server_responsiveness": {
+        "probes": 186,
+        "failures": 0,
+        "max_seconds": 0.027,
+        "p95_seconds": 0.002
+      },
+      "map_stability": {
+        "points_checked": 46,
+        "moved": 0
+      },
+      "budget": {
+        "first_map_visible_under_10s": true,
+        "first_map_visible_under_30s": true,
+        "local_map_overhead_under_1_5s": true,
+        "cached_or_warm_total_local_under_2s": true,
+        "server_unresponsive_probes": 0,
+        "points_moved_after_first_map": 0
+      }
+    },
+    "correction_of_snapshot_20b5e3f1": {
+      "what_was_wrong": "Snapshot 20b5e3f1's live_clickable_slice_this_cycle claimed four results/product/clickable_slice/*_20261230T000000Z.* artifacts and reports/product/FAST_MVP_CYCLE_20261230.md that never existed in git or on disk, and described run_id 52704618253 as a 100-decision 'K\u00fcndigung Mietvertrag Mietrecht' slice with non-degraded ready answer on port 8181. The real preserved 52704618253 live slice is results/product/live_slice/CYCLE_52704618253.json on query \"Responsabilite penale de l'entreprise selon l'art. 102 CP\" (158 decisions, generative answer degraded to extractive fallback).",
+      "phantom_artifact_strings_superseded": [
+        "results/product/clickable_slice/api_query_run_20261230T000000Z.json - /api/query/run endpoint serves query->bundle via fixture/live modes",
+        "results/product/clickable_slice/bundle_live_map_only_20261230T000000Z.json - 100-decision map-ready bundle from live OpenCaseLaw retrieval",
+        "results/product/clickable_slice/bundle_live_enriched_20261230T000000Z.json - adversarial + answer integrated bundle",
+        "results/product/clickable_slice/dom_smoke_20261230T000000Z.txt - DOM smoke test assertions passed against live bundle"
+      ],
+      "phantom_report_string_superseded": "reports/product/FAST_MVP_CYCLE_20261230.md",
+      "all_superseded_strings_exist_on_disk": false
+    },
+    "claim_ceiling": "Live pipeline and DOM/UI contract verification on one query only; citation-formatting defects and modest verified counter-authority count are disclosed verbatim above; no claim that the map helps a jurist (human gate not reached), no frozen bar scored, no audit gate."
+  },
+  "inherited_live_slice_52704618253": {
+    "artifacts": [
+      "results/product/live_slice/CYCLE_52704618253.json",
+      "results/product/live_slice/CYCLE_52704618253_bundle.json",
+      "results/product/answer_leg/CYCLE_52704618253_answer_leg_probe.json"
+    ],
+    "query": "Responsabilite penale de l'entreprise selon l'art. 102 CP",
+    "decisions_retrieved_live": 158,
+    "bundle_answer_status": "degraded",
+    "bundle_answer_method": "extractive_tfidf_v1",
+    "finding": "Live OpenCaseLaw retrieval (158 decisions) succeeded in run 52704618253, but the generative answer leg degraded to local extractive_tfidf_v1: mimo candidate rejected for CJK corruption and 3 fallback models failed. Later one-off answer_leg_probe on the same bundle got a 2610-char answer from mimo with 0 CJK chars and would_have_been_accepted_after_repair=true (fresh measurement, not original attempt replay). All these inherited bytes are preserved unmodified by this resume.",
+    "preserved_from_snapshot": "20b5e3f1"
+  },
+  "cycle_52713170387_operational_resume": {
+    "run_id": 52713170387,
+    "resumed_run_id": "52711469720",
+    "predecessor_run_id": "52704618253",
+    "direction_version": 68,
+    "mode": "FAST-MVP operational resume: observed audit-job diagnosis + local wrapper free-usage-limit regex proof + live shipped-server vertical slice + snapshot state hygiene",
+    "status": "COMPLETE",
+    "adjudication": "UNADJUDICATED pending independent audit (no /audit ref, no gate and no accept commit exist for run 52711469720)",
+    "orchestration": {
+      "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+      "mechanism_status": "OBSERVED_JOBS_API_AUDIT_STEP_FAILED_LOGS_UNREADABLE",
+      "team_job": "success; 'Run lane cycle' 422.0 s inside the 2700 s quantum; state validation, lane write scope and 'Persist team snapshot' success; persisted refs/heads/cycle/core/product/52711469720/team at 20b5e3f1",
+      "audit_job": "failure; 'Independent audit' 17.0 s (08:35:46Z -> 08:36:03Z), far inside the quantum; 'Enforce audit scope and read gate' and 'Persist audit snapshot' skipped; one check-run annotation '.github Process completed with exit code 1.' with no LEX_* wrapper marker",
+      "logs_probe": "GET /actions/jobs/163139069875/logs -> HTTP 403 'Must have admin rights to Repository.' (log-level cause strictly unobserved in mechanism; cause_unobserved=true, exit_code=null)",
+      "integrate_job": "skipped",
+      "resilience_job": "success; dispatched this resume run 52713170387",
+      "requirement_4_halves": "neither half exists for 52711469720: no results/audit/product/CYCLE_52711469720_GATE.json in any ref, no cycle/core/product/52711469720/audit branch (only /team and /team-attempt-1 at 20b5e3f1), no 'accept product cycle 52711469720' commit",
+      "local_forensic_inference": "INFERENCE (not CI log read): local run of same audit prompt/agent on pool index 0 (opencode/mimo-v2.6-flash-free, sha256('52711469720')[:8]=521684c0 mod 4 = 0) exited rc=1 in 4.425 s with 'Error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.'; exact grep -Eiq matches neither AUTH_RE nor NETWORK_RE -> origin/main wrapper no_signature_exit_rc branch (lines 248-250) exit \"$rc\" with no rotation and no LEX_* marker."
+    },
+    "preserved": [
+      "all non-state files of snapshot 20b5e3f1 byte-identical; state/product.json preserved except recorded corrections of phantom live_clickable_slice_this_cycle pointers, current_cycle_run_id, next_recommendation and appended evidence_refs/cycle blocks",
+      "all claim-bearing artifacts of snapshot 92928b97 (live_slice, answer_leg, code/tests, 16 results/product/query_cache/ files) byte-identical to 20b5e3f1 (smoke cache writes reverted/removed after verification)",
+      "accepted pointer CYCLE_40284658455 / 7be4480ed3ca623b77ea082404ca3b5b7ac5ee83 and v68 delivered rejection/incumbent leg unchanged",
+      "frozen rubrics, bars, gates and all historical cycle tests (including test_cycle_52700786391.py with its pre-existing committed-diff cache assertion failure) left untouched"
+    ],
+    "deliverable": "Executable resume delta: (1) reproducible wrapper-regex forensics module product/free_usage_limit_forensics.py proving 'Free usage limit reached...' takes no_signature_exit_rc (exit 1, no rotation) with positive/negative grep -Eiq discrimination controls and exact pool-index math; (2) fresh live end-to-end vertical slice through shipped product/query_app.py (product/slice_smoke.py, unmodified) delivering broad live OpenCaseLaw retrieval, progressive stable map, generative answer status=ready and independent adversarial counter pass, plus DOM verification (106 assertions PASS) \u2014 all with honest disclosure of thin verified counter-evidence (1 row) and citation-formatting defects; (3) corrected phantom state pointers and audit-readiness profile 52711469720 / alias 52713170387 pinned by product/tests/test_cycle_52713170387.py.",
+    "artifacts": [
+      "product/free_usage_limit_forensics.py",
+      "product/audit_readiness.py",
+      "product/tests/test_cycle_52713170387.py",
+      "reports/product/CYCLE_52713170387.md",
+      "results/product/orchestration/CYCLE_52713170387_run52711469720_jobs_raw.json",
+      "results/product/orchestration/CYCLE_52713170387_resume_diagnosis.json",
+      "results/product/orchestration/CYCLE_52713170387_audit_failure_forensics.json",
+      "results/product/orchestration/CYCLE_52713170387_free_usage_limit_probe.json",
+      "results/product/progressive_slice/CYCLE_52713170387.json",
+      "results/product/progressive_slice/bundle_CYCLE_52713170387.json",
+      "results/product/progressive_slice/CYCLE_52713170387_dom_verify.json"
+    ],
+    "tests": [
+      "product/tests/test_cycle_52713170387.py",
+      "python3 product/state_contract.py --check --direction-version 68 (PASS rc=0)",
+      "python3 product/audit_readiness.py --run-id 52713170387 --out results/product/audit_readiness/CYCLE_52713170387_audit_readiness.json (PASS 9/9)",
+      "pre-existing unchanged: product/tests/test_cycle_52700786391.py has 1 failing test on snapshot 20b5e3f1 lineage (git diff fcd7e50d..HEAD includes 92928b97's 16 results/product/query_cache/ files); reported, not edited"
+    ],
+    "code_delta": "product/free_usage_limit_forensics.py and product/tests/test_cycle_52713170387.py are new; product/audit_readiness.py gains the 52711469720 profile and 52713170387 alias with prior profiles untouched; state/product.json updated. Retrieval, server, map, answer, counter-authority, clustering, projection and DOM/UI code reused unchanged (slice_smoke.py and verify_query_page.js run as shipped).",
+    "posture": {
+      "continue_recommended": true,
+      "human_gate_ready": false,
+      "machine_gate_ready": false,
+      "packet_admitted": false,
+      "ready_for_owner_session": false,
+      "owner_decision_required": false,
+      "frozen_bars_met": false,
+      "external_spend": "zero"
+    },
+    "claim_ceiling": "Operational resume diagnosis, local wrapper forensics (inference for CI logs) and one live vertical slice + DOM contract check. No frozen bar scored, no serve verdict re-run, no packet admission change, no legal-usefulness or human-gate claim. Snapshot 52711469720 stays UNADJUDICATED; posture stays fail-closed with human_gate_ready=false.",
+    "date": "2026-12-30T00:00:00Z",
+    "control_plane_hardening_item": "Independent audit failed in 17.0 s with exit code 1 and no LEX_* marker on run 52711469720; local reproduction shows 'Error: Free usage limit reached...' matches neither wrapper AUTH_RE nor NETWORK_RE under grep -Eiq, taking origin/main wrapper lines 248-250 (no_signature_exit_rc: exit \"$rc\") with zero rotation. Control-plane-only recommendation: add a free-usage-limit/quota branch (or AUTH_RE alternative) that quarantines and rotates the model with LEX_MODEL_ROTATE, and make model_health probe multi-turn tool calls. .github/** is control-plane scope and is never edited here.",
+    "state_hygiene": "current_cycle_run_id advanced to executing run 52713170387; accepted_run_id/accepted_commit NOT advanced because no independent audit or accept commit exists for this cycle or 52711469720. Snapshot 20b5e3f1's phantom live_clickable_slice_this_cycle paths are recorded as superseded under correction_of_snapshot_20b5e3f1 and replaced by verified existing files. Posture flags stay FALSE and continue_recommended stays TRUE."
   }
 }

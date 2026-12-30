@@ -1,0 +1,131 @@
+{
+  "schema": "product-free-usage-limit-forensics/1",
+  "generated_at": "2026-12-30T08:51:25Z",
+  "produced_by_run_id": "52713170387",
+  "subject_run_id": "52711469720",
+  "ci_log_cause_observed": false,
+  "ci_logs_endpoint_status": 403,
+  "ci_cause_claim_status": "INFERENCE_FROM_LOCAL_REPRODUCTION_AND_WRAPPER_SOURCE",
+  "wrapper_source": "origin/main:.github/scripts/run-ox-with-retry.sh",
+  "wrapper_sha256": "bd3cae6b903893d63abae8d634f94f97df90830db8e1f1dd711181d54707829e",
+  "auth_re": "(Invalid credential|invalid credential|authentication failed|unauthorized|forbidden|HTTP[^0-9]*(401|403)|status[^0-9]*(401|403)|Model is unavailable|model is unavailable)",
+  "network_re": "(network_error|NetworkError|network error|fetch failed|APIConnectionError|ECONNRESET|ECONNREFUSED|EAI_AGAIN|ENETUNREACH|ENOTFOUND|ETIMEDOUT|timed out|timeout|socket hang up|connection (reset|refused|closed|error)|upstream.*(reset|closed|unavailable|error)|HTTP[^0-9]*(429|500|502|503|504)|status[^0-9]*(429|500|502|503|504)|too many requests|rate.?limit|service unavailable|bad gateway|gateway timeout|temporar(y|ily) unavailable|TLS|SSL.*error|Unexpected server error|internal server error)",
+  "wrapper_line_numbers": {
+    "network_re_literal": 32,
+    "auth_re_literal": 33,
+    "rotate_model_def": 138,
+    "pool_key_line": 104,
+    "pool_index_line": 106,
+    "auth_check": 225,
+    "network_check": 237,
+    "no_signature_echo": 248,
+    "no_signature_exit": 250
+  },
+  "target_error_line": "Error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+  "target_evaluation": {
+    "auth_re_grep_match": false,
+    "network_re_grep_match": false,
+    "auth_re_python_match": false,
+    "network_re_python_match": false,
+    "grep_and_python_agree": true,
+    "wrapper_branch_rc1": "no_signature_exit_rc"
+  },
+  "controls": {
+    "positive_auth_control": {
+      "auth_re_grep_match": true,
+      "network_re_grep_match": false,
+      "auth_re_python_match": true,
+      "network_re_python_match": false,
+      "grep_and_python_agree": true,
+      "wrapper_branch_rc1": "auth_rotate_or_pool_exhausted"
+    },
+    "positive_network_control": {
+      "auth_re_grep_match": false,
+      "network_re_grep_match": true,
+      "auth_re_python_match": false,
+      "network_re_python_match": true,
+      "grep_and_python_agree": true,
+      "wrapper_branch_rc1": "network_retry_or_exit_75"
+    },
+    "positive_rate_limit_phrase_control": {
+      "auth_re_grep_match": false,
+      "network_re_grep_match": true,
+      "auth_re_python_match": false,
+      "network_re_python_match": true,
+      "grep_and_python_agree": true,
+      "wrapper_branch_rc1": "network_retry_or_exit_75"
+    },
+    "clean_ok_control": {
+      "auth_re_grep_match": false,
+      "network_re_grep_match": false,
+      "auth_re_python_match": false,
+      "network_re_python_match": false,
+      "grep_and_python_agree": true,
+      "wrapper_branch_rc1": "no_signature_exit_rc"
+    }
+  },
+  "pool_selection": {
+    "run_id": "52711469720",
+    "key_source": "LEX_MODEL_SLOT unset in Independent audit -> GITHUB_RUN_ID",
+    "sha256_first8_hex": "521684c0",
+    "pool_size": 4,
+    "pool_index": 0,
+    "selected_model": "opencode/mimo-v2.6-flash-free"
+  },
+  "local_reproduction": {
+    "environment": "isolated scratch checkout on this GitHub runner during run 52713170387 (outside producer workspace), /tmp/lex_team worktree at snapshot 20b5e3f1",
+    "agent": "independent_auditor",
+    "model": "opencode/mimo-v2.6-flash-free",
+    "prompt": "the Independent audit step prompt (main core-lane.yml audit job) for run 52711469720",
+    "rc": 1,
+    "elapsed_seconds": 4.425,
+    "stderr_clean_sha256": "08e9ef31be25f036d55d6653dd29f2cd10ce6a346cff52a43a8db0c13bf72d0c",
+    "stderr_raw_sha256": "7dbe090e81b8d6ddbb38677a6e3c407ec8696bb8e915b533deaea7d486e524bc",
+    "stdout_bytes": 0,
+    "stderr_verbatim_tail": "Error: Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+    "behavior_before_exit": "agent made two bash ls tool calls (scratch checkout and /tmp/lex_team), then next model turn returned 'Free usage limit reached...'; opencode exited 1",
+    "gate_files_written_in_scratch": 0,
+    "audit_gate_read_step_reached": false,
+    "trivial_one_turn_control": {
+      "model": "opencode/mimo-v2.6-flash-free",
+      "prompt": "Reply with exactly OK",
+      "rc": 0,
+      "reply": "OK",
+      "observed_in_jsonl": true
+    }
+  },
+  "later_pool_reprobe": {
+    "note": "Same four healthy_models from /tmp/lex_control/state/model_health.json re-probed ~6 minutes later with a lighter 2-tool prompt (ls + read factory_direction.json); ALL FOUR exited 0 in 16-28 s. Shows free-usage-limit is a transient/shared rolling quota window on free models, not one permanently dead model and not a deterministic prompt syntax error.",
+    "results": [
+      {
+        "model": "opencode/mimo-v2.6-flash-free",
+        "rc": 0,
+        "elapsed_seconds": 27.701
+      },
+      {
+        "model": "opencode/nemotron-3.5-lightning-free",
+        "rc": 0,
+        "elapsed_seconds": 17.909
+      },
+      {
+        "model": "opencode/big-pickle",
+        "rc": 0,
+        "elapsed_seconds": 16.319
+      },
+      {
+        "model": "opencode/deepseek-v4.1-flash-free",
+        "rc": 0,
+        "elapsed_seconds": 23.962
+      }
+    ]
+  },
+  "proposed_wrapper_fix_control_plane_only": {
+    "owner": "control-plane maintainer (.github/** is never edited by product lane)",
+    "gap": "Free-tier quota exhaustion emits 'Free usage limit reached...' with rc=1, which matches neither AUTH_RE nor NETWORK_RE and carries no HTTP status code and not the substring 'rate limit'.",
+    "suggested_quota_regex_addition": "(free usage limit|usage limit reached|quota[^0-9]{0,20}(exceeded|reached))",
+    "suggested_regex_matches_observed_error": true,
+    "effect_if_added_to_auth_re_or_dedicated_quota_branch": "quota exhaustion would quarantine/rotate the model and retry with LEX_MODEL_ROTATE instead of exiting 1 on attempt 1 in ~17 s",
+    "also_recommended": "model_health probe should exercise a multi-turn tool-using request, not only a trivial single-turn liveness check, because trivial probes pass inside windows where agentic turns hit the free usage limit"
+  },
+  "claim_ceiling": "Deterministic wrapper-regex proof on captured verbatim local error output plus local model-pool probes. Explains how a free-usage-limit rejection produces exactly exit 1 after ~4-17 s with no LEX_* marker and one generic 'Process completed with exit code 1.' annotation. Does NOT read run 52711469720's admin-only CI logs (HTTP 403); for that CI run the log-level cause stays UNOBSERVED and this is labelled INFERENCE. No product gate, no legal-quality or frozen-bar claim, zero paid spend."
+}

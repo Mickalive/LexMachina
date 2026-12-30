@@ -1,0 +1,109 @@
+{
+  "schema": "product-operational-resume-diagnosis/1",
+  "run_id": "52711469720",
+  "predecessor_run_id": "52704618253",
+  "direction_version": 68,
+  "lane": "product",
+  "resumed_by_run_id": "52713170387",
+  "diagnosed_at": "2026-12-30T08:51:25Z",
+  "orchestration": {
+    "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+    "raw_snapshot": "results/product/orchestration/CYCLE_52713170387_run52711469720_jobs_raw.json",
+    "mechanism": {
+      "status": "OBSERVED_JOBS_API_AUDIT_STEP_FAILED_LOGS_UNREADABLE",
+      "observed_from": "GitHub REST run/jobs records, check-run annotations and logs probe on public repository Mickalive/LexMachina (run/jobs HTTP 200, annotations HTTP 200, job logs HTTP 403); assembled losslessly via product.run_jobs_snapshot.build_snapshot",
+      "logs_available": false,
+      "logs_endpoint_status": 403,
+      "logs_endpoint_body": "Must have admin rights to Repository.",
+      "quantum_expired": false,
+      "quantum_seconds": 2700,
+      "independent_audit_step_seconds": 17.0,
+      "lane_cycle_step_seconds": 422.0,
+      "exit_code": null,
+      "cause_unobserved": true,
+      "cause_note": "The 'Independent audit' step started 2026-12-30T08:35:46Z and concluded failure at 2026-12-30T08:36:03Z (17.0 s), far inside the 2700 s work quantum, so this is NOT a quantum expiry. Job logs that would name the exact provider/wrapper cause in CI are admin-only (HTTP 403), so mechanism.exit_code is null (wrapper internal exit code unobserved from logs; the generic step annotation shows exit code 1) and cause_unobserved is true. The check-run annotation surface carries exactly one annotation on .github ('Process completed with exit code 1.') with no LEX_* wrapper marker; per factory-wide requirement 20 this is an orchestration failure, not a verdict on the snapshot's content.",
+      "local_forensic_inference_artifact": "results/product/orchestration/CYCLE_52713170387_free_usage_limit_probe.json",
+      "local_forensic_inference_note": "INFERENCE (not a CI log read): locally, the same Independent audit prompt/agent on mimo-v2.6-flash-free exited rc=1 in 4.425 s with 'Error: Free usage limit reached...' on stderr after one tool round-trip. That string matches neither wrapper AUTH_RE nor NETWORK_RE under exact `grep -Eiq`, so origin/main's wrapper falls through to its 'OpenCode failed without transient/auth signature' branch (line 248-250: exit \"$rc\") with no model rotation and no LEX_* marker. Consistent with the observed 17.0 s window and single generic exit-1 annotation; not asserted as the observed CI log cause."
+    },
+    "team": {
+      "job": "success",
+      "lane_cycle_step": "success",
+      "lane_cycle_step_seconds": 422.0,
+      "state_validation": "success",
+      "write_scope": "success",
+      "persist_snapshot": "success",
+      "failed_step_seconds": null
+    },
+    "audit": {
+      "job": "failure",
+      "job_id": 163139069875,
+      "failed_step": "Independent audit",
+      "failed_step_window": [
+        "2026-12-30T08:35:46Z",
+        "2026-12-30T08:36:03Z"
+      ],
+      "independent_audit_step_seconds": 17.0,
+      "gate_read_step": "Enforce audit scope and read gate (skipped)",
+      "gate_file_written": false,
+      "skipped": true,
+      "audit_branch_exists": false,
+      "audit_branch_queried": "git ls-remote origin | grep 52711469720 -> only refs/heads/cycle/core/product/52711469720/team and /team-attempt-1 at 20b5e3f1; no /audit ref",
+      "annotations_observed": "exactly one check-run annotation on .github ('Process completed with exit code 1.'); no LEX_* wrapper marker of any kind"
+    },
+    "integrate": {
+      "job": "skipped",
+      "reason": "audit job failed before a gate existed"
+    },
+    "resilience": {
+      "job": "success",
+      "note": "Recover failed chain and wake supervisor succeeded (08:36:11Z-08:36:19Z) and dispatched this resume run 52713170387 with resume_from_run_id=52711469720"
+    },
+    "run_conclusion": "failure",
+    "run_meta": {
+      "name": "Core product dirV68 repair0",
+      "event": "workflow_dispatch",
+      "head_branch": "main",
+      "head_sha": "952802a4b528f6dee056fc20b4905e7feced2bf4",
+      "created_at": "2026-12-30T08:25:15Z",
+      "updated_at": "2026-12-30T08:36:20Z",
+      "html_url": "https://github.com/Mickalive/LexMachina/actions/runs/52711469720"
+    },
+    "not_observed": "the log-level cause inside the 'Independent audit' step (HTTP 403 admin-only logs); no log-level cause is asserted in mechanism (cause_unobserved=true, exit_code=null), and no quantum expiry occurred (17.0 s << 2700 s)"
+  },
+  "durable_delta": {
+    "classification": "COMMITTED_DELTA",
+    "snapshot_head": "20b5e3f1c11d80a48d7d37ecd60d45c6502b90ab",
+    "predecessor_head": "92928b97480d74c94177d244e0ec142e72e65b33",
+    "commit_subject": "product cycle 52711469720 repair 0",
+    "commit_authored_at": "2026-12-30T08:33:59Z",
+    "changed_files": 1,
+    "changed_paths_sample": [
+      "state/product.json"
+    ],
+    "scope_verdict": "in-scope: the single file changed by snapshot 20b5e3f1 over 92928b97 is state/product.json (product-owned lane state). No auditor-namespace path was touched and no gate was minted.",
+    "content": {
+      "kind": "state/product.json edit only (committed by 52711469720 before its audit job failed). Its parent snapshot 92928b97 (run 52704618253, also UNADJUDICATED) holds the product code/tests/live-slice deliverables inherited by this resume.",
+      "state_edit_facts": "snapshot 20b5e3f1 added live_clickable_slice_this_cycle citing four nonexistent results/product/clickable_slice/*_20261230T000000Z.* paths and nonexistent reports/product/FAST_MVP_CYCLE_20261230.md, misdescribing the real 52704618253 live slice (which used query \"Responsabilite penale de l'entreprise selon l'art. 102 CP\" with 158 decisions and a degraded extractive answer, not \"Kündigung Mietvertrag Mietrecht\" with 100 decisions); it also left current_cycle_run_id='52700786391' and next_recommendation pointing at run 52698206210, and escaped non-ASCII to \\uXXXX.",
+      "inherited_92928b97_deliverables": "product/answer_leg_probe.py, product/orchestration_evidence.py, product/query/answer_provider.py extract_cli_error fix (two error-event shapes), product/query/audit_seam.py, associated tests, results/product/live_slice/CYCLE_52704618253*.json, results/product/answer_leg/CYCLE_52704618253_answer_leg_probe.json, and 16 results/product/query_cache/ files. None of those 92928b97 claim artifacts are modified by this resume.",
+      "known_preexisting_test_failure": "product/tests/test_cycle_52700786391.py::test_resume_diagnosis_preserves_snapshot_and_labels_unadjudicated fails on snapshot 20b5e3f1 because its committed diff fcd7e50d..HEAD now includes results/product/query_cache/ files introduced by snapshot 92928b97 (historical test pinned an assumption later snapshots broke). Left untouched and reported honestly."
+    }
+  },
+  "repair": {
+    "action": "Preserve every 92928b97 claim artifact and every non-state file of snapshot 20b5e3f1 byte-identically (including all 16 snapshot query_cache files); correct the phantom live_clickable_slice_this_cycle pointers in state/product.json honestly while recording the correction; advance current_cycle_run_id to 52713170387 without touching accepted_run_id/accepted_commit; verify a fresh live end-to-end slice on the shipped query_app server; prove the wrapper quota-regex gap locally with discrimination controls; add audit-readiness profile and cycle test.",
+    "preserved": [
+      "all non-state files of snapshot 20b5e3f1 byte-identical (and its only snapshot edit, state/product.json, preserved except for explicit recorded state-hygiene corrections and new cycle block)",
+      "all claim-bearing artifacts of snapshot 92928b97 (live_slice, answer_leg, orchestration_evidence outputs, query_cache files, answer_provider/audit_seam code and tests) byte-identical to 20b5e3f1",
+      "accepted pointer CYCLE_40284658455 / 7be4480ed3ca623b77ea082404ca3b5b7ac5ee83",
+      "frozen rubrics, bars, gates and historical cycle tests/reports (test_cycle_52700786391.py not edited)"
+    ],
+    "code_changes": "product/free_usage_limit_forensics.py (reproducible wrapper-regex forensics, read-only on wrapper) is new; product/audit_readiness.py gains profile 52711469720 + alias 52713170387 with prior profiles untouched; product/tests/test_cycle_52713170387.py pins the diagnosis, snapshot preservation, live slice bundle/DOM verification and forensics. Retrieval, map, answer, counter-authority, clustering, projection and renderer logic is reused unchanged."
+  },
+  "adjudication": {
+    "status": "UNADJUDICATED",
+    "accepted": false,
+    "reason": "neither half of factory-wide requirement 4 exists for run 52711469720: no results/audit/product/CYCLE_52711469720_GATE.json in any ref (audit job failed at 'Independent audit', gate-read step skipped), no cycle/core/product/52711469720/audit ref on origin (git ls-remote shows only /team and /team-attempt-1 at 20b5e3f1), and no 'accept product cycle 52711469720' commit in git history. Accepted pointer in state remains CYCLE_40284658455 / 7be4480ed3ca623b77ea082404ca3b5b7ac5ee83.",
+    "not_rejected": "the independent audit never produced a gate; nothing in snapshot 20b5e3f1 or 92928b97 was adjudicated against"
+  },
+  "claim_ceiling": "Operational resume diagnosis, local wrapper-regex forensics and one fresh live progressive vertical slice on the shipped server. No frozen bar scored, no serve verdict re-run, no packet admission change, no claim that the map helps a jurist (human gate not reached). Snapshot 52711469720 stays UNADJUDICATED; posture stays fail-closed with human_gate_ready=false and continue_recommended=true.",
+  "control_plane_hardening_item": "Independent audit failed in 17.0 s with exit code 1 and no LEX_* marker on run 52711469720 (and across runs 52700786391 and 52711469720 on different pool models), while team 'Run lane cycle' succeeded. Local reproduction shows 'Error: Free usage limit reached...' matches neither wrapper AUTH_RE nor NETWORK_RE, taking the no_signature_exit_rc branch (origin/main wrapper lines 248-250) with exit 1 on attempt 1 and zero rotation. Recommended control-plane-only fix: add a free-usage-limit/quota-exhaustion branch (or regex to AUTH_RE) that quarantines and rotates the model, and probe model_health with multi-turn tool calls. .github/** is control-plane scope and is recorded here, never edited."
+}

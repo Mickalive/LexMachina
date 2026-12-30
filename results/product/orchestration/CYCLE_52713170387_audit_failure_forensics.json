@@ -1,0 +1,71 @@
+{
+  "schema": "product-audit-failure-forensics/1",
+  "generated_at": "2026-12-30T08:47:53Z",
+  "run_id": "52713170387",
+  "resumed_run_id": "52711469720",
+  "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+  "mechanism_status": "OBSERVED_JOBS_API_AUDIT_STEP_FAILED_LOGS_UNREADABLE",
+  "raw_snapshot_sha256_note": "recompute with sha256sum on the --raw file",
+  "problems": [],
+  "observed": {
+    "team_job": "success",
+    "audit_job": "failure",
+    "failed_step": "Independent audit",
+    "failed_step_seconds": 17.0,
+    "failed_step_window": [
+      "2026-12-30T08:35:46Z",
+      "2026-12-30T08:36:03Z"
+    ],
+    "gate_read_step": "skipped",
+    "integrate_job": "skipped",
+    "run_conclusion": "failure",
+    "annotations": {
+      "n": 1,
+      "exit_codes": [
+        1
+      ],
+      "marker_hits": {}
+    },
+    "logs_endpoint_status": 403,
+    "logs_readable": false,
+    "quantum_reached": false,
+    "gate_file_present": false,
+    "accept_commit_present": false
+  },
+  "inferred": {
+    "wrapper_exit_path": "no_signature_exit_rc",
+    "wrapper_deduction": "INFERENCE (not a log read): no auth/network/quantum/delta marker appears in the check-run annotations, the failing step lasted 17.0s (far inside the 2700s quantum), and the annotation carries the wrapper's final exit code 1 - so the wrapper reached its 'OpenCode failed without transient/auth signature' branch (single attempt, no rotation, no retry sleep) rather than the auth, network-stall, quantum or zero-delta branches. The LOG-LEVEL cause inside that branch remains UNOBSERVED (logs endpoint HTTP 403).",
+    "wrapper_exit_paths": {
+      "quantum_exit_78": 187,
+      "auth_pool_exhausted_exit_76": 233,
+      "network_exhausted_exit_75": 246,
+      "zero_delta_exit_67": 216,
+      "no_signature_exit_rc": 248,
+      "attempts_loop": 208,
+      "sha256": "bd3cae6b903893d63abae8d634f94f97df90830db8e1f1dd711181d54707829e"
+    },
+    "systemic_context": {
+      "available": false
+    }
+  },
+  "unobserved": [
+    "log-level cause inside the failing step (job logs endpoint HTTP 403, admin-only)"
+  ],
+  "adjudication": {
+    "status": "UNADJUDICATED",
+    "accepted": false,
+    "rule": "factory-wide requirement 4 needs BOTH a PASS gate file for this run AND an 'accept product cycle <run>' commit on lab/<lane>; neither half exists, so the run is UNADJUDICATED, not rejected."
+  },
+  "claim_ceiling": "Forensics over committed public records only. No log-level cause is asserted, no gate is minted, no run is accepted or rejected, no frozen bar is scored. Wrapper exit-path wording is an inference from the wrapper's own source plus the annotation surface and is labelled INFERRED.",
+  "wrapper_source": "origin/main:.github/scripts/run-ox-with-retry.sh",
+  "inputs": {
+    "raw": "results/product/orchestration/CYCLE_52713170387_run52711469720_jobs_raw.json",
+    "census": null,
+    "git_probe": {
+      "gate_ref_present": false,
+      "n_core_audit_refs": 0,
+      "accept_commit_present": false,
+      "accept_commit_line": null
+    }
+  }
+}
