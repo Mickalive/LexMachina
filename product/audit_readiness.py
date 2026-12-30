@@ -410,6 +410,52 @@ PROFILES: dict[str, dict[str, Any]] = {
         "replay_summary": ROOT / "results" / "product" / "live_cache_replay"
                           / "CYCLE_52686508363" / "summary.json",
     },
+    "52698206210": {
+        # Operational resume of the next snapshot (run 52695506124).  The
+        # same recurring audit-job failure is observed again from this
+        # cycle's own raw records (team success, audit 'Independent audit'
+        # failure at 16.0 s, gate-read skipped, no gate / no /audit ref / no
+        # accept commit -> UNADJUDICATED; logs HTTP 403).  This snapshot's
+        # delta is 16 cache envelopes only; the new delta-audit artifact
+        # records that 13 of 14 query-bearing entries carry mojibake query
+        # params and that the canonical offline probe reads 0 keys from the
+        # delta (it depends on prior committed cache entries).  No replay
+        # provenance is attributed to this snapshot.
+        "resumed_run_id": "52695506124",
+        "predecessor_run_id": "52690548809",
+        "raw": ORCH / "CYCLE_52698206210_run52695506124_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_52698206210_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_52690548809.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_52698206210.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed_jobs_api",
+        "failed_job": "audit",
+        "quantum_seconds": 2700,
+        "exit_code": None,
+        "independent_audit_step_seconds": 16.0,
+        "lane_cycle_step_seconds": 857.0,
+        "delta_kind": "committed",
+        "changed_files": 16,
+        "changed_paths_include": ("results/product/query_cache/",),
+        "cycle_test": "product/tests/test_cycle_52698206210.py",
+        "state_block": "cycle_52698206210_operational_resume",
+        # No new counter-content family this cycle: consume the accepted
+        # fixed-path family pins unchanged (REPORTED-ONLY).
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        "delta_audit": ROOT / "results" / "product"
+                       / "query_cache_delta_audit"
+                       / "CYCLE_52698206210_snapshot365fd9ee.json",
+    },
     "40284658455": {
         "resumed_run_id": "40283048553",
         "predecessor_run_id": "40278460732",

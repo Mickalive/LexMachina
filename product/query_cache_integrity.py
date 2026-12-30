@@ -36,6 +36,7 @@ import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 CACHE_ROOT = REPO_ROOT / "results" / "product" / "query_cache"
@@ -46,21 +47,22 @@ REQUIRED_FIELDS = ("body", "key", "status", "cache_version", "url",
 MAX_ERROR_SAMPLES = 25
 
 
-def validate_envelope(path: Path) -> list[dict]:
-    """Return one finding per structural defect in a single cache envelope."""
+def validate_envelope_doc(doc: Any, stem: str) -> list[dict]:
+    """Return one finding per structural defect in a parsed cache envelope.
+
+    Factored out of :func:`validate_envelope` so an audit that reads an
+    envelope from a git blob (rather than from the working tree) validates
+    exactly the same fields with the same messages.
+    """
     findings: list[dict] = []
-    try:
-        doc = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as exc:
-        return [{"code": "unreadable_or_invalid_json", "detail": str(exc)}]
     if not isinstance(doc, dict):
         return [{"code": "not_an_object", "detail": type(doc).__name__}]
     for field in REQUIRED_FIELDS:
         if field not in doc:
             findings.append({"code": "missing_field", "detail": field})
-    if doc.get("key") != path.stem:
+    if doc.get("key") != stem:
         findings.append({"code": "key_filename_mismatch",
-                         "detail": {"key": doc.get("key"), "stem": path.stem}})
+                         "detail": {"key": doc.get("key"), "stem": stem}})
     if str(doc.get("status")) != "200":
         findings.append({"code": "non_200_status",
                          "detail": doc.get("status")})
@@ -76,6 +78,15 @@ def validate_envelope(path: Path) -> list[dict]:
     elif not _parses(body):
         findings.append({"code": "body_not_json", "detail": body[:80]})
     return findings
+
+
+def validate_envelope(path: Path) -> list[dict]:
+    """Return one finding per structural defect in a single cache envelope."""
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return [{"code": "unreadable_or_invalid_json", "detail": str(exc)}]
+    return validate_envelope_doc(doc, path.stem)
 
 
 def _display(path: Path) -> str:
