@@ -34,6 +34,11 @@ h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#737b88;ma
 button.cluster{width:100%;text-align:left;font-family:inherit;font-size:12px;font-weight:400;color:inherit;cursor:pointer;background:#f7f8fa;border:1px solid #eceef2;padding:8px 9px;margin:6px 0;border-radius:8px}
 button.cluster:hover{border-color:#c7ccd6}
 button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #17191f inset;background:#eef1f7}
+/* Counter-authority emphasis toggle (QUERY_MAP_MVP §9): unlike the status
+   filter, this keeps the unmarked context on the map and only dims it, so the
+   marked rows can be seen in their jurisprudential neighbourhood. */
+#counterEmphasis{white-space:nowrap;font-size:12px;font-weight:600}
+#counterEmphasis[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #17191f inset;background:#eef1f7}
 #clusterList .clear-focus{width:100%;text-align:left;font-family:inherit;font-size:12px;margin:6px 0;padding:7px 9px;background:#fff;border:1px dashed #b8bfca;border-radius:8px;cursor:pointer}
 /* Focused-cluster member list (FAST-MVP map legibility): focusing a branch
    dims the other points, and this list names the branch's own decisions so a
@@ -171,6 +176,11 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
     </select>
     <select id="langFilter"><option value="all">Toutes langues</option><option value="de">DE</option><option value="fr">FR</option><option value="it">IT</option><option value="und">Langue non déterminée</option></select>
     <button id="fit">Ajuster</button>
+    <!-- Counter-authority emphasis (MVP §9 "toggle / emphasis for
+         counter-authorities"): dims the unmarked context WITHOUT removing it,
+         unlike the status filter, so marked rows stay visible in place. -->
+    <button id="counterEmphasis" type="button" aria-pressed="false"
+            title="Mettre en avant les contre-autorités, découvertes et surfaces contraires sans masquer le contexte">Emphase contre-autorités</button>
     <!-- Result count for the CURRENT filtered map (MVP §9: result count).
          Updated inside draw() from the points actually left after filtering;
          never a stale pre-filter total. -->
@@ -181,7 +191,7 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
          affordances a mouse user reaches by hover/click must be reachable with
          arrows + Enter (FAST-MVP accessibility path). -->
     <canvas id="cv" tabindex="0" aria-label="Carte des décisions : flèches pour parcourir les points, Entrée pour ouvrir le détail, Échap pour effacer"></canvas><div id="tooltip"></div><div id="detail"></div>
-    <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic · survolez un point pour l’aperçu de la preuve · clavier : ← → ↑ ↓ parcourir, Entrée ouvrir le détail, Échap effacer</div>
+    <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic · survolez un point pour l’aperçu de la preuve · clavier : ← → ↑ ↓ parcourir, Entrée ouvrir le détail, Échap effacer · « Emphase contre-autorités » atténue le contexte sans le masquer</div>
     <!-- Relation-channel disclosure. MVP §7 asks for "citation/relation edges
          available on selection". When the channel is genuinely empty the jurist
          must be told WHY at the point of use, with the measured counts — an
@@ -216,6 +226,17 @@ let BUNDLE=null,PTS=[],RUN_ID=null,VIEW={scale:1,ox:0,oy:0};
    every new bundle because cluster ids are query-specific. */
 let FOCUS_CLUSTER=null,PRE_FOCUS_STATUS=null;
 const FOCUS_DIM_ALPHA=0.12;
+/* Counter-authority emphasis (QUERY_MAP_MVP §9 "toggle / emphasis for
+   counter-authorities", §7 "counter-authorities are visually discoverable").
+   The status filter REMOVES non-matching rows; this toggle keeps every point
+   and dims only the unmarked context, so a jurist sees the marked rows in
+   their jurisprudential neighbourhood.  DISPLAY state only: geometry, cluster
+   ids, ranks and bundle rows are never mutated, and it resets per bundle. */
+let COUNTER_EMPHASIS=false,PRE_EMPHASIS_STATUS=null;
+const EMPHASIS_DIM_ALPHA=0.12;
+function emphasisTarget(d){return isCounter(d)||isAdversarial(d)||hasSurface(d)}
+function emphasisActive(){return COUNTER_EMPHASIS===true}
+function emphasisDimmed(d){return emphasisActive()&&!emphasisTarget(d)}
 /* Selected-decision relation trace (MVP §7: citation/relation edges available on
    selection).  Clicking a point selects it; the map then paints the citation /
    shared-authority edges incident to that decision, with the selected point
@@ -394,6 +415,7 @@ function hiddenReasons(d){
   const out=[];
   if(blockingControls(d).length)out.push("filter");
   if(focusDimmed(d))out.push("focus");
+  if(emphasisDimmed(d))out.push("emphasis");
   return out;
 }
 /* Answer citations, counter-authority cards, adversarial discoveries, cluster
@@ -412,6 +434,7 @@ function detailMapNotice(d){
   if(controls.length)parts.push("filtre"+(controls.length>1?"s":"")+" actif"+(controls.length>1?"s":"")
     +" ("+controls.map(id=>(FILTER_CONTROLS.find(c=>c.id===id)||{}).label||id).join(", ")+")");
   if(reasons.indexOf("focus")!==-1)parts.push("focus sur un autre cluster");
+  if(reasons.indexOf("emphasis")!==-1)parts.push("emphase contre-autorités active");
   return '<div class="warn" id="detailMapNotice">Cette décision n’est pas visible sur la carte actuelle : '
     +esc(parts.join(" et "))+' ('+visible+' / '+total+' décisions affichées). '
     +'<a href="#" data-reveal-id="'+esc(d.decision_id)+'" onclick="return revealOnMap(this.dataset.revealId)">Afficher sur la carte</a></div>';
@@ -422,6 +445,7 @@ function revealOnMap(id){
   if(!d)return false;
   const controls=blockingControls(d);
   const wasFocus=focusDimmed(d)&&focusActive();
+  const wasEmphasis=emphasisDimmed(d)&&emphasisActive();
   for(const cid of controls){
     const c=FILTER_CONTROLS.find(x=>x.id===cid);
     const el=document.getElementById(cid);
@@ -431,6 +455,7 @@ function revealOnMap(id){
     FOCUS_CLUSTER=null;
     if(PRE_FOCUS_STATUS){LAST_STATUS=PRE_FOCUS_STATUS;PRE_FOCUS_STATUS=null}
   }
+  if(wasEmphasis)setCounterEmphasis(false);
   renderClusters();
   /* Rebuild the panel against the NEW visible map so a stale hiding notice
      never describes the post-reveal state.  showDetail sets SELECTED_ID and
@@ -439,6 +464,7 @@ function revealOnMap(id){
   const action=[];
   if(controls.length)action.push("filtre"+(controls.length>1?"s":"")+" réinitialisé"+(controls.length>1?"s":""));
   if(wasFocus)action.push("focus levé");
+  if(wasEmphasis)action.push("emphase désactivée");
   status("Décision révélée sur la carte : "+id+(action.length?" ("+action.join(", ")+")":""),"carte");
   return false;
 }
@@ -464,6 +490,44 @@ function clusterIsFocused(cid){
 function focusDimmed(d){
   if(!focusActive())return false;
   const c=Number(d&&d.cluster_id);return !Number.isFinite(c)||c!==FOCUS_CLUSTER;
+}
+/* Two independent emphasis layers: a point is dimmed when it is outside the
+   focused cluster OR unmarked under the counter-authority toggle.  Both dim,
+   neither removes: an unselected counter-authority must stay visible. */
+function dimmedForMap(d){return focusDimmed(d)||emphasisDimmed(d)}
+function syncCounterEmphasis(){
+  const b=document.getElementById("counterEmphasis");if(!b)return;
+  b.setAttribute("aria-pressed",COUNTER_EMPHASIS?"true":"false");
+  b.title=COUNTER_EMPHASIS
+    ?"Désactiver l’emphase (le contexte reste visible)"
+    :"Mettre en avant les contre-autorités, découvertes et surfaces contraires sans masquer le contexte";
+}
+function setCounterEmphasis(on){
+  const want=on===true;
+  if(want===COUNTER_EMPHASIS)return false;
+  if(want){PRE_EMPHASIS_STATUS={...LAST_STATUS};COUNTER_EMPHASIS=true}
+  else{
+    COUNTER_EMPHASIS=false;
+    if(PRE_EMPHASIS_STATUS){LAST_STATUS=PRE_EMPHASIS_STATUS;PRE_EMPHASIS_STATUS=null}
+  }
+  syncCounterEmphasis();
+  return true;
+}
+function toggleCounterEmphasis(){
+  if(!BUNDLE)return false;
+  const turningOn=!COUNTER_EMPHASIS;
+  setCounterEmphasis(turningOn);
+  draw();
+  if(turningOn){
+    const all=BUNDLE.decisions||[],marked=all.filter(emphasisTarget).length;
+    status("Emphase contre-autorités : "+marked+" décision(s) marquée(s) mise(s) en avant · "
+      +(all.length-marked)+" en contexte atténué (jamais masqué)","emphase");
+  }else restoreStatus();
+  return false;
+}
+{
+  const _emphBtn=document.getElementById("counterEmphasis");
+  if(_emphBtn)_emphBtn.addEventListener("click",toggleCounterEmphasis);
 }
 /* The edges a selection should paint: every bundle relation incident to
    SELECTED_ID whose BOTH endpoints survive the current filter (so an edge is
@@ -582,7 +646,7 @@ function draw(){
   for(const p of PTS){
     const s={x:p._px,y:p._py};
     const r=p.counter_status==="cited"?7:5;
-    const isDim=focusDimmed(p);
+    const isDim=dimmedForMap(p);
     ctx.globalAlpha=isDim?FOCUS_DIM_ALPHA:(p.is_outlier?.48:.88);
     ctx.beginPath();ctx.arc(s.x,s.y,r,0,Math.PI*2);
     ctx.fillStyle=colorFor(p.cluster_id);ctx.fill();
@@ -701,6 +765,7 @@ cv.addEventListener("keydown",e=>{
 
 function renderBundle(b){
   BUNDLE=b;FOCUS_CLUSTER=null;PRE_FOCUS_STATUS=null;SELECTED_ID=null;
+  COUNTER_EMPHASIS=false;PRE_EMPHASIS_STATUS=null;syncCounterEmphasis();
   KB_ID=null;PRE_KB_STATUS=null;HOVER_ID=null;HOVER_ANCHOR=null;
   SEARCH_INDEX=new Map();
   for(const d of (b.decisions||[]))if(d&&d.decision_id!=null)SEARCH_INDEX.set(d.decision_id,evidenceText(d));

@@ -179,7 +179,12 @@
     "product/tests/test_detail_evidence_52431781119.py (8 tests, incl. mark-cleaner and local-text discrimination controls)",
     "product/static/query.html (displayText, localEvidenceSections, SEARCH_INDEX/evidenceText, #resultCount in draw, detail-panel local evidence sections)",
     "product/verify_query_page.js (section 11 local-evidence assertions; page contract 85 assertions)",
-    "reports/product/CYCLE_52431781119.md"
+    "reports/product/CYCLE_52431781119.md",
+    "product/counter_emphasis_probe.js -> results/product/counter_emphasis/CYCLE_52675900870.json",
+    "product/tests/test_counter_emphasis_52675900870.py (8 tests, incl. 4 discrimination controls)",
+    "product/static/query.html (#counterEmphasis toggle, emphasisTarget/emphasisDimmed/dimmedForMap, toggleCounterEmphasis/setCounterEmphasis, revealOnMap emphasis reset, renderBundle reset)",
+    "product/verify_query_page.js (section 13 emphasis assertions; page contract 100 assertions)",
+    "reports/product/CYCLE_52675900870.md"
   ],
   "evidence_tier": "REPRODUCED",
   "human_gate_ready": false,
@@ -200,7 +205,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 52615908720 (this cycle). WHAT THIS CYCLE DID: the decision detail panel now discloses when filters or cluster focus hide/dim an authority opened from the answer/counter/adversarial/cluster/relation lists and offers a one-click revealOnMap that resets only the blocking controls and repaints the selection ring, with one shared matchesFilters predicate; display-state only, 93 assertions PASS, 16/16 probe invariants, 70+15 tests pass. NEXT: keep shipping FAST-MVP deltas reusing the shipped server/UI/clustering; consume Evaluation conditional full-family re-measure when it lands; adopt Frontier mounts when /tmp/lex_accepted/frontier carries an artifact. No human gate while both frozen bars are unmet.",
+  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 52675900870 (this cycle). WHAT THIS CYCLE DID: the query map now has a #counterEmphasis toolbar toggle that dims the unmarked context to alpha 0.12 WITHOUT removing any point (unlike the status filter), keeping qualified counter rows, independent adversarial discoveries and heuristic counter-surface rows at full alpha; cluster focus and emphasis dim as an OR; opening a dimmed row discloses the active emphasis and revealOnMap clears it; renderBundle resets the toggle. Display-state only; pure paint measured through the shipped page (12/12 probe invariants on synthetic and real fixture, 4 discrimination controls, page contract PASS 100 assertions, 152 regression tests pass, offline_slice --verify PASS). NEXT: keep shipping FAST-MVP deltas reusing the shipped server/UI/clustering; consume Evaluation conditional full-family re-measure when it lands; adopt Frontier mounts when /tmp/lex_accepted/frontier carries an artifact. No human gate while both frozen bars are unmet.",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -1086,9 +1091,9 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": "52615908720",
+  "current_cycle_run_id": "52675900870",
   "last_repair_round": 0,
-  "last_updated": "2026-12-29T00:00:00Z",
+  "last_updated": "2026-12-30T00:00:00Z",
   "cycle_47617844948_cluster_label_legibility": {
     "run_id": 47617844948,
     "direction_version": 68,
@@ -1304,6 +1309,14 @@
       "audit_gate": "NONE_YET",
       "summary": "Decision detail panel now discloses when active toolbar filters or cluster focus hide/dim the opened decision and offers a one-click display-only revealOnMap that resets only the excluding controls, clears a blocking focus and repaints the selection ring; one shared matchesFilters predicate prevents drift from draw(). Probe artifact results/product/detail_reveal/CYCLE_52615908720.json (16/16 invariants, synthetic + real bundles, 3 discrimination controls); page contract 93 assertions PASS on fixture and 88 PASS on fresh rent-default offline slice; 70+15 test batches pass. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
       "date": "2026-12-29T00:00:00Z"
+    },
+    {
+      "run_id": 52675900870,
+      "repair_round": 0,
+      "status": "FAST_MVP_COUNTER_EMPHASIS",
+      "audit_gate": "NONE_YET",
+      "summary": "Counter-authority emphasis toggle on the query map: #counterEmphasis dims unmarked context to alpha 0.12 without removing any point (unlike the status filter), keeps qualified counters/discoveries/surface rows at full alpha, ORs with cluster focus, discloses itself in the detail reveal audit and is cleared by revealOnMap; renderBundle resets it. Probe artifact results/product/counter_emphasis/CYCLE_52675900870.json (12/12 invariants on synthetic and real fixture, 4 discrimination controls); page contract PASS 100 assertions; offline_slice --verify PASS; 152+8 tests pass. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
+      "date": "2026-12-30T00:00:00Z"
     }
   ],
   "cycle_40247041354_resume": {
@@ -2393,5 +2406,68 @@
       "packet_admitted": false,
       "ready_for_owner_session": false
     }
+  },
+  "cycle_52675900870_counter_emphasis": {
+    "run_id": 52675900870,
+    "direction_version": 68,
+    "mode": "FAST-MVP producer cycle; deterministic model-free counter-authority emphasis toggle",
+    "status": "COMPLETE",
+    "adjudication": "UNADJUDICATED pending independent audit (no /audit ref and no accept commit exist for this run)",
+    "deliverable": "The query map now has a #counterEmphasis toolbar toggle (aria-pressed) that emphasises counter-authority evidence in place: while active, unmarked rows are dimmed to alpha 0.12 but never removed, while marked rows (qualified counter rows, independent adversarial discoveries, heuristic counter-surface rows) keep full alpha. Cluster focus and emphasis combine as OR in dimmedForMap(). The accepted list-to-map reveal audit extends to emphasis: opening a dimmed unmarked row discloses 'emphase contre-autorités active', and revealOnMap turns the emphasis off and repaints the selection ring. renderBundle resets the toggle; bundle rows, geometry, ranks and cluster ids are never mutated.",
+    "why_it_is_not_cosmetic": "QUERY_MAP_MVP §9 explicitly requires a toggle/emphasis for counter-authorities and §7 requires counter-authorities to be visually discoverable. The existing status filter REMOVES every non-matching row, which destroys the jurisprudential neighbourhood that the map exists to show. The emphasis toggle keeps all 100-300 points and dims only context, so a jurist can see marked contrary/limiting rows in place without losing the background structure.",
+    "probe": "product/counter_emphasis_probe.js -> results/product/counter_emphasis/CYCLE_52675900870.json",
+    "probe_measurement": {
+      "schema": "product-counter-emphasis-probe/1",
+      "synthetic": {
+        "decisions": 6,
+        "marked": 4,
+        "unmarked": 2,
+        "all_invariants": true
+      },
+      "fixture_bundle": {
+        "path": "results/product/CYCLE_fixture_bundle.json",
+        "decisions": 105,
+        "marked": 3,
+        "unmarked": 102,
+        "all_invariants": true
+      },
+      "dim_alpha": 0.12,
+      "invariants": {
+        "baseline_no_emphasis_dim": true,
+        "button_toggles_pressed_state": true,
+        "emphasis_keeps_all_points": true,
+        "emphasis_dims_only_unmarked": true,
+        "emphasis_publishes_status": true,
+        "cluster_focus_and_emphasis_or_dim": true,
+        "filter_still_removes_rows": true,
+        "dimmed_row_discloses_emphasis": true,
+        "reveal_disables_emphasis_and_rings_selection": true,
+        "new_bundle_resets_emphasis": true,
+        "geometry_identical": true,
+        "bundle_rows_identical": true
+      }
+    },
+    "tests": [
+      "product/tests/test_counter_emphasis_52675900870.py (8 passed: synthetic, real fixture, committed artifact, 4 discrimination controls, shipped page contract)"
+    ],
+    "verification": [
+      "node product/verify_query_page.js results/product/CYCLE_fixture_bundle.json -> PASS 100 assertions",
+      "node product/counter_emphasis_probe.js results/product/offline_slice/20261212T010321Z/rent-default.bundle.json -> all_invariants true (100 decisions, 15 marked, 85 unmarked)",
+      "python3 product/offline_slice.py --slug rent-default --verify --out /tmp/opencode/slice_52675900870 -> PASS, page contract PASS 100 assertions, 100 decisions / 8 clusters / 4 counter rows",
+      "python3 -m pytest (test_query_map_mvp, test_offline_slice, test_server_query_api, test_adversarial_discovery_ui, test_cluster_focus, test_cluster_label_legibility, test_canvas_ring_strokes, test_renderer_unclustered_context, test_relation_direction_render, test_relations_and_labels, test_progressive_query, test_server_slice, test_no_test_writes_into_tracked_results, test_state_contract, test_detail_reveal_52615908720, test_cluster_members_52552405601, test_detail_evidence_52431781119, test_keyboard_nav_48906470695, test_point_hover_tooltip, test_relation_selection_47963798138, test_counter_emphasis_52675900870) -> 152 + 8 passed",
+      "all seven earlier interaction probe modules still rc=0 on results/product/CYCLE_fixture_bundle.json"
+    ],
+    "posture": {
+      "continue_recommended": true,
+      "human_gate_ready": false,
+      "machine_gate_ready": false,
+      "packet_admitted": false,
+      "ready_for_owner_session": false,
+      "owner_decision_required": false,
+      "frozen_bars_met": false,
+      "external_spend": "zero"
+    },
+    "claim_ceiling": "Display-state only. No retrieval, answer, counter-authority, legal-usefulness, frozen-bar, serve-verdict, packet-admission or human-gate claim. The v68 P0 rejection/incumbent leg and full-family regeneration stay landed/accepted as previously recorded and are not re-derived.",
+    "date": "2026-12-30T00:00:00Z"
   }
 }

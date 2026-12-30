@@ -736,6 +736,65 @@ setTimeout(async () => {
           "revealOnMap never mutates bundle rows or geometry");
   }
 
+  /* 13. Counter-authority emphasis toggle (QUERY_MAP_MVP §9 "toggle / emphasis
+   *     for counter-authorities"; §7 counter-authorities visually discoverable).
+   *     The status filter REMOVES non-matching rows; this toggle keeps every
+   *     point and dims only the unmarked context.  The real paint is checked by
+   *     product/counter_emphasis_probe.js against the SAME shipped html. */
+  const embBtn = documentShim.getElementById("counterEmphasis");
+  check(!!embBtn, "the toolbar exposes a counter-authority emphasis toggle");
+  const embSynth = {
+    query: "emphasis", query_variants: [],
+    answer: { status: "ready", prose: "", cited_decision_ids: [] },
+    decisions: [
+      { decision_id: "emb-counter", court: "BGER", language: "fr", rank: 1, score: 0.9,
+        provenance: {}, snippet: "contre", cluster_id: 0, x: -0.5, y: 0.2,
+        counter_status: "candidate-limiting", counter_evidence: "La réserve est expresse.",
+        counter_evidence_verified: true, canonical_url: "https://example.com/ec", citation: "" },
+      { decision_id: "emb-discovery", court: "BGER", language: "de", rank: 2, score: 0.8,
+        provenance: {}, snippet: "découverte", cluster_id: 0, x: 0.1, y: -0.3,
+        counter_status: "none", channels: ["adversarial.minority"],
+        canonical_url: "https://example.com/ed", citation: "" },
+      { decision_id: "emb-plain-a", court: "BGE", language: "it", rank: 3, score: 0.7,
+        provenance: {}, snippet: "contexte a", cluster_id: 1, x: -0.2, y: 0.4,
+        counter_status: "none", canonical_url: "https://example.com/ea", citation: "" },
+      { decision_id: "emb-plain-b", court: "BGE", language: "fr", rank: 4, score: 0.6,
+        provenance: {}, snippet: "contexte b", cluster_id: 1, x: 0.4, y: 0.5,
+        counter_status: "none", canonical_url: "https://example.com/eb", citation: "" },
+    ],
+    clusters: [{ cluster_id: 0, size: 2, label: "C0" }, { cluster_id: 1, size: 2, label: "C1" }],
+    relations: [], provenance: {},
+  };
+  page.evaluate("renderBundle(" + JSON.stringify(embSynth) + ");");
+  check(!!embBtn && embBtn.getAttribute("aria-pressed") === "false"
+        && page.evaluate("emphasisActive()") === false,
+        "counter emphasis starts off after a bundle load");
+  if (embBtn) embBtn.click();
+  const embPts = page.evaluate("PTS.map(p=>p.decision_id).slice().sort()");
+  check(!!embBtn && page.evaluate("emphasisActive()") === true
+        && embBtn.getAttribute("aria-pressed") === "true"
+        && embPts.length === embSynth.decisions.length,
+        "the emphasis toggle keeps every point on the map");
+  const embPred = page.evaluate("(function(){var b=" + JSON.stringify(embSynth) + ";return {" +
+    " counterDim: emphasisDimmed(b.decisions[0]), discoveryDim: emphasisDimmed(b.decisions[1])," +
+    " plainDim: emphasisDimmed(b.decisions[2]), plainTarget: emphasisTarget(b.decisions[2])};})()");
+  check(embPred.counterDim === false && embPred.discoveryDim === false
+        && embPred.plainDim === true && embPred.plainTarget === false,
+        "emphasis dims exactly the unmarked context, not marked rows");
+  let embRep = null;
+  try { embRep = require("./counter_emphasis_probe").measure({ html: page.html }); } catch (err) { embRep = null; }
+  check(!!embRep && embRep.all_invariants === true,
+        "the emphasis paint probe invariants hold on the shipped page");
+  page.evaluate("openCited('emb-plain-a');");
+  const embNotice = documentShim.getElementById("detail").innerHTML;
+  check(embNotice.indexOf("detailMapNotice") !== -1
+        && embNotice.indexOf("emphase contre-autorités") !== -1,
+        "opening a dimmed row discloses the active emphasis");
+  page.evaluate("revealOnMap('emb-plain-a');");
+  check(page.evaluate("emphasisActive()") === false
+        && embBtn && embBtn.getAttribute("aria-pressed") === "false",
+        "revealOnMap disables the emphasis for the revealed row");
+
   let failed = 0;
   for (const a of assertions) {
     if (!a.ok) failed += 1;
