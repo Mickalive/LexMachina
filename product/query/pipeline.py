@@ -60,6 +60,7 @@ RETRIEVAL_ROOT = REPO_ROOT / "frontier" / "frontier-query-retrieval"
 GENAUDIT_ROOT = REPO_ROOT / "frontier" / "frontier-generative-audit"
 
 from .cache_path import product_cache_dir  # noqa: E402  (scope-safe cache root)
+from .query_encoding import normalize_query  # noqa: E402
 
 for _p in (RETRIEVAL_ROOT, GENAUDIT_ROOT):
     if _p.is_dir() and str(_p) not in sys.path:
@@ -921,6 +922,7 @@ def run_query_initial(query: str, top_n: int = 150, *, retrieval_mode: str = "li
     query = (query or "").strip()
     if not query:
         raise ValueError("empty query")
+    query, encoding_provenance = normalize_query(query)
     top_n = max(MIN_LIVE_RESULTS, min(MAX_RESULTS, int(top_n))) if retrieval_mode != "fixture" else max(40, min(200, int(top_n)))
     t_upstream_start = time.time()
     candidate = _retrieve(query, top_n, mode=retrieval_mode, hydrate_top=0)
@@ -968,6 +970,10 @@ def run_query_initial(query: str, top_n: int = 150, *, retrieval_mode: str = "li
         "remote": candidate.get("provenance", {}),
     }
     bundle["provenance"]["fixture_mode"] = retrieval_mode == "fixture"
+    if encoding_provenance is not None:
+        # Only emitted when an incoming query was normalized, so clean-query
+        # bundle bytes and cache keys remain byte-identical to prior runs.
+        bundle["provenance"]["query_encoding"] = encoding_provenance
     # Upstream (OpenCaseLaw network) vs local (dedupe + query-conditioned
     # geometry + bundle assembly) split, so a latency report can never blame
     # local code for public-infrastructure time (QUERY_MAP_MVP 9A / lane

@@ -1115,7 +1115,7 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": "52698206210",
+  "current_cycle_run_id": "52700786391",
   "last_repair_round": 0,
   "last_updated": "2026-12-30T00:00:00Z",
   "cycle_47617844948_cluster_label_legibility": {
@@ -2752,5 +2752,83 @@
       "mvp_core_tests": "PASS (bounded MVP core pytest set)",
       "state_contract": "PASS rc=0"
     }
+  },
+  "cycle_52700786391_operational_resume": {
+    "run_id": 52700786391,
+    "resumed_run_id": "52698206210",
+    "predecessor_run_id": "52690548809",
+    "direction_version": 68,
+    "mode": "FAST-MVP operational resume: observed audit-job diagnosis + deterministic query-encoding normalization at the live/HTTP query boundary",
+    "status": "COMPLETE",
+    "adjudication": "UNADJUDICATED pending independent audit (no /audit ref, no gate and no accept commit exist for run 52698206210)",
+    "orchestration": {
+      "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+      "mechanism_status": "OBSERVED_JOBS_API_AUDIT_STEP_FAILED_LOGS_UNREADABLE",
+      "team_job": "success; 'Run lane cycle' 887.0 s inside the 2700 s quantum; state validation, lane write scope and 'Persist team snapshot' success; persisted refs/heads/cycle/core/product/52698206210/team at fcd7e50d",
+      "audit_job": "failure; 'Independent audit' 17.0 s (07:10:42Z -> 07:10:59Z), far inside the quantum; 'Enforce audit scope and read gate' and 'Persist audit snapshot' skipped; one check-run annotation '.github:43 Process completed with exit code 1.' with no LEX_* wrapper marker",
+      "logs_probe": "GET /actions/jobs/163098394586/logs -> HTTP 403 'Must have admin rights to Repository.' (log-level cause strictly unobserved; no provider/auth/wrapper cause asserted)",
+      "integrate_job": "skipped",
+      "resilience_job": "success; dispatched this resume run 52700786391",
+      "requirement_4_halves": "neither half exists for 52698206210: no results/audit/product/CYCLE_52698206210_GATE.json in any ref, no cycle/core/product/52698206210/audit branch, no 'accept product cycle 52698206210' commit on origin/lab/product (head 0d60cefb)"
+    },
+    "preserved": [
+      "all 12 files committed by snapshot fcd7e50d byte-identical (git diff fcd7e50d^ fcd7e50d = 12 in-scope product-owned paths; no snapshot file edited, deleted or rewritten)",
+      "all 16 cache envelope files from snapshot 365fd9ee, including its 13 inert mojibake query entries, with no cache-key rewriting or false replay provenance attribution",
+      "accepted pointer CYCLE_40284658455 / 7be4480ed3ca623b77ea082404ca3b5b7ac5ee83 and the v68 delivered rejection/incumbent leg unchanged",
+      "frozen rubrics, bars, gates and all historical claim-bearing outputs"
+    ],
+    "deliverable": "This cycle adds product/query/query_encoding.py as the single deterministic detector/normalizer for double-encoded Latin-1/UTF-8 query text, reuses it in product/query_cache_delta_audit.py (behavior unchanged, detector source deduplicated), and wires normalization at the four live boundaries: product/server.py HTTP query routes and _run_query_bundle (before response cache keying), product/query/pipeline.py run_query_initial (emitting provenance.query_encoding only when a query actually changes), and product/query/adversarial_retrieval.py answer-prose planning and search probe execution. Clean queries return byte-identically with no provenance side effects, so existing cache keys, bundles and frozen outputs are unaffected.",
+    "encoding_probe": {
+      "artifact": "results/product/query_encoding_normalization/CYCLE_52700786391_normalization_probe.json",
+      "status": "PASS",
+      "checks": {
+        "normalized_variant_bundle_identical_to_clean": true,
+        "clean_query_byte_unchanged_no_provenance": true,
+        "lower_mojibake_markers_repaired_cleanly": true,
+        "adversarial_plan_clean": true,
+        "adversarial_direct_caller_clean": true,
+        "non_loopback_trap_armed_and_zero_writes": true
+      },
+      "claim_ceiling": "Offline deterministic normalization probe only; no fresh-network retrieval, no frozen bar, no audit gate, no serve verdict and no live-latency or answer-quality claim."
+    },
+    "artifacts": [
+      "product/query/query_encoding.py",
+      "product/query_encoding_probe.py",
+      "product/query/pipeline.py",
+      "product/server.py",
+      "product/query/adversarial_retrieval.py",
+      "product/query_cache_delta_audit.py",
+      "product/audit_readiness.py",
+      "product/tests/test_cycle_52700786391.py",
+      "reports/product/CYCLE_52700786391.md",
+      "results/product/orchestration/CYCLE_52700786391_run52698206210_jobs_raw.json",
+      "results/product/orchestration/CYCLE_52700786391_resume_diagnosis.json",
+      "results/product/query_encoding_normalization/CYCLE_52700786391_normalization_probe.json",
+      "results/product/audit_readiness/CYCLE_52700786391_audit_readiness.json"
+    ],
+    "tests": [
+      "product/tests/test_cycle_52700786391.py",
+      "product/tests/test_cycle_52698206210.py (11 passed, re-verified unchanged)",
+      "product/tests/test_cycle_52690548809.py (12 passed, re-verified unchanged)",
+      "product/tests/test_cycle_52686508363.py (10 passed, re-verified unchanged)",
+      "python3 product/state_contract.py --check --direction-version 68 (PASS rc=0)",
+      "python3 product/query_encoding_probe.py --out results/product/query_encoding_normalization/CYCLE_52700786391_normalization_probe.json (PASS)",
+      "python3 product/audit_readiness.py --run-id 52700786391 --out results/product/audit_readiness/CYCLE_52700786391_audit_readiness.json (PASS 9/9, overall PASS)"
+    ],
+    "code_delta": "product/query/query_encoding.py and product/query_encoding_probe.py are new; product/query/pipeline.py, product/server.py, product/query/adversarial_retrieval.py and product/query_cache_delta_audit.py are adapted to the shared normalizer; product/audit_readiness.py gains the profile for run 52700786391 with prior profiles untouched. Existing retrieval, map, answer, counter-authority, clustering, projection and renderer logic is reused unchanged.",
+    "posture": {
+      "continue_recommended": true,
+      "human_gate_ready": false,
+      "machine_gate_ready": false,
+      "packet_admitted": false,
+      "ready_for_owner_session": false,
+      "owner_decision_required": false,
+      "frozen_bars_met": false,
+      "external_spend": "zero"
+    },
+    "claim_ceiling": "Operational resume diagnosis plus deterministic query-encoding normalization probe only. No frozen bar scored, no serve verdict re-run, no packet admission change, no legal-usefulness, live-latency or answer-quality claim. Snapshot 52698206210 stays UNADJUDICATED; this cycle confers no gate and no acceptance; posture stays fail-closed with human_gate_ready=false while either frozen bar is unmet.",
+    "date": "2026-12-30T00:00:00Z",
+    "control_plane_hardening_item": "Audit job 'Independent audit' step again fails in 17.0 s with exit code 1 and no LEX_* wrapper marker while the team job succeeds on the same wrapper; job logs are admin-only (HTTP 403), so only the control-plane maintainer can read the actual line. .github/** is control-plane scope and is recorded here, never edited.",
+    "state_hygiene": "current_cycle_run_id advanced to this executing run 52700786391; accepted_run_id/accepted_commit are NOT advanced because no independent audit or accept commit exists for this cycle. Posture flags stay FALSE and continue_recommended stays TRUE."
   }
 }

@@ -76,6 +76,7 @@ from ocl_adapter.normalize import normalize_search_hit, normalize_decision_detai
 
 from .answer import split_sentences  # noqa: E402
 from .retrieval import tokenize  # noqa: E402
+from .query_encoding import normalize_query  # noqa: E402
 
 #: Bumped whenever the plan, the channel names or the labelling rule change, so
 #: a bundle's provenance identifies the exact adversarial contract it was built
@@ -374,6 +375,11 @@ def plan_adversarial_queries(
     every intent (audit D1); the intent vocabulary is round-robined across
     DE/FR/IT so no language can be silently truncated away.
     """
+    # If the provisional answer quotes mojibake retrieved text, lowercasing in
+    # answer_key_terms would emit lowercased mojibake probes (the exact
+    # `kã¼ndigung...` class seen in snapshot 52695506124).  Repair at the plan
+    # boundary; clean prose is left byte-identical.
+    answer_prose, _ = normalize_query(answer_prose or "")
     key_terms = answer_key_terms(answer_prose)
     if not key_terms:
         return []
@@ -478,9 +484,10 @@ def fetch_adversarial_candidates(
         channel = probe["channel"]
         intent = probe["intent"]
         seen_before = len(rows)
+        probe_query, _ = normalize_query(probe["query"])
         try:
             payload = client.search_page(
-                query=probe["query"], limit=page_size, offset=0, stage="adversarial",
+                query=probe_query, limit=page_size, offset=0, stage="adversarial",
             )
         except Exception as exc:
             failures.append({
@@ -494,7 +501,7 @@ def fetch_adversarial_candidates(
         hits = 0
         for raw in payload.get("results") or []:
             hits += 1
-            rec = normalize_search_hit(raw, channel=channel, query=probe["query"],
+            rec = normalize_search_hit(raw, channel=channel, query=probe_query,
                                        variant_id=f"adversarial:{intent}", page=0)
             if rec is None:
                 continue
@@ -509,7 +516,7 @@ def fetch_adversarial_candidates(
                 # Re-labelling would overstate the channel evidence.
                 continue
             rec["adversarial_intent"] = intent
-            rec["adversarial_probe"] = probe["query"]
+            rec["adversarial_probe"] = probe_query
             rec["rank"] = len(rows) + 1
             rows[did] = rec
             exclude_ids.add(did)

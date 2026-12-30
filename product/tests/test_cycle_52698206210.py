@@ -356,7 +356,10 @@ def test_state_posture_is_fail_closed_and_labels_this_resume():
     assert st["machine_gate_ready"] is False
     assert st["packet_admitted"] is False
     assert st["ready_for_owner_session"] is False
-    assert st["current_cycle_run_id"] == RUN_ID
+    # current_cycle_run_id names the executing cycle and advances monotonically
+    # on every subsequent resume (established convention: see
+    # test_cycle_40284658455.py and test_cycle_47617844948.py).
+    assert int(st["current_cycle_run_id"]) >= int(RUN_ID)
     assert st["accepted_run_id"] == "CYCLE_40284658455"
     assert st["accepted_commit"].startswith("7be4480ed3ca623b77ea082404")
     block = st[f"cycle_{RUN_ID}_operational_resume"]

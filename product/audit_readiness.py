@@ -456,6 +456,55 @@ PROFILES: dict[str, dict[str, Any]] = {
                        / "query_cache_delta_audit"
                        / "CYCLE_52698206210_snapshot365fd9ee.json",
     },
+    "52700786391": {
+        # Operational resume of run 52698206210.  The same recurring
+        # audit-job failure is observed from this cycle's own public jobs
+        # records: team success (lane cycle 887.0 s), audit 'Independent
+        # audit' failure at 17.0 s, gate-read skipped, no gate / no /audit
+        # ref / no accept commit -> UNADJUDICATED; logs HTTP 403.  All 12
+        # files of snapshot fcd7e50d are preserved byte-identical.  The new
+        # product delta fixes the live/HTTP query-encoding boundary that let
+        # the exact mojibake query class measured in snapshot 52695506124
+        # emit double-encoded upstream URLs and cache keys, verified by an
+        # offline normalization probe with zero cache writes.
+        "resumed_run_id": "52698206210",
+        "predecessor_run_id": "52690548809",
+        "raw": ORCH / "CYCLE_52700786391_run52698206210_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_52700786391_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_52698206210.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_52700786391.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed_jobs_api",
+        "failed_job": "audit",
+        "quantum_seconds": 2700,
+        "exit_code": None,
+        "independent_audit_step_seconds": 17.0,
+        "lane_cycle_step_seconds": 887.0,
+        "delta_kind": "committed",
+        "changed_files": 12,
+        "changed_paths_include": (
+            "product/query_cache_delta_audit.py",
+            "results/product/query_cache_integrity/",
+        ),
+        "cycle_test": "product/tests/test_cycle_52700786391.py",
+        "state_block": "cycle_52700786391_operational_resume",
+        # No new counter-content family this cycle: consume the accepted
+        # fixed-path family pins unchanged (REPORTED-ONLY).
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        "encoding_probe": ROOT / "results" / "product"
+                          / "query_encoding_normalization"
+                          / "CYCLE_52700786391_normalization_probe.json",
+    },
     "40284658455": {
         "resumed_run_id": "40283048553",
         "predecessor_run_id": "40278460732",

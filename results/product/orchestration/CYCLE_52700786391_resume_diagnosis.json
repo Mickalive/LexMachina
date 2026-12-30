@@ -1,0 +1,124 @@
+{
+  "schema": "product-operational-resume-diagnosis/1",
+  "run_id": "52698206210",
+  "predecessor_run_id": "52690548809",
+  "direction_version": 68,
+  "lane": "product",
+  "resumed_by_run_id": "52700786391",
+  "diagnosed_at": "2026-12-30T07:18:00Z",
+  "orchestration": {
+    "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+    "raw_snapshot": "results/product/orchestration/CYCLE_52700786391_run52698206210_jobs_raw.json",
+    "mechanism": {
+      "status": "OBSERVED_JOBS_API_AUDIT_STEP_FAILED_LOGS_UNREADABLE",
+      "observed_from": "GitHub REST run/jobs records, check-run annotations and logs probe (public repository, HTTP 200 / 403)",
+      "logs_available": false,
+      "logs_endpoint_status": 403,
+      "logs_endpoint_body": "Must have admin rights to Repository.",
+      "quantum_expired": false,
+      "quantum_seconds": 2700,
+      "independent_audit_step_seconds": 17.0,
+      "lane_cycle_step_seconds": 887.0,
+      "exit_code": null,
+      "cause_unobserved": true,
+      "cause_note": "The 'Independent audit' step started 2026-12-30T07:10:42Z and concluded failure at 2026-12-30T07:10:59Z (17.0 s), far inside the 2700 s work quantum, so this is NOT a quantum expiry. Job logs that would name the provider/auth/wrapper cause are not readable from this environment (HTTP 403, admin-only), so NO log-level cause is asserted. The check-run annotation surface carries exactly one failure annotation on .github:43 ('Process completed with exit code 1.') with no LEX_* wrapper marker; per factory-wide requirement 20 this is an orchestration failure, not a verdict on the snapshot's content."
+    },
+    "team": {
+      "job": "success",
+      "lane_cycle_step": "success",
+      "lane_cycle_step_seconds": 887.0,
+      "state_validation": "success",
+      "write_scope": "success",
+      "persist_snapshot": "success",
+      "failed_step_seconds": null
+    },
+    "audit": {
+      "job": "failure",
+      "failed_step": "Independent audit",
+      "gate_read_step": "Enforce audit scope and read gate (skipped)",
+      "gate_file_written": false,
+      "skipped": true,
+      "audit_branch_exists": false,
+      "audit_branch_queried": "git ls-remote --heads origin | grep 52698206210 -> only cycle/core/product/52698206210/team and /team-attempt-1; no /audit ref",
+      "annotations_observed": "exactly one check-run annotation on .github:43: 'Process completed with exit code 1.'; no LEX_* wrapper marker of any kind"
+    },
+    "integrate": {
+      "job": "skipped",
+      "reason": "audit job failed before a gate existed"
+    },
+    "resilience": {
+      "job": "success",
+      "note": "recovered the failed chain and woke the supervisor, which dispatched this resume run 52700786391"
+    },
+    "run_conclusion": "failure",
+    "run_meta": {
+      "name": "Core product dirV68 repair0",
+      "event": "workflow_dispatch",
+      "head_branch": "main",
+      "head_sha": "a0a16455c80e113575980c1d070743b65596f7c8",
+      "created_at": "2026-12-30T06:52:35Z",
+      "updated_at": "2026-12-30T07:11:18Z",
+      "html_url": "https://github.com/Mickalive/LexMachina/actions/runs/52698206210"
+    },
+    "not_observed": "the log-level cause inside the 'Independent audit' step; no provider/auth/wrapper cause is asserted (cause_unobserved=true, exit_code=null), and no quantum expiry occurred (17.0 s << 2700 s)"
+  },
+  "durable_delta": {
+    "classification": "COMMITTED_DELTA",
+    "snapshot_head": "fcd7e50dcc43f2cfb607119a700f987a8d9bbc46",
+    "predecessor_head": "365fd9ee8cc1d04401d7cd7d4b0a65da1ad1b424",
+    "commit_subject": "product cycle 52698206210 operational resume: cache delta encoding/provenance audit",
+    "commit_authored_at": "2026-12-30T07:08:39Z",
+    "changed_files": 12,
+    "changed_paths_sample": [
+      "product/audit_readiness.py",
+      "product/query_cache_delta_audit.py",
+      "product/query_cache_integrity.py",
+      "product/tests/test_cycle_52698206210.py",
+      "reports/product/CYCLE_52698206210.md",
+      "results/product/audit_readiness/CYCLE_52698206210_audit_readiness.json",
+      "results/product/orchestration/CYCLE_52698206210_resume_diagnosis.json",
+      "results/product/orchestration/CYCLE_52698206210_run52695506124_jobs_raw.json",
+      "results/product/query_cache_delta_audit/CYCLE_52698206210_snapshot365fd9ee.json",
+      "results/product/query_cache_integrity/CYCLE_52698206210_commit.json",
+      "results/product/query_cache_integrity/CYCLE_52698206210_full.json",
+      "state/product.json"
+    ],
+    "scope_verdict": "in-scope: all 12 changed paths are product-owned. No auditor-namespace path was touched and no gate was minted.",
+    "content": {
+      "kind": "committed-cache delta audit layer for snapshot 52695506124 (new product/query_cache_delta_audit.py, factored query_cache_integrity.validate_envelope_doc, audit-readiness profile, 11-test cycle suite, raw jobs/diagnosis/audit artifacts, state block)",
+      "structural_validator": "python3 product/state_contract.py --check --direction-version 68 -> PASS rc=0; product/tests/test_cycle_52698206210.py -> 11 passed (re-verified this cycle)",
+      "delta_audit": "results/product/query_cache_delta_audit/CYCLE_52698206210_snapshot365fd9ee.json",
+      "encoding_finding": "13 of 14 query-bearing cache entries in snapshot 52695506124 carry Latin-1/UTF-8 mojibake params.query; the canonical offline probe reads 70 unique keys from prior committed cache entries and 0 keys from that delta. No replay provenance was attributed to snapshot 52695506124."
+    }
+  },
+  "repair": {
+    "action": "preserve all 12 files of snapshot fcd7e50d byte-identical; diagnose run 52698206210's audit-step failure from observed public records; fix the live/HTTP query-encoding boundary that allowed the exact mojibake query class measured in snapshot 52695506124 to produce double-encoded upstream URLs and cache keys",
+    "preserved": [
+      "all 12 files committed by fcd7e50d (no snapshot file edited, added or removed by this resume)",
+      "canonical state/product.json fail-closed posture flags and accepted pointer (CYCLE_40284658455 / 7be4480e)",
+      "frozen rubrics, bars, gates and all historical claim-bearing outputs"
+    ],
+    "code_changes": "product/query/query_encoding.py is new (shared deterministic mojibake detector/normalizer); product/query_cache_delta_audit.py imports it without changing behavior; product/query/pipeline.py, product/server.py and product/query/adversarial_retrieval.py normalize incoming queries/answer prose at their boundaries and record provenance only when a query changes; product/query_encoding_probe.py verifies offline bundle identity and adversarial-probe cleanliness; product/audit_readiness.py gains the profile for run 52700786391.",
+    "encoding_probe": {
+      "artifact": "results/product/query_encoding_normalization/CYCLE_52700786391_normalization_probe.json",
+      "status": "PASS",
+      "checks": {
+        "normalized_variant_bundle_identical_to_clean": true,
+        "clean_query_byte_unchanged_no_provenance": true,
+        "lower_mojibake_markers_repaired_cleanly": true,
+        "adversarial_plan_clean": true,
+        "adversarial_direct_caller_clean": true,
+        "non_loopback_trap_armed_and_zero_writes": true
+      },
+      "claim_ceiling": "Offline deterministic normalization probe only; no fresh-network retrieval, no frozen bar, no audit gate, no serve verdict."
+    }
+  },
+  "adjudication": {
+    "status": "UNADJUDICATED",
+    "accepted": false,
+    "reason": "neither half of factory-wide requirement 4 exists for run 52698206210: no results/audit/product/CYCLE_52698206210_GATE.json in any ref (audit job failed at the Independent audit step, gate-read step skipped), no cycle/core/product/52698206210/audit ref, and no 'accept product cycle 52698206210' commit on origin/lab/product (head 0d60cefb; accepted pointer in state remains CYCLE_40284658455 / 7be4480ed3ca623b77ea082404ca3b5b7ac5ee83).",
+    "not_rejected": "the audit never ran; nothing in snapshot 52698206210 was adjudicated against"
+  },
+  "claim_ceiling": "Operational resume diagnosis plus deterministic query-encoding normalization probe only. No frozen bar scored, no serve verdict re-run, no packet admission change, no legal-usefulness, live-latency or answer-quality claim. Snapshot 52698206210 stays UNADJUDICATED; posture stays fail-closed; human_gate_ready stays false while either frozen bar is unmet.",
+  "control_plane_hardening_item": "Audit job 'Independent audit' step again fails in 17.0 s with exit code 1 and no LEX_* wrapper marker while the team job succeeds on the same wrapper; job logs are admin-only (HTTP 403), so only the control-plane maintainer can read the actual line. .github/** is control-plane scope and is recorded here, never edited."
+}

@@ -43,6 +43,7 @@ import logging
 
 from app.navigation import NavigationAPI
 from app.evaluation_loader import EvaluationLoader
+from query.query_encoding import normalize_query as _normalize_query
 from app.import_manager import ImportManager
 from app.health_checker import RepresentationHealthChecker
 from app.incremental_updater import IncrementalUpdater
@@ -950,19 +951,22 @@ class ProductHandler(SimpleHTTPRequestHandler):
             self._json_response(self._handle_representations_health())
 
         # Query-map MVP vertical slice: question -> bundle -> answer/counter/map
+        # Double-encoded UTF-8 query params are repaired at the HTTP boundary
+        # before cache keying so a mojibake request cannot emit poisoned cache
+        # keys or double-encoded upstream OpenCaseLaw URLs.
         elif path == "/api/query/run":
-            q = params.get("q", [""])[0]
+            q, _ = _normalize_query(params.get("q", [""])[0].strip())
             n = int(params.get("n", ["120"])[0])
             retrieval_mode = params.get("mode", ["live"])[0]
             self._handle_cached(f"query_run:{q}:{n}:{retrieval_mode}", lambda: self._run_query_bundle(q, n, retrieval_mode))
         elif path == "/api/query/answer":
-            q = params.get("q", [""])[0]
+            q, _ = _normalize_query(params.get("q", [""])[0].strip())
             n = int(params.get("n", ["120"])[0])
             retrieval_mode = params.get("mode", ["live"])[0]
             self._handle_cached(f"query_answer:{q}:{n}:{retrieval_mode}",
                                 lambda: self._run_query_bundle(q, n, retrieval_mode)["answer"])
         elif path == "/api/query/map":
-            q = params.get("q", [""])[0]
+            q, _ = _normalize_query(params.get("q", [""])[0].strip())
             n = int(params.get("n", ["120"])[0])
             retrieval_mode = params.get("mode", ["live"])[0]
             self._handle_cached(f"query_map:{q}:{n}:{retrieval_mode}", lambda: {
@@ -970,7 +974,7 @@ class ProductHandler(SimpleHTTPRequestHandler):
                 "bundle": self._run_query_bundle(q, n, retrieval_mode),
             })
         elif path == "/api/query/start":
-            q = params.get("q", [""])[0].strip()
+            q, _ = _normalize_query(params.get("q", [""])[0].strip())
             n = int(params.get("n", ["120"])[0])
             if not q:
                 return self._json_response({"error": "empty query"}, 400)
@@ -1538,6 +1542,7 @@ class ProductHandler(SimpleHTTPRequestHandler):
 
     def _run_query_bundle(self, q: str, n: int, retrieval_mode: str = "live"):
         """Run the query-map MVP pipeline. Raises ValueError on bad input."""
+        q, _ = _normalize_query((q or "").strip())
         try:
             from query.pipeline import run_query as _run_query
             from query.bundle import validate_bundle
