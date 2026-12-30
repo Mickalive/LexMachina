@@ -464,7 +464,11 @@ def test_committed_audit_readiness_dossier_is_fail_closed():
 def test_state_records_this_resume_fail_closed_and_keeps_the_accepted_pointer():
     st = _load(STATE)
     assert isinstance(st["current_cycle_run_id"], int)
-    assert st["current_cycle_run_id"] == int(EXECUTING_RUN_ID)
+    # Later operational resumes legitimately advance current_cycle_run_id past
+    # this cycle's run; the type check stays, the pointer pin is >= (same
+    # amendment pattern as test_cycle_40263666190_resume.py and
+    # test_cycle_40269774540_repair.py).
+    assert st["current_cycle_run_id"] >= int(EXECUTING_RUN_ID)
     assert st["direction_version"] == 68
     assert st["cycle_status"] != "INITIALIZED"
     assert st["lane"] == "product"

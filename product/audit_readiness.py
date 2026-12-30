@@ -475,6 +475,67 @@ PROFILES: dict[str, dict[str, Any]] = {
                                / "query_map_diagnosis"
                                / "CYCLE_40257275384.json",
     },
+    "52650372176": {
+        # Operational resume of run 52646926074.  Its team job SUCCEEDED and
+        # persisted the 14-file answer-citation delta (probe, query.html
+        # ring/pill/filter/disclosure, tests, report, state), and the
+        # independent-audit job then died in 16.0 s at the Independent audit
+        # step: the pool selected opencode/nemotron-3.5-lightning-free and the
+        # log states "Error: Free usage limit reached" followed by the
+        # wrapper's "failed without transient/auth signature (rc=1)" - the
+        # same MODEL_FREE_USAGE_LIMIT_REACHED class observed on the two
+        # preceding audit legs (52615908720, 52635740205).  Logs endpoint
+        # HTTP 200; no work quantum; no gate; UNADJUDICATED.
+        "resumed_run_id": "52646926074",
+        "predecessor_run_id": "52637201617",
+        "raw": ORCH / "CYCLE_52646926074_team_step_raw.json",
+        "resume_diag": ORCH / "CYCLE_52646926074_resume_diagnosis.json",
+        # The resumed snapshot's own report of record; the failed audit never
+        # wrote one.
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_52646926074.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_52650372176.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed_log",
+        "lane_cycle_log_evidence": ORCH
+                                   / "CYCLE_52650372176_lane_cycle_log_evidence.json",
+        "lane_cycle_classification": "MODEL_FREE_USAGE_LIMIT_REACHED",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "audit_step_seconds": 16.0,
+        "failed_step_seconds": 16.0,
+        "delta_kind": "committed",
+        "changed_files": 14,
+        "changed_paths_include": ("product/answer_citation_probe.js",
+                                  "product/static/query.html",
+                                  "product/tests/test_cycle_52646926074.py"),
+        "cycle_test": "product/tests/test_cycle_52650372176.py",
+        "state_block": "cycle_52650372176_operational_resume",
+        "mechanism_chain_note": (
+            "The same free-quota class killed the independent-audit legs of "
+            "the two preceding cycles (52615908720, 52635740205); both audit "
+            "jobs died in ~16 s after their team jobs had succeeded, and the "
+            "wrapper's auth/transient patterns do not match the upstream "
+            "'Free usage limit reached' sentence, so it stops without "
+            "rotating the pool. Control-plane scope, recorded not edited."
+        ),
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        "replay_summary": ROOT / "results" / "product" / "live_cache_replay"
+                          / "CYCLE_40257275384" / "summary.json",
+        "query_map_diagnosis": ROOT / "results" / "product"
+                               / "query_map_diagnosis"
+                               / "CYCLE_40257275384.json",
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
