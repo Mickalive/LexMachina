@@ -641,6 +641,59 @@ PROFILES: dict[str, dict[str, Any]] = {
                                / "CYCLE_40257275384.json",
     },
     "52660659612": {"alias_of": "52658875881"},
+    "52665430900": {
+        # Resumed snapshot (this dispatch, run 52671786533). Team ref exists
+        # (f4284a8d) and carries a 15-file COMMITTED_DELTA over predecessor
+        # 52660659612 (f94164ce): the display-only retrieval-provenance panel
+        # (product/static/query.html + product/retrieval_provenance_probe.js
+        # + verify_query_page.js 98 -> 108 assertions), the reusable
+        # product/fetch_run_snapshot.py, and the diagnosis artifacts for the
+        # failed audit leg of 52660659612. The team job FAILED in 'Run lane
+        # cycle' after 2704 s on the workflow work quantum (annotation
+        # LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2367, exit code 78;
+        # logs endpoint HTTP 200, classification WORK_QUANTUM_EXPIRED):
+        # validation and write-scope steps were skipped, audit/integrate
+        # never ran, no audit ref and no gate exist. This resume completes
+        # the missing report/cycle test/state/dossier and re-verifies the
+        # delivered provenance panel.
+        "resumed_run_id": "52665430900",
+        "predecessor_run_id": "52660659612",
+        "raw": ORCH / "CYCLE_52671786533_52665430900_team_step_raw.json",
+        "resume_diag": ORCH / "CYCLE_52671786533_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_52660659612.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_52671786533.md",
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed",
+        "failed_job": "team",
+        "quantum_seconds": 2700,
+        "exit_code": 78,
+        "delta_kind": "committed",
+        "changed_files": 15,
+        "changed_paths_include": (
+            "product/retrieval_provenance_probe.js",
+            "product/static/query.html",
+            "product/fetch_run_snapshot.py",
+        ),
+        "cycle_test": "product/tests/test_cycle_52671786533.py",
+        "state_block": "cycle_52671786533_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        "replay_summary": ROOT / "results" / "product" / "live_cache_replay"
+                          / "CYCLE_40257275384" / "summary.json",
+        "query_map_diagnosis": ROOT / "results" / "product"
+                               / "query_map_diagnosis"
+                               / "CYCLE_40257275384.json",
+    },
+    "52671786533": {"alias_of": "52665430900"},
 }
 
 # Active profile; empty means "the module constants above" (the original
