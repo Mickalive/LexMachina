@@ -1,0 +1,45 @@
+{
+  "schema": "product-operational-resume-diagnosis/1",
+  "run_id": "52680372966",
+  "snapshot_run_id": "52677759625",
+  "snapshot_commit": "23d9180fbd2af6dae7aba1811a346090e613c8aa",
+  "diagnosis": {
+    "status": "validation_scope_failure_diagnosed",
+    "root_cause": "Snapshot commit 23d9180f added 1097 in-scope query cache files under results/product/query_cache/** plus one out-of-scope stray state file state/product_v68_cycle_52677759625.json. The core-lane write-scope rule allows only state/<lane>.json (state/product.json) for state paths; the extra versioned state filename is outside the allowed scope pattern and is an audit-readiness/scope-hygiene defect. No product code, canonical state, or test regression was found.",
+    "evidence": {
+      "commit_delta_files": 129,
+      "in_scope_query_cache_files": 1097,
+      "out_of_scope_files": [
+        "state/product_v68_cycle_52677759625.json"
+      ],
+      "canonical_state_valid": true,
+      "canonical_state_contract_pass": true,
+      "shadow_product_state_dir": false,
+      "frontier_mounts_present": false
+    }
+  },
+  "repair": {
+    "action": "diagnosed_and_documented; no code change; preserved valid cache delta",
+    "preserved": [
+      "all 1097 query cache artifacts committed in 23d9180f",
+      "canonical state/product.json (unchanged, direction_version=68, continue_recommended=true, fail-closed posture preserved)"
+    ],
+    "code_changes": "none",
+    "note": "The committed stray state/product_v68_cycle_52677759625.json is out-of-scope to delete via a lane commit (deletion would itself touch an out-of-scope path). It is inert (canonical state/product.json is the only file read by state_contract) and is recorded here for audit."
+  },
+  "verification": {
+    "state_contract": "PASS (python3 product/state_contract.py --check --direction-version 68)",
+    "pytest_state_contract": "29 passed",
+    "pytest_no_test_writes": "13 passed",
+    "pytest_server_slice": "7 passed",
+    "pytest_query_map_mvp": "22 passed",
+    "pytest_offline_slice": "7 passed",
+    "pytest_server_query_api": "7 passed",
+    "pytest_progressive_smoke": "2 passed",
+    "pytest_counter_emphasis": "8 passed",
+    "pytest_detail_reveal": "7 passed",
+    "working_tree_scope_clean": true
+  },
+  "claim_ceiling": "Operational resume diagnosis only. No new product capability, no frozen-bar movement, no serve-verdict change, no human-gate claim. Existing accepted evidence and fail-closed posture unchanged.",
+  "continue_recommended": true
+}
