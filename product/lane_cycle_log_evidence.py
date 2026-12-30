@@ -26,6 +26,16 @@ repair:
   exited 0 with a clean tree, so the wrapper's delta guard fired
   (``LEX_ZERO_DELTA_REPAIR``, exit 67).  Product: the lane's own instruments
   self-heal on a fresh runner.
+* ``MODEL_FREE_USAGE_LIMIT_REACHED`` - (operational resume 52637201617) the
+  model the pool selected answers the agent request with
+  ``Error: Free usage limit reached. Connect a provider or subscribe to ...``
+  and the wrapper gives up without retrying (``rc=1``, no model rotation),
+  because that sentence matches neither its auth pattern nor its transient
+  network pattern.  Observed twice in a row on the INDEPENDENT-AUDIT step
+  (runs 52615908720 and 52635740205), where the team lane cycle had already
+  SUCCEEDED - so the classifying log for such a run is the audit job's agent
+  log, not the team lane-cycle log.  Control plane: model health and the
+  wrapper's retry patterns are not lane scope and are recorded, never edited.
 
 Design notes
 ------------
@@ -90,7 +100,21 @@ ANNOTATION_LINE_RE = re.compile(
 CLASS_ZERO_DELTA = "AGENT_FINISHED_ZERO_DURABLE_DELTA"
 CLASS_MODEL_PARAMETER = "MODEL_UPSTREAM_REJECTED_REQUEST_PARAMETER"
 CLASS_QUANTUM = "WORK_QUANTUM_EXPIRED"
+CLASS_FREE_USAGE = "MODEL_FREE_USAGE_LIMIT_REACHED"
 CLASS_UNCLASSIFIED = "UNCLASSIFIED_LANE_CYCLE_FAILURE"
+
+#: The upstream's free-quota sentence, seen verbatim in the committed audit
+#: job logs of runs 52615908720 and 52635740205 (ANSI colour codes aside).
+FREE_USAGE_RE = re.compile(r"Free usage limit reached")
+
+#: Candidate log files for one run, in preference order.  The team job's
+#: lane-cycle log is the historical input; the audit job's agent log is
+#: required for runs that stopped inside the independent-audit step, where
+#: the team lane cycle SUCCEEDED and only the audit log carries the cause.
+LOG_CANDIDATES = (
+    ("team_lane_cycle", "{run_id}_team_lane_cycle.log"),
+    ("independent_audit", "{run_id}_audit.log"),
+)
 
 CONTROL_PLANE_ITEMS = (
     {
@@ -115,6 +139,21 @@ CONTROL_PLANE_ITEMS = (
             "scikit-learn. The lane now self-heals from "
             "product/tests/conftest.py via product.query_env.ensure(); the "
             "missing workflow step remains recorded, never edited, from here."
+        ),
+    },
+    {
+        "item": "free_usage_limit_is_not_a_retryable_wrapper_signature",
+        "owner": "control-plane (.github/scripts/run-ox-with-retry.sh and "
+                 "state/model_health.json)",
+        "detail": (
+            "The wrapper's transient/auth patterns do not match the "
+            "upstream's own 'Free usage limit reached' sentence, so it exits "
+            "rc=1 without rotating the pool and the job dies before the agent "
+            "starts. Observed on the INDEPENDENT-AUDIT step of runs "
+            "52615908720 and 52635740205, both after the team job had already "
+            "run the same pool, which is why no gate exists for either run. "
+            "The wrapper, the workflow and model_health.json are control-plane "
+            "scope and are recorded here, never edited from this lane."
         ),
     },
 )
@@ -161,6 +200,11 @@ def parse_lane_cycle_log(text: str) -> dict[str, Any]:
     markers = {
         "zero_delta_guard": _annotation("LEX_ZERO_DELTA_REPAIR"),
         "non_transient_failure": "failed without transient" in text,
+        # The upstream's free-quota sentence plus the wrapper's own give-up
+        # line: both are printed by the tooling, never by an agent quoting
+        # history, so the pair is observed evidence rather than a resemblance.
+        "free_usage_limit": bool(FREE_USAGE_RE.search(text))
+                            and "failed without transient" in text,
         "agent_card_ok": "LEX_AGENT_CARD_OK" in text,
         "persist_nothing_to_commit": "nothing to commit, working tree clean" in
                                      text,
@@ -186,6 +230,14 @@ def parse_lane_cycle_log(text: str) -> dict[str, Any]:
             "the selected upstream rejected a request argument OpenCode sent; "
             "the wrapper treats it as non-transient, so the agent never starts"
         )
+    elif markers["free_usage_limit"]:
+        classification = CLASS_FREE_USAGE
+        why = (
+            "the model the pool selected reported its free usage quota "
+            "exhausted; the wrapper does not recognise that sentence as "
+            "transient or as an auth failure, so it stops without rotating "
+            "the pool and no agent work (and no gate) is produced"
+        )
     elif markers["zero_delta_guard"]:
         classification = CLASS_ZERO_DELTA
         why = (
@@ -208,24 +260,51 @@ def parse_lane_cycle_log(text: str) -> dict[str, Any]:
     }
 
 
+def _classify_run(logs_dir: Path, run_id: str) -> dict[str, Any]:
+    """Parse every candidate log of ``run_id`` and name the classifying one.
+
+    A run that stopped in the independent-audit step has a SUCCESSFUL team
+    lane-cycle log, so preferring that file would publish
+    ``UNCLASSIFIED_LANE_CYCLE_FAILURE`` for a run whose audit log states the
+    cause verbatim.  The classifying log is therefore the first candidate
+    that shows a known failure class; every parsed candidate is still
+    recorded under ``logs`` with its own classification, so a reader can
+    disagree by reading the same bytes.
+    """
+    seen: list[dict[str, Any]] = []
+    for kind, template in LOG_CANDIDATES:
+        path = logs_dir / template.format(run_id=run_id)
+        if not path.is_file():
+            continue
+        raw = path.read_bytes()
+        parsed = parse_lane_cycle_log(raw.decode("utf-8", errors="replace"))
+        seen.append({
+            "file": str(path),
+            "log_kind": kind,
+            "bytes": len(raw),
+            "sha256": sha256_bytes(raw),
+            **parsed,
+        })
+    if not seen:
+        return {"file": None, "log_kind": None, "present": False}
+    chosen = next(
+        (entry for entry in seen
+         if entry["classification"] != CLASS_UNCLASSIFIED),
+        seen[0],
+    )
+    return {**chosen, "present": True, "logs": seen}
+
+
 def build(logs_dir: Path, run_ids: list[str],
           *, fetched_via: str, logs_endpoint_status: int,
           resuming_run_id: str) -> dict[str, Any]:
     runs: dict[str, Any] = {}
     for run_id in run_ids:
-        path = logs_dir / f"{run_id}_team_lane_cycle.log"
-        if not path.is_file():
-            runs[run_id] = {"file": None, "present": False}
+        entry = _classify_run(logs_dir, run_id)
+        if not entry.get("present"):
+            runs[run_id] = {"file": None, "log_kind": None, "present": False}
             continue
-        raw = path.read_bytes()
-        parsed = parse_lane_cycle_log(raw.decode("utf-8", errors="replace"))
-        runs[run_id] = {
-            "file": str(path),
-            "present": True,
-            "bytes": len(raw),
-            "sha256": sha256_bytes(raw),
-            **parsed,
-        }
+        runs[run_id] = entry
     classes = sorted({r["classification"] for r in runs.values()
                       if r.get("present")})
     return {
@@ -240,11 +319,13 @@ def build(logs_dir: Path, run_ids: list[str],
         "observed_failure_classes": classes,
         "control_plane_items": [dict(i) for i in CONTROL_PLANE_ITEMS],
         "meaning": (
-            "Observed evidence from committed job logs of three failed product "
-            "runs. The two failure classes are control-plane/model-pool and "
-            "fresh-runner-validation facts, not product verdicts: no gate is "
-            "written, no run is labelled accepted or rejected, and no frozen "
-            "bar, rubric or threshold is touched."
+            "Observed evidence from committed job logs of runs "
+            + ", ".join(run_ids)
+            + f". Observed failure classes: {', '.join(classes) or 'none'}. "
+            "They are control-plane/model-pool and fresh-runner-validation "
+            "facts, not product verdicts: no gate is written, no run is "
+            "labelled accepted or rejected, and no frozen bar, rubric or "
+            "threshold is touched."
         ),
         "claim_ceiling": (
             "This artifact names why the producer step exited, from bytes the "

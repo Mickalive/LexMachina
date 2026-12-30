@@ -369,6 +369,56 @@ PROFILES: dict[str, dict[str, Any]] = {
                              / "self_minted_gate_40278460732_producer_"
                                "40283048553.QUARANTINED.json",
     },
+    "52637201617": {
+        # Operational resume of 52635740205.  Its team job SUCCEEDED and
+        # persisted the 8-file viewport delta; the independent-audit job then
+        # died in 16.0 s because the model the pool selected answered with
+        # "Free usage limit reached", a sentence the wrapper's auth and
+        # transient patterns do not match, so it stopped without rotating the
+        # pool and no gate was ever written.  The identical class killed the
+        # predecessor cycle's audit job (52615908720), which is why both runs'
+        # committed job logs are consumed by this profile's log evidence.
+        "resumed_run_id": "52635740205",
+        "predecessor_run_id": "52615908720",
+        "raw": ORCH / "CYCLE_52635740205_team_step_raw.json",
+        "resume_diag": ORCH / "CYCLE_52635740205_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_52615908720.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_52637201617.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed_log",
+        "lane_cycle_log_evidence": ORCH
+                                   / "CYCLE_52637201617_lane_cycle_log_evidence.json",
+        "lane_cycle_classification": "MODEL_FREE_USAGE_LIMIT_REACHED",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "audit_step_seconds": 16.0,
+        "failed_step_seconds": 16.0,
+        "delta_kind": "committed",
+        "changed_files": 8,
+        "changed_paths_include": ("product/map_viewport_probe.js",
+                                  "product/tests/test_map_viewport_52635740205.py"),
+        "cycle_test": "product/tests/test_cycle_52637201617.py",
+        "state_block": "cycle_52637201617_operational_resume",
+        # No new counter-content family this cycle: the accepted fixed-path
+        # family pins are consumed unchanged (REPORTED-ONLY).
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        "replay_summary": ROOT / "results" / "product" / "live_cache_replay"
+                          / "CYCLE_40257275384" / "summary.json",
+        "query_map_diagnosis": ROOT / "results" / "product"
+                               / "query_map_diagnosis"
+                               / "CYCLE_40257275384.json",
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -733,10 +783,30 @@ def check_resumed_diagnosis() -> dict[str, Any]:
         summary = (f"Resumed run {resumed_id}: {who} work-quantum expiry "
                    "observed, durable delta present, run unadjudicated")
     elif mechanism_kind == "observed_log":
-        summary = (f"Resumed run {resumed_id}: model-gateway request "
-                   "rejection observed in the run's own job logs (no work "
-                   "quantum reached), team ref carries zero durable delta "
-                   "over its predecessor, run unadjudicated")
+        lane_class = p("lane_cycle_classification",
+                       "MODEL_UPSTREAM_REJECTED_REQUEST_PARAMETER")
+        if lane_class == "MODEL_FREE_USAGE_LIMIT_REACHED":
+            # Fifth real failure mode, observed on the independent-audit job
+            # of runs 52615908720 and 52635740205: the team lane cycle had
+            # already SUCCEEDED and the audit agent's selected model answered
+            # "Free usage limit reached".  The gateway-rejection wording of
+            # the other observed_log runs would misreport both the cause and
+            # (here) the delta, so it is branched on the observed class.
+            who = ("the independent-audit agent" if failed_job == "audit"
+                   else "the lane-cycle (producer) agent")
+            delta_word = ("durable delta present over its predecessor"
+                          if delta_kind != "zero" else
+                          "team ref carries zero durable delta over its "
+                          "predecessor")
+            summary = (f"Resumed run {resumed_id}: {who}'s selected model "
+                       "reported its free usage limit exhausted before any "
+                       f"agent work (no work quantum reached), {delta_word}, "
+                       "run unadjudicated")
+        else:
+            summary = (f"Resumed run {resumed_id}: model-gateway request "
+                       "rejection observed in the run's own job logs (no "
+                       "work quantum reached), team ref carries zero durable "
+                       "delta over its predecessor, run unadjudicated")
     elif mechanism_kind == "observed_scope":
         summary = (f"Resumed run {resumed_id}: lane-cycle agent step "
                    "succeeded, team job failed at write-scope enforcement "
@@ -1098,24 +1168,44 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
     cf_expected = dict(p("content_family_expected", CONTENT_FAMILY_EXPECTED))
     live_state = _load(STATE)
 
-    # C1 wording follows the observed mechanism kind: the three real failure
-    # modes this dossier has now measured are a work-quantum expiry, an
-    # unobserved stop, and a model-gateway request rejection.  Wording all
-    # three as "work quantum" would misreport the last one.
+    # C1 wording follows the OBSERVED cause, not just the mechanism kind:
+    # "observed_log" now covers two different causes (a model-gateway request
+    # rejection on the producer step, and a free-usage-limit exhaustion on the
+    # independent-audit step), and "observed_scope" is a third.  Wording all
+    # of them as one cause would misreport the run the dossier is for.
     if mechanism_kind == "observed_log":
         log_ev_path = Path(p("lane_cycle_log_evidence",
                              LANE_CYCLE_LOG_EVIDENCE))
-        c1_claim = (
-            f"Run {resumed_id}'s lane-cycle agent was rejected by the model "
-            f"gateway on an unrecognized request parameter ("
-            f"{p('upstream_signature', 'unsupported_parameter')!r}: "
-            f"{p('upstream_detail', '')!r}) and exited {p('exit_code', 1)} "
-            f"after {p('failed_step_seconds')} s, before the independent "
-            "audit could run; observed from the run's own job logs "
-            "(logs endpoint HTTP 200), not inferred, and no work quantum "
-            "was reached. "
-            + (p("mechanism_chain_note") or "")
-        ).strip()
+        if p("lane_cycle_classification",
+             "MODEL_UPSTREAM_REJECTED_REQUEST_PARAMETER"
+             ) == "MODEL_FREE_USAGE_LIMIT_REACHED":
+            # Same observed_log kind, different observed cause: the audit
+            # job's selected model ran out of free quota instead of being
+            # rejected on a request parameter, so the gateway wording below
+            # would publish a false sentence about this run.
+            c1_claim = (
+                f"Run {resumed_id} ({who} job): the model the pool selected "
+                "answered the agent request with 'Free usage limit reached' "
+                f"and the wrapper stopped without rotating the pool (exit "
+                f"{p('exit_code', 1)} after {p('audit_step_seconds')} s of "
+                "the independent-audit step), so no audit work and no gate "
+                "was produced; observed from the run's own committed job "
+                "logs (logs endpoint HTTP 200), not inferred, and no work "
+                "quantum was reached. "
+                + (p("mechanism_chain_note") or "")
+            ).strip()
+        else:
+            c1_claim = (
+                f"Run {resumed_id}'s lane-cycle agent was rejected by the model "
+                f"gateway on an unrecognized request parameter ("
+                f"{p('upstream_signature', 'unsupported_parameter')!r}: "
+                f"{p('upstream_detail', '')!r}) and exited {p('exit_code', 1)} "
+                f"after {p('failed_step_seconds')} s, before the independent "
+                "audit could run; observed from the run's own job logs "
+                "(logs endpoint HTTP 200), not inferred, and no work quantum "
+                "was reached. "
+                + (p("mechanism_chain_note") or "")
+            ).strip()
         c1_artifacts = (
             ([str(raw.relative_to(ROOT))] if raw is not None else [])
             + [str(resume_diag.relative_to(ROOT))]
