@@ -324,6 +324,49 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    "52686508363": {
+        # Operational resume of the 2026-12-30 live-retrieval snapshot.  The
+        # team job succeeded and persisted a 92-file in-scope cache delta; the
+        # audit job died at its 'Independent audit' step 17 s in (inside the
+        # quantum), gate-read skipped, no gate, no /audit ref, no accept
+        # commit -> UNADJUDICATED.  The jobs records are public; the job logs
+        # are admin-only (HTTP 403), so the mechanism kind below observes the
+        # step and refuses to assert a log-level cause.
+        "resumed_run_id": "52684120992",
+        "predecessor_run_id": "52681731874",
+        "raw": ORCH / "CYCLE_52684120992_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_52684120992_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_52680372966.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_52686508363.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed_jobs_api",
+        "failed_job": "audit",
+        "quantum_seconds": 2700,
+        "exit_code": None,
+        "independent_audit_step_seconds": 17.0,
+        "lane_cycle_step_seconds": 768.0,
+        "delta_kind": "committed",
+        "changed_files": 92,
+        "changed_paths_include": ("results/product/query_cache/",),
+        "cycle_test": "product/tests/test_cycle_52686508363.py",
+        "state_block": "cycle_52686508363_operational_resume",
+        # No new counter-content family this cycle: consume the accepted
+        # fixed-path family pins unchanged (REPORTED-ONLY).
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        "replay_summary": ROOT / "results" / "product" / "live_cache_replay"
+                          / "CYCLE_52686508363" / "summary.json",
+    },
+    "52684120992": {"alias_of": "52686508363"},
     "40284658455": {
         "resumed_run_id": "40283048553",
         "predecessor_run_id": "40278460732",
@@ -689,6 +732,65 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                 problems.append("raw_scope_step_not_failure")
         else:
             problems.append("raw_snapshot_missing")
+    elif mechanism_kind == "observed_jobs_api":
+        # Fifth real failure mode, observed on run 52684120992: the PUBLIC
+        # run/jobs records are readable (HTTP 200) and show the team job
+        # succeeding while the audit job failed at its 'Independent audit'
+        # step 17 s in - far inside the 2700 s quantum, so no quantum
+        # expired - with 'Enforce audit scope and read gate' skipped and no
+        # gate file.  The job LOGS are admin-only from a producer checkout
+        # (HTTP 403), so the log-level cause is unobserved and must not be
+        # guessed.  The quantum kinds would misreport it (nothing expired),
+        # the gateway/scope kinds would invent an observed cause, and the
+        # raw-free 'unobserved' kind would misreport it (the jobs snapshot
+        # EXISTS), so this kind is first-class and cross-checks the raw
+        # snapshot it names.
+        mechanism = orch.get("mechanism") or {}
+        if mechanism.get("status") != (
+                "OBSERVED_JOBS_API_AUDIT_STEP_FAILED_LOGS_UNREADABLE"):
+            problems.append("mechanism_status")
+        if mechanism.get("logs_available") is not False:
+            problems.append("logs_available")
+        if mechanism.get("logs_endpoint_status") != 403:
+            problems.append("logs_endpoint_status")
+        if mechanism.get("quantum_expired") is not False:
+            problems.append("quantum_expired")
+        if mechanism.get("cause_unobserved") is not True:
+            problems.append("cause_unobserved")
+        if mechanism.get("exit_code") is not None:
+            problems.append("exit_code_asserted_without_logs")
+        if (mechanism.get("independent_audit_step_seconds")
+                != p("independent_audit_step_seconds")):
+            problems.append("independent_audit_step_seconds")
+        if (orch.get("audit") or {}).get("gate_file_written") is not False:
+            problems.append("gate_file_written")
+        if (orch.get("audit") or {}).get("skipped") is not True:
+            problems.append("audit_not_skipped")
+        if (orch.get("audit") or {}).get("failed_step") != "Independent audit":
+            problems.append("failed_step")
+        if raw is not None and raw.is_file():
+            raw_doc = _load(raw)
+            jobs = {j.get("name"): j for j in raw_doc.get("jobs") or []}
+            audit_steps = {s.get("name"): s.get("conclusion")
+                           for s in (jobs.get("audit") or {}).get("steps") or []}
+            team_steps = {s.get("name"): s.get("conclusion")
+                          for s in (jobs.get("team") or {}).get("steps") or []}
+            if (jobs.get("audit") or {}).get("conclusion") != "failure":
+                problems.append("raw_audit_job_not_failure")
+            if audit_steps.get("Independent audit") != "failure":
+                problems.append("raw_independent_audit_not_failure")
+            if audit_steps.get("Enforce audit scope and read gate") != "skipped":
+                problems.append("raw_gate_read_not_skipped")
+            if (jobs.get("team") or {}).get("conclusion") != "success":
+                problems.append("raw_team_job_not_success")
+            if team_steps.get("Run lane cycle") != "success":
+                problems.append("raw_lane_cycle_not_success")
+            if team_steps.get("Enforce lane write scope") != "success":
+                problems.append("raw_scope_step_not_success")
+            if (raw_doc.get("run") or {}).get("conclusion") != "failure":
+                problems.append("raw_run_not_failure")
+        else:
+            problems.append("raw_snapshot_missing")
     else:
         # Raw-free resume: the public run/jobs snapshot is unavailable. The
         # only honest record is that the mechanism is unobserved; asserting a
@@ -743,6 +845,13 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                    "on a producer-minted auditor-namespace gate file (no "
                    "work quantum reached, audit skipped), durable delta "
                    "present, run unadjudicated")
+    elif mechanism_kind == "observed_jobs_api":
+        summary = (f"Resumed run {resumed_id}: team job succeeded and "
+                   "persisted the snapshot, the independent audit job failed "
+                   "at its 'Independent audit' step inside the work quantum "
+                   "with the gate-read step skipped and no gate file; job "
+                   "logs are admin-only so the log-level cause is "
+                   "unobserved; durable delta present, run unadjudicated")
     else:
         summary = (f"Resumed run {resumed_id}: raw run/jobs snapshot "
                    "unavailable (mechanism unobserved), team ref carries zero "
@@ -1149,6 +1258,23 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
             f"{p('exit_code', 78)}) before an independent gate could "
             "be written; observed from the public check-run "
             "annotations, not inferred.")
+        c1_artifacts = (
+            ([str(raw.relative_to(ROOT))] if raw is not None else [])
+            + [str(resume_diag.relative_to(ROOT))])
+    elif mechanism_kind == "observed_jobs_api":
+        c1_claim = (
+            f"Run {resumed_id}'s team job SUCCEEDED (lane-cycle step "
+            f"{p('lane_cycle_step_seconds')} s) and persisted a "
+            f"{delta_files}-file in-scope durable delta, but the independent "
+            "audit job failed at its 'Independent audit' step after "
+            f"{p('independent_audit_step_seconds')} s - inside the 2700 s "
+            "work quantum, so no quantum expired - with 'Enforce audit scope "
+            "and read gate' skipped and no gate file written; audit and "
+            "integrate were therefore skipped. Observed from the public "
+            "run/jobs records (HTTP 200), not inferred; the job logs are "
+            "admin-only (HTTP 403), so the log-level cause is UNOBSERVED and "
+            "no provider/auth/wrapper cause is asserted."
+        )
         c1_artifacts = (
             ([str(raw.relative_to(ROOT))] if raw is not None else [])
             + [str(resume_diag.relative_to(ROOT))])
