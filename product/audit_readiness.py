@@ -367,6 +367,49 @@ PROFILES: dict[str, dict[str, Any]] = {
                           / "CYCLE_52686508363" / "summary.json",
     },
     "52684120992": {"alias_of": "52686508363"},
+    "52690548809": {
+        # Operational resume of the 2026-12-30 audit-readiness snapshot (run
+        # 52686508363).  Same signature as its predecessor, measured again
+        # from this cycle's own committed raw records: team job success, audit
+        # job failed at 'Independent audit' 16 s in (inside the quantum),
+        # gate-read skipped, no gate / no /audit ref / no accept commit ->
+        # UNADJUDICATED; job logs admin-only (HTTP 403).  The new delta this
+        # cycle is the deterministic forensics tool plus the local
+        # audit-context probe, both referenced by the diagnosis artifact.
+        "resumed_run_id": "52686508363",
+        "predecessor_run_id": "52684120992",
+        "raw": ORCH / "CYCLE_52690548809_run52686508363_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_52690548809_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_52686508363.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_52690548809.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed_jobs_api",
+        "failed_job": "audit",
+        "quantum_seconds": 2700,
+        "exit_code": None,
+        "independent_audit_step_seconds": 16.0,
+        "lane_cycle_step_seconds": 1637.0,
+        "delta_kind": "committed",
+        "changed_files": 14,
+        "changed_paths_include": ("product/audit_readiness.py",),
+        "cycle_test": "product/tests/test_cycle_52690548809.py",
+        "state_block": "cycle_52690548809_operational_resume",
+        # No new counter-content family this cycle: consume the accepted
+        # fixed-path family pins unchanged (REPORTED-ONLY).
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        "replay_summary": ROOT / "results" / "product" / "live_cache_replay"
+                          / "CYCLE_52686508363" / "summary.json",
+    },
     "40284658455": {
         "resumed_run_id": "40283048553",
         "predecessor_run_id": "40278460732",

@@ -1,0 +1,157 @@
+{
+  "schema": "product-audit-failure-forensics/1",
+  "generated_at": "2026-12-30T06:16:18Z",
+  "run_id": "52690548809",
+  "resumed_run_id": "52686508363",
+  "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+  "mechanism_status": "OBSERVED_JOBS_API_AUDIT_STEP_FAILED_LOGS_UNREADABLE",
+  "raw_snapshot_sha256_note": "recompute with sha256sum on the --raw file",
+  "problems": [],
+  "observed": {
+    "team_job": "success",
+    "audit_job": "failure",
+    "failed_step": "Independent audit",
+    "failed_step_seconds": 16.0,
+    "failed_step_window": [
+      "2026-12-30T05:55:29Z",
+      "2026-12-30T05:55:45Z"
+    ],
+    "gate_read_step": "skipped",
+    "integrate_job": "skipped",
+    "run_conclusion": "failure",
+    "annotations": {
+      "n": 1,
+      "exit_codes": [
+        1
+      ],
+      "marker_hits": {}
+    },
+    "logs_endpoint_status": 403,
+    "logs_readable": false,
+    "quantum_reached": false,
+    "gate_file_present": false,
+    "accept_commit_present": false
+  },
+  "inferred": {
+    "wrapper_exit_path": "no_signature_exit_rc",
+    "wrapper_deduction": "INFERENCE (not a log read): no auth/network/quantum/delta marker appears in the check-run annotations, the failing step lasted 16.0s (far inside the 2700s quantum), and the annotation carries the wrapper's final exit code 1 - so the wrapper reached its 'OpenCode failed without transient/auth signature' branch (single attempt, no rotation, no retry sleep) rather than the auth, network-stall, quantum or zero-delta branches. The LOG-LEVEL cause inside that branch remains UNOBSERVED (logs endpoint HTTP 403).",
+    "wrapper_exit_paths": {
+      "quantum_exit_78": 187,
+      "auth_pool_exhausted_exit_76": 233,
+      "network_exhausted_exit_75": 246,
+      "zero_delta_exit_67": 216,
+      "no_signature_exit_rc": 248,
+      "attempts_loop": 208,
+      "sha256": "bd3cae6b903893d63abae8d634f94f97df90830db8e1f1dd711181d54707829e"
+    },
+    "systemic_context": {
+      "available": true,
+      "fetched_at": "2026-12-30T06:14:06Z",
+      "runs_total": 37,
+      "runs_conclusion_histogram": {
+        "None": 4,
+        "failure": 33
+      },
+      "sampled": [
+        {
+          "run_id": 52690485128,
+          "team": "success",
+          "audit": "failure",
+          "independent_audit_conclusion": "failure",
+          "independent_audit_seconds": 16.0
+        },
+        {
+          "run_id": 52689275472,
+          "team": "success",
+          "audit": "failure",
+          "independent_audit_conclusion": "failure",
+          "independent_audit_seconds": 16.0
+        },
+        {
+          "run_id": 52687751883,
+          "team": "success",
+          "audit": "failure",
+          "independent_audit_conclusion": "failure",
+          "independent_audit_seconds": 16.0
+        },
+        {
+          "run_id": 52685835018,
+          "team": "success",
+          "audit": "failure",
+          "independent_audit_conclusion": "failure",
+          "independent_audit_seconds": 16.0
+        },
+        {
+          "run_id": 52684119147,
+          "team": "success",
+          "audit": "failure",
+          "independent_audit_conclusion": "failure",
+          "independent_audit_seconds": 16.0
+        },
+        {
+          "run_id": 52683124271,
+          "team": "success",
+          "audit": "failure",
+          "independent_audit_conclusion": "failure",
+          "independent_audit_seconds": 16.0
+        },
+        {
+          "run_id": 52681731874,
+          "team": "success",
+          "audit": "failure",
+          "independent_audit_conclusion": "failure",
+          "independent_audit_seconds": 16.0
+        },
+        {
+          "run_id": 52680372966,
+          "team": "failure",
+          "audit": "skipped",
+          "independent_audit_conclusion": null,
+          "independent_audit_seconds": null
+        },
+        {
+          "run_id": 52678799899,
+          "team": "success",
+          "audit": "failure",
+          "independent_audit_conclusion": "failure",
+          "independent_audit_seconds": 16.0
+        },
+        {
+          "run_id": 52677759625,
+          "team": "failure",
+          "audit": "skipped",
+          "independent_audit_conclusion": null,
+          "independent_audit_seconds": null
+        }
+      ],
+      "n_sampled": 10,
+      "n_sampled_audit_step_failure": 8,
+      "sampled_audit_step_seconds": [
+        16.0
+      ],
+      "n_core_audit_refs": 0,
+      "lab_product_head": "0d60cefbf2efea49e7221ed3a52157d5b8009659",
+      "point_in_time_note": "Workflow-run lists are a moving target (an earlier fetch the same hour returned total_count=79 for this workflow); every census claim is pinned to this fetch_method + fetched_at and must be re-fetched before reuse."
+    }
+  },
+  "unobserved": [
+    "log-level cause inside the failing step (job logs endpoint HTTP 403, admin-only)"
+  ],
+  "adjudication": {
+    "status": "UNADJUDICATED",
+    "accepted": false,
+    "rule": "factory-wide requirement 4 needs BOTH a PASS gate file for this run AND an 'accept product cycle <run>' commit on lab/<lane>; neither half exists, so the run is UNADJUDICATED, not rejected."
+  },
+  "claim_ceiling": "Forensics over committed public records only. No log-level cause is asserted, no gate is minted, no run is accepted or rejected, no frozen bar is scored. Wrapper exit-path wording is an inference from the wrapper's own source plus the annotation surface and is labelled INFERRED.",
+  "wrapper_source": "origin/main:.github/scripts/run-ox-with-retry.sh",
+  "inputs": {
+    "raw": "results/product/orchestration/CYCLE_52690548809_run52686508363_jobs_raw.json",
+    "census": "results/product/orchestration/CYCLE_52690548809_core_lane_census_raw.json",
+    "git_probe": {
+      "gate_ref_present": false,
+      "n_core_audit_refs": 0,
+      "accept_commit_present": false,
+      "accept_commit_line": null
+    }
+  }
+}
