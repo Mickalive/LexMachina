@@ -189,11 +189,24 @@ def _events(stdout: str) -> list[dict[str, Any]]:
 def extract_cli_error(stdout: str) -> dict[str, Any] | None:
     """Return the CLI's real failure reason from its stdout event stream.
 
-    The OpenCode CLI reports failures as
-    ``{"type":"error","error":{"name":…,"data":{"message":…,"ref":…}}}`` and
-    leaves stderr empty, which is why the shipped runner published an empty
-    cause.  This function returns ``{"name":…, "message":…, "ref":…}`` for the
-    first error event, or ``None`` when the stream carries no error event.
+    The OpenCode CLI reports failures as an ``error`` event on stdout while
+    leaving stderr empty, which is why the shipped runner published an empty
+    cause.  TWO event shapes are in the wild and both must parse:
+
+    * legacy  ``{"error":{"name":…, "data":{"message":…, "ref":…}}}``
+      (the shape this function was written against, cycle 39667945530);
+    * current ``{"error":{"type":"provider.no-route",
+      "message":"Model unavailable: opencode/space-bunny-free"}}`` — observed
+      live on 2026-12-30 (run 52704618253) for every model the router cannot
+      serve.  Reading only ``name``/``data.message`` turned each of those into
+      ``{"name": "error", "message": ""}``, so the bundle published
+      ``cli_error [model]: error:`` — the very empty diagnostic this function
+      exists to prevent, resurfacing in a new schema.
+
+    Returns ``{"name":…, "message":…, "ref":…}`` for the first error event.
+    ``message`` is never empty: an event with no message field falls back to
+    its own JSON body, because "no cause recorded" is always worse than the
+    raw event.  Returns ``None`` when the stream carries no error event.
     """
     for event in _events(stdout):
         if event.get("type") != "error":
@@ -204,10 +217,14 @@ def extract_cli_error(stdout: str) -> dict[str, Any] | None:
         data = err.get("data")
         if not isinstance(data, dict):
             data = {}
+        name = str(err.get("name") or err.get("type") or "error")
+        message = str(data.get("message") or err.get("message") or "")
+        if not message:
+            message = json.dumps(err, ensure_ascii=False, sort_keys=True)[:400]
         return {
-            "name": str(err.get("name") or "error"),
-            "message": str(data.get("message") or ""),
-            "ref": str(data.get("ref") or ""),
+            "name": name,
+            "message": message,
+            "ref": str(data.get("ref") or err.get("ref") or ""),
         }
     return None
 

@@ -73,6 +73,69 @@ def test_cli_error_is_none_when_the_stream_carries_no_error_event():
     assert ap.extract_cli_error('{"type":"text","part":{"text":"ok"}}') is None
 
 
+# --- the CURRENT CLI error schema (observed live 2026-12-30, run 52704618253)
+#
+# Every model the router cannot serve answers with ``error.type`` /
+# ``error.message`` at the TOP level of the error object — no ``name``, no
+# ``data``.  The parser only understood the legacy shape, so each dead
+# fallback published ``cli_error [model]: error:`` (empty message) and the
+# bundle's provider_error named neither the model's unavailability nor
+# anything else.  The live answer leg of run 52704618253 hit this three times
+# in a row while its primary model's output was being rejected.
+
+NO_ROUTE_STDOUT = json.dumps({
+    "type": "error",
+    "error": {
+        "type": "provider.no-route",
+        "message": "Model unavailable: opencode/space-bunny-free",
+    },
+})
+
+
+def test_cli_error_parses_the_current_no_route_schema():
+    err = ap.extract_cli_error(NO_ROUTE_STDOUT)
+    assert err is not None
+    assert err["name"] == "provider.no-route"
+    assert err["message"] == "Model unavailable: opencode/space-bunny-free"
+    assert err["ref"] == ""
+
+
+def test_run_cli_publishes_the_no_route_reason_instead_of_an_empty_message(monkeypatch):
+    """The published cause must name the router's reason, not ``error:``."""
+    monkeypatch.setattr(
+        ap.subprocess, "run",
+        lambda cmd, **kw: _Proc(returncode=1, stdout=NO_ROUTE_STDOUT, stderr=""),
+    )
+    with pytest.raises(ap.AnswerProviderError) as excinfo:
+        ap.run_cli("prompt", "opencode/space-bunny-free", 30.0)
+    err = excinfo.value
+    assert err.kind == "cli_error"
+    assert "provider.no-route" in err.detail
+    assert "Model unavailable" in err.detail
+    assert not err.detail.rstrip().endswith("error:"), (
+        "the legacy empty-message shape must not survive this parser"
+    )
+
+
+def test_cli_error_message_is_never_empty_for_any_error_shape():
+    """No error event may ever publish an empty cause again.
+
+    Two degenerate shapes: an error object with no message field at all, and
+    an error that is not an object.  Both must yield a non-empty message so
+    ``provider_error`` can never read as ``cli_error [model]: error:``.
+    """
+    no_message = ap.extract_cli_error(
+        json.dumps({"type": "error", "error": {"name": "WeirdError"}}))
+    assert no_message is not None
+    assert no_message["name"] == "WeirdError"
+    assert no_message["message"].strip()
+
+    not_an_object = ap.extract_cli_error(
+        json.dumps({"type": "error", "error": "boom"}))
+    assert not_an_object is not None
+    assert not_an_object["message"].strip()
+
+
 def test_run_cli_reports_the_model_and_the_real_reason_not_an_empty_stderr(monkeypatch):
     """The shipped runner reported ``rc=1: `` (empty stderr) — the cause is lost."""
     seen = {}

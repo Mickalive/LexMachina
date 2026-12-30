@@ -75,19 +75,24 @@ def test_seam_pins_verified_free_model_order():
     assert not (set(audit_seam.MODEL_ORDER) & set(audit_seam.KNOWN_DEAD_MODELS))
 
 
-def test_seam_order_matches_oct16_healthy_pool():
+def test_seam_order_matches_dec30_healthy_pool():
     """The pinned order is the frozen fallback order for the current pool.
 
-    Precision note (cycle 38939730386): mimo, space-bunny and longcat are the
-    probe-verified healthy models; ``muse-spark`` is retained as an unprobed
-    last-resort entry (control-plane probe stops at ``MAX_HEALTHY=4`` — audit
-    observation O1, inherited from the base), not as a verified PASS.
+    Refreshed in cycle 52704618253 (2026-12-30): the previous order
+    ``[mimo, space-bunny, longcat, muse-spark]`` was pinned from the
+    2026-10-16 snapshot, and every entry after mimo now answers the router
+    with ``provider.no-route`` (exit 1) — measured directly, and corroborated
+    by control-plane snapshot run 52701914683 (2026-12-30T07:20:02Z), which
+    lists the three as ``SKIPPED_ABSENT`` / ``catalog_present: false``.  The
+    live answer leg of run 52704618253 degraded precisely because all three
+    dead fallbacks failed in a row.  ``big-pickle`` and
+    ``deepseek-v4.1-flash-free`` are snapshot-PASS and answer a direct CLI
+    probe (exit 0) on the same day.
     """
     assert list(audit_seam.MODEL_ORDER) == [
         "opencode/mimo-v2.6-flash-free",
-        "opencode/space-bunny-free",
-        "opencode/longcat-2.5-preview-free",
-        "opencode/muse-spark-1.3-contributor-free",
+        "opencode/big-pickle",
+        "opencode/deepseek-v4.1-flash-free",
     ]
 
 
@@ -153,20 +158,21 @@ def test_healthy_models_filters_dead_after_workflow_override():
     """Simulate the durable workflow's post-seam model-list override.
 
     The workflow re-assigns DEFAULT_FREE_MODELS with the two nemotron models
-    first.  The seam's call-time wrapper must filter out only the models in
-    KNOWN_DEAD_MODELS (currently nemotron-3.5-lightning-free on adversarial-
-    budget grounds; nemotron-3-ultra-free is now healthy per control-plane
-    run 39239945934).
+    and space-bunny first.  The seam's call-time wrapper must filter out every
+    model in KNOWN_DEAD_MODELS: ``nemotron-3.5-lightning-free`` (adversarial-
+    budget grounds; the control-plane snapshot reports it PASS) and — since
+    cycle 52704618253 — ``space-bunny-free`` (``provider.no-route``, retired
+    from the fallback chain with the other two no-route models).
     """
     audit_seam.apply()
     saved = list(paths.DEFAULT_FREE_MODELS)
     try:
         paths.DEFAULT_FREE_MODELS[:] = list(_WORKFLOW_OVERRIDE)
         result = paths.healthy_models()
-        # nemotron-3-ultra-free is now healthy; only nemotron-3.5-lightning-free is filtered
+        # nemotron-3-ultra-free is healthy per the snapshot; lightning and
+        # space-bunny are both excluded, so neither reaches the chain.
         assert result == [
             "opencode/nemotron-3-ultra-free",
-            "opencode/space-bunny-free",
             "opencode/mimo-v2.6-flash-free",
         ]
         assert not (set(result) & set(audit_seam.KNOWN_DEAD_MODELS))
@@ -277,7 +283,9 @@ def test_known_dead_models_agree_with_control_plane_health():
     1. every recorded exclusion basis must equal the snapshot's probe result
        for that model (a health refresh flips the recorded value -> failure),
        and a PASS-probed model may only stay excluded under a basis that is
-       explicitly *not* tool-health;
+       explicitly *not* tool-health; a ``SKIPPED_ABSENT`` (absent from the
+       provider catalog) must be recorded as absence — never as a PASS — and
+       must carry the product's own measurement as its basis;
     2. every model the snapshot reports FAIL (exit 124) that also sits in the
        pinned ``MODEL_ORDER`` fallback must be excluded — a refreshed dead
        model cannot silently re-enter the hot path.
@@ -309,6 +317,26 @@ def test_known_dead_models_agree_with_control_plane_health():
         if probe.get("tool_probe") == "FAIL":
             assert basis["control_plane_exit_code"] == probe.get("exit_code")
             assert model in audit_seam.KNOWN_DEAD_MODELS
+        elif probe.get("tool_probe") == "SKIPPED_ABSENT":
+            # The snapshot probed nothing: the model is absent from the
+            # provider catalog.  Absence is NOT a health PASS, so the record
+            # must say so explicitly, and the exclusion must rest on evidence
+            # the product measured itself (cycle 52704618253 retired three
+            # fallbacks this way after they answered provider.no-route).
+            assert basis["basis"] != "control_plane_tool_probe_fail", (
+                f"{model}: excluded as a tool-probe failure while the "
+                f"control-plane snapshot records no probe at all"
+            )
+            assert basis.get("control_plane_reported_healthy") is False, (
+                f"{model}: SKIPPED_ABSENT must not be recorded as a health PASS"
+            )
+            assert basis.get("control_plane_catalog_present") is False, (
+                f"{model}: absent from the catalog, so catalog_present must be false"
+            )
+            assert basis.get("measured_run_id"), (
+                f"{model}: an absence-based exclusion must carry the product's "
+                f"own measurement (measured_run_id), not only snapshot absence"
+            )
         else:
             # PASS (or anything not FAIL): health does not justify exclusion,
             # so the recorded basis must say it is not tool-health based.

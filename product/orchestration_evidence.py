@@ -307,10 +307,20 @@ def read_wrapper_quantum(root: Path = REPO_ROOT) -> int:
 def quantum_analysis(steps: list[dict], quantum_s: int) -> dict:
     """Did the wrapper's own work quantum plausibly stop the agent step?
 
-    Pure function.  A step conclusion of ``cancelled`` combined with a duration
-    ABOVE the quantum is the sharpest available evidence that the wrapper's rc-78
+    Pure function.  The note is DERIVED from the observation, never constant:
+    cycle 52704618253 found the committed instrument emitting "the step ran
+    LONGER than the wrapper quantum and still concluded 'cancelled'" next to
+    ``duration_exceeded_quantum: false`` and ``conclusion: failure`` on the
+    16.0 s audit death of run 52700786391 - a self-contradicting sentence in an
+    artifact an independent auditor reads.  Each branch below states only what
+    the step record itself supports.
+
+    A step conclusion of ``cancelled`` combined with a duration ABOVE the
+    quantum is the sharpest available evidence that the wrapper's rc-78
     watchdog did not fire: it polls every 15 s and returns 78 the moment the
-    budget is spent, so it cannot produce a longer, cancelled step.
+    budget is spent, so it cannot produce a longer, cancelled step.  A step
+    that ENDED BEFORE the quantum cannot have been ended by it either, which
+    is the branch the recurring 16-17 s audit deaths fall into.
     """
     agent = next(
         (s for s in steps if (s.get("job") or "").lower() == "audit"
@@ -325,24 +335,53 @@ def quantum_analysis(steps: list[dict], quantum_s: int) -> dict:
             "note": "no audit agent step in the record; nothing to compare against the quantum",
         }
     duration = agent.get("duration_s")
+    conclusion = str(agent.get("conclusion") or "")
     exceeded = isinstance(duration, (int, float)) and duration >= quantum_s
     fired = bool(
-        agent.get("conclusion") == "failure"
-        or (agent.get("conclusion") == "cancelled" and not exceeded)
+        conclusion == "failure"
+        or (conclusion == "cancelled" and not exceeded)
     )
+    if not isinstance(duration, (int, float)):
+        note = (
+            "the audit agent step carries no duration, so it cannot be compared "
+            "against the wrapper quantum; nothing is concluded about rc-78"
+        )
+    elif exceeded:
+        if conclusion == "cancelled":
+            note = (
+                f"the step ran LONGER than the wrapper quantum ({duration} s >= "
+                f"{quantum_s} s) and still concluded 'cancelled', so the rc-78 "
+                "LEX_WORK_QUANTUM_EXPIRED watchdog (which polls every 15 s and "
+                "returns 78) cannot have produced this outcome. Job logs are "
+                "admin-only over the public API, so the actual cause is not "
+                "attributable from the lane."
+            )
+        else:
+            note = (
+                f"the step ran LONGER than the wrapper quantum ({duration} s >= "
+                f"{quantum_s} s) and concluded '{conclusion or 'unknown'}', so the "
+                "rc-78 watchdog window was open: read the exit code in "
+                "diagnosis.candidates before attributing anything. Job logs are "
+                "admin-only over the public API, so the innermost cause is not "
+                "attributable from the lane."
+            )
+    else:
+        note = (
+            f"the step ENDED BEFORE the wrapper quantum ({duration} s < "
+            f"{quantum_s} s) and concluded '{conclusion or 'unknown'}', so the rc-78 "
+            "LEX_WORK_QUANTUM_EXPIRED watchdog had not fired yet and did not produce "
+            "this outcome; the exit code must come from another wrapper branch (see "
+            "diagnosis.candidates). Job logs are admin-only over the public API, so "
+            "the innermost cause is not attributable from the lane."
+        )
     return {
         "wrapper_quantum_s": quantum_s,
         "agent_step_found": True,
-        "agent_step_conclusion": agent.get("conclusion"),
+        "agent_step_conclusion": conclusion or None,
         "agent_step_duration_s": duration,
         "duration_exceeded_quantum": exceeded,
         "quantum_plausibly_fired": fired if exceeded else None,
-        "note": (
-            "the step ran LONGER than the wrapper quantum and still concluded 'cancelled', "
-            "so the rc-78 LEX_WORK_QUANTUM_EXPIRED watchdog (which polls every 15 s and "
-            "returns 78) cannot have produced this outcome. Job logs are admin-only over "
-            "the public API, so the actual cause is not attributable from the lane."
-        ),
+        "note": note,
     }
 
 

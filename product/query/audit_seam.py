@@ -63,15 +63,39 @@ DEFAULT_ADVERSARIAL_TIMEOUT_SECONDS = 180.0
 
 #: Pinned fallback order for the current healthy free-model pool.
 #:
-#: Correction (cycle 38939730386, repair r1 of 38933925523): the original
-#: comment here claimed a health snapshot "run 38919946016" proved four models
-#: PASS and both nemotron models FAIL.  That run id does not exist anywhere in
-#: this repository (no commit, tag, ref or blob), and the only model-health
-#: artifact — control-plane ``state/model_health.json`` — says something
-#: different.  Verified facts, per that artifact (newest snapshot run
-#: 38938748669, ``last_checked_at`` 2026-10-16T17:22:22Z, on ``origin/main``
-#: a16603c; the audit recomputed the immediately preceding run 38933507133 at
-#: 16:40:57Z with the same probe results):
+#: REFRESHED in cycle 52704618253 (2026-12-30).  The order below used to be
+#: ``[mimo, space-bunny, longcat, muse-spark]``, pinned from the 2026-10-16
+#: health snapshot.  Two independent measurements taken on 2026-12-30 show
+#: that order no longer names a working fallback:
+#:
+#: 1. the live answer leg of run 52704618253 (fresh OpenCaseLaw retrieval,
+#:    ``results/product/live_slice/CYCLE_52704618253.json``) had its primary
+#:    model's output rejected by the component's quality gate, then walked the
+#:    whole remaining chain — all three fallbacks failed in ~1-2 s each and the
+#:    answer leg degraded to the extractive fallback;
+#: 2. a direct CLI probe of each entry (``opencode run --format json``) returns
+#:    ``{"type":"error","error":{"type":"provider.no-route","message":"Model
+#:    unavailable: …"}}`` / exit 1 for ``space-bunny-free``,
+#:    ``longcat-2.5-preview-free`` and ``muse-spark-1.3-contributor-free``,
+#:    while ``mimo-v2.6-flash-free``, ``big-pickle`` and
+#:    ``deepseek-v4.1-flash-free`` all answer (exit 0).
+#:
+#: The control-plane snapshot (run 52701914683, 2026-12-30T07:20:02Z) agrees:
+#: ``healthy_models`` is exactly those three plus
+#: ``nemotron-3.5-lightning-free`` (still excluded below on adversarial-budget
+#: grounds), and the three retired entries carry ``tool_probe:
+#: "SKIPPED_ABSENT"`` / ``catalog_present: false`` — they are no longer in the
+#: provider catalog at all.  Each retirement is recorded in
+#: ``DEAD_MODEL_JUSTIFICATION`` with its own machine-readable basis, so the
+#: exclusion carries evidence instead of resemblance.
+#:
+#: Correction history (kept, never rewritten): the original comment here
+#: claimed a health snapshot "run 38919946016" proved four models PASS and
+#: both nemotron models FAIL.  That run id exists nowhere in this repository
+#: (no commit, tag, ref or blob), and the only model-health artifact —
+#: control-plane ``state/model_health.json`` — said something different.  The
+#: verified facts of that snapshot (newest then: run 38938748669,
+#: 2026-10-16T17:22:22Z, on ``origin/main`` a16603c) were:
 #:
 #: * ``mimo-v2.6-flash-free``, ``space-bunny-free``, ``longcat-2.5-preview-free``
 #:   — tool_probe PASS, exit 0 (probe-verified healthy);
@@ -87,12 +111,13 @@ DEFAULT_ADVERSARIAL_TIMEOUT_SECONDS = 180.0
 #: so every excluded entry left in the list becomes a fallback candidate that
 #: burns a full provider timeout (120 s answer / 180 s adversarial) before the
 #: next model is tried.  Two such burns explain the observed ~316-469 s
-#: full-answer latency band.
+#: full-answer latency band — and a ``provider.no-route`` entry costs only
+#: ~1-2 s but leaves the leg with NO working fallback, which is what degraded
+#: run 52704618253's answer.
 MODEL_ORDER = [
     "opencode/mimo-v2.6-flash-free",
-    "opencode/space-bunny-free",
-    "opencode/longcat-2.5-preview-free",
-    "opencode/muse-spark-1.3-contributor-free",
+    "opencode/big-pickle",
+    "opencode/deepseek-v4.1-flash-free",
 ]
 
 #: Per-exclusion evidence.  Models excluded from every fallback chain keep the
@@ -150,21 +175,102 @@ DEAD_MODEL_JUSTIFICATION = {
         "control_plane_tool_probe": "PASS",
         "control_plane_exit_code": 0,
         "control_plane_reported_healthy": True,
-        "control_plane_run_id": "39251927903",
-        "control_plane_checked_at": "2026-10-19T12:27:21Z",
+        "control_plane_run_id": "52701914683",
+        "control_plane_checked_at": "2026-12-30T07:20:02Z",
         "note": (
             "Excluded on adversarial-budget grounds only (the bounded "
             "adversarial challenge hit its 60s ceiling for this model in the "
             "component's recorded evidence); the newest control-plane snapshot "
-            "(run 39251927903, 2026-10-19T12:27:21Z) reports tool_probe PASS "
-            "exit 0, so tool health does not justify the exclusion.  The "
-            "previous record mirrored run 39245649011 (FAIL exit 124), which "
-            "was correct for that snapshot; the guard "
+            "(run 52701914683, 2026-12-30T07:20:02Z) still reports tool_probe "
+            "PASS exit 0, so tool health does not justify the exclusion.  The "
+            "record previously mirrored run 39251927903 (PASS) and, before "
+            "that, run 39245649011 (FAIL exit 124); the guard "
             "test_known_dead_models_agree_with_control_plane_health failed "
-            "closed once the snapshot advanced back to PASS, enforcing that "
-            "this record tracks the newest snapshot in both directions — a "
-            "health refresh that flips a probe result is a test failure, not "
-            "a silent contradiction."
+            "closed whenever the snapshot advanced, enforcing that this "
+            "record tracks the newest snapshot in both directions — a health "
+            "refresh that flips a probe result is a test failure, not a "
+            "silent contradiction."
+        ),
+    },
+    # --- retired 2026-12-30 (cycle 52704618253) --------------------------
+    # The basis is the product's OWN measurement, not the control-plane
+    # probe: each model answers a trivial CLI prompt with
+    # ``provider.no-route`` / exit 1 while the snapshot merely records
+    # ``SKIPPED_ABSENT`` (absent from the provider catalog).  The snapshot
+    # fields are mirrored verbatim so the drift guard compares like with
+    # like; ``control_plane_reported_healthy`` is False because "absent from
+    # the catalog" is not a health PASS.
+    "opencode/space-bunny-free": {
+        "basis": "cli_provider_no_route",
+        "control_plane_tool_probe": "SKIPPED_ABSENT",
+        "control_plane_exit_code": None,
+        "control_plane_reported_healthy": False,
+        "control_plane_catalog_present": False,
+        "control_plane_run_id": "52701914683",
+        "control_plane_checked_at": "2026-12-30T07:20:02Z",
+        "measured_run_id": "52704618253",
+        "measured_at": "2026-12-30",
+        "measured_evidence": (
+            "opencode run --model opencode/space-bunny-free --format json "
+            "-> exit 1, error event "
+            '{"type":"provider.no-route","message":"Model unavailable: '
+            'opencode/space-bunny-free"}'
+        ),
+        "note": (
+            "Retired from the fallback chain after it failed as a fallback in "
+            "the live answer leg of run 52704618253 (three dead fallbacks in "
+            "a row degraded the sourced answer) and a direct CLI probe "
+            "confirmed the router cannot serve it.  The control-plane "
+            "snapshot reports it SKIPPED_ABSENT / catalog_present=false, so "
+            "no snapshot claims it healthy."
+        ),
+    },
+    "opencode/longcat-2.5-preview-free": {
+        "basis": "cli_provider_no_route",
+        "control_plane_tool_probe": "SKIPPED_ABSENT",
+        "control_plane_exit_code": None,
+        "control_plane_reported_healthy": False,
+        "control_plane_catalog_present": False,
+        "control_plane_run_id": "52701914683",
+        "control_plane_checked_at": "2026-12-30T07:20:02Z",
+        "measured_run_id": "52704618253",
+        "measured_at": "2026-12-30",
+        "measured_evidence": (
+            "opencode run --model opencode/longcat-2.5-preview-free "
+            "--format json -> exit 1, error event "
+            '{"type":"provider.no-route","message":"Model unavailable: '
+            'opencode/longcat-2.5-preview-free"}'
+        ),
+        "note": (
+            "Retired with space-bunny-free on the same evidence: absent from "
+            "the provider catalog (SKIPPED_ABSENT) and provider.no-route on "
+            "every direct probe.  It previously burned a full provider "
+            "timeout as a fallback; today it fails in ~1-2 s, which is "
+            "cheaper but still leaves no working fallback."
+        ),
+    },
+    "opencode/muse-spark-1.3-contributor-free": {
+        "basis": "cli_provider_no_route",
+        "control_plane_tool_probe": "SKIPPED_ABSENT",
+        "control_plane_exit_code": None,
+        "control_plane_reported_healthy": False,
+        "control_plane_catalog_present": False,
+        "control_plane_run_id": "52701914683",
+        "control_plane_checked_at": "2026-12-30T07:20:02Z",
+        "measured_run_id": "52704618253",
+        "measured_at": "2026-12-30",
+        "measured_evidence": (
+            "opencode run --model opencode/muse-spark-1.3-contributor-free "
+            "--format json -> exit 1, error event "
+            '{"type":"provider.no-route","message":"Model unavailable: '
+            'opencode/muse-spark-1.3-contributor-free"}'
+        ),
+        "note": (
+            "The former last-resort, unprobed entry (control-plane probe "
+            "stops at MAX_HEALTHY=4, audit observation O1).  It is now "
+            "probed-adjacent: the router reports it unavailable, so the "
+            "unprobed last resort is replaced by two snapshot-PASS models "
+            "(big-pickle, deepseek-v4.1-flash-free) that answer live."
         ),
     },
 }

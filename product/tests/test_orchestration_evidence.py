@@ -230,6 +230,62 @@ def test_quantum_analysis_ignores_the_producer_step():
 
 
 # --------------------------------------------------------------------------
+# the note must describe THIS step, never a shape it did not observe
+#
+# Cycle 52704618253: the committed instrument returned
+#   duration_exceeded_quantum=False, conclusion='failure', 16.0 s
+# next to the constant sentence "the step ran LONGER than the wrapper quantum
+# and still concluded 'cancelled'" - three contradictions in one field of an
+# artifact the independent auditor reads.  The note is now derived, and these
+# tests are the discrimination controls.
+# --------------------------------------------------------------------------
+
+def test_quantum_note_describes_a_short_failed_step_the_recurring_audit_death():
+    """16.0 s / failure (run 52700786391) must not be narrated as LONGER/cancelled."""
+    out = oe.quantum_analysis([_step("audit", AUDIT_AGENT, "failure", 16.0)], 2700)
+    note = out["note"]
+    assert out["duration_exceeded_quantum"] is False
+    assert out["quantum_plausibly_fired"] is None
+    assert "ENDED BEFORE" in note and "16.0" in note
+    assert "concluded 'failure'" in note
+    assert "ran LONGER" not in note
+    assert "'cancelled'" not in note
+
+
+def test_quantum_note_keeps_the_long_cancelled_reading():
+    out = oe.quantum_analysis([_step("audit", AUDIT_AGENT, "cancelled", 3299.0)], 2700)
+    note = out["note"]
+    assert out["duration_exceeded_quantum"] is True
+    assert "ran LONGER" in note and "'cancelled'" in note
+    assert "ENDED BEFORE" not in note
+
+
+def test_quantum_note_covers_a_step_that_outran_the_quantum_and_failed():
+    """rc-78 stays possible here, so the note must say the window was open."""
+    out = oe.quantum_analysis([_step("audit", AUDIT_AGENT, "failure", 2805.0)], 2700)
+    note = out["note"]
+    assert out["duration_exceeded_quantum"] is True
+    assert "ran LONGER" in note and "window was open" in note
+    assert "ENDED BEFORE" not in note
+
+
+def test_quantum_note_never_contradicts_its_own_flags():
+    """Mechanical consistency: every note agrees with the flags beside it."""
+    shapes = [(16.0, "failure"), (600.0, "failure"), (16.0, "cancelled"),
+              (3299.0, "cancelled"), (2805.0, "failure"), (900.0, "success")]
+    for duration, conclusion in shapes:
+        out = oe.quantum_analysis(
+            [_step("audit", AUDIT_AGENT, conclusion, duration)], 2700)
+        note = out["note"]
+        assert ("ENDED BEFORE" in note) is (not out["duration_exceeded_quantum"])
+        assert ("ran LONGER" in note) is bool(out["duration_exceeded_quantum"])
+        assert (f"concluded '{conclusion}'" in note) or conclusion == "cancelled" \
+            and "'cancelled'" in note
+        if out["quantum_plausibly_fired"] is None:
+            assert out["duration_exceeded_quantum"] is False
+
+
+# --------------------------------------------------------------------------
 # network-facing shell: never fatal, never a silent success
 # --------------------------------------------------------------------------
 
