@@ -68,6 +68,8 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
 .prox-box .prox-dist{color:#59616d;font-variant-numeric:tabular-nums}
 .prox-box .prox-terms{color:#3d4450}
 .prox-box .prox-note{color:#737b88;margin-top:5px;font-size:10.5px}
+.prox-box .prox-counter{font-size:9.5px;padding:1px 4px;margin-left:3px;border-radius:4px;background:#fdeaea;color:#9a1f1f;border:1px solid #efc4c4}
+.prox-box .prox-counter-un{background:#fff4de;color:#8a5a00;border-color:#efd9a8}
 .prox-box .prox-empty{color:#737b88}
 #legend{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.9);border:1px solid #e2e5ea;border-radius:8px;padding:7px 9px;font-size:11px;color:#59616d}
 /* Point-hover evidence preview (FAST-MVP map legibility).  A light card that
@@ -1173,8 +1175,13 @@ function proximityBlock(d){
         const shTxt=sh.length
           ?' · <span class="prox-terms">termes partagés : '+sh.map(s=>esc(s.t)).join(", ")+"</span>"
           :(hasText?' · <span class="prox-terms">aucun terme saillant partagé</span>':"");
+        const nr=n.row;
+        const badge=isCounter(nr)&&counterEvidenced(nr)
+          ?' <span class="prox-counter">contre-autorité étayée</span>'
+          :(isCounter(nr)&&!counterEvidenced(nr)
+            ?' <span class="prox-counter prox-counter-un">contre-autorité non étayée</span>':"");
         return '<div class="prox-row"><a href="#" data-prox-id="'+esc(n.id)+'">'+esc(n.id)+'</a>'
-          +' <span class="prox-dist">· distance '+n.dist.toFixed(4)+"</span>"+shTxt+"</div>";
+          +' <span class="prox-dist">· distance '+n.dist.toFixed(4)+"</span>"+badge+shTxt+"</div>";
       }).join("");
     }
   }

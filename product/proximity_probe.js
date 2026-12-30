@@ -199,6 +199,60 @@ function measure(opts) {
     invariants.pointer_row_invents_no_terms = true;
   }
 
+  /* --- counter-authority cue in the neighbour list ---------------------- */
+  /* The proximity box is a geometric/lexical explanation, never a legal
+     qualification.  It may, however, surface the bundle's OWN existing
+     counter-authority status on a neighbour so a jurist can see that a close
+     decision is a contrary authority.  This check verifies the badge derives
+     strictly from that row's frozen status/evidence fields. */
+  const isCounter = (d) => !!d.counter_status
+    && !["none", "cited", "supporting-candidate", "context", "unclassified"]
+      .includes(d.counter_status);
+  const counterEvidenced = (d) => isCounter(d)
+    && !!(d.counter_evidence || "").trim()
+    && d.counter_evidence_verified === true;
+  const coordRows = decisions.filter((d) =>
+    d && d.decision_id != null
+    && Number.isFinite(Number(d.x)) && Number.isFinite(Number(d.y)));
+  const badgeTargets = coordRows.filter((d) => {
+    const near = coordRows
+      .filter((o) => o.decision_id !== d.decision_id)
+      .map((o) => ({ id: o.decision_id, dist: Math.hypot(Number(o.x) - Number(d.x), Number(o.y) - Number(d.y)) }))
+      .sort((a, b) => a.dist - b.dist || String(a.id).localeCompare(String(b.id)))
+      .slice(0, 6);
+    return near.some((n) => isCounter(byId.get(n.id) || {}));
+  });
+  let checkedBadgeRows = 0;
+  let badgeErrors = 0;
+  for (const target of badgeTargets.slice(0, 3)) {
+    const h = openHtml(target.decision_id);
+    const rowRe2 = /<div class="prox-row">([\s\S]*?)<\/div>/g;
+    let rm;
+    while ((rm = rowRe2.exec(h)) !== null) {
+      const mid = /data-prox-id="([^"]*)"/.exec(rm[1]);
+      if (!mid) continue;
+      const nr = byId.get(mid[1]);
+      if (!nr) continue;
+      checkedBadgeRows += 1;
+      const want = isCounter(nr)
+        ? (counterEvidenced(nr) ? "contre-autorité étayée" : "contre-autorité non étayée")
+        : null;
+      const hasEvidenced = rm[1].indexOf("contre-autorité étayée") !== -1;
+      const hasUnevidenced = rm[1].indexOf("contre-autorité non étayée") !== -1;
+      const got = hasEvidenced ? "contre-autorité étayée"
+        : (hasUnevidenced ? "contre-autorité non étayée" : null);
+      if (got !== want) badgeErrors += 1;
+    }
+  }
+  states.counter_badge_check = {
+    targets: badgeTargets.length,
+    checked_rows: checkedBadgeRows,
+    errors: badgeErrors,
+  };
+  invariants.counter_neighbour_badge_accurate =
+    badgeErrors === 0 && checkedBadgeRows > 0;
+  invariants.counter_neighbour_badge_observed = badgeTargets.length > 0;
+
   /* --- nothing fetched, nothing mutated --------------------------------- */
   states.fetch_calls = (page.fetchCalls || []).length;
   invariants.no_network = states.fetch_calls === 0;

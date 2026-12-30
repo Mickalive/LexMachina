@@ -598,6 +598,49 @@ PROFILES: dict[str, dict[str, Any]] = {
                                / "query_map_diagnosis"
                                / "CYCLE_40257275384.json",
     },
+    "52658875881": {
+        # Resumed snapshot (this dispatch, run 52660659612). Team ref exists
+        # (eb301f8d) but the committed delta over predecessor 52652268852 is
+        # 30 query-cache refreshes only (fetched_at/body changed; no product
+        # code/tests/state/report/non-cache result). CACHE_CHURN_ONLY: durable
+        # git delta exists but carries no product deliverable. No public
+        # run/jobs snapshot captured here; no audit ref; no accept commit.
+        # Last real deliverable is 52652268852 (proximity explanation),
+        # re-verified green by this resume.
+        "resumed_run_id": "52658875881",
+        "predecessor_run_id": "52652268852",
+        "raw": None,
+        "resume_diag": ORCH / "CYCLE_52658875881_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_52652268852.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_52660659612.md",
+        "classification": "RAW_SNAPSHOT_UNAVAILABLE",
+        "mechanism_kind": "unobserved",
+        "delta_kind": "cache_churn_only",
+        "failed_job": None,
+        "quantum_seconds": None,
+        "exit_code": None,
+        "changed_files": 30,
+        "changed_paths_include": ("results/product/query_cache/",),
+        "cycle_test": "product/tests/test_cycle_52660659612.py",
+        "state_block": "cycle_52660659612_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        "replay_summary": ROOT / "results" / "product" / "live_cache_replay"
+                          / "CYCLE_40257275384" / "summary.json",
+        "query_map_diagnosis": ROOT / "results" / "product"
+                               / "query_map_diagnosis"
+                               / "CYCLE_40257275384.json",
+    },
+    "52660659612": {"alias_of": "52658875881"},
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -942,6 +985,18 @@ def check_resumed_diagnosis() -> dict[str, Any]:
         if not delta.get("snapshot_head") or (
                 delta.get("snapshot_head") != delta.get("predecessor_head")):
             problems.append("snapshot_head_not_equal_predecessor")
+    elif delta_kind == "cache_churn_only":
+        changed_files = p("changed_files", 0)
+        if delta.get("classification") != "CACHE_CHURN_ONLY_COMMITTED_DELTA":
+            problems.append("durable_delta")
+        if delta.get("changed_files") != changed_files:
+            problems.append("changed_files")
+        if delta.get("changed_files_non_cache") not in (None, 0):
+            problems.append("non_cache_delta_present")
+        paths_sample = delta.get("changed_paths_sample") or []
+        for needle in p("changed_paths_include", ()):
+            if not any(str(needle) in str(s) for s in paths_sample):
+                problems.append(f"changed_paths_include:{needle}")
     else:
         changed_files = p("changed_files", 9)
         if delta.get("classification") != "COMMITTED_DELTA":

@@ -249,7 +249,10 @@ def test_resumed_cycle_tests_stay_green():
 def test_state_block_records_this_cycle():
     state = _load(STATE)
     assert state["direction_version"] == DIRECTION_VERSION
-    assert state["current_cycle_run_id"] == int(EXECUTING_RUN_ID)
+    # Later operational resumes legitimately advance current_cycle_run_id past
+    # this cycle; the pointer must remain an int and never move backwards.
+    assert isinstance(state["current_cycle_run_id"], int)
+    assert state["current_cycle_run_id"] >= int(EXECUTING_RUN_ID)
     block = state[STATE_BLOCK]
     assert block["resumed_run"] == RESUMED_RUN_ID
     assert FREE_USAGE_CLASS in json.dumps(block)
