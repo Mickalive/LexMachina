@@ -280,7 +280,8 @@ def test_preserved_page_contract_and_prior_probe_artifact():
         [NODE, str(VERIFY), str(FIXTURE)], cwd=str(ROOT),
         capture_output=True, text=True, timeout=180)
     assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert "PASS 98 assertions" in proc.stdout, proc.stdout[-400:]
+    # +10 retrieval-provenance assertions at cycle 52665430900 (98 -> 108).
+    assert "PASS 108 assertions" in proc.stdout, proc.stdout[-400:]
 
 
 # ---------------------------------------------------- audit-readiness dossier

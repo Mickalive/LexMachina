@@ -79,7 +79,9 @@ def test_page_contract_still_passes():
     r = subprocess.run(["node", "product/verify_query_page.js", str(FIXTURE)],
                        cwd=str(ROOT), capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
-    assert "PASS 98 assertions" in r.stdout
+    # +10 retrieval-provenance assertions at cycle 52665430900 (98 -> 108);
+    # the 98 that this module originally pinned are a subset and still run.
+    assert "PASS 108 assertions" in r.stdout
 
 
 def test_state_records_resume_and_preserves_fail_closed_posture():

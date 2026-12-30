@@ -156,8 +156,9 @@ def test_shipped_page_contract_covers_the_reveal_leg():
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
     # Page contract grew by +5 viewport assertions at cycle 52635740205
-    # (93 -> 98); the reveal assertions below are still required.
-    assert "PASS 98 assertions" in proc.stdout, proc.stdout
+    # (93 -> 98) and by +10 retrieval-provenance assertions at cycle
+    # 52665430900 (98 -> 108); the reveal assertions below are still required.
+    assert "PASS 108 assertions" in proc.stdout, proc.stdout
     assert "a hidden decision opened from a list discloses why it is off the map" in proc.stdout
     assert "revealOnMap repaints the hidden decision with its selection ring" in proc.stdout
     assert "revealOnMap resets only the controls excluding the decision" in proc.stdout

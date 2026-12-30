@@ -258,7 +258,9 @@ def test_historical_page_contract_is_still_pass_98():
         [NODE, str(VERIFY), str(FIXTURE)], cwd=str(ROOT),
         capture_output=True, text=True, timeout=180)
     assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert "PASS 98 assertions" in proc.stdout, proc.stdout[-400:]
+    # +10 retrieval-provenance assertions at cycle 52665430900 (98 -> 108);
+    # every answer-citation assertion in this module is still required.
+    assert "PASS 108 assertions" in proc.stdout, proc.stdout[-400:]
 
 
 # ----------------------------------------- diagnosis of failed run 52644388345

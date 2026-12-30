@@ -157,7 +157,9 @@ def test_shipped_page_contract_covers_the_viewport_leg():
         capture_output=True, text=True, cwd=str(ROOT), timeout=180,
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert "PASS 98 assertions" in proc.stdout, proc.stdout
+    # +10 retrieval-provenance assertions at cycle 52665430900 (98 -> 108);
+    # the viewport assertions below are still required.
+    assert "PASS 108 assertions" in proc.stdout, proc.stdout
     assert "the map opens at an identity viewport and reports ×1.00" in proc.stdout
     assert "wheel zooms the map and reports the new zoom level" in proc.stdout
     assert "wheel zoom stays anchored under the cursor" in proc.stdout

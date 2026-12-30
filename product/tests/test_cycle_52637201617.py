@@ -29,7 +29,7 @@ This test locks the resume end to end:
 * no gate is minted anywhere: no results/audit/product gate file, no /audit
   ref for the resumed or executing run;
 * the resumed viewport deliverable is still green on this head: probe
-  13/13 invariants, page contract PASS 98, committed artifact reproduces.
+  13/13 invariants, page contract PASS 108, committed artifact reproduces.
 
 No frozen bar, rubric, threshold or serve verdict is touched; zero external
 spend; posture stays fail-closed.
@@ -394,7 +394,9 @@ def test_resumed_viewport_deliverable_is_still_green():
         [NODE, str(VERIFY), str(BUNDLE)], cwd=str(ROOT), capture_output=True,
         text=True, timeout=180)
     assert page.returncode == 0, page.stdout + page.stderr
-    assert "PASS 98 assertions" in page.stdout, page.stdout[-400:]
+    # Page contract grew by +10 retrieval-provenance assertions at cycle
+    # 52665430900 (98 -> 108); the viewport assertions below are still required.
+    assert "PASS 108 assertions" in page.stdout, page.stdout[-400:]
 
 
 # ------------------------------------------------------------ report of record

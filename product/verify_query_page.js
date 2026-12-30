@@ -28,6 +28,11 @@
  *      found it, one click opens it, the map filter isolates it, and the page
  *      states on every card that this is retrieval provenance and not a legal
  *      qualification.
+ *   8. the retrieval provenance of the RESULT SET is visible and exact: the
+ *      query variants that ran, how many searches each produced, the dedupe
+ *      funnel and the candidate language/channel mix are rendered from
+ *      bundle.provenance with no invented and no dropped number, and a bundle
+ *      that publishes no provenance renders no provenance claim at all.
  *
  * It is a smoke test of the clickable slice, not a claim about legal usefulness.
  *
@@ -60,10 +65,14 @@ const deepLinkRun = /[?&]run_id=([^&]+)/.exec(search);
 const assertions = [];
 function check(condition, label) { assertions.push({ ok: !!condition, label }); }
 /* Same escaping the page applies to relation targets, so the assertion cannot
- * pass by accident on a differently-escaped substring. */
+ * pass by accident on a differently-escaped substring.  Byte-for-byte the
+ * page's own esc() (product/static/query.html): `& < > " '`, with the
+ * apostrophe as `&#39;` — a mismatch here silently fails every assertion over
+ * French text containing "d'habitation". */
 function esc(v) {
-  return String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+  return String(v ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[c]));
 }
 
 let page;
@@ -784,6 +793,116 @@ setTimeout(async () => {
     check(true, "bundle draws no points (drag pan check skipped)");
     check(true, "bundle draws no points (fit reset check skipped)");
   }
+
+  /* 14. Retrieval provenance of the RESULT SET (QUERY_MAP_MVP §§7-9).  The
+   *     bundle already records HOW it was built — the query variants that ran,
+   *     the searches each produced, the dedupe funnel from raw hits to the
+   *     candidates on this map, and the candidate language/channel mix — but
+   *     only the OUTPUT was ever shown.  These assertions read the page's own
+   *     #retrievalProvenance render against the bundle's own provenance block,
+   *     so the panel can neither invent a number nor silently drop one the
+   *     bundle published, and a bundle with NO provenance renders NOTHING (an
+   *     absent panel must never read as a measured zero). */
+  const pvBlock = bundle.provenance || {};
+  const pvVariants = pvBlock.query_variants || [];
+  const pvSearches = pvBlock.searches || [];
+  const pvDedupe = (pvBlock.retrieval || {}).dedupe || {};
+  const pvLangs = Object.entries((pvBlock.retrieval || {}).candidate_languages || {});
+  const pvChans = Object.entries((pvBlock.retrieval || {}).candidate_channels || {});
+  const pvHas = pvVariants.length > 0 || pvSearches.length > 0
+    || pvDedupe.input_records != null || pvLangs.length > 0 || pvChans.length > 0;
+  const provEl = documentShim.getElementById("retrievalProvenance");
+  const provHtml = provEl ? (provEl.innerHTML || "") : "";
+  if (pvHas) {
+    check(provHtml.indexOf("marqueur de provenance de recherche, pas une qualification juridique") !== -1,
+          "the retrieval provenance panel states it is provenance, not a qualification");
+  } else {
+    check(provHtml === "",
+          "a bundle that publishes no retrieval provenance renders no provenance claim at all");
+  }
+  if (pvVariants.length) {
+    const missingVariant = pvVariants.filter((v) => provHtml.indexOf(esc(v.text)) === -1);
+    check(missingVariant.length === 0,
+          "every query variant the retrieval ran is named (" + pvVariants.length
+          + " variants, " + missingVariant.length + " unnamed)");
+    const unnamedKind = pvVariants.filter(
+      (v) => provHtml.indexOf('data-variant-kind="' + esc(String(v.kind || "")) + '"') === -1);
+    check(unnamedKind.length === 0,
+          "each variant publishes the kind of search it is (" + pvVariants.length + ")");
+  } else {
+    check(true, "bundle publishes no query variants (nothing to name)");
+    check(true, "bundle publishes no query variant kinds (nothing to publish)");
+  }
+  if (pvSearches.length) {
+    check(provHtml.indexOf(pvSearches.length + " recherche(s)") !== -1,
+          "the panel reports how many searches the retrieval ran (" + pvSearches.length + ")");
+  } else {
+    check(true, "bundle publishes no search records (nothing to report)");
+  }
+  if (pvDedupe.input_records != null) {
+    check(provHtml.indexOf(pvDedupe.input_records + " enregistrements bruts") !== -1
+          && provHtml.indexOf(pvDedupe.unique_candidates + " candidats uniques") !== -1
+          && provHtml.indexOf(pvDedupe.merged_away + " fusionné(s)") !== -1,
+          "the dedupe funnel publishes the bundle's own raw/unique/merged counts ("
+          + pvDedupe.input_records + "/" + pvDedupe.unique_candidates + "/"
+          + pvDedupe.merged_away + ")");
+  } else {
+    check(provHtml.indexOf("enregistrements bruts") === -1,
+          "a bundle with no published dedupe funnel shows no funnel line");
+  }
+  if (pvLangs.length) {
+    const missingLang = pvLangs.filter(
+      ([k, v]) => provHtml.indexOf(esc(String(k)) + " " + v) === -1);
+    check(missingLang.length === 0,
+          "the candidate language mix is published with the bundle's own counts ("
+          + pvLangs.length + " languages)");
+  } else {
+    check(true, "bundle publishes no candidate language mix (nothing to disclose)");
+  }
+  if (pvChans.length) {
+    const missingChan = pvChans.filter(
+      ([k, v]) => provHtml.indexOf(esc(String(k)) + " " + v) === -1);
+    check(missingChan.length === 0,
+          "the candidate channel mix is published with the bundle's own counts ("
+          + pvChans.length + " channels)");
+  } else {
+    check(true, "bundle publishes no candidate channel mix (nothing to disclose)");
+  }
+
+  /* Honesty + display-only: re-render the served bundle, require the panel to
+   * come back with its title exactly when the bundle publishes provenance, and
+   * require the bundle bytes to be identical afterwards.  Then a bundle that
+   * publishes NO provenance must render an empty panel — never a guessed
+   * "0 recherche(s)". */
+  const provSnapshot = JSON.stringify(bundle);
+  page.evaluate("renderBundle(__TEST_BUNDLE__);");
+  const provRealEl = documentShim.getElementById("retrievalProvenance");
+  const provReal = provRealEl ? (provRealEl.innerHTML || "") : "";
+  if (pvHas) {
+    check(provReal.indexOf("Provenance de la récupération") !== -1,
+          "the served bundle renders its retrieval provenance panel");
+  } else {
+    check(provReal === "",
+          "a served bundle without provenance renders an empty provenance panel");
+  }
+  check(JSON.stringify(bundle) === provSnapshot,
+        "rendering the retrieval provenance panel never mutates the bundle");
+  const provSynth = {
+    query: "provenance-absent", query_variants: [],
+    answer: {status: "ready", prose: "", cited_decision_ids: []},
+    decisions: [{decision_id: "prov-none", court: "BGER", language: "de", rank: 1,
+                 score: 1.0, provenance: {}, snippet: "s", cluster_id: 0, x: 0, y: 0,
+                 counter_status: "none", canonical_url: "https://example.com/pn",
+                 citation: ""}],
+    clusters: [{cluster_id: 0, size: 1, label: "synthetic"}],
+    relations: [], provenance: {},
+  };
+  page.evaluate("renderBundle(" + JSON.stringify(provSynth) + ");");
+  const provEmptyEl = documentShim.getElementById("retrievalProvenance");
+  const provEmpty = provEmptyEl ? (provEmptyEl.innerHTML || "") : "";
+  check(provEmpty === "",
+        "a synthetic bundle with no provenance renders no provenance claim at all");
+  page.evaluate("renderBundle(__TEST_BUNDLE__);");
 
   let failed = 0;
   for (const a of assertions) {
