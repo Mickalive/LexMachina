@@ -369,6 +369,46 @@ PROFILES: dict[str, dict[str, Any]] = {
                              / "self_minted_gate_40278460732_producer_"
                                "40283048553.QUARANTINED.json",
     },
+    # Fifth failure mode (529 chain): team job green, independent audit step
+    # failed with exit code 1 after 16 s, observed from the public check-run
+    # annotation ("Process completed with exit code 1."); logs require admin
+    # rights, no work quantum expired, no provider/auth cause is claimed.
+    "52916286453": {
+        "resumed_run_id": "52916286453",
+        "predecessor_run_id": "",
+        "raw": ORCH / "CYCLE_52916286453_team_step_raw.json",
+        "resume_diag": ORCH / "CYCLE_52916286453_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_52916286453.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_52919354170.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed_exit",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "audit_step_seconds": 16.0,
+        # 123-file durable delta over origin/lab/product 1bae5661: the restored
+        # 52897305327..52911051806 chain plus the answer-uncertainty delta.
+        "changed_files": 123,
+        "changed_paths_include": (
+            "product/answer_uncertainty_disclosure_probe.js",
+            "product/static/query.html",
+            "product/tests/test_answer_uncertainty_disclosure_52916286453.py",
+        ),
+        "cycle_test": "product/tests/test_cycle_52919354170_resume.py",
+        "state_block": "cycle_52919354170_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
+    "52919354170": {"alias_of": "52916286453"},
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -689,6 +729,73 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                 problems.append("raw_scope_step_not_failure")
         else:
             problems.append("raw_snapshot_missing")
+    elif mechanism_kind == "observed_exit":
+        # Fifth real failure mode (529 chain): the team job and every
+        # producer validation step succeeded, the independent-audit agent
+        # step failed with an observed check-run exit code, and no work
+        # quantum expired.  Logs require admin rights, so no provider/auth
+        # cause is asserted; only the observations are checked here.
+        mechanism = orch.get("mechanism") or {}
+        observed = orch.get("observed_failure") or {}
+        exit_code = p("exit_code", 1)
+        quantum_seconds = None
+        if mechanism.get("status") != "UNOBSERVED":
+            problems.append("mechanism_status")
+        if mechanism.get("logs_available") is not False:
+            problems.append("logs_available")
+        if mechanism.get("annotations_available") is not True:
+            problems.append("annotations_available")
+        if mechanism.get("exit_code") != exit_code:
+            problems.append("exit_code")
+        if mechanism.get("quantum_expired") is not False:
+            problems.append("quantum_expired")
+        if observed.get("source") != "github_actions_check_run_annotations":
+            problems.append("observed_source")
+        if observed.get("exit_code") != exit_code:
+            problems.append("observed_exit_code")
+        if not any(f"exit code {exit_code}" in str(m).lower()
+                   for m in (observed.get("messages") or [])):
+            problems.append("annotation_message")
+        if (orch.get("audit") or {}).get("gate_file_written") is not False:
+            problems.append("gate_file_written")
+        if (orch.get("audit") or {}).get("gate_step") != "skipped":
+            problems.append("gate_step_not_skipped")
+        audit_step_seconds = p("audit_step_seconds")
+        if audit_step_seconds is not None and (
+                (orch.get("audit") or {}).get("independent_audit_step_seconds")
+                != audit_step_seconds):
+            problems.append("audit_step_seconds")
+        if raw is None or not raw.is_file():
+            problems.append("raw_snapshot_missing")
+        else:
+            raw_doc = _load(raw)
+            jobs = {j.get("name"): j for j in raw_doc.get("jobs") or []}
+            team_steps = {s.get("name"): s.get("conclusion")
+                          for s in (jobs.get("team") or {}).get("steps") or []}
+            audit_steps = {s.get("name"): s.get("conclusion")
+                           for s in (jobs.get("audit") or {}).get("steps") or []}
+            if (jobs.get("team") or {}).get("conclusion") != "success":
+                problems.append("raw_team_not_success")
+            for step_name in ("Run lane cycle",
+                              "Validate active MVP producer state",
+                              "Enforce lane write scope",
+                              "Persist team snapshot"):
+                if team_steps.get(step_name) != "success":
+                    problems.append(f"raw_team_step:{step_name}")
+            if (jobs.get("audit") or {}).get("conclusion") != "failure":
+                problems.append("raw_audit_not_failure")
+            if audit_steps.get("Independent audit") != "failure":
+                problems.append("raw_audit_step_not_failure")
+            if audit_steps.get("Enforce audit scope and read gate") != "skipped":
+                problems.append("raw_gate_step_not_skipped")
+            if audit_steps.get("Persist audit snapshot") != "skipped":
+                problems.append("raw_persist_step_not_skipped")
+            if (jobs.get("integrate") or {}).get("conclusion") != "skipped":
+                problems.append("raw_integrate_not_skipped")
+            audit_id = str((jobs.get("audit") or {}).get("id"))
+            ann = (raw_doc.get("annotations") or {}).get(audit_id)
+            if not isinstance(ann, list) or not ann:
+                problems.append("raw_annotations_missing")
     else:
         # Raw-free resume: the public run/jobs snapshot is unavailable. The
         # only honest record is that the mechanism is unobserved; asserting a
@@ -743,6 +850,13 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                    "on a producer-minted auditor-namespace gate file (no "
                    "work quantum reached, audit skipped), durable delta "
                    "present, run unadjudicated")
+    elif mechanism_kind == "observed_exit":
+        summary = (f"Resumed run {resumed_id}: team job succeeded and "
+                   "persisted the snapshot; independent-audit step failed "
+                   f"with exit code {p('exit_code', 1)} after "
+                   f"{p('audit_step_seconds')} s (public check-run "
+                   "annotation; no work quantum expired; logs unavailable), "
+                   "durable delta present, run unadjudicated")
     else:
         summary = (f"Resumed run {resumed_id}: raw run/jobs snapshot "
                    "unavailable (mechanism unobserved), team ref carries zero "
@@ -1138,6 +1252,19 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
             "QUARANTINED.json. Observed from the run's own job records "
             "(logs endpoint HTTP 200), not inferred; no work quantum "
             "expired."
+        )
+        c1_artifacts = (
+            ([str(raw.relative_to(ROOT))] if raw is not None else [])
+            + [str(resume_diag.relative_to(ROOT))])
+    elif mechanism_kind == "observed_exit":
+        c1_claim = (
+            f"Run {resumed_id}'s independent-audit agent step FAILED with "
+            f"exit code {p('exit_code', 1)} after "
+            f"{p('audit_step_seconds')} s - observed from the public "
+            "check-run annotation 'Process completed with exit code 1.', "
+            "not inferred - before any gate was written; no work quantum "
+            "expired (logs require admin rights, so no provider, auth, "
+            "timeout or token cause is claimed)."
         )
         c1_artifacts = (
             ([str(raw.relative_to(ROOT))] if raw is not None else [])

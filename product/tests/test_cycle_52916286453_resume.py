@@ -78,7 +78,9 @@ def test_state_preserves_chain_and_records_this_cycle_fail_closed():
     assert s["direction_version"] == 68
     assert s["cycle_status"] == "COMPLETE"
     assert isinstance(s["current_cycle_run_id"], int)
-    assert s["current_cycle_run_id"] == 52916286453
+    # later cycles legitimately advance the mutable current pointer; this
+    # run's own preserved cycle block below is the immutable record.
+    assert s["current_cycle_run_id"] >= 52916286453
     assert s["accepted_run_id"] == "CYCLE_40284658455"
     assert s["accepted_commit"].startswith("7be4480e")
     assert s["human_gate_ready"] is False
