@@ -43,7 +43,7 @@
  },
  "continue_recommended": true,
  "cycle_status": "COMPLETE",
-"direction_version": 68,
+ "direction_version": 68,
  "evidence_refs": [
   "product/tests/test_server_query_api.py::test_the_shipped_server_boots_in_query_mode_without_the_174k_corpus",
   "product/tests/test_server_query_api.py::test_the_query_map_endpoint_returns_a_real_bundle_through_the_shipped_launch",
@@ -190,7 +190,17 @@
   "results/product/server_slice/20261231T020135Z/served.bundle.json",
   "results/product/live_slice_stages/STAGE_DISCLOSURE_AMENDMENT.json",
   "reports/product/CYCLE_52883760866.md",
-  "product/tests/test_cycle_52883760866.py"
+  "product/tests/test_cycle_52883760866.py",
+  "results/product/orchestration/CYCLE_52883760866_team_step_raw.json",
+  "results/product/orchestration/CYCLE_52883760866_audit_step_diagnosis.json",
+  "results/product/orchestration/CYCLE_52883760866_resume_diagnosis.json",
+  "results/product/orchestration/CYCLE_52885395937_product_run_failure_pattern.json",
+  "results/product/progressive_smoke/CYCLE_52885395937_progressive_smoke.json",
+  "results/product/offline_slice/52885395937-rent-default/summary.json",
+  "results/product/offline_slice/52885395937-rent-default/rent-default.bundle.json",
+  "reports/product/CYCLE_52885395937.md",
+  "product/tests/test_cycle_52885395937.py",
+  "product/tests/test_audit_step_wrapper_inference.py"
  ],
  "evidence_tier": "REPRODUCED",
  "human_gate_ready": false,
@@ -211,7 +221,7 @@
  },
  "lane": "product",
  "machine_gate_ready": false,
- "next_recommendation": "Direction v68 / FAST MVP, operational resume 52883760866 of snapshot 52882371835 (this cycle). WHAT THIS CYCLE DID: preserved unchanged and re-verified the snapshot's fresh live_slice (results/product/live_slice/20261231T020142Z.json: PASS_MAP_ONLY, 150 decisions, 8 clusters, 100 page assertions) and fixture server_slice (results/product/server_slice/20261231T020135Z/: 10/10 checks PASS, 109 page assertions); diagnosed the failed audit job observationally from a public run/jobs snapshot (team job success incl. state validation and write scope; audit job failed at 'Independent audit' in 16s, exit 1, no gate; mechanism UNOBSERVED because logs are 403; no provider/auth/timeout cause claimed); repaired state/product.json hygiene (removed a malformed duplicate continue_recommended key and stale CYCLE_40284658455 cycle_notes, restored current_cycle_run_id to an integer for the executing run, which fixes four historical state tests, appended run_history/block/evidence_refs); regenerated results/product/live_slice_stages/STAGE_DISCLOSURE_AMENDMENT.json so the new STAGED live record is covered (PASS, 22 records, 0 failures). Accepted pointer unchanged CYCLE_40284658455 / 7be4480e; posture fail-closed (continue_recommended true, human_gate_ready/machine_gate_ready/packet_admitted/ready_for_owner_session false). Report reports/product/CYCLE_52883760866.md; test product/tests/test_cycle_52883760866.py. UNADJUDICATED pending independent audit; next step is a fresh independent audit of this audit-ready snapshot.",
+ "next_recommendation": "Direction v68 / FAST MVP, operational resume 52885395937 of snapshot 52883760866 (this cycle). WHAT THIS CYCLE DID: diagnosed the snapshot's failed independent audit observationally from a public run/jobs snapshot (team job success incl. state validation and write scope; audit job failed at 'Independent audit' in 17.0s, exit 1, gate and persist steps skipped, no gate, so 52883760866 is UNADJUDICATED; mechanism stays UNOBSERVED because job logs are HTTP 403); extended product/audit_step_diagnosis.py with an opt-in read-only wrapper-contract inference that pins .github/scripts/run-ox-with-retry.sh from origin/main (sha256 bd3cae6b...) and narrows the failure to (a) no sleep-based transient retry was possible in 17.0s against a 90s RETRY_DELAY and (b) the final attempt's log matched neither the wrapper's auth (exit 76) nor transient (exit 75) signature class - without claiming a cause; recorded the observational failure pattern of the last 31 completed core-lane product runs (all failure, 3 signatures); re-verified the runnable query->result-bundle->clickable-map vertical slice end to end (progressive_smoke PASS 23/23 on the shipped fixture-mode server over a real socket, offline_slice rent-default PASS with page contract 108 assertions, node product/verify_query_page.js PASS 108 assertions, state_contract --check --direction-version 68 ok). Accepted pointer unchanged CYCLE_40284658455 / 7be4480e; posture fail-closed (continue_recommended true, human_gate_ready/machine_gate_ready/packet_admitted/ready_for_owner_session false). Report reports/product/CYCLE_52885395937.md; tests product/tests/test_cycle_52885395937.py and product/tests/test_audit_step_wrapper_inference.py. UNADJUDICATED pending independent audit; next step is a fresh independent audit of this audit-ready snapshot.",
  "not_claimed": [
   "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
   "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -1097,9 +1107,9 @@
   "audit_namespace_written": false,
   "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
  },
- "current_cycle_run_id": 52883760866,
+ "current_cycle_run_id": 52885395937,
  "last_repair_round": 0,
- "last_updated": "2026-12-31T02:15:17Z",
+ "last_updated": "2026-12-31T03:05:29Z",
  "cycle_47617844948_cluster_label_legibility": {
   "run_id": 47617844948,
   "direction_version": 68,
@@ -1332,7 +1342,7 @@
    "summary": "The sourced answer panel now mentions the material counter-authorities / exceptions / discoveries the independent pass surfaced (QUERY_MAP_MVP §8): honest per-row qualification, capped-list disclosure, zero-state, one click per row into the decision panel; display-only, bundle rows/geometry unchanged. Probe artifact results/product/answer_counter_note/CYCLE_52877274058.json (18/18 invariants synthetic+zero+fixture, 4 discrimination controls); page contract 99 → 108 PASS on fixture, 108 PASS on fresh rent-default slice; 13 new tests, 137 UI/map, 108 map/server, 201 contract tests pass. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
    "date": "2026-12-31T01:49:03Z"
   },
-{
+  {
    "run_id": 52882371835,
    "repair_round": 0,
    "status": "FAST_MVP_LIVE_AND_SERVED_SLICE_MALFORMED_STATE",
@@ -1340,13 +1350,21 @@
    "summary": "Producer persisted a fresh live_slice (results/product/live_slice/20261231T020142Z.json: PASS_MAP_ONLY, 150 decisions, 8 clusters, languages de 71 / fr 40 / it 29 / und 10, service probe page contract 100 assertions) and a fixture server_slice (results/product/server_slice/20261231T020135Z/: 10/10 checks PASS, page contract 109 assertions), plus a malformed partial state/product.json edit (duplicate continue_recommended key, stale CYCLE_40284658455 cycle_notes text, current_cycle_run_id stored as string). Team job succeeded including 'Validate active MVP producer state' and 'Enforce lane write scope'; audit job failed at 'Independent audit' in 16s with exit code 1 and left no gate, so the run is UNADJUDICATED. Resumed by cycle 52883760866 which preserved the artifacts unchanged and repaired state/hygiene.",
    "date": "2026-12-31T02:15:17Z"
   },
-{
+  {
    "run_id": 52883760866,
    "repair_round": 0,
    "status": "OPERATIONAL_RESUME_AUDIT_READINESS_REPAIR",
    "audit_gate": "NONE_YET",
    "summary": "Operational resume of persisted team snapshot 52882371835 (team success, audit failed at Independent audit in 16s exit 1, no gate). Preserved the verified live_slice + server_slice artifacts unchanged; recorded the public run/jobs diagnosis (classification AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE, mechanism UNOBSERVED, exit_code 1, logs 403, no provider cause claimed); repaired state/product.json hygiene (removed duplicate continue_recommended key and stale cycle_notes, restored current_cycle_run_id as int for the executing run, appended run_history/block/evidence_refs); regenerated results/product/live_slice_stages/STAGE_DISCLOSURE_AMENDMENT.json so the new STAGED live record is covered (PASS 22 records, 0 failures). Accepted pointer unchanged CYCLE_40284658455 / 7be4480e; posture fail-closed. Report reports/product/CYCLE_52883760866.md; test product/tests/test_cycle_52883760866.py. UNADJUDICATED pending independent audit.",
    "date": "2026-12-31T02:15:17Z"
+  },
+  {
+   "run_id": 52885395937,
+   "repair_round": 0,
+   "status": "OPERATIONAL_RESUME_ORCHESTRATION_DIAGNOSIS_AND_DELIVERABLE_REVERIFY",
+   "audit_gate": "NONE_YET",
+   "summary": "Operational resume of persisted team snapshot 52883760866 (team job success incl. 'Validate active MVP producer state' and 'Enforce lane write scope'; audit job failed at 'Independent audit' in 17.0s with exit code 1; gate step and snapshot-persist step skipped; no gate file and no /audit ref, so 52883760866 is UNADJUDICATED). Added a read-only wrapper-contract inference to product/audit_step_diagnosis.py (opt-in --wrapper-inference, default byte-compatible): reading .github/scripts/run-ox-with-retry.sh from origin/main (sha256 bd3cae6b...) shows RETRY_DELAY=90s, so the 17.0s step provably took no sleep-based transient retry, and the wrapper's auth (exit 76) / transient (exit 75) signature tests precede its 'OpenCode failed without transient/auth signature' exit-with-agent-rc branch, so exit 1 means the final attempt matched neither signature class. mechanism.status stays UNOBSERVED and no provider/auth/token/model cause is claimed (job logs are HTTP 403). Recorded the observational failure pattern of the last 31 completed core-lane product runs (all failure; 3 signatures: audit-step exit 1, persist-snapshot exit 1, model-health gate exit 76). Re-verified the runnable query->result-bundle->clickable-map vertical slice end to end: progressive_smoke PASS 23/23 on the shipped fixture-mode server over a real socket, offline_slice rent-default PASS with page contract 108 assertions, node product/verify_query_page.js PASS 108 assertions, state_contract --check --direction-version 68 ok. Accepted pointer unchanged CYCLE_40284658455 / 7be4480e; posture fail-closed. Report reports/product/CYCLE_52885395937.md; tests product/tests/test_cycle_52885395937.py and product/tests/test_audit_step_wrapper_inference.py. UNADJUDICATED pending independent audit.",
+   "date": "2026-12-31T03:05:29Z"
   }
  ],
  "cycle_40247041354_resume": {
@@ -2476,87 +2494,188 @@
   "accepted_head_not_advanced": "accepted_run_id stays CYCLE_40284658455 / 7be4480e"
  },
  "cycle_52883760866_operational_resume": {
-   "run_id": 52883760866,
-   "resumed_run_id": 52882371835,
-   "predecessor_run_id": 52877274058,
-   "direction_version": 68,
-   "mode": "operational resume (LEX_REQUIRE_DELTA=1) of persisted team snapshot 52882371835 after its independent audit job failed with no gate",
-   "status": "UNADJUDICATED",
-   "adjudication": "UNADJUDICATED pending independent audit (no /audit ref and no accept commit exist for 52882371835 or 52883760866)",
-   "orchestration": {
-    "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
-    "team_conclusion": "success",
-    "producer_state_validation_step": "success",
-    "write_scope_step": "success",
-    "team_snapshot_persisted": true,
-    "audit_conclusion": "failure",
-    "failed_step": "Independent audit",
-    "failed_step_seconds": 16.0,
-    "gate_file_written": false,
-    "integrate_conclusion": "skipped",
-    "mechanism_status": "UNOBSERVED",
-    "exit_code": 1,
-    "logs_available": false,
-    "logs_endpoint_status": 403,
-    "annotations_available": true,
-    "quantum_expired": false,
-    "raw_snapshot": "results/product/orchestration/CYCLE_52882371835_team_step_raw.json",
-    "audit_step_diagnosis": "results/product/orchestration/CYCLE_52882371835_audit_step_diagnosis.json",
-    "resume_diagnosis": "results/product/orchestration/CYCLE_52882371835_resume_diagnosis.json",
-    "note": "Observational only: the independent-audit agent process exited non-zero; no provider, auth, timeout or token mechanism is claimed. The public annotation only reads 'Process completed with exit code 1.'"
-   },
-   "preserved_snapshot_delta": {
-    "classification": "COMMITTED_DELTA",
-    "changed_files": 6,
-    "snapshot_head": "24d66bbd63affd85c64fc1d29bdca193f4ff0e00",
-    "predecessor_head": "43efc17328c3503e64fdfa6e998850bf57206dbe",
-    "artifacts": [
-     "results/product/live_slice/20261231T020142Z.json",
-     "results/product/live_slice/20261231T020142Z_bundle.json",
-     "results/product/server_slice/20261231T020135Z/summary.json",
-     "results/product/server_slice/20261231T020135Z/first_page.bundle.json",
-     "results/product/server_slice/20261231T020135Z/served.bundle.json"
-    ],
-    "verified": {
-     "live_slice": "PASS_MAP_ONLY: 150 decisions, 8 clusters, de 71 / fr 40 / it 29 / und 10, all rows have xy/source_url/cluster_id, bundle validates, page contract PASS 100 assertions, checks fail only canonical_chain_ran (expected map-only)",
-     "server_slice": "PASS fixture mode: 10/10 checks PASS, served bundle has a ready sourced answer with citations, first_page and served bundles validate, page contract PASS 109 assertions"
-    },
-    "note": "Artifacts are preserved unchanged; only their coverage in the stage-disclosure amendment is added."
-   },
-   "repairs": [
-    "removed the malformed duplicate continue_recommended key and stale CYCLE_40284658455 cycle_notes text inserted by run 52882371835",
-    "current_cycle_run_id set to integer 52883760866 (run 52875883417 had stored it as a string, breaking four historical state tests)",
-    "regenerated results/product/live_slice_stages/STAGE_DISCLOSURE_AMENDMENT.json via product/live_slice_stage_amendment.py --write: 22 records, 0 failures, new STAGED record covered",
-    "recorded public run/jobs diagnosis and operational-resume diagnosis under results/product/orchestration/"
-   ],
-   "accepted_pointer": {
-    "accepted_run_id": "CYCLE_40284658455",
-    "accepted_commit": "7be4480ed3ca623b77ea082404ca3b5b7ac5ee83",
-    "advanced": false,
-    "why": "no independent /audit ref and no accept commit exist for 52882371835 or 52883760866"
-   },
-   "posture": {
-    "continue_recommended": true,
-    "human_gate_ready": false,
-    "machine_gate_ready": false,
-    "packet_admitted": false,
-    "ready_for_owner_session": false
-   },
+  "run_id": 52883760866,
+  "resumed_run_id": 52882371835,
+  "predecessor_run_id": 52877274058,
+  "direction_version": 68,
+  "mode": "operational resume (LEX_REQUIRE_DELTA=1) of persisted team snapshot 52882371835 after its independent audit job failed with no gate",
+  "status": "UNADJUDICATED",
+  "adjudication": "UNADJUDICATED pending independent audit (no /audit ref and no accept commit exist for 52882371835 or 52883760866)",
+  "orchestration": {
+   "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+   "team_conclusion": "success",
+   "producer_state_validation_step": "success",
+   "write_scope_step": "success",
+   "team_snapshot_persisted": true,
+   "audit_conclusion": "failure",
+   "failed_step": "Independent audit",
+   "failed_step_seconds": 16.0,
+   "gate_file_written": false,
+   "integrate_conclusion": "skipped",
+   "mechanism_status": "UNOBSERVED",
+   "exit_code": 1,
+   "logs_available": false,
+   "logs_endpoint_status": 403,
+   "annotations_available": true,
+   "quantum_expired": false,
+   "raw_snapshot": "results/product/orchestration/CYCLE_52882371835_team_step_raw.json",
+   "audit_step_diagnosis": "results/product/orchestration/CYCLE_52882371835_audit_step_diagnosis.json",
+   "resume_diagnosis": "results/product/orchestration/CYCLE_52882371835_resume_diagnosis.json",
+   "note": "Observational only: the independent-audit agent process exited non-zero; no provider, auth, timeout or token mechanism is claimed. The public annotation only reads 'Process completed with exit code 1.'"
+  },
+  "preserved_snapshot_delta": {
+   "classification": "COMMITTED_DELTA",
+   "changed_files": 6,
+   "snapshot_head": "24d66bbd63affd85c64fc1d29bdca193f4ff0e00",
+   "predecessor_head": "43efc17328c3503e64fdfa6e998850bf57206dbe",
    "artifacts": [
-    "results/product/orchestration/CYCLE_52882371835_team_step_raw.json",
-    "results/product/orchestration/CYCLE_52882371835_audit_step_diagnosis.json",
-    "results/product/orchestration/CYCLE_52882371835_resume_diagnosis.json",
-    "results/product/live_slice_stages/STAGE_DISCLOSURE_AMENDMENT.json",
-    "reports/product/CYCLE_52883760866.md",
-    "product/tests/test_cycle_52883760866.py"
+    "results/product/live_slice/20261231T020142Z.json",
+    "results/product/live_slice/20261231T020142Z_bundle.json",
+    "results/product/server_slice/20261231T020135Z/summary.json",
+    "results/product/server_slice/20261231T020135Z/first_page.bundle.json",
+    "results/product/server_slice/20261231T020135Z/served.bundle.json"
    ],
-   "tests": {
-    "cycle_test": "product/tests/test_cycle_52883760866.py (7 tests)",
-    "historical_state_stage_contract_batch_9_modules": "105 passed",
-    "page_contract": "live PASS 100 assertions; served PASS 109 assertions; first_page PASS 100 assertions",
-    "state_contract": "workflow validation ok (direction_version=68, cycle_status='COMPLETE'); write scope ok",
-    "stage_amendment": "PASS: 22 records, 0 failures"
+   "verified": {
+    "live_slice": "PASS_MAP_ONLY: 150 decisions, 8 clusters, de 71 / fr 40 / it 29 / und 10, all rows have xy/source_url/cluster_id, bundle validates, page contract PASS 100 assertions, checks fail only canonical_chain_ran (expected map-only)",
+    "server_slice": "PASS fixture mode: 10/10 checks PASS, served bundle has a ready sourced answer with citations, first_page and served bundles validate, page contract PASS 109 assertions"
    },
-   "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. The snapshot artifacts are preserved unchanged; this block records an observational orchestration diagnosis, state hygiene repair and stage-amendment coverage. It asserts no retrieval quality, answer quality, legal usefulness, frozen-bar pass, serve verdict, acceptance or human-gate readiness."
-  }
+   "note": "Artifacts are preserved unchanged; only their coverage in the stage-disclosure amendment is added."
+  },
+  "repairs": [
+   "removed the malformed duplicate continue_recommended key and stale CYCLE_40284658455 cycle_notes text inserted by run 52882371835",
+   "current_cycle_run_id set to integer 52883760866 (run 52875883417 had stored it as a string, breaking four historical state tests)",
+   "regenerated results/product/live_slice_stages/STAGE_DISCLOSURE_AMENDMENT.json via product/live_slice_stage_amendment.py --write: 22 records, 0 failures, new STAGED record covered",
+   "recorded public run/jobs diagnosis and operational-resume diagnosis under results/product/orchestration/"
+  ],
+  "accepted_pointer": {
+   "accepted_run_id": "CYCLE_40284658455",
+   "accepted_commit": "7be4480ed3ca623b77ea082404ca3b5b7ac5ee83",
+   "advanced": false,
+   "why": "no independent /audit ref and no accept commit exist for 52882371835 or 52883760866"
+  },
+  "posture": {
+   "continue_recommended": true,
+   "human_gate_ready": false,
+   "machine_gate_ready": false,
+   "packet_admitted": false,
+   "ready_for_owner_session": false
+  },
+  "artifacts": [
+   "results/product/orchestration/CYCLE_52882371835_team_step_raw.json",
+   "results/product/orchestration/CYCLE_52882371835_audit_step_diagnosis.json",
+   "results/product/orchestration/CYCLE_52882371835_resume_diagnosis.json",
+   "results/product/live_slice_stages/STAGE_DISCLOSURE_AMENDMENT.json",
+   "reports/product/CYCLE_52883760866.md",
+   "product/tests/test_cycle_52883760866.py"
+  ],
+  "tests": {
+   "cycle_test": "product/tests/test_cycle_52883760866.py (7 tests)",
+   "historical_state_stage_contract_batch_9_modules": "105 passed",
+   "page_contract": "live PASS 100 assertions; served PASS 109 assertions; first_page PASS 100 assertions",
+   "state_contract": "workflow validation ok (direction_version=68, cycle_status='COMPLETE'); write scope ok",
+   "stage_amendment": "PASS: 22 records, 0 failures"
+  },
+  "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. The snapshot artifacts are preserved unchanged; this block records an observational orchestration diagnosis, state hygiene repair and stage-amendment coverage. It asserts no retrieval quality, answer quality, legal usefulness, frozen-bar pass, serve verdict, acceptance or human-gate readiness."
+ },
+ "cycle_52885395937_operational_resume": {
+  "run_id": 52885395937,
+  "resumed_run_id": 52883760866,
+  "predecessor_run_id": 52882371835,
+  "direction_version": 68,
+  "mode": "operational resume (LEX_REQUIRE_DELTA=1) of persisted team snapshot 52883760866 after its independent audit job failed with no gate",
+  "status": "UNADJUDICATED",
+  "adjudication": "UNADJUDICATED pending independent audit (no /audit ref and no accept commit exist for 52883760866 or 52885395937)",
+  "orchestration": {
+   "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+   "team_conclusion": "success",
+   "producer_state_validation_step": "success",
+   "write_scope_step": "success",
+   "team_snapshot_persisted": true,
+   "audit_conclusion": "failure",
+   "failed_step": "Independent audit",
+   "failed_step_seconds": 17.0,
+   "gate_file_written": false,
+   "integrate_conclusion": "skipped",
+   "mechanism_status": "UNOBSERVED",
+   "exit_code": 1,
+   "logs_available": false,
+   "logs_endpoint_status": 403,
+   "annotations_available": true,
+   "quantum_expired": false,
+   "raw_snapshot": "results/product/orchestration/CYCLE_52883760866_team_step_raw.json",
+   "audit_step_diagnosis": "results/product/orchestration/CYCLE_52883760866_audit_step_diagnosis.json",
+   "resume_diagnosis": "results/product/orchestration/CYCLE_52883760866_resume_diagnosis.json",
+   "wrapper_inference": {
+    "enabled": true,
+    "wrapper_source": "origin/main:.github/scripts/run-ox-with-retry.sh",
+    "wrapper_sha256": "bd3cae6b903893d63abae8d634f94f97df90830db8e1f1dd711181d54707829e",
+    "retry_delay_seconds": 90,
+    "transient_retry_within_step": "IMPOSSIBLE_STEP_SHORTER_THAN_RETRY_DELAY",
+    "attempt_count": "NOT_OBSERVABLE_FROM_PUBLIC_DATA",
+    "failure_signature": "FINAL_ATTEMPT_NO_AUTH_NO_TRANSIENT_SIGNATURE",
+    "upgrade_of_mechanism_status": false,
+    "note": "Read-only inference from a file in this repository; .github/** is control-plane scope and is never edited. It names which wrapper branch the failure took, never why the agent failed."
+   },
+   "note": "Observational only: the independent-audit agent process exited non-zero; no provider, auth, timeout or token mechanism is claimed. The public annotation only reads 'Process completed with exit code 1.'"
+  },
+  "resumed_snapshot_delta": {
+   "classification": "COMMITTED_DELTA",
+   "changed_files": 7,
+   "snapshot_head": "19ed445b335252fe4fedf655dc801a79f347792c",
+   "predecessor_head": "24d66bbd63affd85c64fc1d29bdca193f4ff0e00",
+   "note": "The resumed snapshot's own delta is preserved unchanged; this cycle adds diagnosis, verification evidence, tests and this state block only."
+  },
+  "orchestration_context": {
+   "artifact": "results/product/orchestration/CYCLE_52885395937_product_run_failure_pattern.json",
+   "window": "32 core-lane runs on the most recent workflow page, 31 completed, 31 conclusion=failure (window-bounded, not a claim about history)",
+   "signatures": {
+    "AUDIT_INDEPENDENT_AUDIT_STEP_FAILED_EXIT_1": 3,
+    "TEAM_LANE_CYCLE_MODEL_HEALTH_GATE_EXIT_76": 2,
+    "TEAM_PERSIST_SNAPSHOT_STEP_FAILED_EXIT_1": 2
+   },
+   "sampled_runs": 7,
+   "claim_ceiling": "Observational: which step of which public run failed, quoted from public annotations. No cause beyond the annotations, no gate, no accept/reject label, no product or legal claim."
+  },
+  "deliverable_reverification": {
+   "progressive_smoke": "results/product/progressive_smoke/CYCLE_52885395937_progressive_smoke.json: PASS 23/23 checks, fixture mode, real subprocess + real socket, server boot 0.608s (<60s budget), start 0.292s (<120s budget)",
+   "offline_slice": "results/product/offline_slice/52885395937-rent-default/: PASS, 100 decisions, 8 clusters, 4 counter rows, answer ready, page contract PASS 108 assertions, fixture replay cache misses 0",
+   "page_contract": "node product/verify_query_page.js on the offline-slice bundle: PASS 108 assertions (exit 0)",
+   "state_contract": "python3 product/state_contract.py --check --direction-version 68 --json: ok=true, workflow validation ok, write scope ok, shadow state ok"
+  },
+  "diagnosis_instrument": {
+   "changed_files": [
+    "product/audit_step_diagnosis.py",
+    "product/resume_snapshot_diagnosis.py"
+   ],
+   "new_test": "product/tests/test_audit_step_wrapper_inference.py",
+   "cycle_test": "product/tests/test_cycle_52885395937.py",
+   "compatibility": "classify()/run() gained a keyword-only wrapper_inference flag that defaults to False, so every artifact committed before this cycle still re-derives byte-identically from its raw snapshot"
+  },
+  "artifacts": [
+   "results/product/orchestration/CYCLE_52883760866_team_step_raw.json",
+   "results/product/orchestration/CYCLE_52883760866_audit_step_diagnosis.json",
+   "results/product/orchestration/CYCLE_52883760866_resume_diagnosis.json",
+   "results/product/orchestration/CYCLE_52885395937_product_run_failure_pattern.json",
+   "results/product/progressive_smoke/CYCLE_52885395937_progressive_smoke.json",
+   "results/product/offline_slice/52885395937-rent-default/summary.json",
+   "results/product/offline_slice/52885395937-rent-default/rent-default.bundle.json",
+   "reports/product/CYCLE_52885395937.md",
+   "product/tests/test_cycle_52885395937.py",
+   "product/tests/test_audit_step_wrapper_inference.py"
+  ],
+  "accepted_pointer": {
+   "run_id": "CYCLE_40284658455",
+   "commit": "7be4480ed3ca623b77ea082404ca3b5b7ac5ee83",
+   "advanced": false,
+   "why": "no /audit ref and no accept commit exist for 52883760866 or 52885395937"
+  },
+  "posture": {
+   "continue_recommended": true,
+   "human_gate_ready": false,
+   "machine_gate_ready": false,
+   "packet_admitted": false,
+   "ready_for_owner_session": false
+  },
+  "claim_ceiling": "This block records an orchestration diagnosis, a re-verification of the already-shipped vertical slice and state hygiene. It asserts no frozen bar result, no serve verdict, no legal usefulness, no acceptance and no human-gate readiness. .github/** is control-plane scope and is recorded, never edited."
+ }
 }

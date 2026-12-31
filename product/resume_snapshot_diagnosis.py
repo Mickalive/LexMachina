@@ -342,9 +342,13 @@ def run(
     raw_path: Path | None = None,
     *,
     predecessor_ref: str | None = None,
+    wrapper_inference: bool = False,
 ) -> dict[str, Any]:
     orchestration = (
-        asd.classify(json.loads(Path(raw_path).read_text(encoding="utf-8")))
+        asd.classify(
+            json.loads(Path(raw_path).read_text(encoding="utf-8")),
+            wrapper_inference_enabled=wrapper_inference,
+        )
         if raw_path is not None
         else _orchestration_without_raw(None)
     )
@@ -411,6 +415,10 @@ def main(argv: list[str] | None = None) -> int:
                     help="explicit git ref for the durable-delta baseline (default origin/lab/product)")
     ap.add_argument("--raw", default=None,
                     help="committed run/jobs snapshot for --run-id; omit when unavailable")
+    ap.add_argument("--wrapper-inference", action="store_true",
+                    help="add the labelled wrapper-contract inference block to "
+                         "the embedded orchestration record (additive; off by "
+                         "default so pre-existing artifacts still re-derive)")
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)
     if not args.predecessor_run_id and not args.predecessor_ref:
@@ -420,6 +428,7 @@ def main(argv: list[str] | None = None) -> int:
         args.predecessor_run_id,
         Path(args.raw) if args.raw else None,
         predecessor_ref=args.predecessor_ref or None,
+        wrapper_inference=args.wrapper_inference,
     )
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
