@@ -283,6 +283,27 @@ function isCounter(d){return d.counter_status&& !["none","cited","supporting-can
    flag) stays on the map for visibility, but it must never render as a
    confident counter — it renders as an explicitly marked unevidenced row. */
 function counterEvidenced(d){return isCounter(d)&&!!(d.counter_evidence||"").trim()&&d.counter_evidence_verified===true}
+/* Counter-authority audit display (FAST-MVP).  The evidence the bundle carries
+   is verbatim upstream text that can include <mark> highlight tags; displayText
+   strips ONLY those tags for DISPLAY (raw rows stay byte-identical).  The v68
+   rejection/incumbent leg writes counter_evidence_unevidenced_reason on a row
+   it downgrades, so the page publishes that reason and the numeric uncertainty
+   wherever the classification is shown: a downgraded row is never a bare
+   "non étayée", and an evidenced row never hides how uncertain it is. */
+function counterEvidenceDisplay(d){
+  const ev=displayText(d&&d.counter_evidence!=null?d.counter_evidence:"").trim();
+  return ev||displayText(d&&d.snippet!=null?d.snippet:"").trim();
+}
+function counterUncertainty(d){
+  const u=d&&d.counter_uncertainty;
+  return (typeof u==="number"&&Number.isFinite(u))?u:null;
+}
+function counterUnevidencedReason(d){
+  if(!d||d.counter_evidence_unevidenced!==true)return "";
+  return String(d.counter_evidence_unevidenced_reason||"").trim();
+}
+const COUNTER_LIST_MAX=20;
+const COUNTER_REL_LIST_MAX=8;
 /* Local inspectability of a map point.  The bundle writes content_state; older
    bundles are inferred from the same fields the server uses (never invented).
    A "pointer" is a real decision identity without local text: the source link
@@ -507,12 +528,16 @@ function tooltipHtml(d){
   if(c&&c.label)marks.push('<span class="pill">'+esc(String(c.label).slice(0,60))+'</span>');
   if(counterEvidenced(d))marks.push('<span class="pill red">'+esc(d.counter_status)+'</span>');
   else if(isCounter(d))marks.push('<span class="pill amber">non étayée · conservée</span>');
+  const cu=counterUncertainty(d);
+  if(isCounter(d)&&cu!==null)marks.push('<span class="pill">incertitude '+esc(cu)+'</span>');
+  const cr=counterUnevidencedReason(d);
+  if(cr)marks.push('<span class="pill amber">raison '+esc(cr)+'</span>');
   if(d.counter_status==="cited")marks.push('<span class="pill gold">citée</span>');
   if(isAdversarial(d))marks.push('<span class="pill disc">passe contradictoire · '+esc(advChannels(d).map(advLabel).join(", "))+'</span>');
   if(surfaceOnly(d))marks.push('<span class="pill disc">surface contraire</span>');
   if(contentState(d)==="pointer")marks.push('<span class="pill">référence seule</span>');
   const ev=counterEvidenced(d)
-    ?'<div class="tt-ev"><b>Élément contraire :</b> '+esc(String(d.counter_evidence||"").slice(0,200))+'</div>'
+    ?'<div class="tt-ev"><b>Élément contraire :</b> '+esc(counterEvidenceDisplay(d).slice(0,200))+'</div>'
     :'<div>'+esc(displayText(d.snippet||d.title||d.regeste||"").slice(0,200))+'</div>';
   return '<b>'+esc(d.decision_id)+'</b>'
     +'<div class="muted">'+esc([d.court,d.language,d.decision_date].filter(Boolean).join(" · "))+'</div>'
@@ -781,9 +806,19 @@ function counterHead(){
 function renderCounters(){
   const cs=(BUNDLE?.decisions||[]).filter(isCounter);
   const head=counterHead();
-  document.getElementById("counterList").innerHTML=(head?'<div class="muted" style="margin-bottom:6px">'+esc(head)+"</div>":"")+(cs.length?cs.slice(0,20).map(d=>
-    '<div class="card counter"><a href="#" data-id="'+esc(d.decision_id)+'">'+esc(d.decision_id)+'</a> <b>'+esc(d.counter_status)+'</b> '+rankPill(d)+(counterEvidenced(d)?'':' <span class="pill amber">non étayée · conservée pour visibilité</span>')+'<br>'+esc(d.counter_evidence||d.snippet).slice(0,260)+'</div>'
-  ).join(""):'<span class="muted">Aucune contre-autorité qualifiée à ce stade.</span>');
+  const shown=cs.slice(0,COUNTER_LIST_MAX),hidden=cs.length-shown.length;
+  document.getElementById("counterList").innerHTML=(head?'<div class="muted" style="margin-bottom:6px">'+esc(head)+"</div>":"")
+    +(shown.length?shown.map(d=>{
+      const cu=counterUncertainty(d),cr=counterUnevidencedReason(d);
+      const ev=counterEvidenceDisplay(d);
+      return '<div class="card counter"><a href="#" data-id="'+esc(d.decision_id)+'">'+esc(d.decision_id)+'</a> <b>'+esc(d.counter_status)+'</b> '+rankPill(d)
+        +(counterEvidenced(d)?'':' <span class="pill amber">non étayée · conservée pour visibilité</span>')
+        +(cr?' <span class="pill amber">raison '+esc(cr)+'</span>':"")
+        +(cu!==null?' <span class="pill">incertitude '+esc(cu)+'</span>':"")
+        +'<br>'+esc(ev.slice(0,260))+'</div>';
+    }).join(""):'<span class="muted">Aucune contre-autorité qualifiée à ce stade.</span>')
+    +(hidden?'<div class="muted">… '+hidden+' autre'+(hidden>1?"s":"")+' contre-autorité'+(hidden>1?"s":"")
+      +' accessible'+(hidden>1?"s":"")+' via le filtre « Contre-autorités ».</div>':"");
   document.querySelectorAll("#counterList a[data-id]").forEach(a=>a.onclick=e=>{e.preventDefault();showDetail(a.dataset.id)});
 }
 /* Independent adversarial pass, as DISCOVERY (cycle 39063665073).  Before this
@@ -821,7 +856,7 @@ function renderAdversarial(){
         return '<div class="card disc"><a href="#" data-id="'+esc(d.decision_id)+'" onclick="return openDiscovered(this.dataset.id)">'+esc(d.decision_id)+"</a> "+rankPill(d)+" "
           +advChannels(d).map(c=>'<span class="pill disc">'+esc(advLabel(c))+"</span>").join("")
           +(st.cls?'<span class="pill '+st.cls+'">'+esc(st.txt)+"</span>":'<span class="pill">'+esc(st.txt)+"</span>")
-          +"<br>"+esc(d.snippet||"").slice(0,240)+"</div>";
+          +"<br>"+esc(displayText(d.snippet||"").slice(0,240))+"</div>";
       }).join("")
       :'<span class="muted">La passe contradictoire n’a trouvé aucune autorité nouvelle à ce stade.</span>')
     +(hidden?'<div class="muted">… '+hidden+' autre'+(hidden>1?"s":"")+' découverte'+(hidden>1?"s":"")
@@ -940,7 +975,8 @@ function showDetail(id){
   const d=BUNDLE?.decisions.find(x=>x.decision_id===id);if(!d)return;
   SELECTED_ID=id;
   const c=BUNDLE.clusters.find(x=>x.cluster_id===d.cluster_id);
-  const rels=BUNDLE.relations.filter(r=>r.source===id||r.target===id).slice(0,8);
+  const allRels=BUNDLE.relations.filter(r=>r.source===id||r.target===id);
+  const rels=allRels.slice(0,COUNTER_REL_LIST_MAX);
   // A typed citation edge has a direction the jurist cares about: whether this
   // decision cites the other one, or is cited by it.  A shared_citation edge
   // is symmetric by nature — BOTH endpoints cite the named authority — so the
@@ -971,6 +1007,8 @@ function showDetail(id){
     (contentState(d)==="pointer"?'<span class="pill">référence seule</span>':"")+
     (counterEvidenced(d)?'<span class="pill red">'+esc(d.counter_status)+'</span>':"")+
     (isCounter(d)&&!counterEvidenced(d)?'<span class="pill amber">non étayée · conservée pour visibilité</span>':"")+
+    (isCounter(d)&&counterUncertainty(d)!==null?'<span class="pill">incertitude '+esc(counterUncertainty(d))+'</span>':"")+
+    (counterUnevidencedReason(d)?'<span class="pill amber">raison '+esc(counterUnevidencedReason(d))+'</span>':"")+
     (d.counter_status==="cited"?'<span class="pill gold">citée</span>':"")+
     advChannels(d).map(c=>'<span class="pill disc">passe contradictoire · '+esc(advLabel(c))+"</span>").join("")+
     (surfaceOnly(d)?'<span class="pill disc">surface contraire · '+esc((d.counter_surface_signal.intent||"")+" ("+(d.counter_surface_signal.heuristic_status||"")+")")+"</span>":"")+
@@ -981,8 +1019,10 @@ function showDetail(id){
         +' caractères sur '+esc(sec.total_chars)+' caractères locaux.</span>':"";
       return '<p class="ev ev-'+sec.key+'"><b>'+esc(sec.label)+' :</b><br>'+esc(t)+more+'</p>';
     }).join("")+
-    (counterEvidenced(d)?'<p><b>Élément contraire :</b> '+esc(d.counter_evidence)+'</p>':"")+
-    (isCounter(d)&&!counterEvidenced(d)?'<p class="warn"><b>Contre-autorité non étayée :</b> aucune preuve textuelle à l’appui (incertitude '+esc(d.counter_uncertainty??"?")+'). Ligne conservée pour visibilité, sans valeur de classification.</p>':"")+
+    (counterEvidenced(d)?'<p><b>Élément contraire :</b> '+esc(counterEvidenceDisplay(d))+'</p>':"")+
+    (isCounter(d)&&!counterEvidenced(d)?'<p class="warn"><b>Contre-autorité non étayée :</b> aucune preuve textuelle à l’appui (incertitude '+esc(d.counter_uncertainty??"?")+')'
+      +(counterUnevidencedReason(d)?' · <b>raison :</b> '+esc(counterUnevidencedReason(d)):'')
+      +'. Ligne conservée pour visibilité, sans valeur de classification.</p>':"")+
     (isAdversarial(d)?'<p><b>Passe contradictoire indépendante :</b> trouvée par le canal '+
        esc(advChannels(d).map(advLabel).join(", "))+' ('+esc(advChannels(d).join(", "))+'). '+
        esc(advState(d).txt)+' — ce marqueur indique comment la décision a été retrouvée, pas son effet juridique.</p>':"")+
@@ -991,7 +1031,9 @@ function showDetail(id){
        esc(d.counter_surface_signal.text_source||"")+'). « '+esc((d.counter_surface_signal.evidence||"").slice(0,300))+' » '+
        '— surface d’exploration issue du scan du pool rendu; ce n’est JAMAIS une qualification juridique (counter_status inchangé).</p>':"")+
     (c?'<p><b>Cluster :</b> '+esc(c.label)+'</p>':"")+
-    (rels.length?'<p><b>Relations :</b><br>'+rels.map(relLine).join("<br>")+"</p>":''+
+    (rels.length?'<p><b>Relations :</b><br>'+rels.map(relLine).join("<br>")
+      +(allRels.length>rels.length?'<br><span class="muted">… '+(allRels.length-rels.length)+' autre'+(allRels.length-rels.length>1?'s':'')+' relation'+(allRels.length-rels.length>1?'s':'')+' non affichée'+(allRels.length-rels.length>1?'s':'')+' ici.</span>':"")
+      +"</p>":''+
       (relationChannelNote()?'<p><b>Relations :</b> '+esc(relationChannelNote())+"</p>":""))+
     (cites?'<p><b>Citation :</b><br>'+cites+"</p>":"")+
     (d.canonical_url?'<p><a target="_blank" rel="noopener" href="'+esc(d.canonical_url)+'">Ouvrir la source ↗</a></p>':"")+

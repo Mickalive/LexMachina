@@ -736,6 +736,75 @@ setTimeout(async () => {
           "revealOnMap never mutates bundle rows or geometry");
   }
 
+  /* 13. Counter-authority display/audit leg (FAST-MVP): the verbatim
+   *     counter_evidence can carry upstream <mark> tags; the v68 rejection leg
+   *     writes counter_evidence_unevidenced_reason; counter_uncertainty is
+   *     numeric.  The card/tooltip/detail must strip ONLY <mark> for display,
+   *     publish uncertainty and the downgrade reason, and disclose counter/
+   *     relation list truncation instead of silently dropping rows. */
+  const ceTargets = [];
+  for (let i = 1; i <= 10; i++) {
+    ceTargets.push({decision_id: "ce-target-" + i, court: "BGER", language: "de",
+      rank: 10 + i, score: 0.2, provenance: {}, snippet: "cible",
+      cluster_id: 0, x: i / 20, y: -i / 20, counter_status: "none",
+      canonical_url: "https://example.com/t" + i, citation: ""});
+  }
+  const counterSynth = {
+    query: "counter display", query_variants: [],
+    answer: {status: "ready", prose: "", cited_decision_ids: []},
+    decisions: [
+      {decision_id: "ce-verified", court: "BGER", language: "de", rank: 1, score: 1.0,
+       provenance: {}, snippet: "s", cluster_id: 0, x: 0, y: 0,
+       counter_status: "candidate-limiting",
+       counter_evidence: "<mark>Verjährung</mark> Unterbrechung der Forderung",
+       counter_evidence_verified: true, counter_uncertainty: 0.2,
+       canonical_url: "https://example.com/ce1", citation: ""},
+      {decision_id: "ce-reason", court: "BGER", language: "de", rank: 2, score: 0.9,
+       provenance: {}, snippet: "s", cluster_id: 0, x: 0.2, y: 0.1,
+       counter_status: "candidate-limiting",
+       counter_evidence: "<mark>pivot</mark> absent header", counter_evidence_verified: false,
+       counter_evidence_unevidenced: true,
+       counter_evidence_unevidenced_reason: "pivot_absent",
+       counter_uncertainty: 0.9, canonical_url: "https://example.com/ce2", citation: ""},
+      {decision_id: "ce-adv", court: "BGER", language: "it", rank: 3, score: 0.8,
+       provenance: {}, snippet: "Extrait <mark>minoritaire</mark> à auditer", cluster_id: 0,
+       x: 0.3, y: 0.2, counter_status: "none", channels: ["adversarial.minority"],
+       canonical_url: "https://example.com/ce3", citation: ""},
+    ].concat(ceTargets),
+    clusters: [{cluster_id: 0, size: 13, label: "synthetic"}],
+    relations: ceTargets.map((t) => ({source: "ce-verified", target: t.decision_id,
+      kind: "shared_citation", shared: ["BGE 1 II 1"]})),
+    provenance: {},
+  };
+  page.evaluate("renderBundle(" + JSON.stringify(counterSynth) + ");");
+  const ceCardHtml = documentShim.getElementById("counterList").innerHTML || "";
+  const ceAdvHtml = documentShim.getElementById("adversarialList").innerHTML || "";
+  check(ceCardHtml.indexOf("&lt;mark") === -1 && ceCardHtml.indexOf("<mark") === -1
+        && ceCardHtml.indexOf("Verjährung") !== -1,
+        "counter-authority card cleans <mark> markup for display");
+  check(ceCardHtml.indexOf("pivot_absent") !== -1
+        && ceCardHtml.indexOf("incertitude 0.2") !== -1
+        && ceCardHtml.indexOf("incertitude 0.9") !== -1,
+        "counter card publishes its uncertainty and the v68 downgrade reason");
+  check(ceAdvHtml.indexOf("&lt;mark") === -1 && ceAdvHtml.indexOf("<mark") === -1
+        && ceAdvHtml.indexOf("minoritaire") !== -1,
+        "adversarial sidebar cleans <mark> markup for display");
+  page.evaluate("showDetail('ce-verified');");
+  const ceDetailHtml = documentShim.getElementById("detail").innerHTML || "";
+  check(ceDetailHtml.indexOf("&lt;mark") === -1 && ceDetailHtml.indexOf("<mark") === -1
+        && ceDetailHtml.indexOf("Verjährung") !== -1
+        && ceDetailHtml.indexOf("incertitude 0.2") !== -1,
+        "counter detail panel cleans evidence and publishes uncertainty");
+  check(ceDetailHtml.indexOf("2 autres relations non affichées") !== -1
+        && (ceDetailHtml.match(/data-rel-id="/g) || []).length === 8,
+        "detail panel discloses truncated relations instead of hiding them");
+  page.evaluate("showTooltipAt(PTS.find(p=>p.decision_id==='ce-verified'),10,10);");
+  const ceTipHtml = documentShim.getElementById("tooltip").innerHTML || "";
+  check(ceTipHtml.indexOf("&lt;mark") === -1 && ceTipHtml.indexOf("<mark") === -1
+        && ceTipHtml.indexOf("Verjährung") !== -1,
+        "counter tooltip cleans <mark> markup for display");
+  page.evaluate("renderBundle(__TEST_BUNDLE__);");
+
   let failed = 0;
   for (const a of assertions) {
     if (!a.ok) failed += 1;

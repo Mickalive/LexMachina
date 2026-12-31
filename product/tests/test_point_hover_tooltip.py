@@ -114,7 +114,23 @@ def test_committed_artifact_reproduces_the_probe_invariants():
     fresh = _probe(BUNDLE)
     assert record["picks"] == fresh["picks"]
     assert record["n_decisions"] == fresh["n_decisions"]
-    assert record["states"]["over_counter"]["html"] == fresh["states"]["over_counter"]["html"]
+    # The committed artifact records the card as it was when this leg shipped
+    # (cycle 48791442480): literal <mark> markup and no uncertainty pill.
+    # Cycle 52875883417 deliberately cleans that markup for display and
+    # publishes counter_uncertainty.  Preserve the historical artifact and
+    # reconcile exactly that display-only delta instead of overwriting it.
+    historical = record["states"]["over_counter"]["html"]
+    current = fresh["states"]["over_counter"]["html"]
+    assert "&lt;mark&gt;" in historical, "historical artifact was overwritten"
+    assert "&lt;mark&gt;" not in current and "<mark" not in current
+    assert '<span class="pill">incertitude 0.2</span>' in current
+    historical_cleaned = (
+        historical
+        .replace("&lt;mark&gt;", "")
+        .replace("&lt;/mark&gt;", "")
+    )
+    current_core = current.replace('<span class="pill">incertitude 0.2</span>', "")
+    assert historical_cleaned == current_core
 
 
 def test_discrimination_control_without_the_hit_test_is_detected(tmp_path):

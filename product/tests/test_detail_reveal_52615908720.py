@@ -30,6 +30,7 @@ delta: no retrieval, legal-usefulness, frozen-bar or serve claim.
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -155,7 +156,10 @@ def test_shipped_page_contract_covers_the_reveal_leg():
         capture_output=True, text=True, cwd=str(ROOT), timeout=180,
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert "PASS 93 assertions" in proc.stdout, proc.stdout
+    # The page contract legitimately grows with later FAST-MVP legs (it was 93
+    # when this leg shipped); require at least that floor and the reveal labels.
+    match = re.search(r"PASS (\d+) assertions", proc.stdout)
+    assert match and int(match.group(1)) >= 93, proc.stdout
     assert "a hidden decision opened from a list discloses why it is off the map" in proc.stdout
     assert "revealOnMap repaints the hidden decision with its selection ring" in proc.stdout
     assert "revealOnMap resets only the controls excluding the decision" in proc.stdout
