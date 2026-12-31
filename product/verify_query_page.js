@@ -805,6 +805,286 @@ setTimeout(async () => {
         "counter tooltip cleans <mark> markup for display");
   page.evaluate("renderBundle(__TEST_BUNDLE__);");
 
+  /* 14. Answer ↔ counter-authority audit linkage + one-click reset
+   *     (QUERY_MAP_MVP §8 "mention material counter-authorities / exceptions
+   *     surfaced by the adversarial pass" and §9 "reset / fit view").  The
+   *     answer panel must list every qualified counter row with a click into
+   *     the decision panel, mark honestly whether THIS answer's prose mentions
+   *     each one, disclose the rows it does not list, and claim nothing when
+   *     the bundle has no counter row; the toolbar reset must return the map to
+   *     the full unfiltered bundle without touching bundle data. */
+  const lnkRows = [];
+  for (let i = 1; i <= 12; i++) {
+    const row = {decision_id: "lnk-c" + i, court: "BGER", language: "de",
+      rank: i, score: 1 - i / 100, provenance: {}, snippet: "s", cluster_id: 0,
+      x: i / 20, y: i / 30,
+      counter_status: i === 2 ? "candidate-contrary" : "candidate-limiting",
+      counter_evidence: i === 2 ? "" : "Beleg " + i,
+      counter_evidence_verified: i !== 2,
+      canonical_url: "https://example.com/lnk" + i, citation: ""};
+    if (i === 2) {
+      row.counter_evidence_unevidenced = true;
+      row.counter_evidence_unevidenced_reason = "pivot_absent";
+      row.counter_uncertainty = 0.95;
+    }
+    lnkRows.push(row);
+  }
+  const linkSynth = {
+    query: "answer counter linkage", query_variants: [],
+    answer: {status: "ready", method: "synthetic",
+      prose: "La réponse s'appuie sur lnk-c1; aucune autre décision n'est nommée.",
+      cited_decision_ids: ["lnk-c1"]},
+    decisions: lnkRows.concat([
+      {decision_id: "lnk-plain", court: "BGER", language: "fr", rank: 20,
+       score: 0.5, provenance: {}, snippet: "s", cluster_id: 0, x: -0.4, y: -0.4,
+       counter_status: "none", canonical_url: "https://example.com/p", citation: ""},
+      {decision_id: "lnk-adv", court: "BGER", language: "it", rank: 21,
+       score: 0.4, provenance: {}, snippet: "minoranza", cluster_id: 0,
+       x: -0.5, y: -0.5, counter_status: "none",
+       channels: ["adversarial.minority"],
+       canonical_url: "https://example.com/a", citation: ""},
+    ]),
+    clusters: [{cluster_id: 0, size: 14, label: "linkage"}],
+    relations: [],
+    provenance: {},
+  };
+  const rowSlice = (html, id) => {
+    const at = html.indexOf('data-answer-counter="' + id + '"');
+    if (at === -1) return "";
+    const nxt = html.indexOf('data-answer-counter="', at + 10);
+    return html.slice(at, nxt === -1 ? html.length : nxt);
+  };
+  page.evaluate("renderBundle(" + JSON.stringify(linkSynth) + ");");
+  const lnkMeta = documentShim.getElementById("answerMeta").innerHTML || "";
+  check(lnkMeta.indexOf('id="answerCounters"') !== -1,
+        "answer panel lists the counter-authorities the independent pass found");
+  const lnkLinks = (lnkMeta.match(/data-answer-counter="/g) || []).length;
+  check(lnkLinks === 10,
+        "every listed counter row is one click from the answer (" + lnkLinks + "/10)");
+  check(lnkMeta.indexOf("2 autres contre-autorités non listées ici") !== -1,
+        "the answer counter row discloses the rows it does not list");
+  const c1row = rowSlice(lnkMeta, "lnk-c1");
+  const c2row = rowSlice(lnkMeta, "lnk-c2");
+  check(c1row.indexOf('pill gold">mentionnée dans la réponse') !== -1,
+        "a counter this answer's prose names is marked as mentioned in the answer");
+  check(c2row.indexOf('pill disc">non mentionnée dans la réponse') !== -1,
+        "a counter the prose never names is marked NOT mentioned, never silently implied");
+  check(c2row.indexOf("raison pivot_absent") !== -1
+        && c2row.indexOf("non étayée") !== -1,
+        "the answer's counter row carries the unevidenced state and the v68 reason");
+  check(lnkMeta.indexOf("1 découverte de la passe non qualifiée") !== -1,
+        "adversarial-only discoveries are counted beside the qualified rows");
+  page.evaluate("openCounterFromAnswer('lnk-c1');");
+  const lnkDetail = documentShim.getElementById("detail").innerHTML || "";
+  check(lnkDetail.indexOf("lnk-c1") !== -1
+        && lnkDetail.indexOf("Ouvrir la source") !== -1,
+        "an answer counter link opens that decision's panel");
+  check(String(documentShim.getElementById("status").innerHTML || "")
+          .indexOf("Contre-autorité ouverte depuis la réponse") !== -1,
+        "opening a counter from the answer names where the click came from");
+
+  /* No counter row, no claim: a bundle whose rows predicate no counter must
+   * never render an empty counter section that reads as "none found". */
+  const noCounterSynth = {
+    query: "no counter", query_variants: [],
+    answer: {status: "ready", prose: "Réponse sans contre-autorité.",
+      cited_decision_ids: []},
+    decisions: [{decision_id: "nc-1", court: "BGER", language: "de", rank: 1,
+      score: 1, provenance: {}, snippet: "s", cluster_id: 0, x: 0, y: 0,
+      counter_status: "none", canonical_url: "https://example.com/n1",
+      citation: ""}],
+    clusters: [{cluster_id: 0, size: 1, label: "nc"}],
+    relations: [], provenance: {},
+  };
+  page.evaluate("renderBundle(" + JSON.stringify(noCounterSynth) + ");");
+  const ncMeta = documentShim.getElementById("answerMeta").innerHTML || "";
+  check(ncMeta.indexOf('id="answerCounters"') === -1,
+        "an answer whose bundle has no counter row claims no counter section");
+
+  /* The reset control: wired on the shipped toolbar, and exercised through its
+   * OWN onclick (not a copy of the logic) after narrowing the map to nothing. */
+  page.evaluate("renderBundle(" + JSON.stringify(linkSynth) + ");");
+  const geomBefore = page.evaluate(
+    "JSON.stringify([BUNDLE.decisions,BUNDLE.clusters,BUNDLE.relations])");
+  documentShim.getElementById("filter").value = "zzz-no-match";
+  documentShim.getElementById("counterFilter").value = "counter";
+  documentShim.getElementById("langFilter").value = "fr";
+  page.evaluate("focusCluster(0); showDetail('lnk-c1'); draw();");
+  const narrowed = page.evaluate("(function(){ draw(); return PTS.length; })()");
+  check(narrowed === 0,
+        "the narrowing controls hide every point before the reset (" + narrowed + "/0)");
+  check(page.evaluate("typeof document.getElementById('resetView').onclick === 'function'"),
+        "the shipped toolbar exposes a wired reset control");
+  page.evaluate("document.getElementById('resetView').onclick();");
+  const filterVals = page.evaluate("JSON.stringify(["
+    + "document.getElementById('filter').value,"
+    + "document.getElementById('counterFilter').value,"
+    + "document.getElementById('langFilter').value])");
+  check(filterVals === '["","all","all"]',
+        "reset returns every filter control to neutral (" + filterVals + ")");
+  const afterReset = JSON.parse(page.evaluate("JSON.stringify({"
+    + "focus:FOCUS_CLUSTER,sel:SELECTED_ID,pts:PTS.length,"
+    + "detail:document.getElementById('detail').style.display||'',"
+    + "count:String(document.getElementById('resultCount').textContent||'')})"));
+  check(afterReset.focus === null && afterReset.sel === null,
+        "reset clears the cluster focus and the selection");
+  check(afterReset.pts === linkSynth.decisions.length,
+        "reset returns every point to the map (" + afterReset.pts + "/"
+        + linkSynth.decisions.length + ")");
+  check(afterReset.count === linkSynth.decisions.length + " / "
+        + linkSynth.decisions.length + " décisions visibles",
+        "reset publishes the full visible/total count (" + afterReset.count + ")");
+  check(afterReset.detail === "none", "reset closes the decision panel");
+  const geomAfter = page.evaluate(
+    "JSON.stringify([BUNDLE.decisions,BUNDLE.clusters,BUNDLE.relations])");
+  check(geomAfter === geomBefore,
+        "reset never mutates bundle rows, geometry or relations");
+  page.evaluate("renderBundle(__TEST_BUNDLE__);");
+
+  /* 15. Answer uncertainty disclosure (QUERY_MAP_MVP §8): the server's
+   *     answer_gap_contract and answer_coverage reports must be visible where
+   *     the answer is read, with the measurement's own counts and source
+   *     links — and neither card may appear when the report does not fire. */
+  const uncCard = (html, id) => {
+    const at = String(html).indexOf('id="' + id + '"');
+    if (at === -1) return "";
+    const start = String(html).lastIndexOf("<div", at);
+    const end = String(html).indexOf("</div>", at);
+    return String(html).slice(start === -1 ? at : start,
+      end === -1 ? String(html).length : end + 6);
+  };
+  const uncRows = [1, 2, 3, 4].map(i => ({
+    decision_id: "ug-" + i, court: "BGER", language: "de", rank: i,
+    score: 1 - i / 100, provenance: {}, snippet: "s", cluster_id: 0,
+    x: i / 10, y: -i / 10, counter_status: "none",
+    canonical_url: "https://example.com/ug-" + i, citation: "",
+  }));
+  const uncQuotes = [
+    {concept: "fursorgepflicht", decision_id: "ug-2", quote: "Q1"},
+    {concept: "fursorgepflicht", decision_id: "ug-absent", quote: "Q2"},
+  ];
+  for (let i = 3; i <= 14; i++) {
+    uncQuotes.push({concept: "fursorgepflicht",
+      decision_id: i % 2 === 0 ? "ug-2" : "ug-3", quote: "Q" + i});
+  }
+  const gapSynth = {
+    query: "Aktive Fursorgepflicht bei Kapitalverletzung?", query_variants: [],
+    answer: {status: "degraded", method: "concept_coverage_extractive_v1",
+      prose: "Reponse extractive.", cited_decision_ids: ["ug-2"]},
+    decisions: uncRows,
+    clusters: [{cluster_id: 0, size: uncRows.length, label: "uncertainty"}],
+    relations: [],
+    provenance: {
+      answer_gap_contract: {
+        schema: "product-answer-gap-contract/1", fired: true,
+        reason: "generative_answer_declined_to_cite",
+        coverage: {
+          concepts: ["kapitalverletzung", "fursorgepflicht", "uberwachungspflicht"],
+          rows_per_concept: {kapitalverletzung: 0, fursorgepflicht: 12, uberwachungspflicht: 0},
+          covered: ["fursorgepflicht"],
+          under_covered: ["kapitalverletzung", "uberwachungspflicht"],
+          n_decisions: 40, n_decisions_with_text: 31,
+        },
+        under_covered: ["kapitalverletzung", "uberwachungspflicht"],
+        quotes: uncQuotes, n_quotes: uncQuotes.length,
+      },
+    },
+  };
+  const gapJson = JSON.stringify(gapSynth);
+  page.evaluate("renderBundle(" + gapJson + ");");
+  const gapMeta = documentShim.getElementById("answerMeta").innerHTML || "";
+  const gapCard = uncCard(gapMeta, "answerGapCoverage");
+  check(gapCard !== "",
+        "answer panel publishes the fired answer_gap_contract measurement");
+  check(gapCard.indexOf("«kapitalverletzung» (0 / 40)") !== -1
+        && gapCard.indexOf("«uberwachungspflicht» (0 / 40)") !== -1,
+        "measured under-covered concepts carry their row count and denominator");
+  check(gapCard.indexOf("«fursorgepflicht» (12 / 40)") !== -1
+        && gapCard.indexOf("dont 31 avec texte") !== -1,
+        "covered concepts and the measured denominator are published");
+  check(gapCard.indexOf("generative_answer_declined_to_cite") !== -1
+        && gapCard.indexOf("pas une affirmation sur l’ensemble de la jurisprudence suisse") !== -1,
+        "gap reason and measurement claim ceiling are disclosed");
+  const gapQuoteSpans = (gapCard.match(/class="answer-gap-quote"/g) || []).length;
+  check(gapQuoteSpans === 12
+        && gapCard.indexOf("2 autres extraits non listés ici") !== -1,
+        "every quoted decision is listed up to the cap and the remainder disclosed");
+  check(gapCard.indexOf("ug-absent") !== -1
+        && gapCard.indexOf("absent du bundle") !== -1
+        && gapCard.indexOf('data-id="ug-absent"') === -1,
+        "a quoted id absent from the bundle is disclosed, never rendered as a dead link");
+  page.evaluate("openCited('ug-2');");
+  check((documentShim.getElementById("detail").innerHTML || "").indexOf("ug-2") !== -1
+        && (documentShim.getElementById("status").innerHTML || "")
+          .indexOf("Source ouverte : ug-2") !== -1,
+        "a quoted decision in the gap card opens its decision panel");
+
+  const covSynth = {
+    query: "Art. 257d OR", query_variants: [],
+    answer: {status: "ready", method: "synthetic", prose: "Reponse sourcee.",
+      cited_decision_ids: ["cov-1"]},
+    decisions: [1, 2].map(i => ({
+      decision_id: "cov-" + i, court: "BGER", language: "fr", rank: i,
+      score: 1 - i / 100, provenance: {}, snippet: "s", cluster_id: 0,
+      x: i / 10, y: i / 10, counter_status: "none",
+      canonical_url: "https://example.com/cov-" + i, citation: "",
+    })),
+    clusters: [{cluster_id: 0, size: 2, label: "cov"}],
+    relations: [],
+    provenance: {
+      answer_gap_contract: {fired: false, reason: "answer already cites retrieved decisions"},
+      answer_coverage: {
+        method: "answer_completeness_contract_v1", contract: "rent-arrears-termination",
+        fills: [{element: "notice-period-30-days",
+          label: "30-day payment/notice period before termination",
+          decision_id: "cov-1", quote: "un delai de 30 jours"}],
+        unfilled: [{element: "good-faith-limitation",
+          reason: "no_retrieved_source_states_it"}],
+        changed: true,
+      },
+    },
+  };
+  page.evaluate("renderBundle(" + JSON.stringify(covSynth) + ");");
+  const covMeta = documentShim.getElementById("answerMeta").innerHTML || "";
+  const covCard = uncCard(covMeta, "answerCompleteness");
+  check(covCard !== "" && covCard.indexOf("rent-arrears-termination") !== -1,
+        "answer panel publishes the applied answer_coverage contract");
+  check(covCard.indexOf("30-day payment/notice period before termination") !== -1
+        && covCard.indexOf("par le produit à partir de sources citées") !== -1
+        && covCard.indexOf('data-id="cov-1"') !== -1,
+        "a product-appended fill is attributed to the product and linked to its source");
+  check(covCard.indexOf("good-faith-limitation") !== -1
+        && covCard.indexOf("no_retrieved_source_states_it") !== -1,
+        "an element the corpus cannot fill is disclosed with its reason");
+  check(uncCard(covMeta, "answerGapCoverage") === "",
+        "a non-fired gap report claims no gap card");
+
+  const quietSynth = {
+    query: "quiet", query_variants: [],
+    answer: {status: "ready", method: "synthetic", prose: "Reponse.", cited_decision_ids: []},
+    decisions: [uncRows[0]],
+    clusters: [{cluster_id: 0, size: 1, label: "q"}],
+    relations: [],
+    provenance: {
+      answer_gap_contract: {fired: false, reason: "answer already cites retrieved decisions"},
+      answer_coverage: {contract: "rent-arrears-termination", fills: [], unfilled: []},
+    },
+  };
+  page.evaluate("renderBundle(" + JSON.stringify(quietSynth) + ");");
+  const quietMeta = documentShim.getElementById("answerMeta").innerHTML || "";
+  check(uncCard(quietMeta, "answerGapCoverage") === ""
+        && uncCard(quietMeta, "answerCompleteness") === ""
+        && quietMeta.indexOf("non couverte") === -1,
+        "a quiet bundle renders no uncertainty card and no uncovered claim");
+
+  page.evaluate("renderBundle(" + gapJson + ");");
+  const uncAfter = page.evaluate("JSON.stringify(BUNDLE)");
+  page.evaluate("renderAnswer();");
+  check(uncAfter === gapJson
+        && page.evaluate("JSON.stringify(BUNDLE)") === gapJson,
+        "uncertainty disclosure reads the reports without mutating the bundle");
+  page.evaluate("renderBundle(__TEST_BUNDLE__);");
+
   let failed = 0;
   for (const a of assertions) {
     if (!a.ok) failed += 1;
