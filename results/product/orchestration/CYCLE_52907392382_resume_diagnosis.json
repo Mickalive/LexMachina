@@ -1,0 +1,227 @@
+{
+  "schema": "product-operational-resume-diagnosis/1",
+  "run_id": "52907392382",
+  "resumed_snapshot_run_id": "52903179149",
+  "direction_version": 68,
+  "lane": "product",
+  "classification": "OPERATIONAL_RESUME_OF_AUDIT_STEP_FAILED_SNAPSHOT",
+  "orchestration_failure": {
+    "schema": "product-audit-step-diagnosis/1",
+    "run_id": "52907392382",
+    "lane": "product",
+    "direction_version": 68,
+    "source": {
+      "kind": "github_actions_run_jobs_api",
+      "url": "https://api.github.com/repos/Mickalive/LexMachina/actions/runs/52907392382/jobs?per_page=30",
+      "captured_at": "2026-12-31T05:49:40Z",
+      "note": "Public API snapshot; no job logs/annotations available (no GH token). Only step-level outcomes observed."
+    },
+    "workflow": {
+      "run_id": "52907392382",
+      "workflow": "Core product dirV68 repair0",
+      "head_sha": "519603c187f39a79f8f70becda9f12da7693c113",
+      "conclusion": "failure"
+    },
+    "jobs": [
+      {
+        "name": "team",
+        "conclusion": "success",
+        "duration_seconds": 1694.0,
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v6",
+            "conclusion": "success"
+          },
+          {
+            "name": "Validate lane and initialize working base",
+            "conclusion": "success"
+          },
+          {
+            "name": "Mount accepted peer evidence",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install Ox/OpenCode",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run lane cycle",
+            "conclusion": "success"
+          },
+          {
+            "name": "Validate active MVP producer state",
+            "conclusion": "success"
+          },
+          {
+            "name": "Clean generated junk",
+            "conclusion": "success"
+          },
+          {
+            "name": "Enforce lane write scope",
+            "conclusion": "success"
+          },
+          {
+            "name": "Persist team snapshot",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v6",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "name": "audit",
+        "conclusion": "failure",
+        "duration_seconds": 112.0,
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v6",
+            "conclusion": "success"
+          },
+          {
+            "name": "Checkout accepted base and mount team",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install Ox/OpenCode",
+            "conclusion": "success"
+          },
+          {
+            "name": "Independent audit",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Enforce audit scope and read gate",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Persist audit snapshot",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/checkout@v6",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "name": "resilience",
+        "conclusion": "success",
+        "duration_seconds": 10.0,
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v6",
+            "conclusion": "success"
+          },
+          {
+            "name": "Recover failed chain and wake supervisor",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v6",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "name": "integrate",
+        "conclusion": "skipped",
+        "duration_seconds": 0.0,
+        "steps": []
+      }
+    ],
+    "audit_step": {
+      "name": "Independent audit",
+      "conclusion": "failure",
+      "duration_seconds": 112.0,
+      "gate_step": "skipped",
+      "persist_audit_step": "skipped"
+    },
+    "classification": "AUDIT_JOB_AUDIT_STEP_FAILED_NO_GATE",
+    "mechanism": "OBSERVED_AUDIT_STEP_FAILED_NO_LOGS",
+    "observed_facts": [
+      "team job succeeded; all state/write-scope/persist steps green; team snapshot ref exists (5b1c6214).",
+      "audit job failed at step 'Independent audit' after ~112s; Enforce audit scope and read gate / Persist audit snapshot were skipped.",
+      "integrate skipped; resilience succeeded.",
+      "No audit ref, no gate file, no accept commit exists for 52907392382.",
+      "No job logs/annotations available from unauthenticated API; no provider/auth/quantum cause is asserted."
+    ],
+    "not_claimed": [
+      "No claim about the internal cause of the Independent audit step failure (logs unavailable).",
+      "No claim that the failure is a product defect.",
+      "No claim that 52907392382 was adjudicated."
+    ],
+    "product_defect": false,
+    "adjudication": {
+      "status": "UNADJUDICATED",
+      "audit_ref_present": false,
+      "gate_file_present": false,
+      "accept_commit": null
+    },
+    "resume_recommendation": "Re-run independent audit against preserved team snapshot 5b1c6214 (cycle/core/product/52907392382/team). Snapshot is state-valid and write-scope clean; deliverable verified by preservation checks."
+  },
+  "preserved_snapshot": {
+    "team_ref": "origin/cycle/core/product/52903179149/team",
+    "team_head": "589cf42b16e0088b9b9be1b3df740990f58efb41",
+    "persisted_in_this_repo_head": "5b1c62149adfaafca99eed0116c5df400dd3fe28",
+    "note": "52903179149 team ref is the preserved producer delta; this run's own team ref 5b1c6214 contains the operational-resume record for 52903179149. Both are preserved; neither is adjudicated."
+  },
+  "this_run_team_snapshot": {
+    "team_ref": "origin/cycle/core/product/52907392382/team",
+    "team_head": "5b1c62149adfaafca99eed0116c5df400dd3fe28",
+    "status": "team_succeeded_audit_failed_unadjudicated"
+  },
+  "verification": {
+    "state_predicate": {
+      "direction_version": 68,
+      "cycle_status": "COMPLETE",
+      "accepted_run_id": "CYCLE_40284658455",
+      "result": true
+    },
+    "preservation_checks": {
+      "test_answer_audit_linkage_52897305327": "14 passed (re-run this cycle)",
+      "verify_query_page": "PASS 117 assertions (re-run this cycle)",
+      "answer_audit_linkage_probe": "failed_invariants=[] n_decisions=105 n_clusters=8 (re-run this cycle)",
+      "test_cycle_52903179149_resume": "11 passed (earlier in this session; recorded)"
+    },
+    "one_command_gate_underlying_snapshot": {
+      "run_id": "52897305327",
+      "verdict": "FAIL 73/78",
+      "ledger": "results/product/cycle_verify/diagnostic/CYCLE_52897305327_cycle_verify.json",
+      "classification": "PRE_EXISTING_RED_CLAIMS",
+      "ab_control": "results/product/orchestration/CYCLE_52903179149_baseline_1bae5661_cycle_verify.txt",
+      "notes": "Same 5 red claims as pristine baseline 1bae5661 (stale test-delta attribution count, stale citation-sweep scope, 3 Frontier handoff DECISION_NOT_REACHABLE because mount empty while portfolio has 0 RUN teams). Counter-instability provenance pin repaired by targeted fetch of 50166b4c. No new reds."
+    }
+  },
+  "adjudication": {
+    "status": "UNADJUDICATED",
+    "reason": "requirement 4: no audit ref, no PASS gate, no accept commit for 52907392382 (and 52903179149 also remains unadjudicated)."
+  },
+  "product_defect": false,
+  "claim_ceiling": "Operational-resume and audit-readiness evidence only. No product/legal/serve claim. No gate written. No cause invented for the audit-step failure beyond observed public step outcome."
+}
