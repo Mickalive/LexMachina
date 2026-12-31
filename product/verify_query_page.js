@@ -805,6 +805,106 @@ setTimeout(async () => {
         "counter tooltip cleans <mark> markup for display");
   page.evaluate("renderBundle(__TEST_BUNDLE__);");
 
+  /* 14. The sourced answer MENTIONS the material counter-authorities /
+   *     exceptions the independent pass surfaced (QUERY_MAP_MVP §8).  The
+   *     sidebar lists them in their own panels, but the answer panel itself
+   *     never did: a jurist reading the answer could not tell whether the
+   *     independent pass had found anything against it.  The note is derived
+   *     only from bundle rows, states each row's own qualification honestly
+   *     (a discovery or heuristic surface is never called "qualifiée"), and is
+   *     display-only. */
+  const acnHost = documentShim.getElementById("answerMeta");
+  const acnMetaHtml = (acnHost && acnHost.innerHTML) || "";
+  const acnPresent = acnMetaHtml.indexOf('id="answerCounterNote"') !== -1;
+  check(acnPresent, "the answer panel carries the counter-authority note");
+  if (acnPresent) {
+    const noteHtml = acnMetaHtml;
+    const noteRowsAll = bundle.decisions || [];
+    const NON14 = ["none", "cited", "supporting-candidate", "context", "unclassified"];
+    const ctr14 = noteRowsAll.filter(
+      (d) => d.counter_status && NON14.indexOf(d.counter_status) === -1);
+    const ev14 = ctr14.filter(
+      (d) => !!String(d.counter_evidence || "").trim() && d.counter_evidence_verified === true);
+    const adv14 = noteRowsAll.filter(
+      (d) => Array.isArray(d.channels) && d.channels.some(
+        (c) => typeof c === "string" && c.indexOf("adversarial.") === 0));
+    const surf14 = noteRowsAll.filter(
+      (d) => !!(d.counter_surface_signal && d.counter_surface_signal.heuristic_status)
+        && ctr14.indexOf(d) === -1);
+    const seg14 = (id) => {
+      const open = noteHtml.indexOf('data-note-id="' + id + '"');
+      if (open === -1) return null;
+      const next = noteHtml.indexOf('data-note-id="', open + 1);
+      return noteHtml.slice(open, next === -1 ? noteHtml.length : next);
+    };
+    if (!ctr14.length && !adv14.length && !surf14.length) {
+      check(noteHtml.indexOf(
+        "aucune contre-autorité, exception ni découverte dans ce bundle") !== -1,
+        "an answer with nothing against it says so instead of staying silent");
+    } else {
+      check(noteHtml.indexOf(ctr14.length + " contre-autorité") !== -1,
+            "the note reports the bundle's own counter count (" + ctr14.length + ")");
+      check(noteHtml.indexOf(adv14.length + " découverte") !== -1,
+            "the note reports the independent pass's discovery count (" + adv14.length + ")");
+      /* Honesty is checked on the rows the note ACTUALLY lists: the list is
+       * capped (counters first, then discoveries, then heuristic surfaces) and
+       * the remainder must be disclosed, never silently dropped. */
+      const listed14 = (noteHtml.match(/data-note-id="([^"]+)"/g) || []).map((s) =>
+        s.slice('data-note-id="'.length, -1));
+      const byId14 = new Map(noteRowsAll.map((d) => [String(d.decision_id), d]));
+      const listedEv14 = listed14.filter((id) => {
+        const d = byId14.get(id);
+        return !!d && d.counter_status && NON14.indexOf(d.counter_status) === -1
+          && !!String(d.counter_evidence || "").trim() && d.counter_evidence_verified === true;
+      });
+      check(listedEv14.every(
+        (id) => (seg14(id) || "").indexOf("qualifiée et étayée") !== -1),
+        "an evidenced counter in the note is stated as qualified and evidenced");
+      const listedAdv14 = listed14.filter((id) => {
+        const d = byId14.get(id);
+        return !!d && !(d.counter_status && NON14.indexOf(d.counter_status) === -1)
+          && Array.isArray(d.channels) && d.channels.some(
+            (c) => typeof c === "string" && c.indexOf("adversarial.") === 0);
+      });
+      check(listedAdv14.every((id) => {
+        const seg = seg14(id) || "";
+        return seg.indexOf("découverte seule") !== -1
+          && seg.indexOf("qualifiée et étayée") === -1;
+      }), "a discovery in the note is stated as an unqualified discovery, never as a counter");
+      const material14 = noteRowsAll.filter(
+        (d) => (d.counter_status && NON14.indexOf(d.counter_status) === -1)
+          || (Array.isArray(d.channels) && d.channels.some(
+            (c) => typeof c === "string" && c.indexOf("adversarial.") === 0))
+          || (!!(d.counter_surface_signal && d.counter_surface_signal.heuristic_status)
+              && !(d.counter_status && NON14.indexOf(d.counter_status) === -1))).length;
+      check(material14 <= listed14.length
+            || noteHtml.indexOf("… " + (material14 - listed14.length) + " autre") !== -1,
+            "the note discloses the material rows its list cap hides ("
+            + listed14.length + "/" + material14 + " listed)");
+      check(noteHtml.indexOf('onclick="return openAnswerNote(this.dataset.id)"') !== -1,
+            "each note row is one click into the decision panel");
+      const firstNoteId = listed14[0];
+      if (firstNoteId) {
+        page.evaluate("openAnswerNote(" + JSON.stringify(firstNoteId) + ");");
+        const noteDetail = documentShim.getElementById("detail").innerHTML || "";
+        check(noteDetail.indexOf(esc(firstNoteId)) !== -1,
+              "opening a note row opens that decision (" + firstNoteId + ")");
+      } else {
+        check(true, "note lists no row (nothing to open)");
+      }
+    }
+    const noteRowsBefore = page.evaluate(
+      "JSON.stringify((__TEST_BUNDLE__.decisions||[]).map(d=>[d.decision_id,d.x,d.y,d.cluster_id,d.rank]).sort())");
+    page.evaluate("draw();");
+    const noteRowsAfter = page.evaluate(
+      "JSON.stringify((__TEST_BUNDLE__.decisions||[]).map(d=>[d.decision_id,d.x,d.y,d.cluster_id,d.rank]).sort())");
+    check(noteRowsBefore === noteRowsAfter,
+          "the answer note never mutates bundle rows or geometry");
+  } else {
+    check(true, "page exposes no answer note element (nothing to exercise)");
+  }
+  page.evaluate("renderBundle(__TEST_BUNDLE__);");
+
   let failed = 0;
   for (const a of assertions) {
     if (!a.ok) failed += 1;

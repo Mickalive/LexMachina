@@ -775,6 +775,74 @@ function linkCitedIds(prose, ids){
   }
   return out+esc(prose.slice(last));
 }
+/* QUERY_MAP_MVP §8: the sourced answer must "mention material
+   counter-authorities / exceptions surfaced by the adversarial pass".  The
+   sidebar lists them in their own panels, but the ANSWER panel itself never
+   mentioned them: a jurist reading the answer could not tell whether the
+   independent pass had found anything against it without leaving the answer.
+   The note is derived ONLY from rows the bundle already carries and reuses the
+   sidebar's own predicates (isCounter / counterEvidenced / isAdversarial /
+   surfaceOnly), so it classifies nothing new: an evidenced counter says
+   "qualifiée et étayée", a downgraded row says "non étayée", a discovery says
+   "aucune qualification établie", and the heuristic counter-surface is
+   reported as a count only, never as an authority.  Display-only: bundle rows
+   and geometry are never mutated. */
+const ANSWER_NOTE_MAX=6;
+function answerNoteState(d){
+  if(counterEvidenced(d))return{cls:"",txt:"qualifiée et étayée"};
+  if(isCounter(d))return{cls:"amber",txt:"non étayée · conservée pour visibilité"};
+  if(isAdversarial(d))return{cls:"disc",txt:"aucune qualification établie · découverte seule"};
+  return{cls:"disc",txt:"surface contraire heuristique · aucune qualification"};
+}
+function answerNoteRows(){
+  const ds=BUNDLE?BUNDLE.decisions||[]:[];
+  return ds.filter(d=>isCounter(d)||isAdversarial(d)||surfaceOnly(d));
+}
+function openAnswerNote(id){
+  if(!id)return false;
+  showDetail(id);
+  status("Ligne de la réponse ouverte : "+id,"réponse sourcée");
+  return false;
+}
+function answerCounterNote(){
+  if(!BUNDLE)return"";
+  const ds=BUNDLE.decisions||[];
+  const counters=ds.filter(isCounter);
+  const evidenced=counters.filter(counterEvidenced);
+  const unevidenced=counters.filter(d=>!counterEvidenced(d));
+  const discoveries=ds.filter(isAdversarial);
+  const surfaces=ds.filter(surfaceOnly);
+  if(!counters.length&&!discoveries.length&&!surfaces.length){
+    return '<div class="card muted" id="answerCounterNote">'
+      +"Passe contradictoire indépendante : aucune contre-autorité, exception ni découverte dans ce bundle pour cette réponse.</div>";
+  }
+  let h='<div class="card" id="answerCounterNote"><b>Contre-autorités / exceptions relevées pour cette réponse</b> · passe indépendante : '
+    +counters.length+" contre-autorité"+(counters.length>1?"s":"")
+    +" ("+evidenced.length+" étayée"+(evidenced.length>1?"s":"")+", "
+    +unevidenced.length+" non étayée"+(unevidenced.length>1?"s":"")+")"
+    +" · "+discoveries.length+" découverte"+(discoveries.length>1?"s":"")+" sans qualification"
+    +(surfaces.length?" · "+surfaces.length+" surface"+(surfaces.length>1?"s":"")
+      +" contraire"+(surfaces.length>1?"s":"")+" (heuristique, jamais une qualification)":"")
+    +'<br><span class="muted">Qualification portée par la passe indépendante seule ; découvertes et surfaces restent non qualifiées.</span>';
+  /* Counters first (they are the material counter-authorities §8 asks the
+     answer to mention), then independent-pass discoveries, then heuristic
+     surfaces — each group in retrieval-rank order. */
+  const noteGroup=d=>isCounter(d)?0:(isAdversarial(d)?1:2);
+  const rows=answerNoteRows().slice().sort((a,b)=>noteGroup(a)-noteGroup(b)
+    ||((a&&a.rank)!=null?a.rank:1e9)-((b&&b.rank)!=null?b.rank:1e9)
+    ||String(a.decision_id).localeCompare(String(b.decision_id)));
+  const shown=rows.slice(0,ANSWER_NOTE_MAX),hidden=rows.length-shown.length;
+  h+="<br>"+shown.map(d=>{
+    const st=answerNoteState(d);
+    return '<div class="card" data-note-id="'+esc(d.decision_id)+'">'
+      +'<a href="#" data-id="'+esc(d.decision_id)+'" onclick="return openAnswerNote(this.dataset.id)">'
+      +esc(d.decision_id)+"</a> "+rankPill(d)
+      +' <span class="pill'+(st.cls?" "+st.cls:"")+'">'+esc(st.txt)+"</span></div>";
+  }).join("");
+  if(hidden)h+='<div class="muted">… '+hidden+" autre"+(hidden>1?"s":"")+" ligne"+(hidden>1?"s":"")
+    +" accessible"+(hidden>1?"s":"")+' via les panneaux « Contre-autorités » et « Passe contradictoire ».</div>';
+  return h+"</div>";
+}
 function renderAnswer(){
   const a=BUNDLE?.answer||{},ready=a.status==="ready",degraded=a.status==="degraded";
   const cited=(a.cited_decision_ids||[]).filter(id=>
@@ -791,6 +859,11 @@ function renderAnswer(){
   if(cited.length){
     meta+='<div class="card" id="answerSources"><b>Sources</b> · '+cited.map(citedLink).join(" · ")+"</div>";
   }
+  /* QUERY_MAP_MVP §8: the answer itself mentions the material
+     counter-authorities / exceptions the independent pass surfaced, each row
+     with its own qualification state — display-only, derived from bundle rows. */
+  const note=answerCounterNote();
+  if(note)meta+=note;
   document.getElementById("answerMeta").innerHTML=meta;
 }
 /* v55: the owner card states how many of this session's counter rows are
