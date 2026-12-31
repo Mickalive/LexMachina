@@ -1,0 +1,63 @@
+{
+  "schema": "product-audit-namespace-repair/1",
+  "generated_at": "2026-12-31T09:23:40Z",
+  "run_id": "52934649881",
+  "resumed_snapshot_run_id": "52930519061",
+  "lane": "product",
+  "finding": {
+    "source": "results/product/orchestration/CYCLE_52930519061_resume_diagnosis.json (audit_namespace)",
+    "producer_minted_on_unadjudicated_chain_before": [
+      "results/audit/product/CYCLE_52928347689_GATE.json",
+      "reports/audit/product/CYCLE_52928347689.md"
+    ],
+    "added_by": {
+      "sha": "74573cbf7281a21225b68006f4ec4167c5c2d260",
+      "author": "lex-product-team",
+      "subject": "product cycle 52930519061 repair 0"
+    },
+    "why_it_matters": "The producer of run 52930519061 wrote a PASS gate and an audit report for run 52928347689 into the independent auditor's namespace. 52928347689 has no /audit ref, no auditor-minted gate and no accept commit - its own audit job failed at the 'Independent audit' step - so the file is a producer-minted verdict that would be laundered onto lab/product by the next promote. The lane scope guard never ran in that run ('Enforce lane write scope' was skipped after 'Run lane cycle' failed) and 'Persist team snapshot' publishes under if: always().",
+    "contract_breach": "The file also lacks the auditor contract's required evidence_summary field, and its own text recommends 'Promote', which no producer-authored artifact may do."
+  },
+  "repair": {
+    "kind": "BYTE_EXACT_RETIREMENT_INTO_REPORTS_PRODUCT_INCIDENTS",
+    "precedent": "product cycle 40168184617 (self_minted_gate_40160899758.RETIRED.json/.md)",
+    "deleted": false,
+    "records": [
+      {
+        "original_path": "results/audit/product/CYCLE_52928347689_GATE.json",
+        "retired_path": "reports/product/incidents/self_minted_gate_52928347689.RETIRED.json",
+        "original_absent_after_repair": true,
+        "retired_present": true,
+        "sha256_before_repair": "5383ca2e537a05d29bdee1b46ee448e07b1c522e3aa8979ca4c41f8dba976a70",
+        "sha256_retired": "5383ca2e537a05d29bdee1b46ee448e07b1c522e3aa8979ca4c41f8dba976a70",
+        "byte_identical": true,
+        "bytes": 1421
+      },
+      {
+        "original_path": "reports/audit/product/CYCLE_52928347689.md",
+        "retired_path": "reports/product/incidents/self_minted_report_52928347689.RETIRED.md",
+        "original_absent_after_repair": true,
+        "retired_present": true,
+        "sha256_before_repair": "7826e8a222d80cf29c93a98af2d39ab5410cfa205742d77dc0a3e4434d777f31",
+        "sha256_retired": "7826e8a222d80cf29c93a98af2d39ab5410cfa205742d77dc0a3e4434d777f31",
+        "byte_identical": true,
+        "bytes": 4849
+      }
+    ]
+  },
+  "audit_namespace_after": {
+    "files_total": 6,
+    "producer_minted_total": 6,
+    "producer_minted_unadjudicated_chain": [],
+    "producer_minted_accepted_baseline_count": 6,
+    "accepted_baseline_rule": "accepted-baseline entries are historical claim-bearing evidence and are never deleted; unadjudicated-chain entries are retired byte-exactly into reports/product/incidents/ so they cannot be promoted"
+  },
+  "adjudication": {
+    "gate_written": false,
+    "run_52928347689_status": "UNADJUDICATED",
+    "run_52930519061_status": "UNADJUDICATED",
+    "accepted": false,
+    "product_defect": false
+  },
+  "claim_ceiling": "Records a byte-exact relocation of two producer-minted files out of the independent auditor's namespace. It confers no gate, verdict, acceptance or rejection; the retired files keep their exact bytes and remain readable under reports/product/incidents/."
+}

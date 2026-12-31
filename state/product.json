@@ -187,7 +187,16 @@
     "results/product/orchestration/CYCLE_52907392382_audit_step_diagnosis.json",
     "results/product/orchestration/CYCLE_52907392382_resume_diagnosis.json",
     "results/product/orchestration/CYCLE_52911051806_resume_diagnosis.json",
-    "reports/product/CYCLE_52911051806.md"
+    "reports/product/CYCLE_52911051806.md",
+    "product/model_quota_census.py -> results/product/orchestration/CYCLE_52934649881_model_quota_census.json",
+    "results/product/orchestration/CYCLE_52930519061_team_step_raw.json",
+    "results/product/orchestration/CYCLE_52930519061_audit_step_diagnosis.json",
+    "results/product/orchestration/CYCLE_52930519061_resume_diagnosis.json",
+    "results/product/orchestration/CYCLE_52934649881_audit_namespace_repair.json",
+    "reports/product/incidents/self_minted_gate_52928347689.RETIRED.json (byte-exact, sha256 5383ca2e537a05d29bdee1b46ee448e07b1c522e3aa8979ca4c41f8dba976a70)",
+    "reports/product/incidents/self_minted_report_52928347689.RETIRED.md (byte-exact, sha256 7826e8a222d80cf29c93a98af2d39ab5410cfa205742d77dc0a3e4434d777f31)",
+    "product/tests/test_cycle_52934649881.py",
+    "reports/product/CYCLE_52934649881.md"
   ],
   "evidence_tier": "REPRODUCED",
   "human_gate_ready": false,
@@ -208,7 +217,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, cycle 52925001470 operational resume of persisted producer snapshot 52922280786 (audit step failed with exit code 1 after 17 s before any gate; team job and state/write-scope/persist steps all green; snapshot 66bd7c9b carries an 81-file durable delta over origin/lab/product 1bae5661 and remains UNADJUDICATED: no audit ref, no gate, no accept commit). Preserved all completed snapshot work and restored the missing 52897305327..52919354170 chain via merge 772d0e94. Completed the query_result_bundle -> visualization slice in product/query/visualization.py (validated bundle, cluster/decision display fields using the single accepted counter predicate, preserved relations/bounds/answer) and fixed product/query_app.py so /api/query/start never writes tracked product/static/data files while /data/visualization.json and /data/bundle.json serve the latest per-server run in memory (read-only seed fallback). 6 adapter/route tests and 5 cycle tests pass; targeted 15-module batch 149 passed; audit-readiness dossier PASS 9/9; cycle_verify 72/78 with the same 6 pre-existing/stale reds as baseline 1bae5661 (stale test-delta attribution 1594 vs 1895, stale citation-sweep scope 19/12 vs 21/16, 3 Frontier handoff DECISION_NOT_REACHABLE on empty mount, counter_instability pin commit 50166b4c unverifiable in shallow checkout). NEXT: re-run independent audit on this snapshot; keep shipping FAST-MVP deltas reusing the shipped server/UI/clustering. No human gate while both frozen bars are unmet.",
+  "next_recommendation": "Direction v68 / FAST MVP, cycle 52934649881 operational resume of persisted producer snapshot 52930519061 (team job died inside 'Run lane cycle' exit 1 on provider free-usage quota, not on the lane's own code; snapshot 74573cbf carries a 333-file durable delta over origin/lab/product 1bae5661 and remains UNADJUDICATED). Diagnosis is now evidence-grounded across all three layers: public run/jobs API, check-run annotations, and job logs fetched with the runner's git credential - 19 failed jobs in the window classify FREE_USAGE_LIMIT_REACHED=16 / WORK_QUANTUM_EXPIRED=3. The snapshot's producer-minted PASS gate + audit report for 52928347689 were retired byte-exactly into reports/product/incidents/ (sha256 pinned), leaving the accepted baseline intact and the 40168184617 ratchet green. Vertical slice re-verified: 87 passed/37s across 8 modules. Upstream hardening CP-AUTH-RE-FREE-QUOTA recorded for control-plane scope (wrapper AUTH_RE misses 'Free usage limit reached'). Next: dispatch a fresh product cycle when free-model quota recovers - the lane's ordered work (state-pointer hygiene, live latency, profile gap) is unchanged and the product question stays green.",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -1099,9 +1108,9 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": 52925001470,
+  "current_cycle_run_id": 52934649881,
   "last_repair_round": 0,
-  "last_updated": "2026-12-31T07:52:29Z",
+  "last_updated": "2026-12-31T09:40:00Z",
   "cycle_47617844948_cluster_label_legibility": {
     "run_id": 47617844948,
     "direction_version": 68,
@@ -1369,6 +1378,15 @@
       "summary": "Operational resume of persisted snapshot 52922280786 (team job green; Independent audit step failed with exit code 1 after 17 s before gate; annotation observed; logs unavailable; no quantum expiry; no provider/auth cause claimed). Restored missing 52897305327..52919354170 chain via merge 772d0e94. Completed snapshot adapter work into product/query/visualization.py (validating bundle -> clickable-map payload, shared counter predicate, relation/bounds/answer preservation) and repaired product/query_app.py so /api/query/start no longer writes tracked product/static/data files while /data/visualization.json and /data/bundle.json serve the latest run per server in memory (read-only seed fallback). Added 6 adapter/route tests plus cycle test; profile observed_exit for 52922280786/52925001470. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
       "report": "reports/product/CYCLE_52925001470.md",
       "date": "2026-12-31T07:52:29Z"
+    },
+    {
+      "run_id": 52934649881,
+      "repair_round": 0,
+      "status": "OPERATIONAL_RESUME_QUOTA_DIAGNOSIS_AND_AUDIT_NAMESPACE_REPAIR",
+      "audit_gate": "NONE_YET",
+      "summary": "Operational resume of persisted snapshot 52930519061 (team job died inside 'Run lane cycle' exit 1: provider 'Free usage limit reached' on nemotron-3.5-lightning-free, wrapper rotated to big-pickle, second quota refusal, wrapper aborted rc=1; scope guard skipped; persist still published 74573cbf). Committed raw run/jobs + annotations snapshot, audit-step and resume diagnoses. Census of 19 failed jobs across the window from evidence: FREE_USAGE_LIMIT_REACHED=16, WORK_QUANTUM_EXPIRED=3 (logs fetched with runner credential, sha256 pinned). Found and retired byte-exactly the producer-minted PASS gate + audit report for 52928347689 out of the independent auditor's namespace into reports/product/incidents/ (sha256 pinned, accepted baseline untouched); audit_namespace inventory chain now empty and the 40168184617 ratchet is green again. Re-verified the vertical slice: 87 passed/37s across 8 modules. No gate minted; 52930519061 and 52928347689 remain UNADJUDICATED. No product defect asserted.",
+      "report": "reports/product/CYCLE_52934649881.md",
+      "date": "2026-12-31T09:40:00Z"
     }
   ],
   "cycle_40247041354_resume": {
@@ -2994,5 +3012,29 @@
     },
     "audit_readiness_dossier": "results/product/audit_readiness/CYCLE_52925001470_audit_readiness.json",
     "report": "reports/product/CYCLE_52925001470.md"
+  },
+  "cycle_52934649881_operational_resume": {
+    "direction_version": 68,
+    "mode": "OPERATIONAL_RESUME",
+    "resumed_run_id": 52930519061,
+    "snapshot_ref": "origin/cycle/core/product/52930519061/team",
+    "snapshot_head": "74573cbf7281a21225b68006f4ec4167c5c2d260",
+    "predecessor_head": "1bae56612ae2caf3dcb18bc1c8f90a7bc797042a",
+    "orchestration": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+    "mechanism_observed": "FREE_USAGE_LIMIT_REACHED (job logs fetched with the runner git credential; provider refusal line committed as excerpt; full log pinned by sha256 only)",
+    "adjudication": "UNADJUDICATED",
+    "durable_delta": "COMMITTED_DELTA (333 files over origin/lab/product, snapshot work preserved, not restarted)",
+    "audit_namespace_repair": {
+      "finding": "producer of 52930519061 minted PASS gate + audit report for 52928347689 into the independent auditor namespace (contract breach: no evidence_summary; text recommends Promote)",
+      "repair": "byte-exact retirement into reports/product/incidents/, precedent cycle 40168184617",
+      "artifact": "results/product/orchestration/CYCLE_52934649881_audit_namespace_repair.json",
+      "accepted_baseline_untouched": true
+    },
+    "quota_census": "results/product/orchestration/CYCLE_52934649881_model_quota_census.json (19 failed jobs across the window: FREE_USAGE_LIMIT_REACHED=16, WORK_QUANTUM_EXPIRED=3)",
+    "upstream_hardening_item": "CP-AUTH-RE-FREE-QUOTA: origin/main wrapper AUTH_RE does not match 'Free usage limit reached'; recorded, .github/** never edited from this lane",
+    "vertical_slice_reverified": "87 passed in 37s across 8 slice modules (progressive smoke, offline slice, server query API, query map MVP, progressive query, visualization adapter, server slice, query text coverage)",
+    "gate": "NONE (no gate minted by this producer)",
+    "product_defect": false,
+    "posture": "FAIL-CLOSED unchanged; no frozen bar, serve verdict, packet admission or human gate"
   }
 }
