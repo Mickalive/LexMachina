@@ -1,0 +1,160 @@
+{
+  "schema": "product-resume-snapshot-diagnosis/1",
+  "generated_at": "2026-12-31T05:39:51Z",
+  "run_id": "52903179149",
+  "predecessor_run_id": "52897305327",
+  "raw_snapshot": "results/product/orchestration/CYCLE_52903179149_team_step_raw.json",
+  "orchestration": {
+    "schema": "product-audit-step-diagnosis/1",
+    "generated_at": "20261231T053818Z",
+    "run_id": "52903179149",
+    "run_name": null,
+    "run_conclusion": "failure",
+    "classification": "AUDIT_JOB_AUDIT_STEP_FAILED_NO_GATE",
+    "team": {
+      "conclusion": "success",
+      "team_snapshot_persisted": true,
+      "team_snapshot_step_conclusion": "success",
+      "failed_step": null,
+      "failed_step_seconds": null,
+      "producer_state_validation_ran": true,
+      "producer_state_validation_step_conclusion": "success",
+      "write_scope_step_ran": true,
+      "write_scope_step_conclusion": "success"
+    },
+    "audit": {
+      "conclusion": "failure",
+      "failed_step": "Independent audit",
+      "independent_audit_step_seconds": 17.0,
+      "gate_step": {
+        "name": "Enforce audit scope and read gate",
+        "conclusion": "skipped"
+      },
+      "persist_step": {
+        "name": "Persist audit snapshot",
+        "conclusion": "skipped"
+      },
+      "gate_file_written": false
+    },
+    "integrate": {
+      "conclusion": "skipped",
+      "why_skipped": "audit job did not succeed, so the integrate job is skipped by the workflow condition"
+    },
+    "mechanism": {
+      "status": "OBSERVED_AUDIT_STEP_FAILED_NO_LOGS",
+      "logs_available": false,
+      "logs_endpoint_status": null,
+      "annotations_available": false,
+      "quantum_expired": false,
+      "quantum_seconds": null,
+      "exit_code": null,
+      "claim": "The public run/jobs snapshot shows the audit job's 'Independent audit' step failed after ~17s (05:16:30Z-05:16:47Z) while the team job succeeded and published its snapshot. No job logs or annotations were available from this environment (no GH token; API logs endpoint unauthenticated per prior runs). No provider/auth/quantum cause is asserted; the only observed fact is the step-level failure and the absence of any audit ref/gate file."
+    },
+    "observed_failure": {
+      "source": "github_actions_run_jobs_api",
+      "annotations_available": false,
+      "job": "audit",
+      "exit_code": null,
+      "quantum_expired": false,
+      "quantum_seconds": null,
+      "quantum_message": null,
+      "messages": []
+    },
+    "adjudication": {
+      "product_defect": false,
+      "verdict_written": false,
+      "team_work_preserved": true,
+      "requires_product_repair": false,
+      "control_plane_attention": "The team snapshot was persisted (team ref 589cf42b exists = HEAD). The independent audit step failed quickly before writing a gate or pushing an audit ref; integrate was skipped. This is an orchestration/validation failure: no gate exists, so requirement 4 is not satisfied and the run is UNADJUDICATED. A cause is not claimed because logs/annotations are unavailable. The next action is to re-run independent audit against the preserved snapshot, not to repair product code.",
+      "next_action": "Re-run independent audit for the preserved team snapshot 589cf42b (run 52903179149). Do not treat the missing gate as REVISE/PASS/BLOCKED or as acceptance."
+    },
+    "claim_ceiling": "This artifact classifies an orchestration failure from a public run/jobs snapshot. It asserts no cause it could not observe, writes no audit gate, treats no run as accepted or rejected, and makes no product, legal or serve claim."
+  },
+  "durable_delta": {
+    "snapshot_ref": "origin/cycle/core/product/52903179149/team",
+    "snapshot_head": "589cf42b16e0088b9b9be1b3df740990f58efb41",
+    "predecessor_ref": "origin/cycle/core/product/52897305327/team",
+    "predecessor_head": "9a1305e71f833e4bf13184893e4da5f0ff667cb0",
+    "classification": "COMMITTED_DELTA",
+    "changed_files": 8,
+    "changed_paths_sample": [
+      "product/tests/test_cycle_52903179149_resume.py",
+      "reports/product/CYCLE_52897305327.md",
+      "reports/product/CYCLE_52903179149.md",
+      "results/product/cycle_verify/diagnostic/CYCLE_52897305327_cycle_verify.json",
+      "results/product/orchestration/CYCLE_52897305327_resume_diagnosis.json",
+      "results/product/orchestration/CYCLE_52897305327_team_step_raw.json",
+      "results/product/orchestration/CYCLE_52903179149_baseline_1bae5661_cycle_verify.txt",
+      "state/product.json"
+    ],
+    "meaning": "the team ref carries a committed delta over the resumed 52897305327 snapshot (diagnosis/verification of the quantum-expired run plus audit-readiness evidence); the snapshot can be audited on its own bytes"
+  },
+  "adjudication": {
+    "audit": {
+      "audit_ref": "origin/cycle/core/product/52903179149/audit",
+      "audit_ref_present": false,
+      "gate_file_present": false,
+      "gate_verdict": null
+    },
+    "accept": {
+      "accepted_ref_present": true,
+      "accept_commit": null
+    },
+    "accepted": false,
+    "status": "UNADJUDICATED",
+    "product_defect": false,
+    "verdict_written": false,
+    "why_not_accepted": "requirement 4 needs BOTH an independent PASS gate on the audit ref AND an accept commit on lab/product; the audit job failed before writing a gate and no audit ref / accept commit exists for this run"
+  },
+  "audit_namespace": {
+    "accepted_ref_present": true,
+    "producer_minted_unadjudicated_chain": [],
+    "producer_minted_accepted_baseline_count": 6
+  },
+  "validation_findings": {
+    "claimed_cycle_tests": [
+      "product/tests/test_answer_audit_linkage_52897305327.py",
+      "product/tests/test_cycle_52903179149_resume.py"
+    ],
+    "missing_claimed_cycle_tests": [],
+    "audit_readiness_dossiers": [],
+    "dossiers_with_skipped_mandatory_reruns": [],
+    "runtime_preflight": {
+      "ok": true,
+      "missing": [],
+      "installed": {
+        "numpy": "2.5.4",
+        "sklearn": "1.9.1",
+        "scipy": "1.18.1",
+        "pytest": "9.1.1"
+      },
+      "pinned": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "sklearn": "1.9.1",
+        "pytest": "9.1.1"
+      },
+      "remedy": "bash product/bootstrap_query_env.sh",
+      "workflow_gap": "no step of .github/workflows/core-lane.yml installs product/requirements-query.txt, so a fresh runner has none of these; recorded as a control-plane item, never edited from this lane",
+      "fresh_runner_no_site_probe": {
+        "ok": false,
+        "missing": [
+          "numpy",
+          "sklearn"
+        ],
+        "exit_code": 0,
+        "stderr_tail": [],
+        "meaning": "python -S skips the user site used by bootstrap_query_env.sh; missing modules here are the fresh-runner validation gap, not a product defect"
+      }
+    },
+    "historical_missing_dependency_artifacts": [
+      "results/product/reality_check/business-judgment-rule_live_ci-38604340726_20261014T172312Z.attempt1-missing-deps.json",
+      "results/product/reality_check/corporate-criminal-liability_live_ci-38604340726_20261014T172312Z.attempt1-missing-deps.json",
+      "results/product/reality_check/petty-theft-dismissal_live_ci-38604340726_20261014T172312Z.attempt1-missing-deps.json",
+      "results/product/reality_check/rent-default_live_ci-38604340726_20261014T172312Z.attempt1-missing-deps.json",
+      "results/product/reality_check/summary_ci_38604340726.attempt1-missing-deps.json"
+    ],
+    "meaning": "These are reproducible validation gaps, not a provider/auth mechanism and not a product verdict. Missing deps and a missing claimed test make a green snapshot fail its own self-check on a fresh runner; they are repaired by the resuming cycle, never by weakening a frozen bar."
+  },
+  "claim_ceiling": "This artifact classifies an orchestration outcome and a git-ref delta. It writes no gate, labels no run accepted or rejected, asserts no cause the committed run/jobs snapshot cannot show, and makes no product, legal or serve claim."
+}

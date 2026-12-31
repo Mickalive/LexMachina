@@ -179,7 +179,11 @@
     "product/tests/test_detail_evidence_52431781119.py (8 tests, incl. mark-cleaner and local-text discrimination controls)",
     "product/static/query.html (displayText, localEvidenceSections, SEARCH_INDEX/evidenceText, #resultCount in draw, detail-panel local evidence sections)",
     "product/verify_query_page.js (section 11 local-evidence assertions; page contract 85 assertions)",
-    "reports/product/CYCLE_52431781119.md"
+    "reports/product/CYCLE_52431781119.md",
+    "results/product/orchestration/CYCLE_52903179149_team_step_raw.json",
+    "results/product/orchestration/CYCLE_52903179149_audit_step_diagnosis.json",
+    "results/product/orchestration/CYCLE_52903179149_resume_diagnosis.json",
+    "reports/product/CYCLE_52907392382.md"
   ],
   "evidence_tier": "REPRODUCED",
   "human_gate_ready": false,
@@ -200,7 +204,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, operational-resume producer run 52903179149 (this cycle) resuming persisted producer snapshot 52897305327. DIAGNOSIS (results/product/orchestration/CYCLE_52897305327_resume_diagnosis.json, from the committed public run/jobs snapshot CYCLE_52897305327_team_step_raw.json): TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE, mechanism OBSERVED_QUANTUM_EXPIRED - the lane-cycle agent hit LEX_WORK_QUANTUM_EXPIRED seconds=2700 (exit 78) after 2706 s, so 'Validate active MVP producer state' and 'Enforce lane write scope' were SKIPPED and the if:always() persist step published the 7-file delta as team ref 9a1305e7; audit and integrate were skipped, so 52897305327 stays UNADJUDICATED (no gate, no accept commit). WHAT THIS RESUME DID: (1) captured and classified the raw run/jobs snapshot; (2) completed the snapshot's unfinished one-command gate - reports/product/CYCLE_52897305327.md section 3a now carries the measured cycle_verify ledger instead of the CYCLE_VERIFY_PLACEHOLDER left by the quantum death; (3) repaired one environment gap the ledger exposed (the pinned counter-instability provenance commit 50166b4c was absent from this checkout and is now reachable by targeted fetch, so that claim re-derives); (4) proved the remaining red claims are PRE-EXISTING by an A/B at pristine baseline 1bae5661 (identical failing set, none introduced by the snapshot delta); (5) pinned all of it in product/tests/test_cycle_52903179149_resume.py. NEXT: keep shipping FAST-MVP deltas that reuse the shipped server/UI/clustering; the snapshot's answer-counter linkage + reset leg awaits independent audit; consume Evaluation's conditional full-family re-measure when it lands; adopt Frontier mounts when /tmp/lex_accepted/frontier carries an artifact. No human gate while both frozen bars are unmet.",
+  "next_recommendation": "Direction v68 / FAST MVP, operational-resume run 52907392382 resuming persisted producer snapshot 52903179149. DIAGNOSIS (results/product/orchestration/CYCLE_52903179149_audit_step_diagnosis.json, from public run/jobs snapshot CYCLE_52903179149_team_step_raw.json): AUDIT_JOB_AUDIT_STEP_FAILED_NO_GATE - the team job succeeded and published snapshot 589cf42b (all state/write-scope/persist steps green) but the Independent audit step failed after ~17s (05:16:30Z-05:16:47Z); gate/persist-audit/integrate were SKIPPED, so no audit ref, no gate, no accept commit exists and 52903179149 is UNADJUDICATED. No job logs/annotations were available (no GH token); no provider/auth/quantum cause is asserted. WHAT THIS RESUME VERIFIED: preserved snapshot deliverable still passes (14 answer-audit-linkage tests, verify_query_page 117 assertions, probe failed_invariants=[], 11 resume-diagnosis tests); one-command gate for the underlying 52897305327 snapshot is FAIL 73/78 with the same 5 pre-existing red claims as baseline 1bae5661 (stale test-delta attribution count, stale citation-sweep scope, 3 Frontier handoff DECISION_NOT_REACHABLE because mount empty while portfolio has 0 RUN teams) and the counter-instability pin now re-derives after targeted fetch. NEXT: re-run independent audit against preserved snapshot 589cf42b; keep shipping FAST-MVP deltas that reuse the shipped server/UI/clustering; adopt any Frontier mount that appears under /tmp/lex_accepted/frontier; consume Evaluation's conditional full-family re-measure when it lands. No human gate while both frozen bars are unmet.",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -1322,6 +1326,17 @@
       "audit_gate": "NONE_YET",
       "summary": "The answer panel now lists the counter-authorities the independent pass found (id=answerCounters, cap 10 with disclosure), one click from the decision panel, each marked 'mentionnée / non mentionnée dans la réponse' against this answer's prose, with the unevidenced state and v68 reason carried through; a bundle with no counter row claims no section. The toolbar gains a wired #resetView that returns every filter, the cluster focus, the selection and the view to the full bundle without touching bundle data. Probe artifact results/product/answer_audit_linkage/CYCLE_52897305327.json (all invariants synthetic+fixture+family, 5 discrimination controls); page contract 117 assertions PASS on fixture (99 at baseline) and 112 PASS on a fresh rent-default offline slice (94 baseline); 14 new tests, 138 UI/map tests and 100 contract tests pass; 14 pre-existing failures reproduced identically at pristine HEAD 1bae5661. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
       "date": "2026-12-31"
+    },
+    {
+      "run_id": "52907392382",
+      "date": "2026-12-31",
+      "type": "operational_resume",
+      "status": "UNADJUDICATED",
+      "resumed_snapshot_run_id": "52903179149",
+      "diagnosis": "AUDIT_JOB_AUDIT_STEP_FAILED_NO_GATE (Independent audit step failed after ~17s; no logs/annotations available; no cause asserted). Team snapshot 589cf42b preserved.",
+      "gate": "NONE (audit step failed before gate; no audit ref)",
+      "accept_commit": null,
+      "note": "Resume verified preserved snapshot is audit-ready; no product defect asserted; no gate written."
     }
   ],
   "cycle_40247041354_resume": {
@@ -2577,5 +2592,68 @@
     "scope": "repair round 1: F1/F1b (red committed guard + ledger blindness) and F2/F3 (deleted state register + report disclosure). No new measurement, no new instrument, no new capability.",
     "unretracted": "The rejected cycle's other accepted-verified work is untouched and still credited: the v57 ordered work (1) query-concept disclosure (product/query/gate_admissibility.py + product/tests/test_query_concept_disclosure.py), the direction_version 56->57 exit-69 fix, the attribution regeneration and the frontier-query-concept-recall DECLINE. This repair changes no product runtime code - see git diff --stat against 2d8768e in the report of record.",
     "restored_by_run_52903179149": "VERBATIM RESTORE of a record that commit 0ed7930b (product cycle 40064639100) removed from state/product.json; source of record: git show 0ed7930bd588f5f2d2c0e82b907a2d8802c4832b^:state/product.json. Restored by the operational-resume cycle 52903179149 because product/tests/test_state_register_retention.py::test_the_cycle_records_the_audit_F2_repair_in_state_itself fails closed without it and AGENTS.md rule 6 forbids losing a claim-bearing record. Content is byte-identical to the historical value except for this provenance key."
+  },
+  "cycle_52907392382_operational_resume": {
+    "schema": "product-operational-resume/1",
+    "run_id": "52907392382",
+    "resumed_snapshot_run_id": "52903179149",
+    "direction_version": 68,
+    "mode": "OPERATIONAL RESUME from persisted producer snapshot of run 52903179149; valid completed work preserved, not restarted",
+    "generated_at": "2026-12-31T05:43:20Z",
+    "orchestration": {
+      "classification": "AUDIT_JOB_AUDIT_STEP_FAILED_NO_GATE",
+      "team_job": "success (all steps green; team snapshot 589cf42b persisted)",
+      "failed_job": "audit",
+      "failed_step": "Independent audit",
+      "failed_step_seconds": 17.0,
+      "gate_step": "skipped",
+      "persist_audit_step": "skipped",
+      "integrate": "skipped",
+      "evidence": "public GitHub Actions run/jobs snapshot (unauthenticated API); no job logs/annotations available (no GH token). Only observed fact: audit step failed after ~17s; no gate written, no audit ref pushed.",
+      "provider_auth_cause_claimed": false,
+      "quantum_expired_claimed": false
+    },
+    "raw_snapshot": "results/product/orchestration/CYCLE_52903179149_team_step_raw.json",
+    "diagnosis": "results/product/orchestration/CYCLE_52903179149_audit_step_diagnosis.json",
+    "resume_diagnosis": "results/product/orchestration/CYCLE_52903179149_resume_diagnosis.json",
+    "preserved_snapshot": {
+      "team_ref": "origin/cycle/core/product/52903179149/team",
+      "team_head": "589cf42b16e0088b9b9be1b3df740990f58efb41",
+      "classification": "COMMITTED_DELTA",
+      "changed_files_over_52897305327": 8,
+      "meaning": "team ref carries the 52897305327-resume diagnosis/verification delta; team job was green; only the independent audit step failed before gate/write."
+    },
+    "adjudication": {
+      "status": "UNADJUDICATED",
+      "audit_ref_present": false,
+      "gate_file_present": false,
+      "accept_commit": null,
+      "product_defect": false,
+      "verdict_written": false,
+      "why_not_accepted": "requirement 4 needs BOTH an independent PASS gate on the audit ref AND an accept commit on lab/product; audit job failed before writing a gate and no audit ref / accept commit exists for 52903179149"
+    },
+    "validation": {
+      "state_predicate": "direction_version==68 and cycle_status!=INITIALIZED => true",
+      "write_scope": "all changes inside product/results/product/reports/product/state/product.json",
+      "bootstrap": "bash product/bootstrap_query_env.sh OK (numpy 2.5.4 scipy 1.18.1 scikit-learn 1.9.1 pytest 9.1.1)",
+      "preservation_checks": {
+        "test_answer_audit_linkage_52897305327": "14 passed",
+        "verify_query_page": "PASS 117 assertions",
+        "answer_audit_linkage_probe": "failed_invariants=[] (105 decisions, 8 clusters)",
+        "test_cycle_52903179149_resume": "11 passed"
+      },
+      "cycle_verify_52897305327": {
+        "verdict": "FAIL 73/78",
+        "ledger": "results/product/cycle_verify/diagnostic/CYCLE_52897305327_cycle_verify.json",
+        "pre_existing_red_claims": [
+          "test_delta: stale attribution artifact count (artifact 1594 vs measured 1853; regenerate command printed by tool)",
+          "guards: stale citation-sweep scope (published 19 pairs/12 claims vs measured 21/16)",
+          "handoff: Frontier adopt/decline decision reads DECISION_NOT_REACHABLE because /tmp/lex_accepted/frontier is empty while portfolio carries 0 RUN teams (committed DECLINE record untouched)"
+        ],
+        "repaired_this_resume_chain": "counter_instability provenance pin 50166b4c now re-derives after targeted fetch",
+        "ab_control": "results/product/orchestration/CYCLE_52903179149_baseline_1bae5661_cycle_verify.txt (pristine 1bae5661: same red set minus the now-repaired pin)"
+      }
+    },
+    "claim_ceiling": "Operational-resume and audit-readiness evidence only. No product/legal/serve claim. No gate written. No cause invented for the audit-step failure beyond the observed public step outcome."
   }
 }

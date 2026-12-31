@@ -1,0 +1,66 @@
+{
+  "schema": "product-audit-step-diagnosis/1",
+  "generated_at": "20261231T053818Z",
+  "run_id": "52903179149",
+  "run_name": null,
+  "run_conclusion": "failure",
+  "classification": "AUDIT_JOB_AUDIT_STEP_FAILED_NO_GATE",
+  "team": {
+    "conclusion": "success",
+    "team_snapshot_persisted": true,
+    "team_snapshot_step_conclusion": "success",
+    "failed_step": null,
+    "failed_step_seconds": null,
+    "producer_state_validation_ran": true,
+    "producer_state_validation_step_conclusion": "success",
+    "write_scope_step_ran": true,
+    "write_scope_step_conclusion": "success"
+  },
+  "audit": {
+    "conclusion": "failure",
+    "failed_step": "Independent audit",
+    "independent_audit_step_seconds": 17.0,
+    "gate_step": {
+      "name": "Enforce audit scope and read gate",
+      "conclusion": "skipped"
+    },
+    "persist_step": {
+      "name": "Persist audit snapshot",
+      "conclusion": "skipped"
+    },
+    "gate_file_written": false
+  },
+  "integrate": {
+    "conclusion": "skipped",
+    "why_skipped": "audit job did not succeed, so the integrate job is skipped by the workflow condition"
+  },
+  "mechanism": {
+    "status": "OBSERVED_AUDIT_STEP_FAILED_NO_LOGS",
+    "logs_available": false,
+    "logs_endpoint_status": null,
+    "annotations_available": false,
+    "quantum_expired": false,
+    "quantum_seconds": null,
+    "exit_code": null,
+    "claim": "The public run/jobs snapshot shows the audit job's 'Independent audit' step failed after ~17s (05:16:30Z-05:16:47Z) while the team job succeeded and published its snapshot. No job logs or annotations were available from this environment (no GH token; API logs endpoint unauthenticated per prior runs). No provider/auth/quantum cause is asserted; the only observed fact is the step-level failure and the absence of any audit ref/gate file."
+  },
+  "observed_failure": {
+    "source": "github_actions_run_jobs_api",
+    "annotations_available": false,
+    "job": "audit",
+    "exit_code": null,
+    "quantum_expired": false,
+    "quantum_seconds": null,
+    "quantum_message": null,
+    "messages": []
+  },
+  "adjudication": {
+    "product_defect": false,
+    "verdict_written": false,
+    "team_work_preserved": true,
+    "requires_product_repair": false,
+    "control_plane_attention": "The team snapshot was persisted (team ref 589cf42b exists = HEAD). The independent audit step failed quickly before writing a gate or pushing an audit ref; integrate was skipped. This is an orchestration/validation failure: no gate exists, so requirement 4 is not satisfied and the run is UNADJUDICATED. A cause is not claimed because logs/annotations are unavailable. The next action is to re-run independent audit against the preserved snapshot, not to repair product code.",
+    "next_action": "Re-run independent audit for the preserved team snapshot 589cf42b (run 52903179149). Do not treat the missing gate as REVISE/PASS/BLOCKED or as acceptance."
+  },
+  "claim_ceiling": "This artifact classifies an orchestration failure from a public run/jobs snapshot. It asserts no cause it could not observe, writes no audit gate, treats no run as accepted or rejected, and makes no product, legal or serve claim."
+}
