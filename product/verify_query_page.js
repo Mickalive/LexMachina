@@ -805,6 +805,142 @@ setTimeout(async () => {
         "counter tooltip cleans <mark> markup for display");
   page.evaluate("renderBundle(__TEST_BUNDLE__);");
 
+  /* 14. Answer ↔ counter-authority audit linkage + one-click reset
+   *     (QUERY_MAP_MVP §8 "mention material counter-authorities / exceptions
+   *     surfaced by the adversarial pass" and §9 "reset / fit view").  The
+   *     answer panel must list every qualified counter row with a click into
+   *     the decision panel, mark honestly whether THIS answer's prose mentions
+   *     each one, disclose the rows it does not list, and claim nothing when
+   *     the bundle has no counter row; the toolbar reset must return the map to
+   *     the full unfiltered bundle without touching bundle data. */
+  const lnkRows = [];
+  for (let i = 1; i <= 12; i++) {
+    const row = {decision_id: "lnk-c" + i, court: "BGER", language: "de",
+      rank: i, score: 1 - i / 100, provenance: {}, snippet: "s", cluster_id: 0,
+      x: i / 20, y: i / 30,
+      counter_status: i === 2 ? "candidate-contrary" : "candidate-limiting",
+      counter_evidence: i === 2 ? "" : "Beleg " + i,
+      counter_evidence_verified: i !== 2,
+      canonical_url: "https://example.com/lnk" + i, citation: ""};
+    if (i === 2) {
+      row.counter_evidence_unevidenced = true;
+      row.counter_evidence_unevidenced_reason = "pivot_absent";
+      row.counter_uncertainty = 0.95;
+    }
+    lnkRows.push(row);
+  }
+  const linkSynth = {
+    query: "answer counter linkage", query_variants: [],
+    answer: {status: "ready", method: "synthetic",
+      prose: "La réponse s'appuie sur lnk-c1; aucune autre décision n'est nommée.",
+      cited_decision_ids: ["lnk-c1"]},
+    decisions: lnkRows.concat([
+      {decision_id: "lnk-plain", court: "BGER", language: "fr", rank: 20,
+       score: 0.5, provenance: {}, snippet: "s", cluster_id: 0, x: -0.4, y: -0.4,
+       counter_status: "none", canonical_url: "https://example.com/p", citation: ""},
+      {decision_id: "lnk-adv", court: "BGER", language: "it", rank: 21,
+       score: 0.4, provenance: {}, snippet: "minoranza", cluster_id: 0,
+       x: -0.5, y: -0.5, counter_status: "none",
+       channels: ["adversarial.minority"],
+       canonical_url: "https://example.com/a", citation: ""},
+    ]),
+    clusters: [{cluster_id: 0, size: 14, label: "linkage"}],
+    relations: [],
+    provenance: {},
+  };
+  const rowSlice = (html, id) => {
+    const at = html.indexOf('data-answer-counter="' + id + '"');
+    if (at === -1) return "";
+    const nxt = html.indexOf('data-answer-counter="', at + 10);
+    return html.slice(at, nxt === -1 ? html.length : nxt);
+  };
+  page.evaluate("renderBundle(" + JSON.stringify(linkSynth) + ");");
+  const lnkMeta = documentShim.getElementById("answerMeta").innerHTML || "";
+  check(lnkMeta.indexOf('id="answerCounters"') !== -1,
+        "answer panel lists the counter-authorities the independent pass found");
+  const lnkLinks = (lnkMeta.match(/data-answer-counter="/g) || []).length;
+  check(lnkLinks === 10,
+        "every listed counter row is one click from the answer (" + lnkLinks + "/10)");
+  check(lnkMeta.indexOf("2 autres contre-autorités non listées ici") !== -1,
+        "the answer counter row discloses the rows it does not list");
+  const c1row = rowSlice(lnkMeta, "lnk-c1");
+  const c2row = rowSlice(lnkMeta, "lnk-c2");
+  check(c1row.indexOf('pill gold">mentionnée dans la réponse') !== -1,
+        "a counter this answer's prose names is marked as mentioned in the answer");
+  check(c2row.indexOf('pill disc">non mentionnée dans la réponse') !== -1,
+        "a counter the prose never names is marked NOT mentioned, never silently implied");
+  check(c2row.indexOf("raison pivot_absent") !== -1
+        && c2row.indexOf("non étayée") !== -1,
+        "the answer's counter row carries the unevidenced state and the v68 reason");
+  check(lnkMeta.indexOf("1 découverte de la passe non qualifiée") !== -1,
+        "adversarial-only discoveries are counted beside the qualified rows");
+  page.evaluate("openCounterFromAnswer('lnk-c1');");
+  const lnkDetail = documentShim.getElementById("detail").innerHTML || "";
+  check(lnkDetail.indexOf("lnk-c1") !== -1
+        && lnkDetail.indexOf("Ouvrir la source") !== -1,
+        "an answer counter link opens that decision's panel");
+  check(String(documentShim.getElementById("status").innerHTML || "")
+          .indexOf("Contre-autorité ouverte depuis la réponse") !== -1,
+        "opening a counter from the answer names where the click came from");
+
+  /* No counter row, no claim: a bundle whose rows predicate no counter must
+   * never render an empty counter section that reads as "none found". */
+  const noCounterSynth = {
+    query: "no counter", query_variants: [],
+    answer: {status: "ready", prose: "Réponse sans contre-autorité.",
+      cited_decision_ids: []},
+    decisions: [{decision_id: "nc-1", court: "BGER", language: "de", rank: 1,
+      score: 1, provenance: {}, snippet: "s", cluster_id: 0, x: 0, y: 0,
+      counter_status: "none", canonical_url: "https://example.com/n1",
+      citation: ""}],
+    clusters: [{cluster_id: 0, size: 1, label: "nc"}],
+    relations: [], provenance: {},
+  };
+  page.evaluate("renderBundle(" + JSON.stringify(noCounterSynth) + ");");
+  const ncMeta = documentShim.getElementById("answerMeta").innerHTML || "";
+  check(ncMeta.indexOf('id="answerCounters"') === -1,
+        "an answer whose bundle has no counter row claims no counter section");
+
+  /* The reset control: wired on the shipped toolbar, and exercised through its
+   * OWN onclick (not a copy of the logic) after narrowing the map to nothing. */
+  page.evaluate("renderBundle(" + JSON.stringify(linkSynth) + ");");
+  const geomBefore = page.evaluate(
+    "JSON.stringify([BUNDLE.decisions,BUNDLE.clusters,BUNDLE.relations])");
+  documentShim.getElementById("filter").value = "zzz-no-match";
+  documentShim.getElementById("counterFilter").value = "counter";
+  documentShim.getElementById("langFilter").value = "fr";
+  page.evaluate("focusCluster(0); showDetail('lnk-c1'); draw();");
+  const narrowed = page.evaluate("(function(){ draw(); return PTS.length; })()");
+  check(narrowed === 0,
+        "the narrowing controls hide every point before the reset (" + narrowed + "/0)");
+  check(page.evaluate("typeof document.getElementById('resetView').onclick === 'function'"),
+        "the shipped toolbar exposes a wired reset control");
+  page.evaluate("document.getElementById('resetView').onclick();");
+  const filterVals = page.evaluate("JSON.stringify(["
+    + "document.getElementById('filter').value,"
+    + "document.getElementById('counterFilter').value,"
+    + "document.getElementById('langFilter').value])");
+  check(filterVals === '["","all","all"]',
+        "reset returns every filter control to neutral (" + filterVals + ")");
+  const afterReset = JSON.parse(page.evaluate("JSON.stringify({"
+    + "focus:FOCUS_CLUSTER,sel:SELECTED_ID,pts:PTS.length,"
+    + "detail:document.getElementById('detail').style.display||'',"
+    + "count:String(document.getElementById('resultCount').textContent||'')})"));
+  check(afterReset.focus === null && afterReset.sel === null,
+        "reset clears the cluster focus and the selection");
+  check(afterReset.pts === linkSynth.decisions.length,
+        "reset returns every point to the map (" + afterReset.pts + "/"
+        + linkSynth.decisions.length + ")");
+  check(afterReset.count === linkSynth.decisions.length + " / "
+        + linkSynth.decisions.length + " décisions visibles",
+        "reset publishes the full visible/total count (" + afterReset.count + ")");
+  check(afterReset.detail === "none", "reset closes the decision panel");
+  const geomAfter = page.evaluate(
+    "JSON.stringify([BUNDLE.decisions,BUNDLE.clusters,BUNDLE.relations])");
+  check(geomAfter === geomBefore,
+        "reset never mutates bundle rows, geometry or relations");
+  page.evaluate("renderBundle(__TEST_BUNDLE__);");
+
   let failed = 0;
   for (const a of assertions) {
     if (!a.ok) failed += 1;

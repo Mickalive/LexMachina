@@ -171,6 +171,11 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
     </select>
     <select id="langFilter"><option value="all">Toutes langues</option><option value="de">DE</option><option value="fr">FR</option><option value="it">IT</option><option value="und">Langue non déterminée</option></select>
     <button id="fit">Ajuster</button>
+    <!-- One-click reset (MVP §9: "reset / fit view"). Clears every display
+         control the toolbar owns and refits; display state only — the bundle,
+         geometry, ranks and cluster ids are never touched and nothing is
+         re-retrieved. -->
+    <button id="resetView" title="Effacer les filtres, le focus de cluster et la sélection, puis ajuster la vue">Réinitialiser</button>
     <!-- Result count for the CURRENT filtered map (MVP §9: result count).
          Updated inside draw() from the points actually left after filtering;
          never a stale pre-filter total. -->
@@ -304,6 +309,15 @@ function counterUnevidencedReason(d){
 }
 const COUNTER_LIST_MAX=20;
 const COUNTER_REL_LIST_MAX=8;
+/* Answer-side counter-authority linkage (QUERY_MAP_MVP §8: the answer must
+   "mention material counter-authorities / exceptions surfaced by the adversarial
+   pass" and "provide links / identifiers").  The prose is model-written and
+   often never spells out an id, so the ANSWER PANEL itself lists every qualified
+   counter row the bundle carries, one click from the decision panel, each marked
+   whether the prose actually mentions it.  The row is added by the interface and
+   never attributed to the model.  Beyond this bound the remainder is DISCLOSED
+   and stays reachable through the counter filter — never silently dropped. */
+const ANSWER_COUNTER_MAX=10;
 /* Local inspectability of a map point.  The bundle writes content_state; older
    bundles are inferred from the same fields the server uses (never invented).
    A "pointer" is a real decision identity without local text: the source link
@@ -469,6 +483,34 @@ function fit(){
   VIEW={scale:1,ox:0,oy:0};draw();
 }
 window.addEventListener("resize",fit);document.getElementById("fit").onclick=fit;
+/* One-click reset (QUERY_MAP_MVP §9: "reset / fit view").  The toolbar owns
+   three filters plus the cluster focus and the selection; without a reset the
+   jurist who narrowed the map has to unwind each control by hand, and a map
+   stuck at "3 / 150 décisions visibles" reads as a broken result set.  This
+   clears ONLY display state — FILTER_CONTROLS back to neutral, cluster focus
+   and selection cleared, tooltip and keyboard focus dismissed — refits the view
+   and reports the full bundle count back.  Bundle rows, geometry, ranks and
+   cluster ids are never mutated and nothing is re-retrieved. */
+function resetView(){
+  const total=(BUNDLE&&BUNDLE.decisions||[]).length;
+  for(const c of FILTER_CONTROLS){
+    const el=document.getElementById(c.id);
+    if(el)el.value=c.neutral;
+  }
+  if(focusActive()){
+    FOCUS_CLUSTER=null;
+    if(PRE_FOCUS_STATUS){LAST_STATUS=PRE_FOCUS_STATUS;PRE_FOCUS_STATUS=null}
+  }
+  KB_ID=null;PRE_KB_STATUS=null;
+  hideTooltip();
+  renderClusters();
+  clearSelection();
+  fit();
+  status("Vue réinitialisée : filtres effacés, focus levé, sélection effacée · "
+    +total+" décision"+(total>1?"s":"")+" affichée"+(total>1?"s":""),"carte");
+  return false;
+}
+document.getElementById("resetView").onclick=resetView;
 ["filter","counterFilter","langFilter"].forEach(id=>document.getElementById(id).addEventListener(id==="filter"?"input":"change",draw));
 
 function screenPos(p){
@@ -760,6 +802,15 @@ function openCited(id){
   status("Source ouverte : "+id,"réponse sourcée");
   return false;
 }
+/* The answer panel's counter-authority link opens the SAME decision panel a map
+   click opens, with a status that names where the click came from, so a jurist
+   auditing the answer never loses the route back to the map. */
+function openCounterFromAnswer(id){
+  if(!id)return false;
+  showDetail(id);
+  status("Contre-autorité ouverte depuis la réponse : "+id,"réponse sourcée");
+  return false;
+}
 /* Link only the ids the prose actually spells out, in one left-to-right pass,
    longest-first so a prefix id (bge_1 vs bge_12) can never nest anchors. */
 function linkCitedIds(prose, ids){
@@ -790,6 +841,40 @@ function renderAnswer(){
      so clickability does not depend on how the model chose to phrase itself. */
   if(cited.length){
     meta+='<div class="card" id="answerSources"><b>Sources</b> · '+cited.map(citedLink).join(" · ")+"</div>";
+  }
+  /* Counter-authority row (MVP §8).  Material contrary/limiting authority the
+     independent pass found must be visible WHERE the answer is read, not only
+     in the sidebar: every qualified counter row is listed here, one click from
+     the decision panel.  The per-row marker states whether the prose engages
+     with that authority or the pass found it independently of the answer — a
+     fact about THIS answer, never a quality claim about the authority itself.
+     Before the prose exists the marker is omitted rather than defaulted. */
+  const counters=(BUNDLE?.decisions||[]).filter(isCounter);
+  if(counters.length){
+    const prose=String(a.prose||"");
+    const hasProse=!!prose.trim();
+    const shown=counters.slice(0,ANSWER_COUNTER_MAX),hidden=counters.length-shown.length;
+    const advOnly=(BUNDLE?.decisions||[]).filter(d=>isAdversarial(d)&&!isCounter(d)).length;
+    meta+='<div class="card" id="answerCounters"><b>Contre-autorités identifiées par la passe contradictoire</b> · '
+      +counters.length+' ligne'+(counters.length>1?'s':'')+' qualifiée'+(counters.length>1?'s':'')
+      +' · provenance de la passe indépendante, pas une qualification de la réponse'
+      +(advOnly?' · '+advOnly+' découverte'+(advOnly>1?'s':'')+' de la passe non qualifiée'+(advOnly>1?'s':'')+' (panneau latéral)':'')
+      +'<br>'
+      +shown.map(d=>{
+        const inProse=prose.indexOf(String(d.decision_id))!==-1;
+        return '<span class="answer-counter-row"><a href="#" data-answer-counter="'+esc(d.decision_id)
+          +'" onclick="return openCounterFromAnswer(this.dataset.answerCounter)">'+esc(d.decision_id)+'</a> '
+          +'<span class="pill">'+esc(d.counter_status)+'</span> '+rankPill(d)
+          +(counterEvidenced(d)?'':' <span class="pill amber">non étayée</span>')
+          +(counterUnevidencedReason(d)?' <span class="pill amber">raison '+esc(counterUnevidencedReason(d))+'</span>':"")
+          +(hasProse?(inProse
+            ?' <span class="pill gold">mentionnée dans la réponse</span>'
+            :' <span class="pill disc">non mentionnée dans la réponse</span>'):"")
+          +'</span>';
+      }).join(" · ")
+      +(hidden?'<br><span class="muted">… '+hidden+' autre'+(hidden>1?'s':'')+' contre-autorité'+(hidden>1?'s':'')
+        +' non listée'+(hidden>1?'s':'')+' ici, accessible via le filtre « Contre-autorités ».</span>':"")
+      +'</div>';
   }
   document.getElementById("answerMeta").innerHTML=meta;
 }
