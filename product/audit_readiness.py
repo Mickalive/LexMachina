@@ -408,6 +408,46 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    # Same observed-exit class on the next 529 snapshot: run 52922280786's
+    # team job persisted a committed adapter delta (81 files over 1bae5661:
+    # product/query_app.py, product/static/data/{bundle,visualization}.json,
+    # 78 query_cache entries), then the Independent audit step exited 1 after
+    # 17 s before any gate.  Resuming cycle 52925001470 preserves the snapshot
+    # and completes the product-owned adapter/data-route slice.
+    "52922280786": {
+        "resumed_run_id": "52922280786",
+        "predecessor_run_id": "52875883417",
+        "raw": ORCH / "CYCLE_52922280786_team_step_raw.json",
+        "resume_diag": ORCH / "CYCLE_52922280786_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_52875883417.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_52925001470.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed_exit",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "audit_step_seconds": 17.0,
+        "changed_files": 81,
+        "changed_paths_include": (
+            "product/query_app.py",
+            "product/static/data/bundle.json",
+            "product/static/data/visualization.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_52925001470_resume.py",
+        "state_block": "cycle_52925001470_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
+    "52925001470": {"alias_of": "52922280786"},
     "52919354170": {"alias_of": "52916286453"},
 }
 

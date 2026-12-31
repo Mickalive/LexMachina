@@ -54,10 +54,12 @@ from query.gate_admissibility import (  # noqa: E402
     counter_authority_count,
     counter_status_bearing_count,
 )
+from query.visualization import bundle_to_visualization  # noqa: E402
 
 STATIC_DIR = PRODUCT_ROOT / "static"
+#: Shipped read-only seed for the compatibility ``/data/*`` routes.  Requests
+#: never write here: query results live in memory only.
 DATA_DIR = PRODUCT_ROOT / "static" / "data"
-DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 RUNS: dict[str, dict] = {}
 RUNS_LOCK = threading.Lock()
@@ -267,112 +269,6 @@ def run_status(run_id: str) -> dict:
     }
 
 
-def bundle_to_visualization(bundle: dict) -> dict:
-    """Minimal product-owned adapter: query_result_bundle → visualization format.
-
-    The UI (query_map.html) expects fetch('/data/visualization.json') to return
-    a payload with: decisions, clusters, relations, answer, provenance, bounds,
-    summary, n_decisions, n_clusters, n_counter, n_cited, n_outliers, languages.
-    """
-    decisions = bundle.get("decisions") or []
-    clusters = bundle.get("clusters") or []
-    relations = bundle.get("relations") or []
-    answer = bundle.get("answer") or {}
-    provenance = bundle.get("provenance") or {}
-
-    # Adapt decisions: keep the fields the UI reads
-    adapted: list[dict] = []
-    for d in decisions:
-        ad: dict = {}
-        for k in ("decision_id", "x", "y", "cluster_id", "counter_status",
-                   "rank", "score", "snippet", "canonical_url", "court",
-                   "decision_date", "docket_number", "title", "language",
-                   "content_state", "is_outlier", "counter_evidence",
-                   "counter_uncertainty", "counter_evidence_verified",
-                   "citation", "court_name", "legal_area"):
-            if k in d:
-                ad[k] = d[k]
-        if "canonical_url" not in ad and d.get("source_url"):
-            ad["canonical_url"] = d["source_url"]
-        adapted.append(ad)
-
-    # Adapt clusters
-    adapted_clusters: list[dict] = []
-    for c in clusters:
-        ac: dict = {}
-        for k in ("cluster_id", "label", "size", "member_ids"):
-            if k in c:
-                ac[k] = c[k]
-        if ac:
-            adapted_clusters.append(ac)
-
-    # Adapt answer
-    adapted_answer: dict = {}
-    for k in ("prose", "statements", "cited_decision_ids", "method", "model", "status"):
-        if k in answer:
-            adapted_answer[k] = answer[k]
-
-    # Bounds from decision coordinates
-    xs = [d.get("x", 0) for d in adapted]
-    ys = [d.get("y", 0) for d in adapted]
-    if xs and ys:
-        bbox_x = max(xs) - min(xs) if max(xs) != min(xs) else 1
-        bbox_y = max(ys) - min(ys) if max(ys) != min(ys) else 1
-        bounds = {
-            "x_min": min(xs) - 0.1 * bbox_x,
-            "x_max": max(xs) + 0.1 * bbox_x,
-            "y_min": min(ys) - 0.1 * bbox_y,
-            "y_max": max(ys) + 0.1 * bbox_y,
-        }
-    else:
-        bounds = {"x_min": -1, "x_max": 1, "y_min": -1, "y_max": 1}
-
-    # Summary stats
-    n_counter = sum(
-        1 for d in adapted
-        if d.get("counter_status")
-        and d.get("counter_status") not in ("none", "cited", "supporting-candidate", "context")
-    )
-    n_cited = sum(
-        1 for d in adapted
-        if d.get("counter_status") == "cited"
-    )
-    languages = list(set(d.get("language", "unknown") for d in adapted))
-
-    summary = {
-        "n_decisions": len(adapted),
-        "n_clusters": len(adapted_clusters),
-        "n_relations": len(relations),
-        "n_counter": n_counter,
-        "n_cited": n_cited,
-        "n_outliers": sum(1 for d in adapted if d.get("is_outlier")),
-        "languages": languages,
-    }
-
-    viz = {
-        "decisions": adapted,
-        "clusters": adapted_clusters,
-        "relations": relations,
-        "answer": adapted_answer,
-        "provenance": {
-            "latency_seconds": provenance.get("latency_seconds"),
-            "map_component": provenance.get("map_component"),
-            "retrieval_component": provenance.get("retrieval_component"),
-            "geometry_variant": provenance.get("geometry_variant"),
-        },
-        "bounds": bounds,
-        "summary": summary,
-        "n_decisions": len(adapted),
-        "n_clusters": len(adapted_clusters),
-        "n_relations": len(relations),
-        "n_counter": n_counter,
-        "n_cited": n_cited,
-        "n_outliers": sum(1 for d in adapted if d.get("is_outlier")),
-        "languages": languages,
-    }
-    return viz
-
-
 class Handler(BaseHTTPRequestHandler):
     server_version = "LexMachinaQuery/45"
     protocol_version = "HTTP/1.1"
@@ -404,6 +300,7 @@ class Handler(BaseHTTPRequestHandler):
             ".html": "text/html; charset=utf-8",
             ".js": "application/javascript; charset=utf-8",
             ".css": "text/css; charset=utf-8",
+            ".json": "application/json; charset=utf-8",
         }.get(path.suffix.lower(), "application/octet-stream")
         self._send(200, path.read_bytes(), ctype)
 
@@ -463,13 +360,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"error": "empty query"}, 400)
             bundle = run_query_first_page(q, top_n=n, retrieval_mode=mode)
             run_id = _remember(q, n, bundle, mode)
+            # Per-server pointer: one server instance can be queried while a
+            # second test/instance keeps its own compatibility payload.
+            self.server.latest_run_id = run_id
             job, started = _start_job(run_id, "expand", lambda: _expand_task(run_id))
-            # Write data files for the UI to consume
-            vis = bundle_to_visualization(bundle)
-            with open(DATA_DIR / "visualization.json", "w", encoding="utf-8") as f:
-                json.dump(vis, f, ensure_ascii=False, indent=2)
-            with open(DATA_DIR / "bundle.json", "w", encoding="utf-8") as f:
-                json.dump(bundle, f, ensure_ascii=False, indent=2)
             return self._json({
                 "run_id": run_id,
                 "bundle": bundle,
@@ -477,20 +371,32 @@ class Handler(BaseHTTPRequestHandler):
                 "expand_started": started,
             })
 
-        # Data files for the UI (fetched by query_map.html)
-        if path == "/data/visualization.json":
-            viz_path = DATA_DIR / "visualization.json"
-            if viz_path.is_file():
-                self._send(200, viz_path.read_bytes(), "application/json")
+        # Compatibility data routes for the query-map prototype
+        # (fetch('/data/visualization.json') / fetch('/data/bundle.json')).
+        # They reflect the latest run on THIS server in memory and never write
+        # into the repository.  Before the first query they serve the shipped
+        # read-only seed under product/static/data/.
+        if path in {"/data/visualization.json", "/data/bundle.json"}:
+            requested = (params.get("run_id") or [""])[0].strip()
+            run_id = requested or getattr(self.server, "latest_run_id", None)
+            if run_id:
+                record = _get(run_id)
+                if record is None:
+                    return self._json({"error": "unknown or expired run_id"}, 404)
+                bundle = record["bundle"]
+                if path == "/data/visualization.json":
+                    try:
+                        payload = bundle_to_visualization(bundle)
+                    except ValueError as exc:
+                        return self._json({"error": str(exc)}, 500)
+                    return self._json(payload)
+                return self._json(bundle)
+            seed = DATA_DIR / (Path(path).name)
+            if seed.is_file():
+                self._send(200, seed.read_bytes(),
+                           "application/json; charset=utf-8")
             else:
-                self._json({"error": "no visualization data yet"}, 404)
-            return
-        if path == "/data/bundle.json":
-            bundle_path = DATA_DIR / "bundle.json"
-            if bundle_path.is_file():
-                self._send(200, bundle_path.read_bytes(), "application/json")
-            else:
-                self._json({"error": "no bundle data yet"}, 404)
+                self._json({"error": "no query data yet"}, 404)
             return
 
         if path == "/api/query/expand":
@@ -580,6 +486,7 @@ def make_server(host: str, port: int, *, fixture_mode: bool, verbose: bool) -> T
     srv = ThreadingHTTPServer((host, port), Handler)
     srv.fixture_mode = fixture_mode  # type: ignore[attr-defined]
     srv.verbose = verbose  # type: ignore[attr-defined]
+    srv.latest_run_id = None  # type: ignore[attr-defined]
     srv.daemon_threads = True
     return srv
 
