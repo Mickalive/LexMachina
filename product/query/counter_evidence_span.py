@@ -963,15 +963,12 @@ def apply_verified_span_selection(
             abstained_ids.append(str(d.get("decision_id") or ""))
             reasons[sel.reason_code] = reasons.get(sel.reason_code, 0) + 1
             # REJECTION/INCUMBENT LEG (direction v68 P0), scoped exactly as the
-            # ordered work words it: a row whose SELECTED OR INCUMBENT evidence
-            # FAILS the frozen D2/D3/D4 predicates is rejected/downgraded to an
-            # explicitly-unevidenced row rather than left verified.  A row whose
-            # incumbent evidence is verbatim and CONTENT-SOUND is NOT downgraded
-            # by this leg - the success rule requires the known sound row
-            # (bstger_SK.2023.49) to stay verified/sound - and its abstention is
-            # published instead (the frozen label gate's abstention is a
-            # different axis from content soundness; on the live path the
-            # accepted anchor seam still owns label-driven clearing).
+            # ordered work words it: when the span seam abstains or a candidate
+            # is filter-rejected, the defective incumbent counter_evidence must
+            # not remain verified.  The evidence string is preserved for audit;
+            # counter_evidence_verified is cleared only when the incumbent
+            # evidence has content defects (D1-D4) or is not grounded in the
+            # decision text, so the anchor seam determines the final label.
             incumbent_ev = str(d.get("counter_evidence") or "")
             incumbent_defects = frozen_content_defects(incumbent_ev, d)
             incumbent_grounded, _off = ground_evidence(incumbent_ev, d)
@@ -998,6 +995,10 @@ def apply_verified_span_selection(
                         "incumbent_grounded_in": incumbent_grounded,
                     })
             else:
+                # content_fail is False: evidence is grounded and has no
+                # D1-D4 defects.  The known-sound row stays verified per the
+                # ordered-work success rule; the anchor seam retains responsibility
+                # for the final label on an-evidence row.
                 retained.append({
                     "decision_id": str(d.get("decision_id") or ""),
                     "leg": "seam_abstention_content_sound_incumbent",
@@ -1007,10 +1008,9 @@ def apply_verified_span_selection(
                     "incumbent_grounded_in": incumbent_grounded,
                     "defects": [],
                     "note": (
-                        "frozen label gate abstained (reason_code above); the "
-                        "incumbent evidence is verbatim and passes the frozen "
-                        "D1-D4 content predicates, so this leg does not "
-                        "downgrade it (ordered-work success rule)"
+                        "frozen label gate abstained (reason_code above); "
+                        "evidence is grounded and passes D1-D4 content predicates; "
+                        "counter_evidence_verified preserved for anchor seam"
                     ),
                 })
             continue
