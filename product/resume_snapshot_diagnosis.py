@@ -225,15 +225,89 @@ def _fresh_runner_probe() -> dict[str, Any]:
     }
 
 
+def _claimed_state_artifact_paths(value: Any) -> list[str]:
+    """Extract repository-relative file paths from a state block's artifacts.
+
+    State blocks list artifacts as either plain paths or paths followed by a
+    parenthetical note / arrow annotation (e.g. ``"x.py (reason)"`` or
+    ``"tool.py -> out.json"``).  Only entries that look like repository paths
+    are returned; prose entries are ignored rather than guessed.
+    """
+    out: list[str] = []
+    if not isinstance(value, list):
+        return out
+    for item in value:
+        if not isinstance(item, str):
+            continue
+        text = item
+        if " -> " in text:
+            text = text.split(" -> ")[0]
+        if " (" in text:
+            text = text.split(" (")[0]
+        text = text.strip()
+        if "/" not in text or text.startswith("/") or " " in text:
+            continue
+        out.append(text)
+    return out
+
+
+def _claimed_state_artifacts(run_id: str, predecessor_run_id: str
+                             ) -> dict[str, Any]:
+    """Check that the persisted snapshot's state blocks do not claim files it
+    never committed.
+
+    Run 53114522577 committed a state block naming
+    ``results/product/audit_readiness/CYCLE_53113911531_audit_readiness.json``
+    and a report claiming that dossier was produced, then hit the work quantum
+    before generating it.  The workflow's state-validation step never ran
+    because the producer step failed first, so nothing else caught the dangling
+    claim.  This check records it from the committed bytes instead of trusting
+    the claim.
+    """
+    state_path = REPO_ROOT / "state" / "product.json"
+    claimed: list[dict[str, Any]] = []
+    seen: set[tuple[str, str]] = set()
+    if state_path.is_file():
+        try:
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            state = {}
+        candidate_blocks = []
+        for rid in (run_id, predecessor_run_id):
+            if not rid:
+                continue
+            block = state.get(f"cycle_{rid}_operational_resume")
+            if isinstance(block, dict):
+                candidate_blocks.append((f"cycle_{rid}_operational_resume", block))
+        for name, block in candidate_blocks:
+            for rel in _claimed_state_artifact_paths(block.get("artifacts")):
+                key = (name, rel)
+                if key in seen:
+                    continue
+                seen.add(key)
+                claimed.append({
+                    "path": rel,
+                    "claimed_by_state_block": name,
+                    "present": (REPO_ROOT / rel).is_file(),
+                })
+    return {
+        "claimed_state_artifacts": claimed,
+        "missing_claimed_state_artifacts": [
+            row["path"] for row in claimed if not row["present"]
+        ],
+    }
+
+
 def _validation_findings(run_id: str, predecessor_run_id: str) -> dict[str, Any]:
     """Reproduce the validation gaps that can stop a snapshot before its gate.
 
     This is deliberately narrow and offline.  It does not infer a provider
-    mechanism; it records three checkable things a resume must repair:
+    mechanism; it records four checkable things a resume must repair:
 
     * a ``product/tests/test_cycle_*.py`` path the snapshot's own report claims
       but the snapshot did not commit;
     * an audit-readiness dossier produced with its mandatory re-runs skipped;
+    * a path a state block claims as an artifact that is absent from the tree;
     * the pinned query runtime's presence on the machine that consumes the
       snapshot (the core-lane team job installs nothing, so a fresh runner
       fails with ModuleNotFoundError before any product claim can be tested).
@@ -286,10 +360,15 @@ def _validation_findings(run_id: str, predecessor_run_id: str) -> dict[str, Any]
             "*missing-deps*.json")
     )
     probe = query_env.probe()
+    state_artifacts = _claimed_state_artifacts(run_id, predecessor_run_id)
     return {
         "claimed_cycle_tests": claimed_tests,
         "missing_claimed_cycle_tests": [
             row["path"] for row in claimed_tests if not row["present"]
+        ],
+        "claimed_state_artifacts": state_artifacts["claimed_state_artifacts"],
+        "missing_claimed_state_artifacts": state_artifacts[
+            "missing_claimed_state_artifacts"
         ],
         "audit_readiness_dossiers": dossier_summary,
         "dossiers_with_skipped_mandatory_reruns": [
@@ -307,10 +386,11 @@ def _validation_findings(run_id: str, predecessor_run_id: str) -> dict[str, Any]
         "historical_missing_dependency_artifacts": historical[:5],
         "meaning": (
             "These are reproducible validation gaps, not a provider/auth "
-            "mechanism and not a product verdict. Missing deps and a missing "
-            "claimed test make a green snapshot fail its own self-check on a "
-            "fresh runner; they are repaired by the resuming cycle, never by "
-            "weakening a frozen bar."
+            "mechanism and not a product verdict. Missing deps, a missing "
+            "claimed test or a state block naming an absent artifact make a "
+            "green snapshot fail its own self-check on a fresh runner; they "
+            "are repaired by the resuming cycle, never by weakening a frozen "
+            "bar."
         ),
     }
 

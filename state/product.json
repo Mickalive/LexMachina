@@ -204,7 +204,17 @@
     "product/audit_readiness.py (mechanism_kind observed_zero_delta_guard, profile 53113911531)",
     "product/tests/test_cycle_53113911531.py",
     "reports/product/CYCLE_53113911531.md",
-    "results/product/audit_readiness/CYCLE_53113911531_audit_readiness.json"
+    "results/product/audit_readiness/CYCLE_53113911531_audit_readiness.json",
+    "results/product/orchestration/CYCLE_53114522577_run_jobs_raw.json",
+    "results/product/orchestration/CYCLE_53114522577_resume_diagnosis.json",
+    "results/product/audit_readiness/CYCLE_53114522577_audit_readiness.json",
+    "results/product/audit_readiness/CYCLE_53119360386_audit_readiness.json",
+    "reports/product/CYCLE_53114522577.md",
+    "reports/product/CYCLE_53119360386.md",
+    "product/tests/test_cycle_53114522577.py",
+    "product/tests/test_cycle_53119360386.py",
+    "product/audit_readiness.py (state_claimed_artifacts check C9)",
+    "product/resume_snapshot_diagnosis.py (claimed_state_artifacts validation finding)"
   ],
   "evidence_tier": "REPRODUCED",
   "human_gate_ready": false,
@@ -225,7 +235,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, operational resume cycle 53113911531 (executing) from persisted snapshot 53113911531. WHAT HAPPENED: run 53113911531's producer failed at its own 'Run lane cycle' step after 242.0 s with the public annotations LEX_ZERO_DELTA_REPAIR and 'Process completed with exit code 67' - the lane wrapper's zero-delta guard, which fires because the control plane exports LEX_REQUIRE_DELTA=1 unconditionally for product lanes and this producer committed nothing; the audit job was skipped, the job-log endpoint answered HTTP 403, and the team ref 2049a79b is byte-identical to predecessor 53112548707 (ZERO_DURABLE_DELTA, 0 files). WHAT THIS CYCLE DID: committed the public run/jobs snapshot and its diagnosis (TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE / OBSERVED_ZERO_DELTA_GUARD / UNADJUDICATED); added product/audit_startup_probe.py and measured the independent-audit leg across the six most recent product runs from committed public evidence - 5/5 runs that reached the 'Independent audit' step failed 16.0-17.0 s after starting with every preceding step successful, chain classification CHAIN_INDEPENDENT_AUDIT_NEVER_STARTED, so no run in that window has a verdict, a required_fixes list or a gate and REPAIR dispatches against the producer have nothing to discharge; registered the sixth mechanism kind observed_zero_delta_guard in product/audit_readiness.py plus profile 53113911531; and wrote this report, the cycle test and the audit-readiness dossier. NEXT: the independent audit leg must actually start (control-plane scope, recorded not edited); continue FAST-MVP deltas reusing the shipped server/UI/clustering; adopt Frontier mounts if any appear; no human gate while both frozen bars are unmet, posture flags remain false and the accepted pointer stays CYCLE_40284658455 / 7be4480e.",
+  "next_recommendation": "Direction v68 / FAST MVP, operational resume cycle 53119360386 of persisted producer snapshot 53114522577. WHAT HAPPENED: run 53114522577 (itself the operational resume of zero-delta run 53113911531) committed an 11-file delta (52f2d07c over 2049a79b) then hit LEX_WORK_QUANTUM_EXPIRED seconds=2700 (exit 78) at 'Run lane cycle' after 2705.0 s; state validation and write scope were skipped and the always-run persist published the tree. WHAT THIS CYCLE DID: committed the raw run/jobs snapshot and diagnosis of 53114522577 (TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE / OBSERVED_QUANTUM_EXPIRED / COMMITTED_DELTA 11 files / UNADJUDICATED); generated the missing dossier CYCLE_53113911531_audit_readiness.json that the snapshot's state block claimed but never wrote (PASS, zero skipped/failed); added dangling-state-artifact validation to product/resume_snapshot_diagnosis.py and a state_claimed_artifacts check (C9) to product/audit_readiness.py; generated 53114522577 and 53119360386 dossiers; verified the snapshot's 27 cycle tests and state contract; repaired state hygiene (current_cycle_run_id 53119360386, run_history entries for 53114522577 and 53119360386). NEXT: the independent audit leg must actually start (control-plane scope, recorded not edited; chain startup measurement preserved from 53113911531); continue FAST-MVP deltas reusing the shipped server/UI/clustering; adopt Frontier mounts if any appear; no human gate while both frozen bars are unmet, posture flags remain false and the accepted pointer stays CYCLE_40284658455 / 7be4480e.",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -1111,9 +1121,9 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": 53113911531,
+  "current_cycle_run_id": 53119360386,
   "last_repair_round": 0,
-  "last_updated": "2027-01-01T09:10:00Z",
+  "last_updated": "2027-01-01T09:34:43Z",
   "cycle_47617844948_cluster_label_legibility": {
     "run_id": 47617844948,
     "direction_version": 68,
@@ -1394,6 +1404,35 @@
         "reports/product/CYCLE_53113911531.md"
       ],
       "date": "2027-01-01T09:10:00Z"
+    },
+    {
+      "run_id": 53114522577,
+      "repair_round": 0,
+      "status": "OPERATIONAL_RESUME_QUANTUM_EXPIRED_COMPLETED_UNDER_53119360386",
+      "audit_gate": "NONE_YET",
+      "summary": "Operational resume of run 53113911531: committed an 11-file delta (52f2d07c over 2049a79b: audit_startup_probe.py, zero-delta-guard mechanism kind, report/test/state for 53113911531) then hit LEX_WORK_QUANTUM_EXPIRED seconds=2700 (exit 78) at Run lane cycle after 2705.0 s before writing the claimed 53113911531 audit-readiness dossier; state validation and write scope skipped, audit/integrate skipped, always-run persist published the tree. UNADJUDICATED.",
+      "evidence_refs": [
+        "results/product/orchestration/CYCLE_53114522577_run_jobs_raw.json",
+        "results/product/orchestration/CYCLE_53114522577_resume_diagnosis.json",
+        "reports/product/CYCLE_53114522577.md"
+      ],
+      "date": "2027-01-01T09:34:43Z"
+    },
+    {
+      "run_id": 53119360386,
+      "repair_round": 0,
+      "status": "OPERATIONAL_RESUME_AUDIT_READY",
+      "audit_gate": "NONE_YET",
+      "summary": "Operational resume of snapshot 53114522577: diagnosed its quantum expiry (OBSERVED_QUANTUM_EXPIRED, 2700 s, exit 78, 11-file committed delta 52f2d07c over 2049a79b); generated the missing claimed dossier CYCLE_53113911531_audit_readiness.json (PASS, zero skipped); added dangling state-artifact validation (resume_snapshot_diagnosis claimed_state_artifacts + audit_readiness check C9); generated 53114522577/53119360386 dossiers; verified 27 snapshot cycle tests and state contract; repaired state pointer/run_history hygiene. No frozen bar, gate, serve verdict or posture flag changed. UNADJUDICATED.",
+      "evidence_refs": [
+        "results/product/orchestration/CYCLE_53114522577_run_jobs_raw.json",
+        "results/product/orchestration/CYCLE_53114522577_resume_diagnosis.json",
+        "results/product/audit_readiness/CYCLE_53113911531_audit_readiness.json",
+        "results/product/audit_readiness/CYCLE_53114522577_audit_readiness.json",
+        "results/product/audit_readiness/CYCLE_53119360386_audit_readiness.json",
+        "reports/product/CYCLE_53119360386.md"
+      ],
+      "date": "2027-01-01T09:34:43Z"
     }
   ],
   "cycle_40247041354_resume": {
@@ -2694,5 +2733,118 @@
       "ready_for_owner_session": false
     },
     "claim_ceiling": "Orchestration diagnosis, a chain-level audit-startup measurement and audit-ready evidence only: no provider/auth/model/token cause (logs HTTP 403), no gate minted, no retrieval-quality, legal-usefulness, frozen-bar, serve or human-gate claim."
+  },
+  "cycle_53114522577_operational_resume": {
+    "schema": "product-operational-resume/1",
+    "run_id": 53114522577,
+    "predecessor_run_id": 53113911531,
+    "direction_version": 68,
+    "mode": "OPERATIONAL RESUME of run 53113911531; snapshot persisted under run 53114522577",
+    "failure_of_record": "team job 'Run lane cycle' failed after 2705.0 s with LEX_WORK_QUANTUM_EXPIRED seconds=2700 (exit 78) after committing 11 files (52f2d07c over 2049a79b); state validation and write scope skipped; audit and integrate skipped; always-run persist published the tree",
+    "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+    "mechanism_kind": "observed",
+    "mechanism_status": "OBSERVED_QUANTUM_EXPIRED",
+    "exit_code": 78,
+    "quantum_seconds": 2700,
+    "failed_step": "Run lane cycle",
+    "failed_step_seconds": 2705.0,
+    "logs_endpoint_status": 403,
+    "raw_snapshot": "results/product/orchestration/CYCLE_53114522577_run_jobs_raw.json",
+    "diagnosis": "results/product/orchestration/CYCLE_53114522577_resume_diagnosis.json",
+    "durable_delta": "COMMITTED_DELTA: 11 files 52f2d07c over 2049a79b",
+    "changed_files": 11,
+    "adjudication": "UNADJUDICATED: no /audit ref and no accept commit exist for this run",
+    "preserved_work": [
+      "product/audit_startup_probe.py",
+      "product/audit_step_diagnosis.py",
+      "product/audit_readiness.py",
+      "product/tests/test_cycle_53113911531.py",
+      "product/tests/test_cycle_53112548707.py",
+      "reports/product/CYCLE_53113911531.md",
+      "results/product/audit_startup/CYCLE_53113911531_chain_raw.json",
+      "results/product/audit_startup/CYCLE_53113911531_audit_startup.json",
+      "results/product/orchestration/CYCLE_53113911531_run_jobs_raw.json",
+      "results/product/orchestration/CYCLE_53113911531_resume_diagnosis.json",
+      "state/product.json"
+    ],
+    "completed_by_resume_53119360386": [
+      "results/product/audit_readiness/CYCLE_53113911531_audit_readiness.json",
+      "results/product/audit_readiness/CYCLE_53114522577_audit_readiness.json",
+      "results/product/orchestration/CYCLE_53114522577_run_jobs_raw.json",
+      "results/product/orchestration/CYCLE_53114522577_resume_diagnosis.json",
+      "reports/product/CYCLE_53114522577.md",
+      "product/tests/test_cycle_53114522577.py"
+    ],
+    "report": "reports/product/CYCLE_53114522577.md",
+    "cycle_test": "product/tests/test_cycle_53114522577.py",
+    "audit_readiness_dossier": "results/product/audit_readiness/CYCLE_53114522577_audit_readiness.json",
+    "snapshot_audit_readiness_dossier": "results/product/audit_readiness/CYCLE_53113911531_audit_readiness.json",
+    "artifacts": [
+      "results/product/orchestration/CYCLE_53114522577_run_jobs_raw.json",
+      "results/product/orchestration/CYCLE_53114522577_resume_diagnosis.json",
+      "results/product/audit_readiness/CYCLE_53113911531_audit_readiness.json",
+      "results/product/audit_readiness/CYCLE_53114522577_audit_readiness.json",
+      "reports/product/CYCLE_53114522577.md",
+      "product/tests/test_cycle_53114522577.py"
+    ],
+    "posture": {
+      "continue_recommended": true,
+      "human_gate_ready": false,
+      "machine_gate_ready": false,
+      "packet_admitted": false,
+      "ready_for_owner_session": false
+    },
+    "date": "2027-01-01T09:34:43Z"
+  },
+  "cycle_53119360386_operational_resume": {
+    "schema": "product-operational-resume/1",
+    "run_id": 53119360386,
+    "resumed_snapshot_run_id": 53114522577,
+    "predecessor_run_id": 53113911531,
+    "direction_version": 68,
+    "mode": "OPERATIONAL RESUME from persisted producer snapshot of run 53114522577",
+    "failure_of_record": "team job 'Run lane cycle' failed after 2705.0 s with LEX_WORK_QUANTUM_EXPIRED seconds=2700 (exit 78) after committing 11 files (52f2d07c over 2049a79b); state validation and write scope skipped; audit and integrate skipped; always-run persist published the tree",
+    "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+    "mechanism_kind": "observed",
+    "mechanism_status": "OBSERVED_QUANTUM_EXPIRED",
+    "raw_snapshot": "results/product/orchestration/CYCLE_53114522577_run_jobs_raw.json",
+    "diagnosis": "results/product/orchestration/CYCLE_53114522577_resume_diagnosis.json",
+    "corrections": [
+      "generated the missing dossier results/product/audit_readiness/CYCLE_53113911531_audit_readiness.json that the snapshot state block claimed but the quantum expiry left unwritten",
+      "added dangling-state-artifact validation to product/resume_snapshot_diagnosis.py and a state_claimed_artifacts check (C9) to product/audit_readiness.py",
+      "advanced current_cycle_run_id to the executing run 53119360386, added run 53114522577 and run 53119360386 to run_history",
+      "regenerated the 53113911531 dossier with the new claimed-artifact check active and generated 53114522577 / 53119360386 dossiers"
+    ],
+    "preserved_valid_work": [
+      "52f2d07c (run 53114522577): audit_startup_probe.py, audit_step_diagnosis.py zero-delta-guard mechanism kind, audit_readiness.py profile 53113911531, report CYCLE_53113911531.md, test_cycle_53113911531.py and the 53113911531 orchestration/startup evidence - unchanged"
+    ],
+    "audit_readiness_dossiers": [
+      "results/product/audit_readiness/CYCLE_53113911531_audit_readiness.json",
+      "results/product/audit_readiness/CYCLE_53114522577_audit_readiness.json",
+      "results/product/audit_readiness/CYCLE_53119360386_audit_readiness.json"
+    ],
+    "report": "reports/product/CYCLE_53119360386.md",
+    "cycle_test": "product/tests/test_cycle_53119360386.py",
+    "artifacts": [
+      "results/product/orchestration/CYCLE_53114522577_run_jobs_raw.json",
+      "results/product/orchestration/CYCLE_53114522577_resume_diagnosis.json",
+      "results/product/audit_readiness/CYCLE_53113911531_audit_readiness.json",
+      "results/product/audit_readiness/CYCLE_53114522577_audit_readiness.json",
+      "results/product/audit_readiness/CYCLE_53119360386_audit_readiness.json",
+      "reports/product/CYCLE_53114522577.md",
+      "reports/product/CYCLE_53119360386.md",
+      "product/tests/test_cycle_53114522577.py",
+      "product/tests/test_cycle_53119360386.py"
+    ],
+    "adjudication": "UNADJUDICATED",
+    "posture": {
+      "continue_recommended": true,
+      "human_gate_ready": false,
+      "machine_gate_ready": false,
+      "packet_admitted": false,
+      "ready_for_owner_session": false
+    },
+    "claim_ceiling": "Operational-resume diagnosis, audit-ready evidence and validation hardening only; no retrieval, legal-usefulness, frozen-bar, serve-verdict, acceptance or human-gate claim.",
+    "date": "2027-01-01T09:34:43Z"
   }
 }

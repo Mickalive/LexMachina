@@ -501,10 +501,84 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    "53114522577": {
+        # Snapshot run 53114522577 was the operational resume of run
+        # 53113911531.  Its lane-cycle step committed an 11-file delta
+        # (52f2d07c over 2049a79b: accepted_branch_drift-style audit probe,
+        # zero-delta-guard mechanism kind, report, cycle test, state block)
+        # and then hit the workflow work quantum (LEX_WORK_QUANTUM_EXPIRED
+        # seconds=2700, exit 78) before writing the audit-readiness dossier
+        # its own state block claimed.  The state-validation and write-scope
+        # steps were skipped; the always-run persist step published the tree.
+        "resumed_run_id": "53114522577",
+        "predecessor_run_id": "53113911531",
+        "raw": ORCH / "CYCLE_53114522577_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_53114522577_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_53113911531.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_53114522577.md",
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed",
+        "failed_job": "team",
+        "quantum_seconds": 2700,
+        "exit_code": 78,
+        "changed_files": 11,
+        "changed_paths_include": (
+            "product/audit_startup_probe.py",
+            "reports/product/CYCLE_53113911531.md",
+            "results/product/audit_startup/CYCLE_53113911531_audit_startup.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_53114522577.py",
+        "state_block": "cycle_53114522577_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
+    "53119360386": {
+        # This operational resume of snapshot 53114522577.  It preserves the
+        # snapshot's committed 11-file delta, diagnoses the snapshot's
+        # quantum expiry, generates the missing 53113911531 audit-readiness
+        # dossier and adds the claimed-artifact validation check that catches
+        # dangling state-block claims.
+        "resumed_run_id": "53114522577",
+        "predecessor_run_id": "53113911531",
+        "raw": ORCH / "CYCLE_53114522577_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_53114522577_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_53114522577.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_53119360386.md",
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed",
+        "failed_job": "team",
+        "quantum_seconds": 2700,
+        "exit_code": 78,
+        "changed_files": 11,
+        "changed_paths_include": (
+            "product/audit_startup_probe.py",
+            "reports/product/CYCLE_53113911531.md",
+            "results/product/audit_startup/CYCLE_53113911531_audit_startup.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_53119360386.py",
+        "state_block": "cycle_53119360386_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
-
-# Active profile; empty means "the module constants above" (the original
-# pinned run).  Set by run()/select_profile() only.
 PROFILE: dict[str, Any] = {}
 
 
@@ -1129,6 +1203,57 @@ def check_claim_artifacts() -> dict[str, Any]:
     )
 
 
+def _claimed_artifact_paths(value: Any) -> list[str]:
+    """Repository-relative paths named in a state block's ``artifacts`` list."""
+    out: list[str] = []
+    if not isinstance(value, list):
+        return out
+    for item in value:
+        if not isinstance(item, str):
+            continue
+        text = item
+        if " -> " in text:
+            text = text.split(" -> ")[0]
+        if " (" in text:
+            text = text.split(" (")[0]
+        text = text.strip()
+        if "/" not in text or text.startswith("/") or " " in text:
+            continue
+        out.append(text)
+    return out
+
+
+def check_state_claimed_artifacts() -> dict[str, Any]:
+    """Every artifact a state block claims must exist in the snapshot.
+
+    The persisted producer snapshot of run 53114522577 committed a state block
+    naming ``results/product/audit_readiness/CYCLE_53113911531_audit_readiness.json``
+    and a report claiming that dossier was produced, but the producer hit its
+    work quantum before writing the file.  The workflow's own validation step
+    was skipped because the lane-cycle step failed first, so the dangling claim
+    survived into the snapshot.  This check re-derives presence from the tree
+    instead of trusting the claim.
+    """
+    block_name = p("state_block")
+    state = _load(STATE)
+    claimed: list[dict[str, Any]] = []
+    missing: list[str] = []
+    if block_name:
+        block = state.get(block_name) or {}
+        for rel in _claimed_artifact_paths(block.get("artifacts")):
+            present = (ROOT / rel).is_file()
+            claimed.append({"path": rel, "present": present})
+            if not present:
+                missing.append(rel)
+    return _check(
+        "state_claimed_artifacts",
+        "Every artifact named by the selected state block exists in the snapshot",
+        not missing,
+        {"state_block": block_name, "claimed": claimed, "missing": missing},
+        ["state/product.json"],
+    )
+
+
 def check_runtime_preflight(auto_bootstrap: bool = True) -> dict[str, Any]:
     """Fail closed on the fresh-runner dependency gap before running re-checks.
 
@@ -1324,6 +1449,7 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
         check_posture(),
         check_resumed_diagnosis(),
         check_claim_artifacts(),
+        check_state_claimed_artifacts(),
     ]
     if include_tests:
         checks.append(check_cycle_test(str(p("cycle_test", ""))))
@@ -1512,6 +1638,11 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
              "claim": "This run minted no audit gate and wrote no "
                       "auditor-namespace path.",
              "check": "audit_namespace", "artifacts": []},
+            {"id": "C9",
+             "claim": "Every artifact named by the selected state block "
+                      "exists in the snapshot tree.",
+             "check": "state_claimed_artifacts",
+             "artifacts": ["state/product.json"]},
         ],
         "audit_entry_points": {
             "one_command": (
