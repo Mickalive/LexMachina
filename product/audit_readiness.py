@@ -413,6 +413,47 @@ PROFILES: dict[str, dict[str, Any]] = {
         },
     },
     "53107716711": {"alias_of": "53106669795"},
+    "53112548707": {
+        # Operational resume of the interrupted snapshot 53107716711 by run
+        # 53112548707.  53107716711's producer had diagnosed the predecessor
+        # 53106669795 audit-job exit and committed the accepted-branch-drift
+        # instrument, but its own team job then hit the workflow work quantum
+        # (LEX_WORK_QUANTUM_EXPIRED seconds=2700, exit 78) before writing its
+        # report, cycle test or state block.  The public run/jobs snapshot of
+        # 53107716711 was fetched by this resume and commits the annotation;
+        # the quantum expiry is observed, and the 7-file delta over 4bf73120
+        # is proven from git refs.
+        "resumed_run_id": "53107716711",
+        "predecessor_run_id": "53106669795",
+        "raw": ORCH / "CYCLE_53107716711_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_53107716711_team_quantum_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_53107716711.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_53112548707.md",
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed",
+        "failed_job": "team",
+        "quantum_seconds": 2700,
+        "exit_code": 78,
+        "changed_files": 7,
+        "changed_paths_include": (
+            "product/accepted_branch_drift.py",
+            "product/audit_readiness.py",
+            "results/product/orchestration/CYCLE_53106669795",
+        ),
+        "cycle_test": "product/tests/test_cycle_53112548707.py",
+        "state_block": "cycle_53112548707_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
