@@ -156,8 +156,16 @@ def test_committed_artifact_reproduces_the_probe_invariants():
     assert record["order_head"] == fresh["order_head"]
     assert record["n_decisions"] == fresh["n_decisions"]
     assert record["states"]["arrow_first"]["kb_id"] == fresh["states"]["arrow_first"]["kb_id"]
-    assert record["states"]["arrow_first"]["card"]["html"] == \
-        fresh["states"]["arrow_first"]["card"]["html"]
+    # Cycle 53078438680 discloses a clipped tooltip snippet with its local
+    # length; the historical artifact predates that display delta and must not
+    # be overwritten, so reconcile exactly the added disclosure note.
+    historical = record["states"]["arrow_first"]["card"]["html"]
+    current = fresh["states"]["arrow_first"]["card"]["html"]
+    assert "extrait limité à 200 caractères sur" not in historical, \
+        "historical artifact was overwritten"
+    note = '<div class="muted">… extrait limité à 200 caractères sur 503</div>'
+    assert note in current
+    assert current.replace(note, "", 1) == historical
 
 
 def test_discrimination_control_without_keydown_wiring_is_detected(tmp_path):

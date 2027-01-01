@@ -261,6 +261,15 @@ function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
    jurist readable text, not literal markup.  Strip ONLY those highlight tags
    for DISPLAY; everything else is still escaped by esc().  Never mutates d. */
 function displayText(v){return String(v??"").replace(/<\/?mark\b[^>]*>/gi,"")}
+/* Disclosed clipping for bounded verbatim quotes (FAST-MVP audit integrity).
+   A jurist audits a counter-authority or discovery through the verbatim
+   excerpt; a bare slice with no notice can cut a proviso ("sauf", "toutefois",
+   "sous réserve") and mislead by omission.  Every bounded quote site clips
+   through this pure helper and publishes the local total whenever it cut. */
+function clipQuote(text,max){
+  const t=String(text==null?"":text);
+  return t.length>max?{text:t.slice(0,max),total:t.length,clipped:true}:{text:t,total:t.length,clipped:false};
+}
 /* The local decision text the bundle already carries, in reading order:
    Regeste (headnote), the search excerpt, then a bounded body excerpt.  The
    full_text can be tens of thousands of characters, so the panel shows the
@@ -268,6 +277,7 @@ function displayText(v){return String(v??"").replace(/<\/?mark\b[^>]*>/gi,"")}
    whole judgment.  Fields are returned as plain data and escaped by the
    caller. */
 const DETAIL_BODY_LIMIT=1200;
+const SURFACE_EVIDENCE_CHARS=300;
 function localEvidenceSections(d){
   const out=[];
   const reg=displayText(d.regeste).trim();
@@ -311,6 +321,7 @@ function counterUnevidencedReason(d){
   return String(d.counter_evidence_unevidenced_reason||"").trim();
 }
 const COUNTER_LIST_MAX=20;
+const COUNTER_EVIDENCE_CHARS=260;
 const COUNTER_REL_LIST_MAX=8;
 /* Local inspectability of a map point.  The bundle writes content_state; older
    bundles are inferred from the same fields the server uses (never invented).
@@ -520,6 +531,8 @@ function selectedRelationEdges(){
    It hides on mouseleave, on any redraw (filter/fit/selection/new bundle), so a
    stale card can never describe a point that is no longer on the map. */
 const HOVER_RADIUS=20;
+const TOOLTIP_EVIDENCE_CHARS=200;
+const TOOLTIP_LABEL_CHARS=60;
 let HOVER_ID=null,HOVER_ANCHOR=null;
 function pointAt(mx,my){
   let best=null,bestD=HOVER_RADIUS*HOVER_RADIUS;
@@ -533,7 +546,7 @@ function tooltipHtml(d){
   const c=(BUNDLE?.clusters||[]).find(x=>x.cluster_id===d.cluster_id);
   const marks=['<span class="pill">rang '+esc(d.rank??"—")+'</span>'];
   if(d.cluster_id!=null)marks.push('<span class="pill">C'+esc(d.cluster_id)+'</span>');
-  if(c&&c.label)marks.push('<span class="pill">'+esc(String(c.label).slice(0,60))+'</span>');
+  if(c&&c.label){const lbl=String(c.label);marks.push('<span class="pill">'+esc(lbl.length>TOOLTIP_LABEL_CHARS?lbl.slice(0,TOOLTIP_LABEL_CHARS)+'…':lbl)+'</span>')}
   if(counterEvidenced(d))marks.push('<span class="pill red">'+esc(d.counter_status)+'</span>');
   else if(isCounter(d))marks.push('<span class="pill amber">non étayée · conservée</span>');
   const cu=counterUncertainty(d);
@@ -544,9 +557,14 @@ function tooltipHtml(d){
   if(isAdversarial(d))marks.push('<span class="pill disc">passe contradictoire · '+esc(advChannels(d).map(advLabel).join(", "))+'</span>');
   if(surfaceOnly(d))marks.push('<span class="pill disc">surface contraire</span>');
   if(contentState(d)==="pointer")marks.push('<span class="pill">référence seule</span>');
-  const ev=counterEvidenced(d)
-    ?'<div class="tt-ev"><b>Élément contraire :</b> '+esc(counterEvidenceDisplay(d).slice(0,200))+'</div>'
-    :'<div>'+esc(displayText(d.snippet||d.title||d.regeste||"").slice(0,200))+'</div>';
+  const evClip=clipQuote(counterEvidenced(d)
+    ?counterEvidenceDisplay(d)
+    :displayText(d.snippet||d.title||d.regeste||""),TOOLTIP_EVIDENCE_CHARS);
+  const ev=(counterEvidenced(d)
+    ?'<div class="tt-ev"><b>Élément contraire :</b> '+esc(evClip.text)
+    :'<div>'+esc(evClip.text))
+    +(evClip.clipped?'<div class="muted">… extrait limité à '+TOOLTIP_EVIDENCE_CHARS+' caractères sur '+evClip.total+'</div>':"")
+    +'</div>';
   return '<b>'+esc(d.decision_id)+'</b>'
     +'<div class="muted">'+esc([d.court,d.language,d.decision_date].filter(Boolean).join(" · "))+'</div>'
     +'<div>'+marks.join("")+'</div>'+ev;
@@ -912,12 +930,14 @@ function renderCounters(){
   document.getElementById("counterList").innerHTML=(head?'<div class="muted" style="margin-bottom:6px">'+esc(head)+"</div>":"")
     +(shown.length?shown.map(d=>{
       const cu=counterUncertainty(d),cr=counterUnevidencedReason(d);
-      const ev=counterEvidenceDisplay(d);
+      const clip=clipQuote(counterEvidenceDisplay(d),COUNTER_EVIDENCE_CHARS);
       return '<div class="card counter"><a href="#" data-id="'+esc(d.decision_id)+'">'+esc(d.decision_id)+'</a> <b>'+esc(d.counter_status)+'</b> '+rankPill(d)
         +(counterEvidenced(d)?'':' <span class="pill amber">non étayée · conservée pour visibilité</span>')
         +(cr?' <span class="pill amber">raison '+esc(cr)+'</span>':"")
         +(cu!==null?' <span class="pill">incertitude '+esc(cu)+'</span>':"")
-        +'<br>'+esc(ev.slice(0,260))+'</div>';
+        +'<br>'+esc(clip.text)
+        +(clip.clipped?'<div class="muted">… extrait limité à '+COUNTER_EVIDENCE_CHARS+' caractères sur '+clip.total+'.</div>':"")
+        +'</div>';
     }).join(""):'<span class="muted">Aucune contre-autorité qualifiée à ce stade.</span>')
     +(hidden?'<div class="muted">… '+hidden+' autre'+(hidden>1?"s":"")+' contre-autorité'+(hidden>1?"s":"")
       +' accessible'+(hidden>1?"s":"")+' via le filtre « Contre-autorités ».</div>':"");
@@ -937,6 +957,7 @@ function advRows(){return (BUNDLE?.decisions||[]).filter(isAdversarial)}
    product exists to run.  Beyond this bound the remainder is DISCLOSED and
    stays reachable through the "passe contradictoire" map filter. */
 const ADV_LIST_MAX=200;
+const ADV_SNIPPET_CHARS=240;
 function advHead(){
   const rows=advRows();
   if(!rows.length)return"";
@@ -954,11 +975,13 @@ function renderAdversarial(){
   const rows=advRows(),head=advHead(),shown=rows.slice(0,ADV_LIST_MAX),hidden=rows.length-shown.length;
   document.getElementById("adversarialList").innerHTML=(head?'<div class="muted" style="margin-bottom:6px">'+esc(head)+"</div>":"")
     +(shown.length?shown.map(d=>{
-        const st=advState(d);
+        const st=advState(d),advClip=clipQuote(displayText(d.snippet||""),ADV_SNIPPET_CHARS);
         return '<div class="card disc"><a href="#" data-id="'+esc(d.decision_id)+'" onclick="return openDiscovered(this.dataset.id)">'+esc(d.decision_id)+"</a> "+rankPill(d)+" "
           +advChannels(d).map(c=>'<span class="pill disc">'+esc(advLabel(c))+"</span>").join("")
           +(st.cls?'<span class="pill '+st.cls+'">'+esc(st.txt)+"</span>":'<span class="pill">'+esc(st.txt)+"</span>")
-          +"<br>"+esc(displayText(d.snippet||"").slice(0,240))+"</div>";
+          +"<br>"+esc(advClip.text)
+          +(advClip.clipped?'<div class="muted">… extrait limité à '+ADV_SNIPPET_CHARS+' caractères sur '+advClip.total+'.</div>':"")
+          +"</div>";
       }).join("")
       :'<span class="muted">La passe contradictoire n’a trouvé aucune autorité nouvelle à ce stade.</span>')
     +(hidden?'<div class="muted">… '+hidden+' autre'+(hidden>1?"s":"")+' découverte'+(hidden>1?"s":"")
@@ -1102,6 +1125,7 @@ function showDetail(id){
     return "↔ "+link+" · "+esc(r.kind);
   };
   const cites=Array.isArray(d.citation)?d.citation.join("<br>"):esc(d.citation||"");
+  const surfEv=clipQuote(String((d.counter_surface_signal||{}).evidence||""),SURFACE_EVIDENCE_CHARS);
   const panel=document.getElementById("detail");panel.style.display="block";
   panel.innerHTML='<button class="close" onclick="return clearSelection()">×</button>'+
     '<b>'+esc(d.decision_id)+'</b><br><span class="muted">'+esc(d.court)+' · '+esc(d.language)+' · '+esc(d.decision_date||"")+'</span><br>'+
@@ -1131,7 +1155,8 @@ function showDetail(id){
        esc(advState(d).txt)+' — ce marqueur indique comment la décision a été retrouvée, pas son effet juridique.</p>':"")+
     (surfaceOnly(d)?'<p><b>Surface contraire (heuristique) :</b> marqueur limitatif « '+
        esc((d.counter_surface_signal.markers||[]).join(" », « "))+' » relevé dans le texte de la décision ('+
-       esc(d.counter_surface_signal.text_source||"")+'). « '+esc((d.counter_surface_signal.evidence||"").slice(0,300))+' » '+
+       esc(d.counter_surface_signal.text_source||"")+'). « '+esc(surfEv.text)+' » '
+       +(surfEv.clipped?'<span class="muted">… extrait limité à '+SURFACE_EVIDENCE_CHARS+' caractères sur '+surfEv.total+'</span> ':'')+
        '— surface d’exploration issue du scan du pool rendu; ce n’est JAMAIS une qualification juridique (counter_status inchangé).</p>':"")+
     (c?'<p><b>Cluster :</b> '+esc(c.label)+'</p>':"")+
     (rels.length?'<p><b>Relations :</b><br>'+rels.map(relLine).join("<br>")

@@ -130,6 +130,15 @@ def test_committed_artifact_reproduces_the_probe_invariants():
         .replace("&lt;/mark&gt;", "")
     )
     current_core = current.replace('<span class="pill">incertitude 0.2</span>', "")
+    # Cycle 53078438680 bounds a long tooltip cluster label with an ellipsis.
+    # This fixture point's label exceeds 60 chars, so reconcile exactly that
+    # display-only delta instead of overwriting the historical artifact.
+    assert "mietvertrag, kündigung, kündigungsschutz, locazione, contrat</span>" in historical_cleaned
+    assert "mietvertrag, kündigung, kündigungsschutz, locazione, contrat…</span>" in current_core
+    current_core = current_core.replace(
+        "mietvertrag, kündigung, kündigungsschutz, locazione, contrat…",
+        "mietvertrag, kündigung, kündigungsschutz, locazione, contrat",
+    )
     assert historical_cleaned == current_core
 
 

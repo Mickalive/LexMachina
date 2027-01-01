@@ -883,6 +883,70 @@ setTimeout(async () => {
         "a decision with no answer excerpt shows no fabricated answer evidence");
   page.evaluate("renderBundle(__TEST_BUNDLE__);");
 
+  /* 15. Disclosed quote clipping (FAST-MVP audit integrity): a bounded verbatim
+   *     quote must publish its local total instead of hard-slicing in silence;
+   *     a short quote must never be falsely marked as cut, and the detail panel
+   *     keeps the full counter evidence with no bound note. */
+  const qlLongEvidence = "Preuve " + "proviso ".repeat(45) + "QL-TAIL-END";
+  const qlSnippet = "Toutefois " + "decouverte ".repeat(30) + "QL-ADV-TAIL";
+  const qlSurface = "Surface " + "sous reserve ".repeat(30) + "QL-SURF-TAIL";
+  const qlLabel = "Groupe de jurisprudence tres longue etiquette explicative sur la resiliation du bail ENDLABEL";
+  const qlBundle = {
+    query: "quoted clipping", query_variants: [],
+    answer: {status: "pending", cited_decision_ids: [], statements: []},
+    decisions: [
+      {decision_id: "ql-c", court: "BGER", language: "de", rank: 1, score: 0.9,
+       cluster_id: 0, x: 0, y: 0, counter_status: "contrary",
+       counter_evidence_verified: true, counter_evidence: qlLongEvidence,
+       snippet: "s", canonical_url: "https://example.com/ql-c", citation: ""},
+      {decision_id: "ql-c-short", court: "BGER", language: "de", rank: 2,
+       score: 0.8, cluster_id: 0, x: 0.1, y: 0, counter_status: "contrary",
+       counter_evidence_verified: true, counter_evidence: "Preuve courte.",
+       snippet: "s", canonical_url: "https://example.com/ql-c-short", citation: ""},
+      {decision_id: "ql-a", court: "BGER", language: "de", rank: 3, score: 0.7,
+       cluster_id: 0, x: 0.2, y: 0, counter_status: "none",
+       channels: ["adversarial.contrary"], snippet: qlSnippet,
+       canonical_url: "https://example.com/ql-a", citation: ""},
+      {decision_id: "ql-s", court: "BGER", language: "de", rank: 4, score: 0.6,
+       cluster_id: 0, x: 0.3, y: 0, counter_status: "none",
+       counter_surface_signal: {heuristic_status: "heuristic", intent: "limitative_marker",
+         markers: ["sous reserve"], text_source: "regeste", evidence: qlSurface},
+       snippet: "s", canonical_url: "https://example.com/ql-s", citation: ""},
+    ],
+    clusters: [{cluster_id: 0, size: 4, label: qlLabel}],
+    relations: [],
+    provenance: {},
+  };
+  page.evaluate("renderBundle(" + JSON.stringify(qlBundle) + ");");
+  const qlCounterHtml = documentShim.getElementById("counterList").innerHTML || "";
+  check(qlCounterHtml.indexOf("extrait limité à 260 caractères sur " + qlLongEvidence.length) !== -1
+        && (qlCounterHtml.match(/extrait limité à 260 caractères sur/g) || []).length === 1,
+        "counter list discloses its 260-char bound with the local length and never cuts a short quote");
+  const qlAdvHtml = documentShim.getElementById("adversarialList").innerHTML || "";
+  check(qlAdvHtml.indexOf("extrait limité à 240 caractères sur " + qlSnippet.length) !== -1
+        && (qlAdvHtml.match(/extrait limité à 240 caractères sur/g) || []).length === 1,
+        "adversarial list discloses its 240-char bound with the local length");
+  page.evaluate("showTooltipAt(PTS.find(p=>p.decision_id==='ql-c'),10,10);");
+  const qlTipCounter = documentShim.getElementById("tooltip").innerHTML || "";
+  check(qlTipCounter.indexOf("extrait limité à 200 caractères sur " + qlLongEvidence.length) !== -1
+        && qlTipCounter.indexOf(qlLabel.slice(0, 60) + "…") !== -1
+        && qlTipCounter.indexOf("ENDLABEL") === -1,
+        "counter tooltip discloses its 200-char evidence bound and ellipsizes a long cluster label");
+  page.evaluate("showTooltipAt(PTS.find(p=>p.decision_id==='ql-a'),10,10);");
+  const qlTipSnippet = documentShim.getElementById("tooltip").innerHTML || "";
+  check(qlTipSnippet.indexOf("extrait limité à 200 caractères sur " + qlSnippet.length) !== -1,
+        "snippet tooltip discloses its 200-char bound with the local length");
+  page.evaluate("showDetail('ql-s');");
+  const qlSurfaceHtml = documentShim.getElementById("detail").innerHTML || "";
+  check(qlSurfaceHtml.indexOf("extrait limité à 300 caractères sur " + qlSurface.length) !== -1,
+        "detail surface evidence discloses its 300-char bound with the local length");
+  page.evaluate("showDetail('ql-c');");
+  const qlDetailCounter = documentShim.getElementById("detail").innerHTML || "";
+  check(qlDetailCounter.indexOf("QL-TAIL-END") !== -1
+        && qlDetailCounter.indexOf("extrait limité à 260 caractères sur") === -1,
+        "detail panel keeps a counter quote in full with no misleading bound note");
+  page.evaluate("renderBundle(__TEST_BUNDLE__);");
+
   let failed = 0;
   for (const a of assertions) {
     if (!a.ok) failed += 1;
