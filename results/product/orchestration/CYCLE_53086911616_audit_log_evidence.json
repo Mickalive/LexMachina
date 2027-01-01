@@ -1,0 +1,87 @@
+{
+  "schema": "product-audit-job-log-evidence/1",
+  "generated_at": "2027-01-01T04:36:06Z",
+  "resuming_run_id": "53087988074",
+  "run_id": "53086911616",
+  "job": "audit",
+  "log": {
+    "file": "results/product/orchestration/CYCLE_53086911616_audit_logs/53086911616_audit_independent_audit.log",
+    "bytes": 3493,
+    "sha256": "438debe66ee2fe1954fa978ec2c5e38b84626c504de5121b3c79d5a7b8196174",
+    "extracted_entry": "audit/5_Independent audit.txt",
+    "fetched_via": "GitHub Actions run-log archive endpoint (HTTP 200) using the runner's persisted checkout token; entry audit/5_Independent audit.txt extracted during the resuming run; the unauthenticated public endpoint answers HTTP 403",
+    "logs_endpoint_status": 200,
+    "unauthenticated_logs_endpoint_status": 403,
+    "secret_scan_lines": [],
+    "redactions": 0
+  },
+  "runs": {
+    "53086911616": {
+      "model_pool": {
+        "size": "4",
+        "slot": "53086911616",
+        "requested": "opencode/x-preview-f-free",
+        "selected": "opencode/big-pickle",
+        "index": "2"
+      },
+      "agent": {
+        "started": true,
+        "selected_model_echo": "big-pickle",
+        "shell_calls": [
+          "ls /tmp/lex_team 2>&1 | head -60",
+          "ls /home/runner/work/LexMachina/LexMachina/docs/agents/ 2>&1 | tail -20",
+          "pwd && ls -la /home/runner/work/LexMachina/LexMachina/reports 2>&1 | tail -20"
+        ]
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "max_attempts": 8,
+          "quantum_seconds": 2700
+        }
+      ],
+      "quantum_seconds": 2700,
+      "provider_error": {
+        "message": "Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+        "signature": "free_usage_limit"
+      },
+      "wrapper": {
+        "message": "OpenCode failed without transient/auth signature (rc=1)",
+        "rc": 1,
+        "classified_transient": false
+      },
+      "exit_codes": [
+        1
+      ],
+      "annotations": [
+        "Process completed with exit code 1."
+      ],
+      "markers": {
+        "agent_card_ok": true,
+        "agent_started": true,
+        "shell_calls": 3,
+        "free_usage_limit": true,
+        "non_transient_failure": true,
+        "retry_started": false,
+        "quantum_expired": false,
+        "annotation_error_lines": [
+          "Process completed with exit code 1."
+        ]
+      },
+      "classification": "AUDIT_MODEL_PROVIDER_FREE_USAGE_LIMIT",
+      "why": "the provider answered 'Free usage limit reached' for the selected free model; the wrapper's transient-signature regex does not match that literal, so it logged 'OpenCode failed without transient/auth signature' and exited after 1/8 attempts without retrying or switching model"
+    }
+  },
+  "observed_failure_classes": [
+    "AUDIT_MODEL_PROVIDER_FREE_USAGE_LIMIT"
+  ],
+  "control_plane_items": [
+    {
+      "item": "free_usage_limit_not_retried_and_audit_model_unpinned",
+      "owner": "control-plane (.github/scripts/run-ox-with-retry.sh + .github/workflows/core-lane.yml audit job)",
+      "detail": "The wrapper's NETWORK_RE matches `rate.?limit` and HTTP 429/5xx signatures but NOT the literal `Free usage limit reached` emitted by the free-model provider. Run 53086911616's independent-audit step logged LEX_MODEL_POOL ... selected=opencode/big-pickle index=2, LEX_OX_ATTEMPT=1/8 quantum=2700s, then the provider error, then `OpenCode failed without transient/auth signature (rc=1)` and exited 1 at ~15 s without retrying or rotating model; the audit job also sets no LEX_MODEL_SLOT so free-pool selection can vary per run. Intended upstream fix: treat free-usage/quota exhaustion as a retryable/switchable signature (or fail with an explicit quota annotation) and pin/rotate the audit model slot. .github/** is control-plane scope and is recorded here, never edited from a product lane."
+    }
+  ],
+  "meaning": "Observed evidence from the failing independent-audit step's own log. The failure is a provider free-usage quota stop compounded by a control-plane wrapper retry-signature gap; it is not a product defect, not a verdict and not a work-quantum expiry.",
+  "claim_ceiling": "This artifact names why the audit step exited, from bytes the workflow itself printed. No gate is written, no run is labelled accepted or rejected, and no product/retrieval/legal claim is made."
+}

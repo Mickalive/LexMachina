@@ -1,0 +1,224 @@
+{
+  "schema": "product-resume-snapshot-diagnosis/1",
+  "generated_at": "2027-01-01T04:36:51Z",
+  "run_id": "53086911616",
+  "predecessor_run_id": "",
+  "raw_snapshot": "results/product/orchestration/CYCLE_53086911616_run_jobs_raw.json",
+  "orchestration": {
+    "schema": "product-audit-step-diagnosis/1",
+    "generated_at": "20270101T043650Z",
+    "run_id": "53086911616",
+    "run_name": "Core product dirV68 repair0",
+    "run_conclusion": "failure",
+    "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+    "team": {
+      "conclusion": "success",
+      "team_snapshot_persisted": true,
+      "team_snapshot_step_conclusion": "success",
+      "team_snapshot_persisted_after_failed_team_job": false,
+      "failed_step": null,
+      "failed_step_seconds": null,
+      "producer_state_validation_ran": true,
+      "producer_state_validation_step_conclusion": "success",
+      "write_scope_step_ran": true,
+      "write_scope_step_conclusion": "success"
+    },
+    "audit": {
+      "conclusion": "failure",
+      "failed_step": "Independent audit",
+      "independent_audit_step_seconds": 16.0,
+      "gate_step": "skipped",
+      "persist_step": "skipped",
+      "gate_file_written": false
+    },
+    "integrate": {
+      "conclusion": "skipped",
+      "why_skipped": "audit job did not succeed, so the integrate job is skipped by the workflow condition"
+    },
+    "mechanism": {
+      "status": "OBSERVED_PROVIDER_FREE_USAGE_LIMIT",
+      "logs_available": false,
+      "logs_endpoint_status": 403,
+      "annotations_available": true,
+      "quantum_expired": false,
+      "quantum_seconds": null,
+      "exit_code": 1,
+      "observed_audit_log": {
+        "available": true,
+        "schema": "product-audit-job-log-evidence/1",
+        "classification": "AUDIT_MODEL_PROVIDER_FREE_USAGE_LIMIT",
+        "evidence_file": "results/product/orchestration/CYCLE_53086911616_audit_logs/53086911616_audit_independent_audit.log",
+        "sha256": "438debe66ee2fe1954fa978ec2c5e38b84626c504de5121b3c79d5a7b8196174",
+        "authenticated_logs_endpoint_status": 200,
+        "unauthenticated_logs_endpoint_status": 403,
+        "model_pool": {
+          "size": "4",
+          "slot": "53086911616",
+          "requested": "opencode/x-preview-f-free",
+          "selected": "opencode/big-pickle",
+          "index": "2"
+        },
+        "selected_model": "opencode/big-pickle",
+        "attempts": [
+          {
+            "attempt": 1,
+            "max_attempts": 8,
+            "quantum_seconds": 2700
+          }
+        ],
+        "retry_started": false,
+        "agent_started": true,
+        "shell_calls": 3,
+        "provider_error": {
+          "message": "Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+          "signature": "free_usage_limit"
+        },
+        "wrapper": {
+          "message": "OpenCode failed without transient/auth signature (rc=1)",
+          "rc": 1,
+          "classified_transient": false
+        },
+        "exit_codes": [
+          1
+        ],
+        "quantum_expired": false
+      },
+      "claim": "Observed from the audit job's own committed step log (results/product/orchestration/CYCLE_53086911616_audit_logs/53086911616_audit_independent_audit.log, sha256 438debe66ee2fe19…): the wrapper selected 'opencode/big-pickle' from the free model pool (size 4, requested opencode/x-preview-f-free, index 2, slot 53086911616) and started attempt 1/8. The audit agent started (3 read-only shell call(s)) and the provider then answered 'Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.'. The wrapper logged 'OpenCode failed without transient/auth signature (rc=1)' and exited without retrying or switching model, so the 'Independent audit' step failed before a gate could be written. This is a provider free-usage quota stop compounded by a control-plane retry-signature gap, not a product defect."
+    },
+    "observed_failure": {
+      "source": "github_actions_check_run_annotations",
+      "annotations_available": true,
+      "job": "audit",
+      "exit_code": 1,
+      "quantum_expired": false,
+      "quantum_seconds": null,
+      "quantum_message": null,
+      "messages": [
+        "Process completed with exit code 1."
+      ]
+    },
+    "adjudication": {
+      "product_defect": false,
+      "verdict_written": false,
+      "team_work_preserved": true,
+      "requires_product_repair": false,
+      "control_plane_attention": "the independent-audit agent was stopped by the selected free model's provider usage limit ('Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.') at attempt 1/8; the wrapper's transient regex matches `rate.?limit` but not the literal `Free usage limit reached`, so it logged 'failed without transient/auth signature' and exited without retrying or switching model, and the audit job does not pin LEX_MODEL_SLOT. This is a control-plane quota/retry hardening item, not a product defect; .github/** is control-plane scope and is recorded, never edited from a lane.",
+      "next_action": "Resume from the persisted team snapshot once a free-model quota is available (or the control plane pins/rotates a healthy model) and re-run the independent audit; do not infer a REVISE, BLOCKED verdict or product regression from a provider quota stop."
+    },
+    "claim_ceiling": "This artifact classifies an orchestration failure from a public run/jobs snapshot plus the failed audit step's own committed log (observed provider free-usage refusal and wrapper non-retry). It asserts no cause it could not observe, writes no audit gate, treats no run as accepted or rejected, and makes no product, legal or serve claim."
+  },
+  "durable_delta": {
+    "snapshot_ref": "origin/cycle/core/product/53086911616/team",
+    "snapshot_head": "4ad06886366970ac4f07a6a9be68a6e33c9f1d82",
+    "predecessor_ref": "origin/cycle/core/product/53084723012/team",
+    "predecessor_head": "8b0022c88447b36ef36b7f16f088c984f979a647",
+    "classification": "COMMITTED_DELTA",
+    "changed_files": 15,
+    "changed_paths_sample": [
+      "results/product/query_cache/02/023d037cfe30579ab27668b44049aeb8ece4716ccbbe8d4ad1be8850eda660de.json",
+      "results/product/query_cache/14/14e71affdeaa014485b78486ca8d3f690fee5f4f419a751026a2b08afccf40f2.json",
+      "results/product/query_cache/34/3454596c7fde60e1a11029506b16b6e4642752c66ab78615e1062f8e07dc04f7.json",
+      "results/product/query_cache/4b/4bae57e4dedb765ccb1125aa7695f9da70df1d1ffbcc3e388236c50268e3ca19.json",
+      "results/product/query_cache/4e/4edfa54f51d4292b89cbc957ac13f3678a147b0bdb65d1784bed70bf7f9f0c1d.json",
+      "results/product/query_cache/59/59b16c8e86ae3a0d8808dc44bf2c9f4813945850fe0d02fe92e9d40f71b21a92.json",
+      "results/product/query_cache/63/6335d762d5ae3f88e42b75f5fc465cd2f4ceac4be540a630c196ff860e701f24.json",
+      "results/product/query_cache/69/6908d82e6ab60c69986002abc09d9641487ca8bb2d2e26027a29d213ec9aa358.json",
+      "results/product/query_cache/8e/8e1561d0414ef7795fa6c3f323278644ad1d5582833e7b971e40a05f70a2e2d5.json",
+      "results/product/query_cache/ab/ab202aa6f76a335bec2b2310b987649c22f3d643f48d6317c898ad62deea9d6d.json",
+      "results/product/query_cache/dd/dddfc121fb3ea6f1a6b5940ecc45217176859df253f30b22d7bda4e1024fb091.json",
+      "results/product/query_cache/de/def55de311cafa83cd3333e939b0e70024a18aad33761b446e3acf19911f382b.json",
+      "results/product/query_cache/df/df6f93ff1530ee4332f5c4b3bf2a40a07786ed837204a85559f6ab7a6aa389f5.json",
+      "results/product/query_cache/ea/ea541df83ddf0294f79f5e7b0eeb6bf5ae054242d2defb266390224c39545229.json",
+      "results/product/query_cache/fc/fc7ae1d65f0fce977c70e79e3a47c535f51d150eb3fb74c06b000376f452d12f.json"
+    ],
+    "meaning": "the team ref carries a committed delta over its predecessor; the snapshot can be resumed and audited on its own bytes"
+  },
+  "adjudication": {
+    "audit": {
+      "audit_ref": "origin/cycle/core/product/53086911616/audit",
+      "audit_ref_present": false,
+      "gate_file_present": false,
+      "gate_verdict": null
+    },
+    "accept": {
+      "accepted_ref_present": true,
+      "accept_commit": null
+    },
+    "accepted": false,
+    "status": "UNADJUDICATED",
+    "product_defect": false,
+    "verdict_written": false,
+    "why_not_accepted": "requirement 4 needs BOTH an independent PASS gate on the audit ref AND an accept commit on lab/product; at least one half is absent for this run"
+  },
+  "audit_namespace": {
+    "accepted_ref_present": true,
+    "producer_minted_unadjudicated_chain": [],
+    "producer_minted_accepted_baseline_count": 6
+  },
+  "validation_findings": {
+    "claimed_cycle_tests": [],
+    "missing_claimed_cycle_tests": [],
+    "audit_readiness_dossiers": [],
+    "dossiers_with_skipped_mandatory_reruns": [],
+    "runtime_preflight": {
+      "ok": true,
+      "missing": [],
+      "installed": {
+        "numpy": "2.5.4",
+        "sklearn": "1.9.1"
+      },
+      "pinned": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "sklearn": "1.9.1",
+        "pytest": "9.1.1"
+      },
+      "remedy": "bash product/bootstrap_query_env.sh",
+      "workflow_gap": "no step of .github/workflows/core-lane.yml installs product/requirements-query.txt, so a fresh runner has none of these; recorded as a control-plane item, never edited from this lane",
+      "fresh_runner_no_site_probe": {
+        "ok": false,
+        "missing": [
+          "numpy",
+          "sklearn"
+        ],
+        "exit_code": 0,
+        "stderr_tail": [],
+        "meaning": "python -S skips the user site used by bootstrap_query_env.sh; missing modules here are the fresh-runner validation gap, not a product defect"
+      }
+    },
+    "historical_missing_dependency_artifacts": [
+      "results/product/reality_check/business-judgment-rule_live_ci-38604340726_20261014T172312Z.attempt1-missing-deps.json",
+      "results/product/reality_check/corporate-criminal-liability_live_ci-38604340726_20261014T172312Z.attempt1-missing-deps.json",
+      "results/product/reality_check/petty-theft-dismissal_live_ci-38604340726_20261014T172312Z.attempt1-missing-deps.json",
+      "results/product/reality_check/rent-default_live_ci-38604340726_20261014T172312Z.attempt1-missing-deps.json",
+      "results/product/reality_check/summary_ci_38604340726.attempt1-missing-deps.json"
+    ],
+    "meaning": "These are reproducible validation gaps, not a provider/auth mechanism and not a product verdict. Missing deps and a missing claimed test make a green snapshot fail its own self-check on a fresh runner; they are repaired by the resuming cycle, never by weakening a frozen bar."
+  },
+  "claim_ceiling": "This artifact classifies an orchestration outcome and a git-ref delta, using the committed public run/jobs snapshot plus the failed independent-audit step's own committed log (provider free-usage refusal and wrapper non-retry). It writes no gate, labels no run accepted or rejected and makes no product, legal or serve claim.",
+  "audit_log_evidence": {
+    "path": "results/product/orchestration/CYCLE_53086911616_audit_log_evidence.json",
+    "schema": "product-audit-job-log-evidence/1",
+    "log_file": "results/product/orchestration/CYCLE_53086911616_audit_logs/53086911616_audit_independent_audit.log",
+    "log_sha256": "438debe66ee2fe1954fa978ec2c5e38b84626c504de5121b3c79d5a7b8196174",
+    "classification": "AUDIT_MODEL_PROVIDER_FREE_USAGE_LIMIT",
+    "mechanism_observed": true,
+    "provider_error": {
+      "message": "Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+      "signature": "free_usage_limit"
+    },
+    "selected_model": "opencode/big-pickle",
+    "attempts": [
+      {
+        "attempt": 1,
+        "max_attempts": 8,
+        "quantum_seconds": 2700
+      }
+    ],
+    "wrapper": {
+      "message": "OpenCode failed without transient/auth signature (rc=1)",
+      "rc": 1,
+      "classified_transient": false
+    }
+  }
+}

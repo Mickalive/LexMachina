@@ -342,9 +342,18 @@ def run(
     raw_path: Path | None = None,
     *,
     predecessor_ref: str | None = None,
+    log_evidence_path: Path | None = None,
 ) -> dict[str, Any]:
+    log_evidence = (
+        json.loads(Path(log_evidence_path).read_text(encoding="utf-8"))
+        if log_evidence_path is not None
+        else None
+    )
     orchestration = (
-        asd.classify(json.loads(Path(raw_path).read_text(encoding="utf-8")))
+        asd.classify(
+            json.loads(Path(raw_path).read_text(encoding="utf-8")),
+            log_evidence,
+        )
         if raw_path is not None
         else _orchestration_without_raw(None)
     )
@@ -399,6 +408,33 @@ def run(
         # the historical raw-mode record byte shape keeps accepted cycle tests
         # reproducible.
         record["predecessor_ref"] = predecessor_ref or ACCEPTED_REF
+    if log_evidence_path is not None and log_evidence is not None:
+        # Additive block: only a resume that actually fetched/parsed the failed
+        # audit step's own log carries it, so earlier raw-only records keep
+        # their exact historical shape.
+        entry = (log_evidence.get("runs") or {}).get(str(run_id)) or {}
+        record["audit_log_evidence"] = {
+            "path": _repo_relative(Path(log_evidence_path)),
+            "schema": log_evidence.get("schema"),
+            "log_file": (log_evidence.get("log") or {}).get("file"),
+            "log_sha256": (log_evidence.get("log") or {}).get("sha256"),
+            "classification": entry.get("classification"),
+            "mechanism_observed": bool(
+                (entry.get("markers") or {}).get("free_usage_limit")
+            ),
+            "provider_error": entry.get("provider_error"),
+            "selected_model": (entry.get("model_pool") or {}).get("selected"),
+            "attempts": entry.get("attempts"),
+            "wrapper": entry.get("wrapper"),
+        }
+        record["claim_ceiling"] = (
+            "This artifact classifies an orchestration outcome and a git-ref "
+            "delta, using the committed public run/jobs snapshot plus the "
+            "failed independent-audit step's own committed log (provider "
+            "free-usage refusal and wrapper non-retry). It writes no gate, "
+            "labels no run accepted or rejected and makes no product, legal "
+            "or serve claim."
+        )
     return record
 
 
@@ -411,6 +447,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="explicit git ref for the durable-delta baseline (default origin/lab/product)")
     ap.add_argument("--raw", default=None,
                     help="committed run/jobs snapshot for --run-id; omit when unavailable")
+    ap.add_argument("--log-evidence", default=None,
+                    help="committed audit-job log evidence JSON (optional)")
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)
     if not args.predecessor_run_id and not args.predecessor_ref:
@@ -420,6 +458,9 @@ def main(argv: list[str] | None = None) -> int:
         args.predecessor_run_id,
         Path(args.raw) if args.raw else None,
         predecessor_ref=args.predecessor_ref or None,
+        log_evidence_path=(
+            Path(args.log_evidence) if args.log_evidence else None
+        ),
     )
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

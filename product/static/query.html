@@ -24,7 +24,15 @@ h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#737b88;ma
 #prose{font-size:13px;line-height:1.5;white-space:pre-wrap}.card{font-size:12px;padding:8px 9px;margin:6px 0;border-radius:8px;background:#f7f8fa;border:1px solid #eceef2}
 /* sourced answer → inspectable decision (QUERY_MAP_MVP §8): a cited id is a
    link into the decision panel, not a bare string the jurist must retype */
-#prose .cited-ref,#answerMeta .cited-ref,#answerEvidence .cited-ref{color:#1a4f9c;text-decoration:underline;text-underline-offset:2px;cursor:pointer;font-weight:650;white-space:nowrap}
+#prose .cited-ref,#answerMeta .cited-ref,#answerEvidence .cited-ref,#answerGap .cited-ref{color:#1a4f9c;text-decoration:underline;text-underline-offset:2px;cursor:pointer;font-weight:650;white-space:nowrap}
+/* Answer-gap contract (FAST-MVP): the retrieved corpus does not cover every
+   concept of the question.  The panel names the uncovered concepts, the
+   per-concept row counts and the claim ceiling verbatim; its quotes are
+   bounded verbatim extracts from decisions already on the map.  Display only:
+   the bundle is never mutated and nothing here asserts the law. */
+.card.gap{border-left:3px solid #c9a24d}
+.card.gap-quote{border-left:3px solid #6b7a90}
+#answerGap .gap-claim{margin-top:6px}
 /* Sourced-answer evidence (FAST-MVP): the answer's own supporting excerpts,
    each bound to a retrieved decision_id and one click from the decision panel */
 .card.ev-stmt{border-left:3px solid #1a4f9c}
@@ -90,6 +98,12 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
        shows them beside the prose so the jurist can audit the sourcing claim
        by claim instead of trusting a ranked list or a bare citation. -->
   <div id="answerEvidence"></div>
+  <!-- Answer-gap contract (provenance.answer_gap_contract).  When the
+       generative answer declines to cite, the product still names the query
+       concepts the retrieved corpus under-covers, shows the per-concept row
+       counts, the verbatim claim ceiling and bounded verbatim quotes from
+       decisions already on the map (unknown ids stay unlinked). -->
+  <div id="answerGap"></div>
   <h3>Contre-autorités / exceptions</h3>
   <div id="counterList" class="muted">—</div>
   <h3>Passe contradictoire indépendante</h3>
@@ -880,6 +894,112 @@ function renderAnswerEvidence(){
   el.innerHTML=h;
   document.querySelectorAll("#answerEvidence a[data-id]").forEach(a=>a.onclick=e=>{e.preventDefault();openCited(a.dataset.id)});
 }
+/* Answer-gap contract (`provenance.answer_gap_contract`, product-answer-gap-
+   contract/1).  When the generative writer declined to cite (or the contract
+   independently fired), the bundle names the query concepts the retrieved
+   corpus under-covers.  The page rendered only a sentence pointing at the
+   contract, not the contract itself, so the jurist could not see WHICH
+   concepts were uncovered, how many rows each concept had, the verbatim claim
+   ceiling, or the bounded verbatim quotes from decisions already on the map.
+   This is a display read: unknown decision ids stay unlinked (amber pill),
+   quotes/lists are bounded with explicit disclosure, only <mark> tags are
+   stripped for display, every value is escaped, and raw bundle rows are never
+   mutated. */
+const ANSWER_GAP_QUOTES_MAX=8;
+const ANSWER_GAP_QUOTE_CHARS=480;
+function answerGapContract(){
+  const c=BUNDLE?.provenance?.answer_gap_contract;
+  return (c&&typeof c==="object")?c:null;
+}
+function answerGapQuoteRows(c){
+  const raw=(c&&Array.isArray(c.quotes))?c.quotes:[];
+  const out=[];
+  for(const q of raw){
+    if(!q||typeof q!=="object")continue;
+    const text=displayText(String(q.quote!=null?q.quote:"")).trim();
+    if(!text)continue;
+    out.push({
+      concept:q.concept!=null?String(q.concept):"",
+      decision_id:q.decision_id!=null?String(q.decision_id):"",
+      citation:q.citation!=null?String(q.citation):"",
+      quote:text,
+      rows_for_concept:(typeof q.rows_for_concept==="number"&&Number.isFinite(q.rows_for_concept))
+        ?q.rows_for_concept:null
+    });
+  }
+  return out;
+}
+function answerGapClip(text){
+  const t=displayText(text).trim();
+  const clipped=t.length>ANSWER_GAP_QUOTE_CHARS;
+  return {text:clipped?t.slice(0,ANSWER_GAP_QUOTE_CHARS):t,total:t.length,clipped:clipped};
+}
+function renderAnswerGap(){
+  const el=document.getElementById("answerGap");if(!el)return;
+  const c=answerGapContract();
+  if(!c){el.innerHTML="";return;}
+  const cov=(c.coverage&&typeof c.coverage==="object")?c.coverage:{};
+  const underSrc=(cov&&Array.isArray(cov.under_covered))?cov.under_covered:(Array.isArray(c.under_covered)?c.under_covered:[]);
+  const under=underSrc.filter(x=>typeof x==="string"&&x.trim());
+  const fired=c.fired===true;
+  if(!fired&&!under.length){el.innerHTML="";return;}
+  const quotes=answerGapQuoteRows(c);
+  const rows=(cov.rows_per_concept&&typeof cov.rows_per_concept==="object")
+    ?cov.rows_per_concept:{};
+  const concepts=(Array.isArray(cov.concepts)?cov.concepts:[])
+    .filter(x=>typeof x==="string"&&x.trim());
+  const covered=(Array.isArray(cov.covered)?cov.covered:[])
+    .filter(x=>typeof x==="string"&&x.trim());
+  const rowCount=k=>{
+    const v=rows[k];
+    return (typeof v==="number"&&Number.isFinite(v))?v:null;
+  };
+  const conceptPill=k=>{
+    const n=rowCount(k);
+    return '<span class="pill'+(n===0?" amber":"")+'">'+esc(k)
+      +(n!==null?" · "+esc(n)+" ligne"+(n===1?"":"s"):"")+"</span>";
+  };
+  let h='<div class="card gap" id="answerGapCard"><b>Couverture de la question</b> ';
+  if(fired)h+='<span class="pill amber">answer_gap_contract déclenché</span>';
+  if(c.reason)h+=' <span class="pill">'+esc(c.reason)+'</span>';
+  if(c.answer_method)h+=' <span class="pill">'+esc(c.answer_method)+'</span>';
+  h+='<div class="muted">'+esc(cov.n_decisions!=null?cov.n_decisions:"?")+' décision'
+    +(Number(cov.n_decisions)===1?"":"s")+' récupérée'+(Number(cov.n_decisions)===1?"":"s")
+    +(cov.n_decisions_with_text!=null?' · '+esc(cov.n_decisions_with_text)+' avec texte':"")
+    +(concepts.length?' · '+esc(concepts.length)+' notion'+(concepts.length===1?"":"s")+" de la question":"")
+    +(covered.length?' · '+esc(covered.length)+' couverte'+(covered.length===1?"":"s"):"")+'</div>';
+  if(under.length){
+    h+='<div class="gap-under"><b>Notions non couvertes par la récupération</b> ('+under.length+') : '
+      +under.map(conceptPill).join(" ")+'</div>';
+  }
+  if(covered.length){
+    h+='<div class="gap-covered"><b>Notions couvertes</b> : '
+      +covered.map(conceptPill).join(" ")+'</div>';
+  }
+  if(quotes.length){
+    const shown=quotes.slice(0,ANSWER_GAP_QUOTES_MAX),hidden=quotes.length-shown.length;
+    h+='<div class="gap-quotes"><b>Extraits verbatim par notion couverte</b> ('+quotes.length+')</div>';
+    for(const q of shown){
+      const clip=answerGapClip(q.quote);
+      h+='<div class="card gap-quote">'+statementIdHtml(q.decision_id)
+        +(q.citation?' <span class="muted">'+esc(q.citation)+'</span>':"")
+        +(q.concept?' <span class="pill">'+esc(q.concept)+'</span>':"")
+        +(q.rows_for_concept!==null?' <span class="pill">'+esc(q.rows_for_concept)+' ligne'+(q.rows_for_concept===1?"":"s")+'</span>':"")
+        +'<br>'+esc(clip.text)
+        +(clip.clipped?'<div class="muted">… extrait limité à '+ANSWER_GAP_QUOTE_CHARS+' caractères sur '+clip.total+'.</div>':"")
+        +'</div>';
+    }
+    if(hidden>0)h+='<div class="muted">… '+hidden+' autre'+(hidden>1?"s":"")+' extrait'+(hidden>1?"s":"")
+      +' non affiché'+(hidden>1?"s":"")+' ici.</div>';
+  }else if(fired){
+    h+='<div class="muted">Aucun extrait verbatim n’est fourni par le contrat pour les notions couvertes.</div>';
+  }
+  if(c.claim_ceiling){
+    h+='<div class="muted gap-claim"><b>Limite de l’artefact :</b> '+esc(String(c.claim_ceiling))+'</div>';
+  }
+  h+='</div>';
+  el.innerHTML=h;
+}
 function detailAnswerEvidenceHtml(id){
   const rows=answerStatementRows(BUNDLE?.answer||{}).filter(r=>r.decision_id===id);
   if(!rows.length)return "";
@@ -912,6 +1032,7 @@ function renderAnswer(){
   }
   document.getElementById("answerMeta").innerHTML=meta;
   renderAnswerEvidence();
+  renderAnswerGap();
 }
 /* v55: the owner card states how many of this session's counter rows are
    unevidenced — the count is disclosed, never silently dropped. */
@@ -1202,6 +1323,7 @@ async function run(){
   document.getElementById("run").disabled=true;RUN_ID=null;BUNDLE=null;draw();
   document.getElementById("prose").textContent="";document.getElementById("answerMeta").innerHTML="";
   document.getElementById("answerEvidence").innerHTML="";
+  document.getElementById("answerGap").innerHTML="";
   status("Première page OpenCaseLaw…","1/3");
   try{
     const first=await getJSON("/api/query/start?q="+encodeURIComponent(q)+"&n="+n);

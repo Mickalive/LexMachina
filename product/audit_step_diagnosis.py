@@ -119,8 +119,119 @@ def _failure_annotations(snapshot: dict, team: dict, audit: dict,
     }
 
 
-def classify(snapshot: dict) -> dict:
-    """Pure classification of a committed run/jobs snapshot."""
+AUDIT_LOG_FREE_USAGE = "AUDIT_MODEL_PROVIDER_FREE_USAGE_LIMIT"
+AUDIT_LOG_STATUS = "OBSERVED_PROVIDER_FREE_USAGE_LIMIT"
+
+
+def _audit_log_observation(log_evidence: dict | None,
+                           run_id: str) -> dict | None:
+    """Return the observed-provider-quota block for an audit log, if any.
+
+    The public run/jobs snapshot alone cannot see a provider error (the
+    unauthenticated logs endpoint is HTTP 403).  When the resuming cycle
+    fetched the failed audit step's own log with the runner's persisted token
+    and parsed it with ``product/audit_job_log_evidence.py``, the mechanism is
+    observed and is reported with its sha256, selected model and exact
+    provider message.  Absent or non-quota evidence returns ``None`` so the
+    caller keeps its earlier UNOBSERVED behaviour unchanged.
+    """
+    if not isinstance(log_evidence, dict):
+        return None
+    runs = log_evidence.get("runs") or {}
+    entry = runs.get(str(run_id))
+    if not isinstance(entry, dict):
+        entry = next((v for v in runs.values() if isinstance(v, dict)), None)
+    if not isinstance(entry, dict):
+        return None
+    marks = entry.get("markers") or {}
+    if not (
+        entry.get("classification") == AUDIT_LOG_FREE_USAGE
+        or marks.get("free_usage_limit") is True
+    ):
+        return None
+    pool = entry.get("model_pool") or {}
+    err = entry.get("provider_error") or {}
+    wrapper = entry.get("wrapper") or {}
+    attempts = entry.get("attempts") or []
+    attempt = attempts[-1] if attempts else {}
+    meta = log_evidence.get("log") or {}
+    message = str(err.get("message") or "").strip()
+    file_rel = meta.get("file")
+    sha = str(meta.get("sha256") or "")
+    attempt_txt = (
+        f"attempt {attempt.get('attempt')}/{attempt.get('max_attempts')}"
+        if attempt else "attempt 1 without a retry record"
+    )
+    claim = (
+        "Observed from the audit job's own committed step log "
+        f"({file_rel}, sha256 {sha[:16]}…): the wrapper selected "
+        f"{pool.get('selected')!r} from the free model pool (size "
+        f"{pool.get('size')}, requested {pool.get('requested')}, index "
+        f"{pool.get('index')}, slot {pool.get('slot')}) and started "
+        f"{attempt_txt}. The audit agent started "
+        f"({marks.get('shell_calls', 0)} read-only shell call(s)) and the "
+        f"provider then answered {message!r}. The wrapper logged "
+        f"{wrapper.get('message')!r} and exited without retrying or "
+        "switching model, so the 'Independent audit' step failed before a "
+        "gate could be written. This is a provider free-usage quota stop "
+        "compounded by a control-plane retry-signature gap, not a product "
+        "defect."
+    )
+    control_plane_attention = (
+        "the independent-audit agent was stopped by the selected free "
+        f"model's provider usage limit ({message!r}) at {attempt_txt}; the "
+        "wrapper's transient regex matches `rate.?limit` but not the literal "
+        "`Free usage limit reached`, so it logged 'failed without "
+        "transient/auth signature' and exited without retrying or switching "
+        "model, and the audit job does not pin LEX_MODEL_SLOT. This is a "
+        "control-plane quota/retry hardening item, not a product defect; "
+        ".github/** is control-plane scope and is recorded, never edited "
+        "from a lane."
+    )
+    next_action = (
+        "Resume from the persisted team snapshot once a free-model quota is "
+        "available (or the control plane pins/rotates a healthy model) and "
+        "re-run the independent audit; do not infer a REVISE, BLOCKED "
+        "verdict or product regression from a provider quota stop."
+    )
+    observation = {
+        "available": True,
+        "schema": log_evidence.get("schema"),
+        "classification": entry.get("classification"),
+        "evidence_file": file_rel,
+        "sha256": sha,
+        "authenticated_logs_endpoint_status": meta.get("logs_endpoint_status"),
+        "unauthenticated_logs_endpoint_status": meta.get(
+            "unauthenticated_logs_endpoint_status"
+        ),
+        "model_pool": pool,
+        "selected_model": pool.get("selected"),
+        "attempts": attempts,
+        "retry_started": marks.get("retry_started"),
+        "agent_started": marks.get("agent_started"),
+        "shell_calls": marks.get("shell_calls"),
+        "provider_error": err,
+        "wrapper": wrapper,
+        "exit_codes": entry.get("exit_codes"),
+        "quantum_expired": marks.get("quantum_expired"),
+    }
+    return {
+        "claim": claim,
+        "control_plane_attention": control_plane_attention,
+        "next_action": next_action,
+        "observation": observation,
+    }
+
+
+def classify(snapshot: dict, log_evidence: dict | None = None) -> dict:
+    """Pure classification of a committed run/jobs snapshot.
+
+    ``log_evidence`` is optional: when a resuming cycle fetched and parsed the
+    failed audit step's own log (product/audit_job_log_evidence.py), the
+    observed provider-quota mechanism is named with its hash and exact
+    provider message.  Without it the classifier keeps the historical
+    UNOBSERVED wording unchanged.
+    """
     run = snapshot.get("run") or {}
     jobs = {j.get("name"): j for j in snapshot.get("jobs") or []}
     team = jobs.get(TEAM_JOB) or {}
@@ -159,6 +270,7 @@ def classify(snapshot: dict) -> dict:
     # later resume holding the producer token) actually downloaded the job
     # logs; "not downloadable" is then a false sentence, see the branch below.
     logs_available = bool(snapshot.get("logs_endpoint_status") == 200)
+    audit_log_obs = _audit_log_observation(log_evidence, run.get("id"))
 
     if not team_ok and failed_team_step and audit_skipped:
         if failed_team_step.get("name") == "Run lane cycle":
@@ -182,7 +294,14 @@ def classify(snapshot: dict) -> dict:
         (failed_team_step or {}).get("started_at"),
         (failed_team_step or {}).get("completed_at"),
     )
-    if quantum_expired:
+    if audit_log_obs is not None:
+        # The failed audit step's own committed log was parsed and the
+        # provider refusal is observed, so the mechanism is no longer
+        # UNOBSERVED.  Keep the snapshot-only wording intact whenever no log
+        # evidence is supplied (historical artifacts compare byte-for-byte).
+        mechanism_status = AUDIT_LOG_STATUS
+        mechanism_claim = audit_log_obs["claim"]
+    elif quantum_expired:
         who = ("the independent-audit agent" if failed_team_step is None
                else "the lane-cycle (producer) agent")
         mechanism_status = "OBSERVED_QUANTUM_EXPIRED"
@@ -330,6 +449,10 @@ def classify(snapshot: dict) -> dict:
             "from a failed producer step."
         )
 
+    if audit_log_obs is not None:
+        control_plane_attention = audit_log_obs["control_plane_attention"]
+        next_action = audit_log_obs["next_action"]
+
     return {
         "schema": SCHEMA,
         "generated_at": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
@@ -391,6 +514,9 @@ def classify(snapshot: dict) -> dict:
             "quantum_expired": quantum_expired,
             "quantum_seconds": quantum_seconds,
             "exit_code": annotations.get("exit_code"),
+            "observed_audit_log": (
+                audit_log_obs["observation"] if audit_log_obs else None
+            ),
             "claim": mechanism_claim,
         },
         "observed_failure": annotations,
@@ -404,8 +530,14 @@ def classify(snapshot: dict) -> dict:
         },
         "claim_ceiling": (
             "This artifact classifies an orchestration failure from a public "
-            "run/jobs snapshot. It asserts no cause it could not observe, writes "
-            "no audit gate, treats no run as accepted or rejected, and makes no "
+            "run/jobs snapshot"
+            + (
+                " plus the failed audit step's own committed log (observed "
+                "provider free-usage refusal and wrapper non-retry)"
+                if audit_log_obs is not None else ""
+            )
+            + ". It asserts no cause it could not observe, writes no audit "
+            "gate, treats no run as accepted or rejected, and makes no "
             "product, legal or serve claim."
         ),
     }
@@ -414,10 +546,15 @@ def classify(snapshot: dict) -> dict:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--raw", required=True, help="committed run/jobs snapshot")
+    ap.add_argument("--log-evidence", default=None,
+                    help="committed audit-job log-evidence JSON (optional)")
     ap.add_argument("--out", required=True, help="output JSON path")
     args = ap.parse_args(argv)
     snapshot = json.loads(Path(args.raw).read_text(encoding="utf-8"))
-    rec = classify(snapshot)
+    log_adv = None
+    if args.log_evidence:
+        log_adv = json.loads(Path(args.log_evidence).read_text(encoding="utf-8"))
+    rec = classify(snapshot, log_adv)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(rec, indent=2, ensure_ascii=False) + "\n",
