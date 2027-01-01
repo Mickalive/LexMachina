@@ -369,6 +369,51 @@ PROFILES: dict[str, dict[str, Any]] = {
                              / "self_minted_gate_40278460732_producer_"
                                "40283048553.QUARANTINED.json",
     },
+    "53068903965": {
+        "resumed_run_id": "53066626873",
+        "predecessor_run_id": "52875883417",
+        "raw": ORCH / "CYCLE_53066626873_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_53066626873_resume_diagnosis.json",
+        # The rejected snapshot committed its own report and its own new E2E
+        # test; both are inherited verbatim by this resume.
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_53066626873.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_53068903965.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        # Fifth real failure mode, observed on run 53066626873 with a real
+        # public run/jobs snapshot: the team job SUCCEEDED and persisted a
+        # 3-file delta, the AUDIT job died at 'Independent audit' (exit 1,
+        # 17 s) before the gate step could run, and the public job-logs
+        # endpoint answers HTTP 403 without admin rights.  The orchestration
+        # facts are observed; the log-level cause is UNOBSERVED and is not
+        # asserted.
+        "mechanism_kind": "unobserved_logs",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "changed_files": 3,
+        "changed_paths_include": (
+            "product/tests/test_query_app_e2e_fixture.py",
+            "results/product/e2e_smoke/",
+        ),
+        "cycle_test": "product/tests/test_cycle_53068903965.py",
+        "state_block": "cycle_53068903965_operational_resume",
+        # No new counter-content family: consume the accepted fixed-path
+        # family pins unchanged (REPORTED-ONLY).
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
+    # The resumed snapshot id resolves to the same dossier profile so an
+    # auditor may address either run id.
+    "53066626873": {"alias_of": "53068903965"},
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -689,6 +734,81 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                 problems.append("raw_scope_step_not_failure")
         else:
             problems.append("raw_snapshot_missing")
+    elif mechanism_kind == "unobserved_logs":
+        # Fifth real failure mode, observed on run 53066626873: a real public
+        # run/jobs snapshot exists (jobs, steps and check-run annotations are
+        # public), but the job-logs endpoint answers HTTP 403 without admin
+        # rights.  The orchestration facts (team job succeeded, audit job
+        # failed at 'Independent audit', gate/persist steps skipped) are
+        # checkable from the committed snapshot; the log-level mechanism is
+        # UNOBSERVED and must not be dressed up as a quantum expiry, an
+        # observed log cause or a scope failure.
+        mechanism = orch.get("mechanism") or {}
+        quantum_seconds = None
+        exit_code = p("exit_code", 1)
+        if mechanism.get("status") != "UNOBSERVED":
+            problems.append("mechanism_status")
+        if mechanism.get("logs_available") is not False:
+            problems.append("logs_available")
+        if mechanism.get("logs_endpoint_status") != 403:
+            problems.append("logs_endpoint_status")
+        if mechanism.get("annotations_available") is not True:
+            problems.append("annotations_available")
+        if mechanism.get("quantum_expired") is not False:
+            problems.append("quantum_expired")
+        if mechanism.get("exit_code") != exit_code:
+            problems.append("exit_code")
+        if (orch.get("team") or {}).get("conclusion") != "success":
+            problems.append("team_not_success")
+        if (orch.get("team") or {}).get("team_snapshot_persisted") is not True:
+            problems.append("team_snapshot_not_persisted")
+        if (orch.get("team") or {}).get("write_scope_step_conclusion") != "success":
+            problems.append("write_scope_not_success")
+        if (orch.get("audit") or {}).get("conclusion") != "failure":
+            problems.append("audit_not_failure")
+        if (orch.get("audit") or {}).get("failed_step") != "Independent audit":
+            problems.append("failed_step")
+        if (orch.get("audit") or {}).get("gate_file_written") is not False:
+            problems.append("gate_file_written")
+        if raw is not None and raw.is_file():
+            raw_doc = _load(raw)
+            if raw_doc.get("logs_endpoint_status") != 403:
+                problems.append("raw_logs_endpoint_status")
+            raw_jobs = {j.get("name"): j for j in raw_doc.get("jobs") or []}
+            team_steps = {s.get("name"): s.get("conclusion")
+                          for s in (raw_jobs.get("team") or {}).get("steps") or []}
+            audit_job = raw_jobs.get("audit") or {}
+            audit_steps = {s.get("name"): s.get("conclusion")
+                           for s in audit_job.get("steps") or []}
+            if (raw_jobs.get("team") or {}).get("conclusion") != "success":
+                problems.append("raw_team_not_success")
+            if team_steps.get("Run lane cycle") != "success":
+                problems.append("raw_lane_cycle_not_success")
+            if team_steps.get("Validate active MVP producer state") != "success":
+                problems.append("raw_state_validation_not_success")
+            if team_steps.get("Enforce lane write scope") != "success":
+                problems.append("raw_scope_not_success")
+            if team_steps.get("Persist team snapshot") != "success":
+                problems.append("raw_persist_not_success")
+            if audit_job.get("conclusion") != "failure":
+                problems.append("raw_audit_not_failure")
+            if audit_steps.get("Independent audit") != "failure":
+                problems.append("raw_independent_audit_not_failure")
+            if audit_steps.get("Enforce audit scope and read gate") != "skipped":
+                problems.append("raw_gate_step_not_skipped")
+            if audit_steps.get("Persist audit snapshot") != "skipped":
+                problems.append("raw_audit_persist_not_skipped")
+            # The public check-run annotation must exist and carry the exit
+            # code this profile pins; an empty annotation set would mean the
+            # 17 s audit failure was never observed at all.
+            audit_ann = ((raw_doc.get("annotations") or {})
+                         .get(str(audit_job.get("id"))) or [])
+            messages = [str(a.get("message") or "") for a in audit_ann
+                        if isinstance(a, dict)]
+            if not any(f"exit code {exit_code}" in m for m in messages):
+                problems.append("raw_audit_annotation_exit_code")
+        else:
+            problems.append("raw_snapshot_missing")
     else:
         # Raw-free resume: the public run/jobs snapshot is unavailable. The
         # only honest record is that the mechanism is unobserved; asserting a
@@ -743,6 +863,12 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                    "on a producer-minted auditor-namespace gate file (no "
                    "work quantum reached, audit skipped), durable delta "
                    "present, run unadjudicated")
+    elif mechanism_kind == "unobserved_logs":
+        summary = (f"Resumed run {resumed_id}: team job succeeded and "
+                   "persisted a durable delta; audit job failed at "
+                   "'Independent audit' (exit 1) with gate/persist steps "
+                   "skipped, mechanism unobserved (job logs HTTP 403), run "
+                   "unadjudicated")
     else:
         summary = (f"Resumed run {resumed_id}: raw run/jobs snapshot "
                    "unavailable (mechanism unobserved), team ref carries zero "
@@ -1139,6 +1265,20 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
             "(logs endpoint HTTP 200), not inferred; no work quantum "
             "expired."
         )
+        c1_artifacts = (
+            ([str(raw.relative_to(ROOT))] if raw is not None else [])
+            + [str(resume_diag.relative_to(ROOT))])
+    elif mechanism_kind == "unobserved_logs":
+        c1_claim = (
+            f"Run {resumed_id}'s team job SUCCEEDED and persisted a "
+            f"{delta_files}-file durable delta over {predecessor}, but the "
+            f"audit job failed at 'Independent audit' (exit "
+            f"{p('exit_code', 1)}) before 'Enforce audit scope and read "
+            "gate' could run, so no gate was written and integrate was "
+            "skipped. The orchestration facts are observed from the public "
+            "run/jobs snapshot and check-run annotation; the public job-logs "
+            "endpoint answered HTTP 403, so the log-level mechanism is "
+            "UNOBSERVED and no provider, auth or timeout cause is asserted.")
         c1_artifacts = (
             ([str(raw.relative_to(ROOT))] if raw is not None else [])
             + [str(resume_diag.relative_to(ROOT))])
