@@ -492,6 +492,44 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    # Current executing run (53091515262): operational resume of 53089556127.
+    # 53089556127 persisted team ref c13f2fb3 (101-file delta over 93eacfaa:
+    # 100 query-cache files + 3 corrupted state fields; no product code delta).
+    # No GH Actions jobs snapshot/logs were available in-env (GH_TOKEN absent),
+    # so mechanism is UNOBSERVED. No /audit ref, no gate, no accept commit.
+    # This cycle repairs the 3 corrupted state fields fail-closed and produces
+    # an audit-readiness dossier for the preserved 87988074+89556127 snapshot.
+    "53091515262": {
+        "resumed_run_id": "53089556127",
+        "predecessor_run_id": "53087988074",
+        "raw": ORCH / "CYCLE_53089556127_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_53089556127_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_53084723012.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_53091515262.md",
+        "classification": "NO_AUDIT_NO_ACCEPT_UNADJUDICATED",
+        "mechanism_kind": "unobserved_no_api_snapshot",
+        "failed_job": "unknown",
+        "quantum_seconds": None,
+        "exit_code": None,
+        "changed_files": 101,
+        "changed_paths_include": (
+            "results/product/query_cache/",
+        ),
+        "cycle_test": "product/tests/test_cycle_53091515262.py",
+        "state_block": "cycle_53091515262_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
+    "53089556127": {"alias_of": "53091515262"},
 
 }
 
@@ -888,6 +926,20 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                 problems.append("raw_audit_annotation_exit_code")
         else:
             problems.append("raw_snapshot_missing")
+    elif mechanism_kind == "unobserved_no_api_snapshot":
+        mechanism = orch.get("mechanism") or {}
+        quantum_seconds = None
+        exit_code = p("exit_code")
+        if mechanism.get("status") != "UNOBSERVED_NO_API_SNAPSHOT":
+            problems.append("mechanism_status")
+        if (orch.get("audit") or {}).get("gate_file_written") is not False:
+            problems.append("gate_file_written")
+        if raw is not None and raw.is_file():
+            raw_doc = _load(raw)
+            if raw_doc.get("available") is not False:
+                problems.append("raw_available_should_be_false")
+        else:
+            problems.append("raw_snapshot_missing")
     else:
         # Raw-free resume: the public run/jobs snapshot is unavailable. The
         # only honest record is that the mechanism is unobserved; asserting a
@@ -947,6 +999,12 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                    "persisted a durable delta; audit job failed at "
                    "'Independent audit' (exit 1) with gate/persist steps "
                    "skipped, mechanism unobserved (job logs HTTP 403), run "
+                   "unadjudicated")
+    elif mechanism_kind == "unobserved_no_api_snapshot":
+        summary = (f"Resumed run {resumed_id}: no API jobs/log snapshot "
+                   "available in-env (GH_TOKEN absent); team ref persisted "
+                   f"(delta {changed_files} files) but no audit ref/gate/"
+                   "accept commit observed; mechanism unobserved, run "
                    "unadjudicated")
     else:
         summary = (f"Resumed run {resumed_id}: raw run/jobs snapshot "
