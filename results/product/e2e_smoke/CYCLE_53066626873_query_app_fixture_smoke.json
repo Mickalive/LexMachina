@@ -1,0 +1,48 @@
+{
+  "schema": "product-e2e-smoke/1",
+  "run_id": "53066626873",
+  "lane": "product",
+  "timestamp_utc": "2026-01-01T00:00:00Z",
+  "claim_ceiling": "WIRING/SMOKE EVIDENCE only (fixture mode, offline, deterministic). Proves the shipped query_app.py serves a map-ready bundle, expand, enrich with sourced answer + counter-authority signals, and the bundle endpoint; no live OpenCaseLaw, no legal-quality claim, no human-gate claim.",
+  "command": "python product/query_app.py --fixture --port 8787",
+  "api_flow": [
+    "/api/health",
+    "/",
+    "/api/query/start",
+    "/api/query/expand?wait_s=...",
+    "/api/query/enrich?wait_s=...",
+    "/api/query/bundle",
+    "/api/query/status",
+    "/api/query/run"
+  ],
+  "observed": {
+    "health_ok": true,
+    "fixture_mode": true,
+    "ui_served": true,
+    "start_decisions": 100,
+    "start_clusters": 8,
+    "phase_map_ready": true,
+    "expand_decisions": 100,
+    "enrich_answer_status": "ready",
+    "enrich_answer_method": "generative_audit_llm_v2",
+    "enrich_cited_decision_ids": 2,
+    "counter_status_bearing_rows": 3,
+    "counter_authorities_narrow": 1,
+    "bundle_endpoint_ok": true,
+    "blocking_run_endpoint_ok": true
+  },
+  "tests_added": [
+    "product/tests/test_query_app_e2e_fixture.py::test_query_app_fixture_serves_clickable_mvp_slice"
+  ],
+  "tests_passed": {
+    "test_query_app_e2e_fixture.py": "1 passed",
+    "test_query_map_mvp.py": "22 passed",
+    "test_progressive_query.py": "22 passed",
+    "test_server_query_api.py": "6 passed",
+    "test_server_slice.py": "7 passed",
+    "focused_total": "58 passed"
+  },
+  "human_gate_ready": false,
+  "continue_recommended": true,
+  "notes": "Existing query_app.py + query pipeline already implements the canonical MVP vertical slice (start/expand/enrich progressive jobs, fixture mode, sourced answer, counter-authority pass, clickable map UI). This cycle verified it end-to-end via real process smoke and added a regression test. No new infra replaced; reused existing server/UI/pipeline."
+}
