@@ -1,0 +1,71 @@
+{
+  "schema": "product-audit-readiness/1",
+  "generated_at": "2027-01-01T00:40:00Z",
+  "run_id": "53062540896",
+  "resumed_run_id": "53062181020",
+  "predecessor_run_id": "52875883417",
+  "profile": "ad_hoc_operational_resume_no_profile",
+  "direction_version": 68,
+  "overall_status": "PASS",
+  "failed_checks": [],
+  "skipped_checks": [
+    "full_legacy_suite",
+    "smoke_live",
+    "audit_readiness_profiled_runner"
+  ],
+  "notes": [
+    "No audit-readiness profile exists for run 53062540896; this is an honest ad-hoc dossier, not a profile-runner output.",
+    "No raw jobs/logs snapshot for 53062540896 or 53062181020 was available in /tmp or results/product/orchestration; orchestration diagnosis is evidence-bounded.",
+    "The substantive deliverable is already committed at HEAD (1bae5661) which is identical to origin/cycle/core/product/53062181020/team and team-attempt-1.",
+    "No audit ref exists for 53062181020; no gate file exists for 53062181020; run is UNADJUDICATED."
+  ],
+  "checks": [
+    {
+      "id": "counter_display_tests",
+      "title": "Counter-evidence display + affected UI tests",
+      "status": "PASS",
+      "mandatory": true,
+      "command": "python3 -m pytest product/tests/test_counter_evidence_display_52875883417.py product/tests/test_point_hover_tooltip.py product/tests/test_detail_reveal_52615908720.py -q",
+      "output_tail": "............................                                             [100%]\n28 passed in 1.88s"
+    },
+    {
+      "id": "server_query_api",
+      "title": "Shipped server query API contract",
+      "status": "PASS",
+      "mandatory": true,
+      "command": "python3 -m pytest product/tests/test_server_query_api.py -q",
+      "output_tail": "......                                                                   [100%]\n6 passed in 5.90s"
+    },
+    {
+      "id": "state_contract",
+      "title": "State contract validation",
+      "status": "PASS",
+      "mandatory": true,
+      "command": "python3 -m pytest product/tests/test_state_contract.py -q",
+      "output_tail": ".............................                                            [100%]\n29 passed in 0.11s"
+    },
+    {
+      "id": "counter_probe",
+      "title": "Counter evidence display probe on fixture bundle",
+      "status": "PASS",
+      "mandatory": true,
+      "command": "node product/counter_evidence_display_probe.js results/product/CYCLE_fixture_bundle.json",
+      "output_tail": "\"failed_invariants\": []\n}"
+    },
+    {
+      "id": "page_contract",
+      "title": "Query page contract on fixture bundle",
+      "status": "PASS",
+      "mandatory": true,
+      "command": "node product/verify_query_page.js results/product/CYCLE_fixture_bundle.json",
+      "output_tail": "ok - counter tooltip cleans <mark> markup for display\nPASS 99 assertions"
+    }
+  ],
+  "head": "1bae56612ae2caf3dcb18bc1c8f90a7bc797042a",
+  "evidence": [
+    "reports/product/CYCLE_52875883417.md",
+    "results/product/counter_evidence_display/CYCLE_52875883417.json",
+    "results/product/orchestration/CYCLE_53062181020_resume_diagnosis.json",
+    "state/product.json"
+  ]
+}

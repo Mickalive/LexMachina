@@ -1,0 +1,80 @@
+{
+  "schema": "product-resume-diagnosis/2",
+  "run_id": "53062181020",
+  "resumed_by_run_id": "53062540896",
+  "predecessor_run_id": "52875883417",
+  "direction_version": 68,
+  "generated_at": "2027-01-01T00:40:00Z",
+  "mode": "OPERATIONAL RESUME from persisted producer snapshot of run 53062181020. Preserve all valid completed work; diagnose orchestration/validation failure; verify deliverable; make snapshot audit-ready. No restart from scratch.",
+  "orchestration": {
+    "classification": "RAW_SNAPSHOT_UNAVAILABLE_NO_AUDIT_NO_GATE",
+    "failed_job": "unknown",
+    "team_ref": "origin/cycle/core/product/53062181020/team",
+    "team_ref_sha": "1bae56612ae2caf3dcb18bc1c8f90a7bc797042a",
+    "team_attempt1_sha": "1bae56612ae2caf3dcb18bc1c8f90a7bc797042a",
+    "audit_ref_exists": false,
+    "gate_file_exists": false,
+    "raw_snapshot_available": false,
+    "raw_snapshot_path": null,
+    "note": "No run/jobs logs or snapshot artifact were available in /tmp or results/product/orchestration for 53062181020 or 53062540896. The only durable evidence is the git team ref: commit 1bae5661 is present on both origin/cycle/core/product/53062181020/team and team-attempt-1, with an identical 9-file product delta. There is no audit ref and no gate file for 53062181020. This means the producer snapshot persisted but no independent audit/promotion happened (UNADJUDICATED). The failure class cannot be narrowed further without the workflow job logs; classification is bounded to RAW_SNAPSHOT_UNAVAILABLE_NO_AUDIT_NO_GATE."
+  },
+  "durable_delta": {
+    "classification": "COMMITTED_DELTA",
+    "snapshot_head": "1bae56612ae2caf3dcb18bc1c8f90a7bc797042a",
+    "changed_files": [
+      "product/counter_evidence_display_probe.js",
+      "product/static/query.html",
+      "product/tests/test_counter_evidence_display_52875883417.py",
+      "product/tests/test_detail_reveal_52615908720.py",
+      "product/tests/test_point_hover_tooltip.py",
+      "product/verify_query_page.js",
+      "reports/product/CYCLE_52875883417.md",
+      "results/product/counter_evidence_display/CYCLE_52875883417.json",
+      "state/product.json"
+    ],
+    "changed_file_count": 9,
+    "note": "The committed delta is the 52875883417 counter-evidence display/audit leg: shipped query.html display-only changes, probe, tests, verify contract extension, report, artifact, and state update. No out-of-scope files."
+  },
+  "adjudication": {
+    "status": "UNADJUDICATED",
+    "accepted": false,
+    "audit_ref_exists": false,
+    "gate_file_exists": false,
+    "reason": "No audit ref and no gate file for 53062181020. The accepted pointer in state remains CYCLE_40284658455 / 7be4480ed3ca623b77ea082404ca3b5b7ac5ee83 (independent integrator accept commit)."
+  },
+  "deliverable_verification": {
+    "status": "VERIFIED_LOCALLY",
+    "head": "1bae56612ae2caf3dcb18bc1c8f90a7bc797042a",
+    "tests": {
+      "counter_display_plus_affected_ui": {
+        "command": "python3 -m pytest product/tests/test_counter_evidence_display_52875883417.py product/tests/test_point_hover_tooltip.py product/tests/test_detail_reveal_52615908720.py -q",
+        "result": "28 passed"
+      },
+      "server_query_api": {
+        "command": "python3 -m pytest product/tests/test_server_query_api.py -q",
+        "result": "6 passed"
+      },
+      "state_contract": {
+        "command": "python3 -m pytest product/tests/test_state_contract.py -q",
+        "result": "29 passed"
+      },
+      "counter_probe_fixture": {
+        "command": "node product/counter_evidence_display_probe.js results/product/CYCLE_fixture_bundle.json",
+        "result": "16 invariants true, 0 failed"
+      },
+      "page_contract_fixture": {
+        "command": "node product/verify_query_page.js results/product/CYCLE_fixture_bundle.json",
+        "result": "PASS 99 assertions"
+      }
+    },
+    "scope_clean": true,
+    "dirty_cache_files_reverted": true,
+    "dirty_cache_note": "55 modified query_cache files and 1 untracked query_cache file were present in the working tree; they were json-different (body+fetched_at) cache side effects, not product-owned deliverable changes, and were reverted/removed before audit-readiness packaging."
+  },
+  "recommendation": {
+    "continue_recommended": true,
+    "human_gate_ready": false,
+    "machine_gate_ready": false,
+    "next": "Independent audit should adjudicate the persisted 53062181020 snapshot (HEAD 1bae5661) on its committed delta. Do not restage owner/human gate while frozen bars remain unmet. No restart from scratch."
+  }
+}
