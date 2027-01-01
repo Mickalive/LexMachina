@@ -453,6 +453,46 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    # Current executing run (53084723012): operational resume of the 53081154635
+    # snapshot. 53081154635 team succeeded and persisted 13ecd338 (8-file
+    # audit-readiness/diagnosis validation delta on top of 75ad9680 delta).
+    # The 53081154635 audit job then failed at "Independent audit" (exit 1,
+    # ~16 s) before a gate could be written; gate/persist/integrate skipped;
+    # public logs HTTP 403 (mechanism UNOBSERVED). This profile re-derives the
+    # 53081154635 snapshot's claims under this run id.
+    "53084723012": {
+        "resumed_run_id": "53081154635",
+        "predecessor_run_id": "53079933409",
+        "raw": ORCH / "CYCLE_53081154635_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_53081154635_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_53081154635.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_53084723012.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "unobserved_logs",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "changed_files": 8,
+        "changed_paths_include": (
+            "product/tests/test_cycle_53081154635.py",
+            "results/product/audit_readiness/CYCLE_53081154635_audit_readiness.json",
+            "reports/product/CYCLE_53081154635.md",
+        ),
+        "cycle_test": "product/tests/test_cycle_53084723012.py",
+        "state_block": "cycle_53084723012_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
+
 }
 
 # Active profile; empty means "the module constants above" (the original

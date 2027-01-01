@@ -1086,9 +1086,9 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": 53081154635,
+  "current_cycle_run_id": 53084723012,
   "last_repair_round": 0,
-  "last_updated": "2027-01-01T03:22:30Z",
+  "last_updated": "2027-01-01T03:55:00Z",
   "cycle_47617844948_cluster_label_legibility": {
     "run_id": 47617844948,
     "direction_version": 68,
@@ -1341,8 +1341,16 @@
     },
     {
       "run_id": 53081154635,
+      "status": "OPERATIONAL_RESUME_SNAPSHOT_VALIDATION_AUDIT_JOB_FAILED_NO_GATE",
+      "summary": "Resumed persisted snapshot 75ad9680 (run 53079933409, itself a resume of 53078438680). Diagnosed 53079933409 as AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE (team success/persisted, audit Independent-audit exit 1, gate/persist skipped, logs HTTP 403, mechanism UNOBSERVED, UNADJUDICATED). Re-verified deliverable (cycle test 7 passed, quote-truncation 13 passed, page contract 115, server slice PASS). Audit-readiness dossier PASS for 53081154635 (alias of 53079933409 profile). No gate minted, no frozen bar scored, posture fail-closed.",
+      "audit_gate": "NONE",
+      "note": "Team succeeded and persisted 13ecd338 (8-file delta over 75ad9680) but audit job failed at Independent audit (exit 1, ~16s); gate/persist/integrate skipped; logs HTTP 403; no audit ref/gate/accept. UNADJUDICATED."
+    },
+    {
+      "run_id": 53084723012,
       "status": "OPERATIONAL_RESUME_SNAPSHOT_VALIDATION_AUDIT_READINESS",
-      "summary": "Resumed persisted snapshot 75ad9680 (run 53079933409, itself a resume of 53078438680). Diagnosed 53079933409 as AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE (team success/persisted, audit Independent-audit exit 1, gate/persist skipped, logs HTTP 403, mechanism UNOBSERVED, UNADJUDICATED). Re-verified deliverable (cycle test 7 passed, quote-truncation 13 passed, page contract 115, server slice PASS). Audit-readiness dossier PASS for 53081154635 (alias of 53079933409 profile). No gate minted, no frozen bar scored, posture fail-closed."
+      "audit_gate": null,
+      "note": "Operational resume of 53081154635 snapshot (13ecd338). Diagnosed audit failure (UNOBSERVED logs, exit 1 at Independent audit). Preserved/verified delta; dossier generated; no gate minted."
     }
   ],
   "cycle_40247041354_resume": {
@@ -2585,5 +2593,49 @@
     },
     "adjudication": "UNADJUDICATED (no /audit ref, no gate, no accept commit for 53079933409; this resume mints no gate)",
     "posture": "FAIL_CLOSED (human_gate_ready=false, machine_gate_ready=false, packet_admitted=false, ready_for_owner_session=false, continue_recommended=true)"
+  },
+  "cycle_53084723012_operational_resume": {
+    "run_id": 53084723012,
+    "direction_version": 68,
+    "resumed_snapshot": {
+      "run_id": 53081154635,
+      "team_ref": "refs/heads/cycle/core/product/53081154635/team",
+      "team_ref_head": "13ecd3389019cf96877be3252b8f8c0f4d1bc232",
+      "predecessor_snapshot_run_id": 53079933409,
+      "predecessor_snapshot_head": "75ad96809f0d656942f5ee27cb073adda091a1d4",
+      "inherited_product_delta": "9-file quote-truncation disclosure (66e19088) + 7-file audit-readiness/diagnosis validation delta (75ad9680) + 8-file audit-readiness/diagnosis validation delta (13ecd338)"
+    },
+    "orchestration_diagnosis": "results/product/orchestration/CYCLE_53081154635_resume_diagnosis.json",
+    "raw_snapshot": "results/product/orchestration/CYCLE_53081154635_run_jobs_raw.json",
+    "durable_delta": {
+      "classification": "COMMITTED_DELTA",
+      "changed_files": 8,
+      "changed_paths": [
+        "product/audit_readiness.py",
+        "product/tests/test_cycle_53081154635.py",
+        "reports/product/CYCLE_53081154635.md",
+        "results/product/audit_readiness/CYCLE_53079933409_audit_readiness.json",
+        "results/product/audit_readiness/CYCLE_53081154635_audit_readiness.json",
+        "results/product/orchestration/CYCLE_53079933409_resume_diagnosis.json",
+        "results/product/orchestration/CYCLE_53079933409_run_jobs_raw.json",
+        "state/product.json"
+      ]
+    },
+    "verification": {
+      "cycle_test_53081154635": "6 passed",
+      "quote_truncation_test": "13 passed",
+      "page_contract_fixture": "PASS 115 assertions",
+      "server_slice_no_write": "PASS (page_contract 116, total ~1.6s)",
+      "audit_readiness_dossier": "PASS (overall_status PASS, failed_checks [], skipped_checks [])"
+    },
+    "adjudication": "UNADJUDICATED (no /audit ref, no gate, no accept commit for 53081154635; this resume mints no gate)",
+    "posture": "FAIL_CLOSED (human_gate_ready=false, machine_gate_ready=false, packet_admitted=false, ready_for_owner_session=false, continue_recommended=true)"
+  },
+  "posture": {
+    "continue_recommended": true,
+    "human_gate_ready": false,
+    "machine_gate_ready": false,
+    "packet_admitted": false,
+    "ready_for_owner_session": false
   }
 }
