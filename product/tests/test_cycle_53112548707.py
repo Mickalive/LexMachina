@@ -82,7 +82,13 @@ def test_resume_profile_and_snapshot_profile_resolve():
 
 def test_state_attribution_and_posture_fail_closed():
     state = _load(ROOT / "state" / "product.json")
-    assert state["current_cycle_run_id"] == RUN
+    # current_cycle_run_id names the *executing* cycle and advances on every
+    # later run (established by the cycle-47617844948/40284658455 tests), so
+    # this historical cycle pins it monotonically instead of by equality.
+    assert isinstance(state["current_cycle_run_id"], int)
+    assert state["current_cycle_run_id"] >= int(RUN), (
+        "current_cycle_run_id regressed below this cycle's executing run",
+        state["current_cycle_run_id"], RUN)
     assert state["direction_version"] == 68
     assert state["cycle_status"] == "COMPLETE"
     assert state["continue_recommended"] is True

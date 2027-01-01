@@ -159,6 +159,15 @@ def classify(snapshot: dict) -> dict:
     # later resume holding the producer token) actually downloaded the job
     # logs; "not downloadable" is then a false sentence, see the branch below.
     logs_available = bool(snapshot.get("logs_endpoint_status") == 200)
+    # The lane wrapper prints this marker itself when it exits 67 because the
+    # producer left HEAD and the working tree unchanged while repair intent was
+    # set.  Unlike a quantum expiry it is a *named, public* mechanism: the
+    # annotation is the guard announcing its own firing, so it is reported as
+    # observed instead of falling through to "UNOBSERVED".
+    zero_delta_guard = any(
+        "LEX_ZERO_DELTA_REPAIR" in str(m)
+        for m in (annotations.get("messages") or [])
+    )
 
     if not team_ok and failed_team_step and audit_skipped:
         if failed_team_step.get("name") == "Run lane cycle":
@@ -203,6 +212,30 @@ def classify(snapshot: dict) -> dict:
                      "then published the tree it had."
             )
             + " No provider or auth cause is claimed."
+        )
+    elif zero_delta_guard and not team_ok:
+        # Sixth observed failure mode: the workflow's own zero-delta guard.
+        # run-ox-with-retry.sh exits 67 and prints LEX_ZERO_DELTA_REPAIR when
+        # repair intent is set and the producer changed nothing.  The cause is
+        # named by the public annotation itself, so nothing is invented here --
+        # and nothing about a provider, model or auth path is claimed either.
+        mechanism_status = "OBSERVED_ZERO_DELTA_GUARD"
+        mechanism_claim = (
+            "The lane-cycle (producer) agent process exited "
+            f"{annotations.get('exit_code')} after "
+            f"{(failed_team_step or {}).get('started_at')} and before "
+            f"{(failed_team_step or {}).get('completed_at')}, and the public "
+            "check-run annotation names the guard that fired: "
+            f"{annotations.get('messages')!r}. The lane wrapper exits 67 with "
+            "that marker when repair intent is set and the producer leaves "
+            "HEAD and the working tree unchanged, so this is the wrapper's own "
+            "zero-delta guard reporting that it found nothing to commit -- not "
+            "a provider, auth, model or timeout failure, and not a verdict. "
+            "The workflow guards 'Persist team snapshot' with `if: always()` "
+            "and it concluded "
+            f"{(snapshot_step or {}).get('conclusion')!r}, so the unchanged "
+            "tree was published to the team ref. Job logs are not downloadable "
+            "without admin rights; no log-level cause is asserted."
         )
     elif not team_ok:
         # The mechanism block's vocabulary used to be binary: observed quantum
@@ -328,6 +361,27 @@ def classify(snapshot: dict) -> dict:
             "lane deliverable and make the snapshot audit-ready; do not "
             "infer a REVISE, a BLOCKED verdict or a product regression "
             "from a failed producer step."
+        )
+
+    if zero_delta_guard and not team_ok:
+        # The guard fired on a producer that committed nothing, so the work
+        # that is missing is on the producer side by construction: name the
+        # delta instead of re-dispatching the identical repair, which would
+        # fail the same way.
+        control_plane_attention = (
+            "the lane wrapper's zero-delta guard (exit "
+            f"{annotations.get('exit_code')}, LEX_ZERO_DELTA_REPAIR) fired "
+            "because the producer left the tree unchanged; the persist step "
+            "still published that unchanged tree, so the team ref proves no "
+            "work. This is a control-plane guard fact, not a product defect "
+            "and not a verdict."
+        )
+        next_action = (
+            "Resume from the persisted team snapshot, deliver a concrete "
+            "runnable delta (report, cycle test, instrument or verified "
+            "slice) so the guard has something to see, and make the snapshot "
+            "audit-ready; do not re-dispatch the identical repair and do not "
+            "infer a REVISE or a product regression from the guard."
         )
 
     return {

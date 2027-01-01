@@ -454,6 +454,53 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    "53113911531": {
+        # Operational resume of run 53113911531.  Its "Run lane cycle" step
+        # failed after 242.0 s with the public annotations
+        # "LEX_ZERO_DELTA_REPAIR" and "Process completed with exit code 67":
+        # the lane wrapper's zero-delta guard, because the control plane
+        # exports LEX_REQUIRE_DELTA=1 unconditionally for product lanes and
+        # this producer committed nothing.  The audit job was skipped, the
+        # job-log endpoint answers HTTP 403, and the team ref (2049a79b) is
+        # byte-identical to predecessor 53112548707: ZERO durable delta.
+        # Sixth real failure mode, and the first one whose mechanism is NAMED
+        # by a public annotation rather than inferred.
+        "resumed_run_id": "53113911531",
+        "predecessor_run_id": "53112548707",
+        "raw": ORCH / "CYCLE_53113911531_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_53113911531_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_53112548707.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_53113911531.md",
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        "mechanism_kind": "observed_zero_delta_guard",
+        "failed_job": "team",
+        "quantum_seconds": None,
+        "exit_code": 67,
+        "failed_step": "Run lane cycle",
+        "failed_step_seconds": 242.0,
+        "logs_endpoint_status": 403,
+        "delta_kind": "zero",
+        "changed_files": 0,
+        "changed_paths_include": (),
+        "cycle_test": "product/tests/test_cycle_53113911531.py",
+        "state_block": "cycle_53113911531_operational_resume",
+        # Chain-level measurement this resume commits: five consecutive
+        # product runs failed the "Independent audit" step 16-17 s after it
+        # started, so requirement 4 has no half to give for any of them.
+        "audit_startup": ROOT / "results" / "product" / "audit_startup"
+                         / "CYCLE_53113911531_audit_startup.json",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -814,6 +861,72 @@ def check_resumed_diagnosis() -> dict[str, Any]:
             problems.append("gate_file_written")
         if raw is None or not raw.is_file():
             problems.append("raw_snapshot_missing")
+    elif mechanism_kind == "observed_zero_delta_guard":
+        # Sixth real failure mode, observed on run 53113911531: the lane
+        # wrapper's own zero-delta guard announced itself with the public
+        # check-run annotation LEX_ZERO_DELTA_REPAIR and exit 67, the audit
+        # job never ran, and the job-log endpoint answers HTTP 403.  The
+        # mechanism is therefore NAMED by an annotation rather than inferred,
+        # but it is still not a provider/auth/timeout cause, so none is
+        # asserted.  This kind exists because the fifth kind
+        # (observed_exit) is defined around a failed *audit* step, which this
+        # run does not have.
+        mechanism = orch.get("mechanism") or {}
+        observed = orch.get("observed_failure") or {}
+        quantum_seconds = None
+        exit_code = p("exit_code")
+        logs_status = p("logs_endpoint_status", 403)
+        if mechanism.get("status") != "OBSERVED_ZERO_DELTA_GUARD":
+            problems.append("mechanism_status")
+        if mechanism.get("logs_available") is not False:
+            problems.append("logs_available")
+        if mechanism.get("logs_endpoint_status") != logs_status:
+            problems.append("logs_endpoint_status")
+        if mechanism.get("quantum_expired") is not False:
+            problems.append("quantum_expired")
+        if mechanism.get("quantum_seconds") is not None:
+            problems.append("quantum_seconds_asserted")
+        if mechanism.get("exit_code") != exit_code:
+            problems.append("mechanism_exit_code")
+        if observed.get("source") != "github_actions_check_run_annotations":
+            problems.append("observed_failure_source")
+        if observed.get("exit_code") != exit_code:
+            problems.append("observed_exit_code")
+        if observed.get("quantum_expired") is not False:
+            problems.append("observed_quantum_expired")
+        if not any("LEX_ZERO_DELTA_REPAIR" in str(m)
+                   for m in observed.get("messages") or []):
+            problems.append("zero_delta_guard_annotation_missing")
+        if (orch.get("team") or {}).get("failed_step") != p(
+                "failed_step", "Run lane cycle"):
+            problems.append("failed_step")
+        if (orch.get("audit") or {}).get("conclusion") != "skipped":
+            problems.append("audit_not_skipped")
+        if (orch.get("audit") or {}).get("gate_file_written") is not False:
+            problems.append("gate_file_written")
+        if raw is None or not raw.is_file():
+            problems.append("raw_snapshot_missing")
+        else:
+            # Cross-check the committed snapshot itself: the guard must be
+            # visible in the raw annotations, the producer step must be the
+            # one that failed, and the always-run persist step must have
+            # published the (unchanged) tree.
+            raw_doc = _load(raw)
+            team = next((j for j in raw_doc.get("jobs") or []
+                         if j.get("name") == "team"), None)
+            steps = {s.get("name"): s.get("conclusion")
+                     for s in (team or {}).get("steps") or []}
+            if steps.get("Run lane cycle") != "failure":
+                problems.append("raw_lane_cycle_not_failure")
+            if steps.get("Persist team snapshot") != "success":
+                problems.append("raw_persist_not_success")
+            messages = " ".join(
+                str(a.get("message") or "")
+                for a in (raw_doc.get("annotations") or {}).get(
+                    str((team or {}).get("id")), [])
+                if isinstance(a, dict))
+            if "LEX_ZERO_DELTA_REPAIR" not in messages:
+                problems.append("raw_guard_annotation_missing")
     else:
         # Raw-free resume: the public run/jobs snapshot is unavailable. The
         # only honest record is that the mechanism is unobserved; asserting a
@@ -875,6 +988,16 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                    f"{p('logs_endpoint_status', 403)}), so the mechanism is "
                    "annotation-observed and otherwise unattributed; durable "
                    "delta present, run unadjudicated")
+    elif mechanism_kind == "observed_zero_delta_guard":
+        summary = (f"Resumed run {resumed_id}: the lane wrapper's zero-delta "
+                   f"guard fired (LEX_ZERO_DELTA_REPAIR, exit {exit_code}) "
+                   f"after {p('failed_step_seconds')} s on the lane-cycle step "
+                   "with the audit job skipped and the job-log endpoint "
+                   "unreachable (HTTP "
+                   f"{p('logs_endpoint_status', 403)}), so the mechanism is "
+                   "annotation-observed and otherwise unattributed; the team "
+                   "ref carries zero durable delta over its predecessor, run "
+                   "unadjudicated")
     else:
         summary = (f"Resumed run {resumed_id}: raw run/jobs snapshot "
                    "unavailable (mechanism unobserved), team ref carries zero "
@@ -885,6 +1008,11 @@ def check_resumed_diagnosis() -> dict[str, Any]:
         ev = Path(p("lane_cycle_log_evidence", LANE_CYCLE_LOG_EVIDENCE))
         if ev.is_file():
             evidence.append(str(ev.relative_to(ROOT)))
+    startup = p("audit_startup")
+    if startup:
+        sp = Path(startup)
+        if sp.is_file():
+            evidence.append(str(sp.relative_to(ROOT)))
     return _check(
         "resumed_diagnosis",
         summary,
