@@ -179,7 +179,12 @@
     "product/tests/test_detail_evidence_52431781119.py (8 tests, incl. mark-cleaner and local-text discrimination controls)",
     "product/static/query.html (displayText, localEvidenceSections, SEARCH_INDEX/evidenceText, #resultCount in draw, detail-panel local evidence sections)",
     "product/verify_query_page.js (section 11 local-evidence assertions; page contract 85 assertions)",
-    "reports/product/CYCLE_52431781119.md"
+    "reports/product/CYCLE_52431781119.md",
+    "product/retrieval_provenance_probe.js -> results/product/retrieval_provenance/CYCLE_53106669795.json",
+    "product/tests/test_retrieval_provenance_53106669795.py (16 tests, incl. 8 discrimination controls)",
+    "product/static/query.html (renderProvenance/#provenancePanel; detailIdentityHtml/detailProvenanceHtml in showDetail)",
+    "product/verify_query_page.js (section 15 provenance/identity assertions; page contract 118 assertions)",
+    "reports/product/CYCLE_53106669795.md"
   ],
   "evidence_tier": "REPRODUCED",
   "human_gate_ready": false,
@@ -200,7 +205,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 53075608384 (this cycle). WHAT THIS CYCLE DID: the answer panel now renders the bundle's own answer.statements (the per-claim verbatim supporting excerpts, each bound to a retrieved decision_id) beside the prose, with upstream <mark> tags stripped for display only, long excerpts bounded at 420 chars and the list at 12 rows with explicit truncation disclosure, cited decisions lacking an excerpt named honestly, unknown statement ids shown but never linked, and the same excerpt(s) shown inside the cited decision's detail panel to close the answer -> evidence -> map audit loop; raw bundle rows/answer bytes/geometry unchanged. 19/19 probe invariants (12 synthetic + 7 real), 13 new tests incl. 5 discrimination controls, 137 UI/map tests and 91 map/server/contract tests pass; page contract 109 assertions PASS on fixture and on the fresh rent-default offline slice (server slice 110). NEXT: keep shipping FAST-MVP deltas reusing the shipped server/UI/clustering; consume Evaluation conditional full-family re-measure when it lands; adopt Frontier mounts when /tmp/lex_accepted/frontier carries an artifact. No human gate while both frozen bars are unmet.",
+  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 53106669795 (this cycle). WHAT THIS CYCLE DID: the page now renders the query_result_bundle's retrieval provenance (#provenancePanel): deduplicated, <mark>-cleaned and bounded query variants (180 chars / 6 rows, both disclosed with hidden remainder), retrieval mode with an explicit fixture/offline honesty note (a fixture bundle never reads as live retrieval), cache hits/misses/adapter/base, a degraded warning with recorded failures (3 shown, remainder disclosed), and the DE/FR/IT language distribution of the retrieved decisions; the decision detail panel now shows court_name, docket_number, legal_area and the row's cleaned retrieval provenance, omitting absent fields. Bundle rows/provenance/query_variants/geometry unchanged. Probe artifact results/product/retrieval_provenance/CYCLE_53106669795.json (22/22 invariants synthetic+real, 8 discrimination controls); page contract 118 assertions PASS on fixture and on the fresh rent-default offline slice (server slice 119); 16 new tests, 153 UI/map tests and 107 map/server/contract tests pass; server_slice --no-write PASS; cycle_verify 72/78 with the same 6 pre-existing historical FAILs. NEXT: keep shipping FAST-MVP deltas reusing the shipped server/UI/clustering; consume Evaluation conditional full-family re-measure when it lands; adopt Frontier mounts when /tmp/lex_accepted/frontier carries an artifact. No human gate while both frozen bars are unmet.",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -1086,9 +1091,9 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": "53075608384",
+  "current_cycle_run_id": "53106669795",
   "last_repair_round": 0,
-  "last_updated": "2027-01-01T00:00:00Z",
+  "last_updated": "2027-01-01T12:00:00Z",
   "cycle_47617844948_cluster_label_legibility": {
     "run_id": 47617844948,
     "direction_version": 68,
@@ -1320,6 +1325,14 @@
       "audit_gate": "NONE_YET",
       "summary": "Answer panel now renders answer.statements (per-claim verbatim supporting excerpts bound to retrieved decision_ids) beside the prose, strips upstream <mark> tags for display only, bounds each excerpt at 420 chars and the list at 12 rows with explicit disclosure, names cited decisions that carry no excerpt, shows unknown statement ids unlinked, and repeats the excerpt(s) in the cited decision's detail panel; bundle rows/answer/geometry unchanged. Probe artifact results/product/answer_evidence/CYCLE_53075608384.json (19/19 invariants synthetic+real, 5 discrimination controls); page contract 109 assertions PASS on fixture and on fresh rent-default offline slice; 13 new tests, 137 UI/map tests and 91 map/server/contract tests pass. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
       "date": "2027-01-01T00:00:00Z"
+    },
+    {
+      "run_id": 53106669795,
+      "repair_round": 0,
+      "status": "FAST_MVP_RETRIEVAL_PROVENANCE",
+      "audit_gate": "NONE_YET",
+      "summary": "Page now renders the bundle's retrieval provenance (#provenancePanel): deduplicated/markup-cleaned/bounded query variants with duplicate and truncation disclosure, mode with explicit fixture/offline honesty note, cache/adapter/base, degraded failure warning (bounded), and DE/FR/IT language distribution of the retrieved decisions; decision detail now shows court_name/docket_number/legal_area and cleaned per-row retrieval provenance, omitting absent fields. Bundle rows/provenance/query_variants/geometry unchanged. Probe artifact results/product/retrieval_provenance/CYCLE_53106669795.json (22/22 invariants synthetic+real, 8 discrimination controls); page contract 118 assertions PASS on fixture and on fresh rent-default offline slice (server slice 119); 16 new tests, 153 UI/map tests and 107 map/server/contract tests pass; server_slice --no-write PASS. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
+      "date": "2027-01-01T12:00:00Z"
     }
   ],
   "cycle_40247041354_resume": {
@@ -2442,6 +2455,26 @@
     "tests": "product/tests/test_answer_evidence_display_53075608384.py (13 tests inc. 5 discrimination controls)",
     "page_contract_assertions": 109,
     "server_slice_page_contract_assertions": 110,
+    "posture": {
+      "continue_recommended": true,
+      "human_gate_ready": false,
+      "machine_gate_ready": false,
+      "packet_admitted": false,
+      "ready_for_owner_session": false
+    }
+  },
+  "cycle_53106669795_retrieval_provenance": {
+    "run_id": 53106669795,
+    "direction_version": 68,
+    "mode": "FAST-MVP producer cycle; deterministic model-free retrieval-provenance and corpus-identity display/audit leg",
+    "status": "COMPLETE",
+    "adjudication": "UNADJUDICATED pending independent audit (no /audit ref and no accept commit exist for this run)",
+    "deliverable": "The page now renders #provenancePanel from the query_result_bundle: deduplicated, <mark>-cleaned, bounded query variants (long variants clipped at 180 chars, list capped at 6, both disclosed); retrieval mode with an explicit fixture/offline honesty note; cache hits/misses, adapter and base URL; a degraded warning with recorded failures (bounded at 3 and disclosed); and the DE/FR/IT language distribution of the retrieved decisions. The decision detail panel now shows court_name, docket_number, legal_area and the row's cleaned retrieval provenance, omitting absent fields. Bundle rows, provenance, query_variants and geometry are never mutated.",
+    "why_it_is_not_cosmetic": "MVP section 5 makes retrieval coverage the first product metric (DE/FR/IT search, query expansion) and section 3 requires cached source-tracked retrieval that fails gracefully. The bundle already carried query_variants, provenance mode/fixture_mode/degraded/failures/cache_stats/adapter/base_url, per-row provenance/court_name/docket_number/legal_area and decision languages, but the page rendered none of it: a jurist auditing recall could not see what was searched, whether the map was a live retrieval or an offline fixture, whether retrieval degraded, or the language coverage; the detail panel showed only the short court code.",
+    "probe": "product/retrieval_provenance_probe.js -> results/product/retrieval_provenance/CYCLE_53106669795.json",
+    "tests": "product/tests/test_retrieval_provenance_53106669795.py (16 tests incl. 8 discrimination controls)",
+    "page_contract_assertions": 118,
+    "server_slice_page_contract_assertions": 119,
     "posture": {
       "continue_recommended": true,
       "human_gate_ready": false,

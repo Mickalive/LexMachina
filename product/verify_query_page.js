@@ -881,6 +881,84 @@ setTimeout(async () => {
   const aeUncitedHtml = documentShim.getElementById("detail").innerHTML || "";
   check(aeUncitedHtml.indexOf("l’appui de la réponse") === -1,
         "a decision with no answer excerpt shows no fabricated answer evidence");
+
+  /* Retrieval provenance & corpus identity (FAST-MVP audit leg): a jurist
+     auditing recall must see which query variants were searched, whether the
+     bundle is fixture/degraded, and the DE/FR/IT language coverage of the
+     retrieved set; the decision detail exposes court name, docket, legal area
+     and the row's retrieval provenance without fabricating absent fields. */
+  const pvLong = "<mark>Kündigung</mark> Mietvertrag " + "mot".repeat(60) + " FINVARIANTE";
+  const pvRows = [];
+  for (let i = 1; i <= 6; i++) pvRows.push({
+    decision_id: "pv-" + i, court: "BGER",
+    language: ["de", "de", "fr", "it", undefined, "de"][i - 1],
+    rank: i, x: i / 10, y: 0, cluster_id: 0, counter_status: "none",
+    court_name: i === 1 ? "Bundesgericht (BGE)" : undefined,
+    docket_number: i === 1 ? "4A_1/2026" : undefined,
+    legal_area: i === 1 ? "civil" : undefined,
+    provenance: i === 1 ? "ocl:search variant=original page=0 <mark>merged</mark>" : undefined,
+  });
+  const pvBundle = {
+    query: "provenance",
+    query_variants: [pvLong, pvLong, "v-de", "v-fr", "v-it", "v-4", "v-5", "v-6", "v-7", "v-8", "v-9"],
+    answer: { status: "ready", prose: "Réponse." },
+    decisions: pvRows,
+    clusters: [{ cluster_id: 0, size: 6, label: "synthetic" }],
+    relations: [],
+    provenance: {
+      mode: "online", fixture_mode: false, degraded: true,
+      failures: [{ stage: "search", error: "timeout" }],
+      cache_stats: { hits: 3, misses: 1 }, adapter: "ocl_adapter",
+      base_url: "https://mcp.opencaselaw.ch/api",
+    },
+  };
+  page.evaluate("renderBundle(" + JSON.stringify(pvBundle) + ");");
+  const pvHtml = documentShim.getElementById("provenancePanel").innerHTML || "";
+  check(pvHtml.indexOf("Variantes de requête recherchées") !== -1
+        && pvHtml.indexOf("10 distinctes sur 11 entrées") !== -1
+        && pvHtml.indexOf("1 doublon identique fusionné") !== -1,
+        "provenance panel lists deduplicated query variants with duplicate disclosure");
+  check(pvHtml.indexOf("&lt;mark") === -1 && pvHtml.indexOf("<mark") === -1
+        && pvHtml.indexOf("Kündigung") !== -1 && pvHtml.indexOf("v-fr") !== -1,
+        "provenance variants strip <mark> highlight tags for display");
+  check(pvHtml.indexOf("variante limitée à 180 caractères sur") !== -1
+        && pvHtml.indexOf("… 4 autres variantes non affichées ici") !== -1,
+        "provenance discloses bounded variant length and list truncation");
+  check(pvHtml.indexOf("mode online") !== -1
+        && pvHtml.indexOf("récupération OpenCaseLaw en direct") !== -1
+        && pvHtml.indexOf("cache 3 hit(s) / 1 miss(es)") !== -1
+        && pvHtml.indexOf("Récupération dégradée") !== -1
+        && pvHtml.indexOf("search : timeout") !== -1,
+        "provenance publishes mode, cache, adapter and degraded failures");
+  check(pvHtml.indexOf("Langues du corpus récupéré (6) : DE 3 · FR 1 · IT 1 · non déterminée 1") !== -1,
+        "provenance publishes the DE/FR/IT language distribution of the retrieved set");
+  check(pvHtml.indexOf("mode fixture") === -1,
+        "online bundle is not mislabelled as fixture");
+  page.evaluate("showDetail('pv-1');");
+  const pvDetail = documentShim.getElementById("detail").innerHTML || "";
+  check(pvDetail.indexOf("Bundesgericht (BGE)") !== -1
+        && pvDetail.indexOf("dossier 4A_1/2026") !== -1
+        && pvDetail.indexOf("domaine civil") !== -1
+        && pvDetail.indexOf("Récupération :") !== -1
+        && pvDetail.indexOf("ocl:search variant=original page=0 merged") !== -1
+        && pvDetail.indexOf("&lt;mark") === -1,
+        "decision detail shows court name, docket, legal area and cleaned retrieval provenance");
+  page.evaluate("showDetail('pv-5');");
+  const pvDetail5 = documentShim.getElementById("detail").innerHTML || "";
+  check(pvDetail5.indexOf("undefined") === -1 && pvDetail5.indexOf("Récupération :") === -1,
+        "decision detail omits absent identity/provenance fields instead of fabricating them");
+  const pvFix = {
+    query: "f", query_variants: [], answer: { status: "ready" },
+    decisions: [{ decision_id: "fx", court: "bge", language: "de", rank: 1, x: 0, y: 0, cluster_id: 0 }],
+    clusters: [], relations: [],
+    provenance: { mode: "offline", fixture_mode: true, degraded: false, failures: [] },
+  };
+  page.evaluate("renderBundle(" + JSON.stringify(pvFix) + ");");
+  const pvFixHtml = documentShim.getElementById("provenancePanel").innerHTML || "";
+  check(pvFixHtml.indexOf("mode fixture") !== -1
+        && pvFixHtml.indexOf("pas une récupération en direct") !== -1
+        && pvFixHtml.indexOf("récupération OpenCaseLaw en direct") === -1,
+        "fixture bundle is honestly labelled as offline test data, never as live retrieval");
   page.evaluate("renderBundle(__TEST_BUNDLE__);");
 
   let failed = 0;

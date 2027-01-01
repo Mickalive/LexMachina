@@ -106,6 +106,14 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
        measures this per row; the page never lets an empty shell pass as a
        readable judgment. -->
   <div id="contentCoverage" class="muted"></div>
+  <!-- Retrieval provenance (FAST-MVP audit leg): which query variants were
+       actually searched, how the retrieved set was obtained (live / offline /
+       fixture / cache), whether retrieval degraded, and the language
+       distribution of the retrieved decisions (MVP §5: DE/FR/IT recall).
+       A fixture or degraded bundle must never read as a complete live
+       OpenCaseLaw retrieval.  Display-only read of the bundle. -->
+  <h3>Provenance de la recherche</h3>
+  <div id="provenancePanel" class="muted"></div>
   <!-- Owner-gate answer card (product-owned). The accepted switch exports
        answers:{} by charter — it has no form — so the four Master Prompt gate
        questions are collected here and merged into the draft at export time.
@@ -333,6 +341,121 @@ function renderContentCoverage(){
   el.innerHTML='<div class="card">Couverture locale : '+local+'/'+ds.length+' décision(s) inspectable(s) ici'
     +(ptr?' · <b>'+ptr+'</b> référence(s) seule(s) sans extrait local — le panneau de détail ouvre la source OpenCaseLaw':"")
     +"</div>";
+}
+/* Retrieval provenance & corpus identity (FAST-MVP audit leg).  A jurist
+   auditing recall must be able to see WHAT was searched and how the retrieved
+   set was obtained: the query variants actually issued (deduplicated, markup
+   cleaned, bounded with explicit disclosure), the retrieval mode with an
+   explicit fixture/offline honesty note (a fixture bundle must never read as a
+   live OpenCaseLaw retrieval), degraded status with the recorded failures,
+   cache hit/miss counts, source adapter/base, and the language distribution of
+   the retrieved decisions (MVP §5: DE/FR/IT recall).  Display-only read of the
+   bundle; raw rows, provenance and geometry are never mutated. */
+const PROVENANCE_VARIANT_MAX=6;
+const PROVENANCE_VARIANT_CHARS=180;
+const PROVENANCE_FAILURE_MAX=3;
+const DETAIL_PROVENANCE_CHARS=200;
+function queryVariantTexts(){
+  const raw=Array.isArray(BUNDLE?.query_variants)?BUNDLE.query_variants:[];
+  const out=[];
+  for(const v of raw){
+    let text="";
+    if(typeof v==="string")text=v;
+    else if(v&&typeof v==="object"){
+      if(v.text!=null)text=String(v.text);
+      else if(v.query!=null)text=String(v.query);
+      else if(v.variant!=null)text=String(v.variant);
+    }
+    text=displayText(text).trim();
+    if(text)out.push(text);
+  }
+  const seen=new Set(),unique=[];
+  for(const t of out){if(!seen.has(t)){seen.add(t);unique.push(t)}}
+  return {raw:out.length,duplicates:out.length-unique.length,unique:unique};
+}
+function languageCoverage(ds){
+  const counts=new Map();
+  for(const d of ds){
+    const lang=String((d&&d.language)||"und").trim().toLowerCase()||"und";
+    counts.set(lang,(counts.get(lang)||0)+1);
+  }
+  const label={de:"DE",fr:"FR",it:"IT",und:"non déterminée"};
+  const order=["de","fr","it","und"];
+  const keys=[...counts.keys()].sort((a,b)=>{
+    const ia=order.indexOf(a),ib=order.indexOf(b);
+    if(ia!==-1||ib!==-1)return (ia===-1?99:ia)-(ib===-1?99:ib);
+    return a.localeCompare(b);
+  });
+  return {total:ds.length,parts:keys.map(k=>((label[k]||k)+" "+counts.get(k)))};
+}
+function provenanceModeLine(p){
+  const bits=[];
+  const mode=String(p.mode||"").trim();
+  if(mode)bits.push("mode "+mode);
+  if(p.fixture_mode===true)bits.push("mode fixture (données de test hors-ligne, pas une récupération en direct)");
+  else if(mode==="online")bits.push("récupération OpenCaseLaw en direct");
+  const cs=p.cache_stats;
+  if(cs&&typeof cs==="object"&&(typeof cs.hits==="number"||typeof cs.misses==="number")){
+    bits.push("cache "+(typeof cs.hits==="number"?cs.hits:0)+" hit(s) / "+(typeof cs.misses==="number"?cs.misses:0)+" miss(es)");
+  }
+  const adapter=String(p.adapter||"").trim();
+  if(adapter)bits.push("adaptateur "+adapter+(p.adapter_version?" "+String(p.adapter_version):""));
+  const base=String(p.base_url||"").trim();
+  if(base)bits.push("source "+base);
+  return bits;
+}
+function provenanceFailureRows(p){
+  const fs=Array.isArray(p.failures)?p.failures:[];
+  const out=[];
+  for(const f of fs){
+    if(!f)continue;
+    if(typeof f==="string"){out.push(f);continue}
+    if(typeof f==="object"){
+      const stage=f.stage!=null?String(f.stage):"";
+      const err=f.error!=null?String(f.error):"";
+      out.push([stage,err].filter(Boolean).join(" : ")||JSON.stringify(f).slice(0,120));
+    }
+  }
+  return out;
+}
+function renderProvenance(){
+  const el=document.getElementById("provenancePanel");if(!el)return;
+  const p=BUNDLE?.provenance||{},ds=BUNDLE?.decisions||[];
+  const vars=queryVariantTexts(),langs=languageCoverage(ds);
+  const modeBits=provenanceModeLine(p),failures=provenanceFailureRows(p);
+  if(!vars.raw&&!modeBits.length&&!ds.length&&p.degraded!==true){el.innerHTML="";return}
+  let h="";
+  if(modeBits.length||p.degraded===true){
+    let card="";
+    if(modeBits.length)card+='<div class="card">'+modeBits.map(t=>esc(t)).join(" · ")+"</div>";
+    if(p.degraded===true){
+      const shown=failures.slice(0,PROVENANCE_FAILURE_MAX),hidden=failures.length-shown.length;
+      card+='<div class="warn"><b>Récupération dégradée :</b> '+failures.length+' défaillance'+(failures.length>1?"s":"")+' enregistrée'+(failures.length>1?"s":"")+' — le corpus récupéré peut être incomplet.'
+        +(shown.length?" ("+shown.map(f=>esc(f.slice(0,140))).join(" · ")+")":"")
+        +(hidden>0?" · … "+hidden+" autre"+(hidden>1?"s":"")+" non affichée"+(hidden>1?"s":"")+" ici":"")
+        +"</div>";
+    } else if(failures.length){
+      card+='<div class="muted">'+failures.length+' défaillance'+(failures.length>1?"s":"")+' enregistrée'+(failures.length>1?"s":"")+'.</div>';
+    }
+    h+=card;
+  }
+  if(vars.raw){
+    const shown=vars.unique.slice(0,PROVENANCE_VARIANT_MAX),hidden=vars.unique.length-shown.length;
+    let card='<div class="card"><b>Variantes de requête recherchées :</b> '+vars.unique.length+' distincte'+(vars.unique.length>1?"s":"")+' sur '+vars.raw+' entrée'+(vars.raw>1?"s":"")
+      +(vars.duplicates>0?' ('+vars.duplicates+' doublon'+(vars.duplicates>1?"s":"")+' identique'+(vars.duplicates>1?"s":"")+' fusionné'+(vars.duplicates>1?"s":"")+')':"")+"<ul>";
+    for(const v of shown){
+      const clip=v.length>PROVENANCE_VARIANT_CHARS;
+      const txt=clip?v.slice(0,PROVENANCE_VARIANT_CHARS):v;
+      card+='<li>'+esc(txt)+(clip?' <span class="muted">(variante limitée à '+PROVENANCE_VARIANT_CHARS+' caractères sur '+v.length+')</span>':"")+"</li>";
+    }
+    card+="</ul>";
+    if(hidden>0)card+='<div class="muted">… '+hidden+' autre'+(hidden>1?"s":"")+' variante'+(hidden>1?"s":"")+' non affichée'+(hidden>1?"s":"")+' ici.</div>';
+    h+=card+"</div>";
+  }
+  if(langs.total){
+    h+='<div class="card">Langues du corpus récupéré ('+langs.total+') : '+esc(langs.parts.join(" · "))+"</div>";
+  }
+  el.innerHTML=h;
 }
 /* Independent adversarial pass — DISCOVERY provenance (cycle 39063665073).
    A row whose retrieval channels carry an `adversarial.<intent>` entry reached
@@ -737,7 +860,7 @@ function renderBundle(b){
   KB_ID=null;PRE_KB_STATUS=null;HOVER_ID=null;HOVER_ANCHOR=null;
   SEARCH_INDEX=new Map();
   for(const d of (b.decisions||[]))if(d&&d.decision_id!=null)SEARCH_INDEX.set(d.decision_id,evidenceText(d));
-  renderAnswer();renderCounters();renderAdversarial();renderClusters();renderContentCoverage();renderRelationChannel();draw();
+  renderAnswer();renderCounters();renderAdversarial();renderClusters();renderContentCoverage();renderProvenance();renderRelationChannel();draw();
   /* accepted harness contract: the conventional list must follow every bundle
      replacement, otherwise it would show the previous query's results */
   if(window.LexGateSwitch)LexGateSwitch.notifyBundleChanged();
@@ -1073,6 +1196,30 @@ function clearSelection(){
   draw();
   return false;
 }
+/* Decision identity and retrieval provenance inside the detail panel (FAST-MVP
+   audit leg).  `court` is the short source code ("bge"); a jurist inspecting a
+   decision also needs its human court name, docket number and legal area when
+   the bundle carries them, plus HOW this row was retrieved (e.g. which search
+   variant surfaced it) - the map's recall claim is auditable row by row.
+   Absent fields are omitted, never rendered as "undefined"/"null". */
+function detailIdentityHtml(d){
+  const bits=[];
+  const cn=displayText(d.court_name).trim();
+  const dock=displayText(d.docket_number).trim();
+  const area=displayText(d.legal_area).trim();
+  if(cn)bits.push(cn);
+  if(dock)bits.push("dossier "+dock);
+  if(area)bits.push("domaine "+area);
+  return bits.length?'<span class="muted">'+esc(bits.join(" · "))+"</span><br>":"";
+}
+function detailProvenanceHtml(d){
+  if(!d||d.provenance==null)return "";
+  const raw=displayText(typeof d.provenance==="object"?JSON.stringify(d.provenance):String(d.provenance)).trim();
+  if(!raw)return "";
+  const clip=raw.length>DETAIL_PROVENANCE_CHARS;
+  return '<p class="ev ev-prov"><b>Récupération :</b> '+esc(clip?raw.slice(0,DETAIL_PROVENANCE_CHARS):raw)
+    +(clip?' <span class="muted">(provenance limitée à '+DETAIL_PROVENANCE_CHARS+' caractères sur '+raw.length+')</span>':"")+"</p>";
+}
 function showDetail(id){
   const d=BUNDLE?.decisions.find(x=>x.decision_id===id);if(!d)return;
   SELECTED_ID=id;
@@ -1105,6 +1252,7 @@ function showDetail(id){
   const panel=document.getElementById("detail");panel.style.display="block";
   panel.innerHTML='<button class="close" onclick="return clearSelection()">×</button>'+
     '<b>'+esc(d.decision_id)+'</b><br><span class="muted">'+esc(d.court)+' · '+esc(d.language)+' · '+esc(d.decision_date||"")+'</span><br>'+
+    detailIdentityHtml(d)+
     '<span class="pill">rang '+esc(d.rank)+'</span><span class="pill">C'+esc(d.cluster_id)+'</span>'+
     (contentState(d)==="pointer"?'<span class="pill">référence seule</span>':"")+
     (counterEvidenced(d)?'<span class="pill red">'+esc(d.counter_status)+'</span>':"")+
@@ -1122,6 +1270,7 @@ function showDetail(id){
       return '<p class="ev ev-'+sec.key+'"><b>'+esc(sec.label)+' :</b><br>'+esc(t)+more+'</p>';
     }).join("")+
     detailAnswerEvidenceHtml(d.decision_id)+
+    detailProvenanceHtml(d)+
     (counterEvidenced(d)?'<p><b>Élément contraire :</b> '+esc(counterEvidenceDisplay(d))+'</p>':"")+
     (isCounter(d)&&!counterEvidenced(d)?'<p class="warn"><b>Contre-autorité non étayée :</b> aucune preuve textuelle à l’appui (incertitude '+esc(d.counter_uncertainty??"?")+')'
       +(counterUnevidencedReason(d)?' · <b>raison :</b> '+esc(counterUnevidencedReason(d)):'')
