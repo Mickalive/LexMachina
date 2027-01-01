@@ -58,6 +58,13 @@ CLEAN_WIRING = 'function displayText(v){return String(v??"").replace(/<\\/?mark\
 CLEAN_DETACHED = 'function displayText(v){return String(v??"")}'
 REGESTE_READ = 'const reg=displayText(d.regeste).trim();'
 FULLTEXT_READ = 'const full=displayText(d.full_text).trim();'
+# Added in cycle 53075608384: the detail panel also shows the answer's own
+# supporting excerpt(s) for a cited decision, and that excerpt can quote the
+# same local regeste/full_text.  This control isolates the LOCAL-evidence
+# rendering leg, so it neutralizes that independent display path too rather
+# than letting the newer excerpt keep the text present after the local read is
+# removed.
+DETAIL_ANSWER_EVIDENCE = "detailAnswerEvidenceHtml(d.decision_id)+"
 
 
 def _probe(bundle_path: Path, html_path: Path | None = None, *, expect_ok: bool = True) -> dict:
@@ -204,8 +211,10 @@ def test_discrimination_control_without_local_text_rendering_is_detected(tmp_pat
     html = PAGE.read_text(encoding="utf-8")
     assert html.count(REGESTE_READ) == 1, "regeste read is not the expected one"
     assert html.count(FULLTEXT_READ) == 1, "full_text read is not the expected one"
+    assert html.count(DETAIL_ANSWER_EVIDENCE) == 1, "answer-evidence detail call is not the expected one"
     mutant = html.replace(REGESTE_READ, 'const reg="";', 1)
     mutant = mutant.replace(FULLTEXT_READ, 'const full="";', 1)
+    mutant = mutant.replace(DETAIL_ANSWER_EVIDENCE, '""+', 1)
     assert mutant != html
     mutant_path = tmp_path / "no_local_text_query.html"
     mutant_path.write_text(mutant, encoding="utf-8")

@@ -805,6 +805,84 @@ setTimeout(async () => {
         "counter tooltip cleans <mark> markup for display");
   page.evaluate("renderBundle(__TEST_BUNDLE__);");
 
+  /* 14. Sourced-answer evidence leg (FAST-MVP auditability): the bundle's
+   *     answer.statements are the verbatim excerpts supporting the answer,
+   *     each bound to a retrieved decision_id.  The sidebar must render them,
+   *     clean <mark> tags for display, link known decision ids, never link an
+   *     id absent from the map, disclose list/text truncation and disclose
+   *     cited decisions that carry no excerpt; the detail panel must show the
+   *     same excerpt(s) for a cited decision. */
+  const aeDecisions = [1, 2, 3, 4].map((i) => ({
+    decision_id: "ae-" + i, court: "BGER", language: "de", rank: i,
+    score: 1 - i / 10, provenance: {}, snippet: "s", cluster_id: 0,
+    x: (i - 1) / 10, y: -(i - 1) / 10, counter_status: "none",
+    canonical_url: "https://example.com/ae" + i, citation: "",
+  }));
+  const aeLong = "LongExtrait " + "verjaehrung mehrheit ".repeat(40) + "FIN";
+  const aeStatements = [
+    {decision_id: "ae-1", concept: "concept A", relevance: 0.91,
+     text: "<mark>Verjährung</mark> prévient l'extinction du droit invoqué."},
+    {decision_id: "ae-1", text: aeLong},
+    {decision_id: "ae-2", text: "Extrait pour la deuxième décision sans balise."},
+    {decision_id: "ae-unknown", text: "Extrait rattaché à une décision absente."},
+  ];
+  for (let i = 1; i <= 11; i++) {
+    aeStatements.push({
+      decision_id: i % 2 ? "ae-2" : "ae-1",
+      text: "Extrait additionnel numéro " + i + " à l'appui de la réponse.",
+    });
+  }
+  const answerSynth = {
+    query: "answer evidence", query_variants: [],
+    answer: {
+      status: "ready", method: "synthetic", model: "none",
+      prose: "Réponse synthétique citant ae-1, ae-2 et ae-3.",
+      cited_decision_ids: ["ae-1", "ae-2", "ae-3"],
+      statements: aeStatements,
+    },
+    decisions: aeDecisions,
+    clusters: [{cluster_id: 0, size: 4, label: "synthetic"}],
+    relations: [],
+    provenance: {},
+  };
+  page.evaluate("renderBundle(" + JSON.stringify(answerSynth) + ");");
+  const aeHtml = documentShim.getElementById("answerEvidence").innerHTML || "";
+  check(aeHtml.indexOf("Extraits à l’appui de la réponse") !== -1,
+        "answer panel renders the supporting excerpts from answer.statements");
+  check(aeHtml.indexOf("&lt;mark") === -1 && aeHtml.indexOf("<mark") === -1
+        && aeHtml.indexOf("Verjährung") !== -1,
+        "answer evidence strips <mark> highlight tags for display");
+  check(aeHtml.indexOf('class="cited-ref" data-id="ae-1"') !== -1,
+        "a statement's on-map decision id is a clickable source link");
+  check(aeHtml.indexOf("ae-unknown") !== -1
+        && aeHtml.indexOf('data-id="ae-unknown"') === -1
+        && aeHtml.indexOf("décision absente de la carte") !== -1,
+        "a statement id absent from the map is shown but never linked");
+  check((aeHtml.match(/class="card ev-stmt"/g) || []).length === 12
+        && aeHtml.indexOf("… 3 autres extraits") !== -1
+        && aeHtml.indexOf("non affichés ici") !== -1,
+        "answer evidence discloses its 12-row list bound rather than truncating silently");
+  check(aeHtml.indexOf("extrait limité à 420 caractères sur") !== -1,
+        "answer evidence discloses a bounded long excerpt with its local length");
+  check(aeHtml.indexOf("1 décision citée sans extrait d’appui") !== -1
+        && aeHtml.indexOf("ae-3") !== -1,
+        "answer evidence discloses cited decisions that carry no excerpt");
+  check(aeHtml.indexOf("concept A") !== -1 && aeHtml.indexOf("pertinence 0.91") !== -1,
+        "answer evidence publishes a statement's concept and relevance");
+  page.evaluate("showDetail('ae-1');");
+  const aeDetailHtml = documentShim.getElementById("detail").innerHTML || "";
+  check(aeDetailHtml.indexOf("Extraits à l’appui de la réponse :") !== -1
+        && aeDetailHtml.indexOf("Verjährung") !== -1
+        && aeDetailHtml.indexOf("LongExtrait") !== -1
+        && aeDetailHtml.indexOf("(extrait limité à 420 caractères sur") !== -1
+        && aeDetailHtml.indexOf("&lt;mark") === -1,
+        "cited decision detail shows its cleaned supporting excerpt(s)");
+  page.evaluate("showDetail('ae-4');");
+  const aeUncitedHtml = documentShim.getElementById("detail").innerHTML || "";
+  check(aeUncitedHtml.indexOf("l’appui de la réponse") === -1,
+        "a decision with no answer excerpt shows no fabricated answer evidence");
+  page.evaluate("renderBundle(__TEST_BUNDLE__);");
+
   let failed = 0;
   for (const a of assertions) {
     if (!a.ok) failed += 1;
