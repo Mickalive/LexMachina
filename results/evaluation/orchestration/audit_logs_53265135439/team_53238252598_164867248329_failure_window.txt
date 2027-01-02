@@ -1,0 +1,21 @@
+2027-01-02T02:58:47.3021341Z [36;1mBAD=""[0m
+2027-01-02T02:58:47.3021468Z [36;1mwhile IFS= read -r line; do[0m
+2027-01-02T02:58:47.3021623Z [36;1m  p="${line:3}"[0m
+2027-01-02T02:58:47.3021760Z [36;1m  case "$p" in[0m
+2027-01-02T02:58:47.3022007Z [36;1m    "$CODE"/*|"tests/$LANE"/*|"results/$LANE"/*|"reports/$LANE"/*|"state/$LANE.json"|"data/$LANE"/*|"") ;;[0m
+2027-01-02T02:58:47.3022383Z [36;1m    requirements.txt|pyproject.toml|uv.lock) [[ "$LANE" == product ]] || BAD+="$p\n" ;;[0m
+2027-01-02T02:58:47.3022626Z [36;1m    *) BAD+="$p\n" ;;[0m
+2027-01-02T02:58:47.3022764Z [36;1m  esac[0m
+2027-01-02T02:58:47.3022900Z [36;1mdone < <(git status --porcelain -uall)[0m
+2027-01-02T02:58:47.3023158Z [36;1mif [[ -n "$BAD" ]]; then echo -e "::error::lane crossed protected scope:\n$BAD"; exit 3; fi[0m
+2027-01-02T02:58:47.3055082Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2027-01-02T02:58:47.3055289Z env:
+2027-01-02T02:58:47.3055422Z   LEX_MODEL: opencode/x-preview-f-free
+2027-01-02T02:58:47.3055584Z   LANE: evaluation
+2027-01-02T02:58:47.3055712Z ##[endgroup]
+2027-01-02T02:58:47.3214151Z ##[error]lane crossed protected scope:
+2027-01-02T02:58:47.3277576Z reports/audit/evaluation/CYCLE_53238252598.md
+2027-01-02T02:58:47.3277870Z results/audit/evaluation/CYCLE_53238252598_GATE.json
+2027-01-02T02:58:47.3278018Z 
+2027-01-02T02:58:47.3279995Z ##[error]Process completed with exit code 3.
+2027-01-02T02:58:47.3329199Z ##[group]Run set -euo pipefail
