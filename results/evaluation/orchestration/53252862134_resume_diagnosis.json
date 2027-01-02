@@ -1,0 +1,85 @@
+{
+  "schema": "lex-evaluation-operational-resume-diagnosis/1",
+  "run": 53252862134,
+  "run_under_resume": 53252111724,
+  "direction_version": 68,
+  "diagnosed_at_utc": "2026-01-02T00:00:00Z",
+  "base_snapshot_commit": "83bc9679446d67b7ab92b682faad78859bef8aee",
+  "base_snapshot_subject": "evaluation cycle 53252111724 repair 0",
+  "failure_diagnosis": {
+    "class": "STATE_FINALIZATION_INCOMPLETE_DIAGNOSED_FROM_REPO_STATE_LOGS_UNAVAILABLE",
+    "confidence": "high_from_repo_state_medium_on_exact_step_without_logs",
+    "evidence": [
+      "commit 83bc9679 exists and contains exactly 4 changed files: the 3 53252111724 benchmark deliverables and state/evaluation.json",
+      "state/evaluation.json in 83bc9679 contains operational_resume_53252111724 block (run_under_resume=53248179644) showing producer work reached state-writing stage",
+      "but top-level state pointers in 83bc9679 remained at 53248179644 (last_cycle_run_id=53248179644, new_block=operational_resume_53248179644, last_cycle_role/verdict/next_recommendation all reference 53248179644)",
+      "the 3 53252111724 artifacts were NOT present in evidence_refs at 83bc9679 (evidence_refs_n was 510 and did not include them)",
+      "no GitHub Actions job logs are available in /tmp or workspace; exact failing step cannot be proven from logs",
+      "no independent audit gate/verdict exists in repo for 53252111724"
+    ],
+    "not_the_cause": [
+      "not a benchmark computation failure (artifacts exist and are internally consistent)",
+      "not a frozen-bar/rubric drift (input_drift=[], run_valid=true, pins not modified)",
+      "not a product/evidence content defect",
+      "not a missing deliverable (all 3 deliverables present)"
+    ],
+    "likely_control_plane_step": "post-benchmark state finalization / packaging before audit-ready handoff (inferred; logs unavailable)"
+  },
+  "deliverable_verification": {
+    "artifacts_present": true,
+    "artifacts": [
+      {
+        "path": "results/evaluation/minimal_retrieval_ca_benchmark/53252111724.json",
+        "bytes": 37183,
+        "sha256": "75e4ed978e9a60a1943b1d589609040fb167e74bc76742843062e5ea167eaf2f",
+        "exists": true
+      },
+      {
+        "path": "results/evaluation/minimal_retrieval_ca_benchmark/53252111724_engine_mapping_free_recall_falsifier.json",
+        "bytes": 32296,
+        "sha256": "5872e85d01ca00060100b37665cefd675fa3b732f3e817d41ba00c94d601caf9",
+        "exists": true
+      },
+      {
+        "path": "reports/evaluation/RETRIEVAL_CA_BENCHMARK_53252111724.md",
+        "bytes": 3221,
+        "sha256": "760cb4cd81eea21e173faaa39ee1db633cba8ebc5252c45116c005d4216bf81f",
+        "exists": true
+      }
+    ],
+    "wrapper_engine_consistency": {
+      "wrapper_run_id": "53252111724",
+      "engine_run_id": "53252111724",
+      "same_run_id": true,
+      "same_exit_code": true,
+      "same_gate_counts": true,
+      "same_verdict": true,
+      "engine_exit_code": 1,
+      "wrapper_exit_code": 1,
+      "input_drift": [],
+      "run_valid": true,
+      "human_gate_ready": false,
+      "machine_gate_ready": false,
+      "packet_admitted": false,
+      "product_mount_head": null,
+      "product_mount_head_wrapper": null,
+      "product_mount_head_engine": "a01720e9667f93c6fa98ead98a271d1db8e5c744"
+    },
+    "reproduction_vs_53238252598": {
+      "available": false
+    }
+  },
+  "item2_precondition": {
+    "frozen_gate_executed": false,
+    "product_mount_head_observed": "a01720e9667f93c6fa98ead98a271d1db8e5c744",
+    "decision": "NOT_YET_DISCRIMINATING (unchanged; no product P0 rejection/incumbent leg + full-family regeneration landed)",
+    "standing_falsification_rerun": false
+  },
+  "policy": {
+    "frozen_bars_touched": false,
+    "serve_verdict_issued": false,
+    "owner_decision_raised": false,
+    "no_174k_benchmark_rerun": true,
+    "claim_bearing_measurement_run": false
+  }
+}
