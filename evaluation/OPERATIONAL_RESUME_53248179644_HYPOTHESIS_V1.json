@@ -1,0 +1,71 @@
+{
+  "schema": "lex-evaluation-operational-resume-hypothesis/1",
+  "run_id": 53248179644,
+  "lane": "evaluation",
+  "direction_version": 68,
+  "cycle_kind": "OPERATIONAL_RESUME_of_persisted_producer_snapshot_53247474609",
+  "frozen_before_execution_utc": "2027-01-02T04:43:00Z",
+  "research_protocol_steps": {
+    "1_control_plane_read": [
+      "/tmp/lex_control/AGENTS.md",
+      "/tmp/lex_control/LEXMACHINA_MASTER_PROMPT.md",
+      "/tmp/lex_control/ARCHITECTURE.md",
+      "/tmp/lex_control/docs/RESEARCH_PROTOCOL.md",
+      "/tmp/lex_control/state/factory_direction.json (version 68)",
+      "/tmp/lex_control/directives/lanes/evaluation.md"
+    ],
+    "2_accepted_peers_inspected": "/tmp/lex_accepted/product (worktree of origin/lab/product) plus origin/lab/evaluation, origin/lab/product, origin/main read from the repository",
+    "3_hypothesis_baseline_decision": "see hypotheses below; baseline is the committed state of the resumed snapshot 5be6d6c9 (run 53247474609 team snapshot); decision unlocked = whether this snapshot can be handed to the independent audit without restarting the lane",
+    "4_freeze": "this file; sample = the resumed snapshot tree at 5be6d6c9, the two downloaded job logs named below, and the frozen pins named below; metric = byte/sha256 identity and pin re-hash equality; success rule = all hypotheses H1..H5 confirmed",
+    "5_smallest_discriminating_experiment": "one operational-resume execution: (a) extract the orchestration failure from the two job logs, (b) test and repair the in-place overwrite of run-53243919324-named records, (c) re-execute the committed multilingual/provenance + FAST-MVP suites unchanged under this run id, (d) re-hash the frozen pins and re-verify the committed deliverables, (e) re-check the v68 item-(2) precondition inputs on the current product mount without re-running the frozen gate",
+    "6_run_and_preserve": "raw job logs preserved under results/evaluation/operational_resume_53248179644/logs/",
+    "7_compare_and_report": "reports/evaluation/OPERATIONAL_RESUME_53247474609_AUDIT_READY_53248179644.md",
+    "8_state": "state/evaluation.json (additive update only)",
+    "9_recommendation": "see state.next_recommendation"
+  },
+  "premise_disclosure": {
+    "read_before_freeze": [
+      "GitHub REST job records for run 53247474609 (team job 164896802357 conclusion=success, audit job 164898676530 conclusion=failure at step 5 'Independent audit')",
+      "the audit job log line 'Error: Free usage limit reached.' and 'OpenCode failed without transient/auth signature (rc=1)'",
+      "the git diff of snapshot commit 5be6d6c9 against its parent 28a18c50, which shows three run-53243919324-named records modified in place"
+    ],
+    "why_not_a_freeze_violation": "this run is dispatched with the OPERATIONAL RESUME instruction, whose first deliverable is to diagnose the orchestration/validation failure; those are operational facts read as the resume's premise, not a claim-bearing benchmark outcome. The claim-bearing parts of this cycle (deliverable byte identity, frozen pin re-hash, suite re-execution, item-(2) precondition) are frozen here before execution."
+  },
+  "hypotheses": {
+    "H1": {
+      "statement": "Run 53247474609's team job succeeded end to end (all steps green, including 'Validate active MVP producer state', 'Enforce lane write scope' and 'Persist team snapshot'), so the persisted snapshot 5be6d6c9 is a valid producer snapshot; the run failed only because the independent audit job's selected free model returned a usage-limit error.",
+      "success_rule": "team job conclusion=success with every step conclusion in {success}; audit job conclusion=failure with the failing step named 'Independent audit' and a provider quota message in its log",
+      "not_a_claim": "no product, retrieval, label, serve or frozen-bar claim"
+    },
+    "H2": {
+      "statement": "Snapshot commit 5be6d6c9 (run 53247474609) modified three claim-bearing records NAMED FOR run 53243919324 in place (results/evaluation/orchestration/53243919324_{fast_mvp,multiling_prov}_pytest_shim.json and 53243919324_reused_tests_multiling_prov.json), which violates the F-3B append-only convention that a file named for run X holds run X's measurement; restoring all three from commit 28a18c50 returns them byte-exactly to their run-53243919324 content and keeps the record_sha256 pins inside the combined record self-consistent.",
+      "success_rule": "git show 28a18c50:<path> sha256 equals the restored worktree sha256 for all three paths, and the two record_sha256 values recorded inside 53243919324_reused_tests_multiling_prov.json equal the sha256 of the restored shim files",
+      "not_a_claim": "restoration is evidence-integrity hygiene; it issues no new measurement"
+    },
+    "H3": {
+      "statement": "The committed v68 item-(1) correction-of-record and the committed minimal retrieval/counter-authority falsification benchmark are byte-identical to their HEAD blobs, and every frozen pin re-hashes to its accepted digest on this run.",
+      "success_rule": "worktree sha256 == HEAD blob sha256 for the five named deliverables, and the frozen pin digests equal: RULES_LABEL 4457e971..., RULES_GEOMETRY a7452748..., VERDICT_CONTRACT b9cdb894..., counter_evidence_quality_benchmark aac86527..., mapping_free_recall_falsifier 58a2e77a..., correction hypothesis 54056440..., correction freeze 6b8f6c88..., product-mount rent-default bundle 6eee1149...",
+      "not_a_claim": "byte identity and pin stability only; no benchmark is re-scored and no verdict is re-issued"
+    },
+    "H4": {
+      "statement": "The committed multilingual/provenance/boilerplate suites and the FAST-MVP contract suites re-execute unchanged under this run id with no new failing file relative to run 53243919324 (regressions == []).",
+      "success_rule": "the set of failing test files is a subset of the run-53243919324 failing set {test_mount_provenance_gate.py, test_multilingual_counter_probe_validity.py, test_v68_item2_precondition_gate.py, test_v68_item2_precondition_gate_50370939399.py}",
+      "not_a_claim": "pytest is absent in this image; the shim counts are an UPPER BOUND and UNSUPPORTED means NOT-RUN"
+    },
+    "H5": {
+      "statement": "The v68 item-(2) conditional re-measure stays NOT_YET_DISCRIMINATING because the product mount head is unchanged (a01720e9) since the 53243919324 precondition recheck, whose P1=true / P2=false / P3=false therefore still holds; no frozen gate is re-run.",
+      "success_rule": "/tmp/lex_accepted/product HEAD == a01720e9667f93c6fa98ead98a271d1db8e5c744 and origin/lab/product == the same sha, with no 'accept product cycle 53236763303' commit and no cycle/core/product/53236763303/audit ref on the remote (requirement 4 not satisfied)",
+      "not_a_claim": "precondition recheck only; the frozen v68 item-(2) gate is NOT executed and issues no verdict"
+    }
+  },
+  "out_of_scope": [
+    "no frozen bar, rubric, threshold, predicate or verdict contract is read, edited or re-derived",
+    "no serve verdict is issued; both DO-NOT-SERVE orders stand",
+    "no universal-174k benchmark is rerun",
+    "no falsifier is re-run as a claim; the standing record of 53238252598 (PRODUCT_FALSIFIED) is preserved unchanged",
+    "posture flags stay false; owner_decision_required stays false",
+    "no .github/** file is edited",
+    "frontier-counter-evidence-content-filter stays TERMINATED and is never consulted"
+  ],
+  "expected_outcome_if_all_confirmed": "SNAPSHOT_AUDIT_READY_PENDING_INDEPENDENT_AUDIT with continue_recommended=false (v68 item 5: no same-question successor until Product lands the rejection/incumbent leg and regenerates the full flagship family)"
+}
