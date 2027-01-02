@@ -1,0 +1,145 @@
+{
+ "direction_version": 68,
+ "evidence_source": "results/evaluation/orchestration/53239032157_jobs.json (public GitHub REST run+jobs JSON, unauthenticated; job LOGS not retrievable without GH_TOKEN, so no log line is quoted anywhere in this record)",
+ "generated_at_utc": "2027-01-02T03:17:50Z",
+ "lane": "evaluation",
+ "resume_chain": [
+  53235743682,
+  53237355821,
+  53238252598,
+  53239032157
+ ],
+ "root_cause_of_the_write_scope_failure": {
+  "check": ".github/workflows/core-lane.yml step \"Enforce lane write scope\": for every line of `git status --porcelain -uall`, p=\"${line:3}\" must match evaluation/* | tests/evaluation/* | results/evaluation/* | reports/evaluation/* | state/evaluation.json | data/evaluation/*, else it prints \"lane crossed protected scope\" and exits 3 (read from origin/main:.github/workflows/core-lane.yml this run; not quoted from a log)",
+  "out_of_scope_paths_added_by_the_snapshot": [
+   {
+    "added_by_commit": "12c33cf53466de8ecc8d4989f38116c86a8b65f9|lex-evaluation-team|evaluation cycle 53238252598 repair 0",
+    "independent_auditor_authored": false,
+    "on_accepted_base": false,
+    "path": "reports/audit/evaluation/CYCLE_53238252598.md",
+    "sha256": "79c864cd75572481f37fe355fd09e1113c2c22d35c4ce7cdcc5eb8928aabbdad"
+   },
+   {
+    "added_by_commit": "12c33cf53466de8ecc8d4989f38116c86a8b65f9|lex-evaluation-team|evaluation cycle 53238252598 repair 0",
+    "independent_auditor_authored": false,
+    "on_accepted_base": false,
+    "path": "results/audit/evaluation/CYCLE_53238252598_GATE.json",
+    "sha256": "9a61f8618e2cbe5fba4dc3dca6be3e853e27097888ae3f810b16ab737f3d3475"
+   }
+  ],
+  "prior_root_cause_fixed_and_not_the_cause_here": "evaluation/minimal_ca_falsify_benchmark.py DEFAULT_REPORT_DIR was already moved off reports/audit/evaluation to reports/evaluation by an earlier operational resume (comment in that file); this run 53238252598 used the fixed default (its benchmark report landed in-scope at reports/evaluation/RETRIEVAL_CA_BENCHMARK_53238252598.md). The two offending files were authored by the agent itself as an audit-like gate and an audit report for its own cycle.",
+  "producer_authored_gate_status": "results/audit/evaluation/CYCLE_53238252598_GATE.json asserts gate=PASS/safe_to_integrate=true, but it was authored by lex-evaluation-team in the producer commit, not by lex-independent-auditor, and the audit job never ran. Per the standing rule already recorded in state/evaluation.json for run 40182692670, a producer-authored audit-like gate is NOT adopted: its findings may be reproducible but its gate status is not an audit verdict. No independent audit verdict exists for 53238252598.",
+  "root_cause_class": "PRODUCER_AUTHORED_AUDIT_NAMESPACE_WRITE",
+  "why_it_is_out_of_scope": "reports/audit/<lane>/ and results/audit/<lane>/ are the INDEPENDENT AUDITOR namespace (the audit job may write only those two patterns, from the audit-job checkout). A producer (team) run may not write there; neither path matches a producer-allowed pattern, so both appear in `git status` as uncommitted additions and the step exits 3."
+ },
+ "run_id": 53239032157,
+ "run_under_resume": 53238252598,
+ "schema": "lex-evaluation-operational-resume-diagnosis/1",
+ "secondary_finding_run_id_mis_stamp": {
+  "authoring_run_by_clock": 53237355821,
+  "authoring_run_window_utc": "2027-01-02T02:42:34Z .. 2027-01-02T02:50:12Z (team job of run 53237355821, from the public jobs JSON)",
+  "commit_that_added_it": "0b6cb0d378504cab3127faf9e810c0a20337831e|evaluation cycle 53237355821 repair 0",
+  "disposition": "DISCLOSED, NOT EDITED. The file is not accepted evidence (neither 53235743682 nor 53237355821 ever received an audit verdict), it is not overwritten, moved or deleted, and no claim is withdrawn by this run; the corrected, self-consistent artifacts of the resumed chain are the run-53238252598 pair, which the replay verification reproduces 44/44 and 37/37 field-identical.",
+  "finding": "A file named for run 53235743682 carries generated_at_utc 02:46:46Z, which lies outside that run's own team-job window and inside run 53237355821's window: the measurement was produced by the resume run but stamped with the resumed run id. This breaks the binding naming convention (a file named for run X holds run X's measurement).",
+  "internal_generated_at_utc": "2027-01-02T02:46:46Z",
+  "internal_run_id": "53235743682",
+  "path": "results/evaluation/minimal_ca_falsify_benchmark/53235743682.json",
+  "run_53235743682_team_window_utc": "2027-01-02T02:27:04Z .. 2027-01-02T02:40:58Z"
+ },
+ "snapshot_scope_inventory_vs_accepted_base": {
+  "accepted_base_ref": "origin/lab/evaluation",
+  "accepted_base_sha": "ad2568e62a43b13ba5f1f9f095377daaac462c4b",
+  "all_out_of_scope_paths_relocated_this_run": true,
+  "in_scope_paths": [
+   "reports/evaluation/RETRIEVAL_CA_BENCHMARK_53235743682.md",
+   "reports/evaluation/RETRIEVAL_CA_BENCHMARK_53238252598.md",
+   "reports/evaluation/V68_BYPASS_CLAUSE_CORRECTION_CONFIRMATION_53235743682.md",
+   "results/evaluation/bypass_clause_correction/53235743682.json",
+   "results/evaluation/minimal_ca_falsify_benchmark/53235743682.json",
+   "results/evaluation/minimal_ca_falsify_benchmark/53235743682_engine_mapping_free_recall_falsifier.json",
+   "results/evaluation/minimal_ca_falsify_benchmark/53238252598.json",
+   "results/evaluation/minimal_ca_falsify_benchmark/53238252598_engine_mapping_free_recall_falsifier.json",
+   "results/evaluation/orchestration/53235743682_pytest_v68_correction_record.json",
+   "results/evaluation/v68_item2_precondition_gate/53235743682.json",
+   "state/evaluation.json",
+   "tests/evaluation/test_v68_bypass_correction_record.py"
+  ],
+  "out_of_scope_paths": [
+   "reports/audit/evaluation/CYCLE_53238252598.md",
+   "results/audit/evaluation/CYCLE_53238252598_GATE.json"
+  ],
+  "paths_changed": 14,
+  "snapshot_commit": "12c33cf53466de8ecc8d4989f38116c86a8b65f9"
+ },
+ "verdict_history": {
+  "53235743682": {
+   "audit": "failure",
+   "audit_branch_exists": false,
+   "audit_duration_s": 58.0,
+   "audit_failed_step": [
+    {
+     "conclusion": "failure",
+     "name": "Independent audit",
+     "number": 5,
+     "status": "completed"
+    }
+   ],
+   "classification": "ORCHESTRATION_AUDIT_JOB_FAST_FAILURE",
+   "integrate": "skipped",
+   "issued_verdict": false,
+   "note": "audit step 5 \"Independent audit\" failed after 58.0s and steps 6/7 (Enforce audit scope and read gate / Persist audit snapshot) were skipped, so no gate file was written and no /audit ref exists for this run. The 58s duration is NOT the known ORCHESTRATION_WORK_QUANTUM_EXPIRED class (2704s vs 2700s); it is a fast provider/model/agent failure. Mechanism is INFERENCE from public job metadata because logs require auth.",
+   "team": "success"
+  },
+  "53237355821": {
+   "audit": "failure",
+   "audit_branch_exists": false,
+   "audit_duration_s": 54.0,
+   "audit_failed_step": [
+    {
+     "conclusion": "failure",
+     "name": "Independent audit",
+     "number": 5,
+     "status": "completed"
+    }
+   ],
+   "classification": "ORCHESTRATION_AUDIT_JOB_FAST_FAILURE",
+   "integrate": "skipped",
+   "issued_verdict": false,
+   "note": "same fast audit failure class, 54.0s; no gate, no /audit ref. This run was itself the operational resume of 53235743682 (resilience dispatch on audit failure).",
+   "team": "success"
+  },
+  "53238252598": {
+   "audit": "skipped",
+   "audit_branch_exists": false,
+   "audit_had_zero_steps": true,
+   "classification": "WRITE_SCOPE_ENFORCEMENT_FAILED_EXIT_3",
+   "integrate": "skipped",
+   "issued_verdict": false,
+   "note": "team job failed at step 9 \"Enforce lane write scope\" AFTER \"Run lane cycle\" and \"Validate active MVP producer state\" both succeeded; step 10 \"Persist team snapshot\" is guarded by if: always() and therefore still committed and force-pushed the snapshot, which is why durable work survived. The audit job is gated on needs.team.result == success, so it was SKIPPED (zero steps) and no verdict was ever issued for this run. integrate was skipped.",
+   "persist_step": {
+    "conclusion": "success",
+    "name": "Persist team snapshot",
+    "number": 10,
+    "status": "completed"
+   },
+   "team": "failure",
+   "team_failed_step": [
+    {
+     "conclusion": "failure",
+     "name": "Enforce lane write scope",
+     "number": 9,
+     "status": "completed"
+    }
+   ],
+   "team_steps_before_failure_all_success": true
+  }
+ },
+ "what_this_run_does_not_do": [
+  "does not edit any frozen bar, rubric, threshold, gate, predicate or verdict contract",
+  "does not re-run the ordered item-(2) re-measure (precondition still NOT_YET_DISCRIMINATING) and issues no new item-(2) verdict",
+  "does not re-run the standing PRODUCT_FALSIFIED benchmark of record as a new claim; the re-execution here is an OPERATIONAL REPLAY for verification only",
+  "does not issue a serve verdict, does not move any posture flag, raises no owner decision",
+  "does not rerun any obsolete universal-174k benchmark",
+  "does not edit .github/** (control-plane scope; the write-scope step is recorded, not repaired)"
+ ]
+}

@@ -1,0 +1,70 @@
+{
+ "schema": "lex-evaluation-write-scope-check/1",
+ "lane": "evaluation",
+ "run_id": 53239032157,
+ "direction_version": 68,
+ "generated_at_utc": "2027-01-02T03:23:27Z",
+ "check_source": "origin/main:.github/workflows/core-lane.yml step \"Enforce lane write scope\" (read from the control plane this run; the step itself is control-plane scope and is NOT edited by this lane)",
+ "predicate": "for each line of `git status --porcelain -uall`, p=\"${line:3}\" must match evaluation/* | tests/evaluation/* | results/evaluation/* | reports/evaluation/* | state/evaluation.json | data/evaluation/* or be empty, else print \"lane crossed protected scope\" and exit 3",
+ "phases": [
+  {
+   "phase": "AT_SNAPSHOT_HEAD_12c33cf5_before_this_run_relocated_anything",
+   "what_it_would_have_flagged": [
+    "reports/audit/evaluation/CYCLE_53238252598.md",
+    "results/audit/evaluation/CYCLE_53238252598_GATE.json"
+   ],
+   "why": "these two paths were uncommitted additions relative to the accepted base at run 53238252598 step 9 time, so that step exited 3 (inference from the step order and the persisted snapshot; no log line was readable without GH_TOKEN)"
+  },
+  {
+   "phase": "AFTER_RELOCATION_COMMIT_69484b78_DURING_THIS_RUN",
+   "status": "SCOPE_CLEAN",
+   "porcelain_lines": [
+    " M state/evaluation.json",
+    "?? evaluation/run_reused_multiling_prov_tests_53239032157.py",
+    "?? results/evaluation/disclosure_provenance_crosscheck/53239032157_local_reexec.json",
+    "?? results/evaluation/operational_resume_53239032157/resume_diagnosis.json",
+    "?? results/evaluation/operational_resume_53239032157/snapshot_verification.json",
+    "?? results/evaluation/orchestration/53239032157_fast_mvp_pytest_shim.json",
+    "?? results/evaluation/orchestration/53239032157_jobs.json",
+    "?? results/evaluation/orchestration/53239032157_multiling_prov_pytest_shim.json",
+    "?? results/evaluation/orchestration/53239032157_reused_tests_multiling_prov.json"
+   ],
+   "out_of_scope": []
+  },
+  {
+   "phase": "FINAL_AT_END_OF_LANE_CYCLE",
+   "status": "SCOPE_CLEAN",
+   "porcelain_lines": [
+    " M state/evaluation.json",
+    "?? evaluation/run_preexisting_state_test_check_53239032157.py",
+    "?? evaluation/run_reused_multiling_prov_tests_53239032157.py",
+    "?? reports/evaluation/OPERATIONAL_RESUME_53238252598_AUDIT_READY.md",
+    "?? results/evaluation/disclosure_provenance_crosscheck/53239032157_local_reexec.json",
+    "?? results/evaluation/operational_resume_53239032157/mount_pin_drift_disclosure.json",
+    "?? results/evaluation/operational_resume_53239032157/resume_diagnosis.json",
+    "?? results/evaluation/operational_resume_53239032157/snapshot_verification.json",
+    "?? results/evaluation/operational_resume_53239032157/state_update_53239032157.json",
+    "?? results/evaluation/operational_resume_53239032157/write_scope_check.json",
+    "?? results/evaluation/orchestration/53239032157_fast_mvp_pytest_shim.json",
+    "?? results/evaluation/orchestration/53239032157_final_lane_suite.json",
+    "?? results/evaluation/orchestration/53239032157_final_state_gate.json",
+    "?? results/evaluation/orchestration/53239032157_jobs.json",
+    "?? results/evaluation/orchestration/53239032157_multiling_prov_pytest_shim.json",
+    "?? results/evaluation/orchestration/53239032157_preexisting_state_test_failures.json",
+    "?? results/evaluation/orchestration/53239032157_reused_tests_multiling_prov.json",
+    "?? results/evaluation/orchestration/53239032157_state_integrity.json",
+    "?? results/evaluation/orchestration/53239032157_state_ref_check.json"
+   ],
+   "out_of_scope": [],
+   "checked_at_utc": "2027-01-02T03:44:32Z"
+  }
+ ],
+ "result": "SCOPE_CLEAN",
+ "out_of_scope_count": 0,
+ "relocation_commit": "69484b78",
+ "note": "The relocation itself must be committed, because an UNCOMMITTED rename/deletion of an auditor-namespace path is exactly the line the predicate flags (p becomes \"old -> new\"). It is therefore committed first, by an agent-authored commit, and the remaining lane work stays uncommitted for the workflow persist step to commit as \"evaluation cycle 53239032157 repair 0\".",
+ "auditor_namespace_vs_accepted_base": {
+  "diff_paths": [],
+  "identical": true
+ }
+}
