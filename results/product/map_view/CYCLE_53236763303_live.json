@@ -1,0 +1,34 @@
+{
+  "probe": "map_view_live_vertical_slice",
+  "run_id": "53236763303",
+  "recorded_at": "2027-01-02T00:00:00Z",
+  "date": "2027-01-02",
+  "mode": "fixture (product/query_app.py --fixture, zero external spend, zero LLM calls)",
+  "server": "python3 product/query_app.py --fixture --port 8793",
+  "query": "Kündigung Mietvertrag Mietrecht",
+  "pipeline": {
+    "start": "POST-style GET /api/query/start returned a run_id; expand job reached done",
+    "enrich": "/api/query/enrich started the answer + counter-authority job; status reached done",
+    "bundle": "/api/query/bundle returned the query_result_bundle"
+  },
+  "bundle": {
+    "decisions": 100,
+    "clusters": 8,
+    "answer_status": "ready",
+    "answer_method": "generative_audit_llm_v2",
+    "answer_cited_decision_ids": 2,
+    "answer_statements": 2,
+    "counter_authority_rows": 1
+  },
+  "served_page_contract": {
+    "instrument": "node product/verify_served_page.js http://127.0.0.1:8793 <query> 100",
+    "result": "PASS 13 assertions",
+    "status_line": "vue carte / terminé — 104 décisions · 8 clusters · 2 citations · 1 contre-autorités · dont 1 non étayée"
+  },
+  "view_controls_on_served_page": {
+    "grep_hits_zoomIn_molette_viewZoom": 5,
+    "detail": "the served query page ships the zoom/pan/fit controls added by this cycle"
+  },
+  "vertical_slice": "query -> retrieval (fixture adapter) -> sourced generative answer with cited decision ids -> independent counter-authority row -> clickable map with a working view, all served locally",
+  "claim_ceiling": "Local end-to-end execution evidence only: shows the shipped server runs the full query -> answer -> counter -> map path in fixture mode with the new view controls served. No retrieval-quality, legal-usefulness, frozen-bar, live-latency or serve claim; fixture mode makes no external spend."
+}
