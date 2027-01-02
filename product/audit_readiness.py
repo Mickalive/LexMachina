@@ -665,6 +665,63 @@ PROFILES: dict[str, dict[str, Any]] = {
         "predecessor_audit_diagnosis": ORCH
             / "CYCLE_53259815360_audit_step_diagnosis.json",
     },
+    "53265857190": {
+        "resumed_run_id": "53262036323",
+        "predecessor_run_id": "53261357998",
+        "raw": ORCH / "CYCLE_53262036323_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_53262036323_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_53262036323.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_53265857190.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        # Tenth observed stop, and the second in a row whose cause is the
+        # independent-audit agent itself: run 53262036323's team job was green
+        # through 'Persist team snapshot' (a real 14-file delta over
+        # 53261357998), then the audit job failed at 'Independent audit' after
+        # 16.0 s with public annotation 'Process completed with exit code 1.',
+        # gate-reader/persist/integrate skipped, logs HTTP 403, mechanism
+        # UNOBSERVED.  This cycle additionally bounds the exit-1 mechanism from
+        # the committed wrapper bytes (product/audit_failure_trend.py) instead
+        # of leaving it entirely open: three candidate emission sites, the
+        # named wrapper paths ruled out by the observed code, job logs (403)
+        # recorded as the only remaining separator.
+        "mechanism_kind": "unobserved_logs_unavailable",
+        "annotations_available": True,
+        "exit_code": 1,
+        "quantum_seconds": None,
+        "delta_kind": "committed",
+        "failed_job": "audit",
+        "changed_files": 14,
+        "changed_paths_include": (
+            "product/audit_readiness.py",
+            "product/fetch_run_jobs_snapshot.py",
+            "product/tests/test_cycle_53262036323.py",
+            "state/product.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_53265857190.py",
+        "state_block": "cycle_53265857190_operational_resume",
+        # No new counter-content family this cycle: consume the accepted
+        # fixed-path measurement REPORTED-ONLY, unchanged.
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_53255122280.json",
+        "content_family_expected": {
+            "n_bundles": 52,
+            "n_decisions": 5200,
+            "n_verified": 64,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        # Why the accepted pointer did not move: the resumed run's own audit
+        # half, plus the cross-run trend that shows the same stop on 7 of the
+        # 13 captured runs with zero gates persisted by the workflow.
+        "predecessor_gate_diagnosis": ORCH
+            / "CYCLE_53261357998_resume_diagnosis.json",
+        "predecessor_audit_diagnosis": ORCH
+            / "CYCLE_53261357998_audit_step_diagnosis.json",
+        "audit_failure_trend": ORCH
+            / "CYCLE_53265857190_audit_failure_trend.json",
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -1845,6 +1902,10 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
             "predecessor_audit_diagnosis": (
                 str(Path(p("predecessor_audit_diagnosis")).relative_to(ROOT))
                 if p("predecessor_audit_diagnosis") else None),
+            "audit_failure_trend": (
+                str(Path(p("audit_failure_trend")).relative_to(ROOT))
+                if p("audit_failure_trend")
+                and Path(p("audit_failure_trend")).is_file() else None),
             "not_required": (
                 "Do not re-derive accepted evaluation 40070818687 / "
                 "40068038783 / 40105794124 or the D2 profile 40089391202; "

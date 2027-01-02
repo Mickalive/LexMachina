@@ -238,7 +238,18 @@
     "product/tests/test_cycle_53262036323.py",
     "reports/product/CYCLE_53262036323.md",
     "product/tests/test_fetch_run_jobs_snapshot.py (3 offline capture-shape tests)",
-    "product/audit_readiness.py::check_runtime_preflight fresh-interpreter post-bootstrap probe (validation-failure repair)"
+    "product/audit_readiness.py::check_runtime_preflight fresh-interpreter post-bootstrap probe (validation-failure repair)",
+    "results/product/orchestration/CYCLE_53262036323_run_jobs_raw.json",
+    "results/product/orchestration/CYCLE_53262036323_audit_step_diagnosis.json (AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE, exit 1, 16.0 s, logs 403)",
+    "results/product/orchestration/CYCLE_53262036323_resume_diagnosis.json (COMMITTED_DELTA 14 files over 53261357998, UNADJUDICATED)",
+    "product/audit_failure_trend.py",
+    "results/product/orchestration/CYCLE_53265857190_audit_failure_trend.json (13 snapshots, 7 team-green audit failures, 0 gates, wrapper exit-code map, exit-1 bounded inference)",
+    "product/tests/test_audit_failure_trend_53265857190.py (7 offline tests)",
+    "product/tests/test_cycle_53265857190.py",
+    "reports/product/CYCLE_53265857190.md",
+    "product/audit_readiness.py (profile 53265857190)",
+    "results/product/audit_readiness/CYCLE_53265857190_audit_readiness.json",
+    "results/product/regression/CYCLE_53265857190_test_delta_attribution.json (-k cycle measured delta: baseline 187 failed/480 passed at 885d2cc1 vs 183 failed/491 passed now; 0 new failures, 4 fail->pass on executing-cycle state assertions)"
   ],
   "evidence_tier": "REPRODUCED",
   "human_gate_ready": false,
@@ -259,7 +270,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, operational resume run 53262036323 of snapshot 53261357998. WHAT THIS CYCLE DID: captured the public run/jobs snapshot with the new committed fetcher product/fetch_run_jobs_snapshot.py and classified the stop as TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE with OBSERVED_ZERO_DELTA_REPAIR (LEX_ZERO_DELTA_REPAIR, exit 67 after 271 s, logs HTTP 403); validation/write-scope skipped, always-run persist published b291fec9 byte-identical to predecessor 53259815360 -> ZERO_DURABLE_DELTA, audit/integrate skipped -> UNADJUDICATED. Diagnosed the SECOND, separate reason the chain has no gate: predecessor 53259815360's team job was green with an 8-file committed delta, but its independent-audit job failed at 'Independent audit' (exit 1, 17 s, logs 403, mechanism UNOBSERVED, no audit ref, no gate) - recorded as results/product/orchestration/CYCLE_53259815360_{run_jobs_raw,audit_step_diagnosis,resume_diagnosis}.json. Re-verified the preserved lane deliverable from committed bytes: page contract PASS 152 assertions, answer<->counter coverage 8/8 invariants, v68 fixed-path content family 52 bundles / 0 verified+defective / sound row bstger_SK.2023.49 retained (REPORTED-ONLY), progressive smoke + bounded MVP core tests green in the dossier. NEW AUDIT-READINESS DELIVERABLE: results/product/audit_readiness/CYCLE_53262036323_audit_readiness.json (PASS 9/9) with profile 53262036323 in product/audit_readiness.py and cycle test product/tests/test_cycle_53262036323.py. NEXT: an independent audit must gate this snapshot (both halves of requirement 4 are absent: no audit ref for 53259815360 or 53261357998, and lab/product still carries the CYCLE_40284658455 accept); do not re-dispatch an identical repair (rc 67 means no diff remained); the v68 rejection/incumbent leg and full-family regeneration stay landed and must not be re-derived. Posture stays fail-closed: continue_recommended=true, human_gate_ready=false, machine_gate_ready=false, packet_admitted=false, ready_for_owner_session=false; both DO-NOT-SERVE orders stand; no human decision raised.",
+  "next_recommendation": "Direction v68 / FAST MVP, operational resume run 53265857190 of snapshot 53262036323 (team ref 885d2cc1, 14-file committed delta over 53261357998). WHAT THIS CYCLE DID: captured the public run/jobs snapshot for 53262036323 with the committed fetcher and classified the stop as AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE - the team job was green through persist, then the independent-audit job failed at 'Independent audit' after 16.0 s with public annotation exit code 1, gate-reader and persist steps skipped, integrate skipped, logs HTTP 403, mechanism UNOBSERVED, no audit ref, no gate -> UNADJUDICATED (delta proven: COMMITTED_DELTA 14 files over 53261357998). NEW RUNNABLE DELIVERABLE: product/audit_failure_trend.py -> results/product/orchestration/CYCLE_53265857190_audit_failure_trend.json aggregates all 13 committed run/jobs snapshots: 7 team-green runs died at the same audit step (108-137 s job, 16-17 s step on the recent five), 0 audit jobs succeeded, 0 gates were persisted, 0 integrates ran; it also parses the committed wrapper's exit-code map (numeric literals [0,1,64,65,66,67,70,75,76,77] + $rc/$? passthroughs, sha256 pinned) and bounds the exit-1 mechanism to three emission sites while ruling out 75 transient, 67 zero-delta, 64/65/66 registry, 76/77 model pre-flight and 78 quantum - job logs (403) remain the only separator, recorded as CP-AUDIT-STEP-EXIT1-NO-RETRY. Deliverable re-verified from committed bytes: page contract PASS 152 assertions, answer<->counter coverage 8/8, v68 fixed-path content family 52 bundles / 0 verified+defective / sound row bstger_SK.2023.49 retained (REPORTED-ONLY), progressive smoke + bounded MVP core tests green in the dossier (PASS 9/9). /tmp/lex_accepted/frontier was empty at dispatch, so no peer artifact was pending. NEXT: an independent audit must gate this snapshot (both halves of requirement 4 remain absent for 53262036323 and 53261357998; lab/product still carries the CYCLE_40284658455 accept); do not re-dispatch an identical repair; the v68 rejection/incumbent leg and full-family regeneration stay landed and must not be re-derived. Test-suite delta measured, not asserted: -k cycle baseline 187 failed / 480 passed at snapshot 885d2cc1 vs 183 failed / 491 passed now, set difference 0 new failures and 4 pre-existing executing-cycle state assertions transitioning to pass (results/product/regression/CYCLE_53265857190_test_delta_attribution.json). Posture stays fail-closed: continue_recommended=true, human_gate_ready=false, machine_gate_ready=false, packet_admitted=false, ready_for_owner_session=false; both DO-NOT-SERVE orders stand; no human decision raised.",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -459,6 +470,20 @@
       "finding": "the workflow's 'Clean generated junk' step does not cover zero-byte server*.log files at the repository root, and 'Enforce lane write scope' is skipped whenever the producer step fails, so out-of-scope root files land in the team ref (observed: 4 such files in commit d4e8a86).",
       "scope": ".github/** is control-plane scope and is recorded, never edited from a lane",
       "route_around": "product-owned code writes its server logs under results/ or a temp dir; the lane additionally re-checks root-level junk before committing"
+    },
+    {
+      "id": "CP-AUDIT-STEP-EXIT1-NO-RETRY",
+      "recorded_by": "product cycle 53265857190 (operational resume of 53262036323)",
+      "gap": ".github/workflows/core-lane.yml job 'audit' step 'Independent audit' exits 1 within ~16 s of starting on 5 of the 7 team-green product runs captured in results/product/orchestration/*_run_jobs_raw.json (53236763303, 53242568284, 53247297093, 53259815360, 53262036323), so the gate-reader and persist steps are skipped, no /audit ref and no gate exist, and integrate never runs. Because .github/scripts/run-ox-with-retry.sh treats exit 1 as a NON-transient failure ('OpenCode failed without transient signature'), the wrapper gives up on attempt 1 of MAX_ATTEMPTS=8 and never retries, and the public annotation carries only 'Process completed with exit code 1.' with empty raw_details while job logs answer HTTP 403 - so the three candidate emission sites (step-script set -euo abort, wrapper exit \"$rc\" passthrough, wrapper restore_overlay || exit 1) cannot be separated from outside the runner.",
+      "why_a_lane_cannot_fix_it": ".github/** is control-plane scope and is never edited from a lane, a team or the director; job logs need admin rights this producer does not have.",
+      "intended_upstream_fix_for_the_control_plane_maintainer": [
+        "surface the wrapper's stderr tail (or the 'OpenCode failed without transient signature (rc=N)' line) in the check-run annotation raw_details, which is public and needs no token",
+        "retry a bounded number of times on exit 1 as well, or quarantine and re-dispatch the audit job on a fresh model slot instead of failing the whole chain on attempt 1",
+        "persist the audit snapshot with if: always() so a failed audit is still inspectable instead of vanishing",
+        "give the audit job a log artifact upload step so later cycles can diagnose from bytes rather than from an inference"
+      ],
+      "route_around_used": "the lane records the cross-run trend and the bounded exit-1 inference as committed, re-runnable artifacts (product/audit_failure_trend.py) and keeps the snapshot audit-ready; it does not retry the identical dispatch, mints no gate and claims no mechanism.",
+      "severity": "blocking_the_chain_not_a_product_defect"
     }
   ],
   "evidence_ref_counts_40143042888": {
@@ -1145,9 +1170,9 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": "53262036323",
+  "current_cycle_run_id": 53265857190,
   "last_repair_round": 0,
-  "last_updated": "2027-01-02T07:18:16Z",
+  "last_updated": "2027-01-02T07:44:36Z",
   "cycle_47617844948_cluster_label_legibility": {
     "run_id": 47617844948,
     "direction_version": 68,
@@ -1455,6 +1480,18 @@
       "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
       "mechanism": "OBSERVED_ZERO_DELTA_REPAIR",
       "durable_delta": "ZERO_DURABLE_DELTA"
+    },
+    {
+      "run_id": 53265857190,
+      "repair_round": 0,
+      "status": "OPERATIONAL_RESUME_AUDIT_STEP_FAILURE_AND_CROSS_RUN_TREND",
+      "audit_gate": "NONE_YET",
+      "summary": "Operational resume of snapshot 53262036323 (team job green, 14-file committed delta over 53261357998) whose independent-audit job failed at 'Independent audit' after 16 s with public annotation exit code 1 and logs HTTP 403 -> AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE, mechanism UNOBSERVED, no audit ref, no gate, UNADJUDICATED. New committed instrument product/audit_failure_trend.py aggregates all 13 public run/jobs snapshots: 7 team-green runs died at the same audit step, 0 audit jobs succeeded, 0 gates were persisted by the workflow, and the wrapper's parsed exit-code map bounds the exit-1 mechanism to three emission sites (75/67/64-66/76-77 ruled out by the observed code). Deliverable re-verified: page contract PASS 152, coverage 8/8, content family 0 verified+defective (REPORTED-ONLY); dossier PASS 9/9.",
+      "direction_version": 68,
+      "resumed_run_id": 53262036323,
+      "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+      "mechanism": "UNOBSERVED",
+      "durable_delta": "COMMITTED_DELTA"
     }
   ],
   "cycle_40247041354_resume": {
@@ -3302,5 +3339,98 @@
       "note": "set-difference empty in both directions; the 187 are pre-existing superseded-cycle pointer/dossier and old state-attribution assertions preserved as history. Bounded MVP core set + product/tests/test_cycle_53262036323.py + product/tests/test_cycle_53259815360.py are green."
     },
     "pointer_convention_fix": "product/tests/test_cycle_53259815360.py now asserts current_cycle_run_id is monotonic (>= its run) instead of equal, matching the convention in test_cycle_40263666190 / 40269774540 / 40284658455; no historical artifact or claim was edited"
+  },
+  "cycle_53265857190_operational_resume": {
+    "run_id": 53265857190,
+    "direction_version": 68,
+    "mode": "FAST_MVP_OPERATIONAL_RESUME",
+    "resumed_snapshot": {
+      "run_id": 53262036323,
+      "run_name": "Core product dirV68 repair0",
+      "team_ref": "origin/cycle/core/product/53262036323/team",
+      "team_ref_head": "885d2cc18d52b991a2fe64956c2fb18b09266617",
+      "team_job": "success (12/12 steps including state validation, write scope and persist)",
+      "meaning": "the persisted producer snapshot of run 53262036323 is a real 14-file committed delta over 53261357998 and is resumed here, not restarted"
+    },
+    "predecessor_run_id": 53261357998,
+    "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+    "failed_job": "audit",
+    "mechanism": "UNOBSERVED",
+    "mechanism_detail": {
+      "observed_from": "public run/jobs snapshot + check-run annotations (product/fetch_run_jobs_snapshot.py)",
+      "failed_step": "Independent audit",
+      "independent_audit_step_seconds": 16.0,
+      "audit_job_seconds": 115.0,
+      "exit_code": 1,
+      "annotations": [
+        "Process completed with exit code 1."
+      ],
+      "annotation_path": ".github",
+      "logs_endpoint_status": 403,
+      "gate_step": "skipped",
+      "persist_step": "skipped",
+      "integrate": "skipped",
+      "quantum_expired": false,
+      "zero_delta_repair": false,
+      "meaning": "the independent-audit agent process exited 1 within 16 s of starting, before the gate-reader step; job logs answer HTTP 403, so no provider/auth/timeout/token cause is claimed. An orchestration outcome, not a product defect, regression or verdict."
+    },
+    "durable_delta": {
+      "classification": "COMMITTED_DELTA",
+      "changed_files": 14,
+      "snapshot_head": "885d2cc18d52b991a2fe64956c2fb18b09266617",
+      "predecessor_head": "b291fec94786e7bcca723d325812473e6c7010d3",
+      "meaning": "the resumed team ref carries a 14-file committed delta over predecessor 53261357998's team ref, so the snapshot can be audited on its own bytes"
+    },
+    "audit_failure_trend": {
+      "instrument": "product/audit_failure_trend.py",
+      "artifact": "results/product/orchestration/CYCLE_53265857190_audit_failure_trend.json",
+      "n_snapshots": 13,
+      "team_green_audit_failure_runs": [
+        40196023042,
+        53236763303,
+        53241185772,
+        53242568284,
+        53247297093,
+        53259815360,
+        53262036323
+      ],
+      "audit_jobs_succeeded": 0,
+      "workflow_persisted_gate_count": 0,
+      "integrate_success_count": 0,
+      "observed_audit_exit_codes": [
+        1,
+        78
+      ],
+      "observed_team_exit_codes": [
+        67,
+        78
+      ],
+      "observed_exit_codes_absent_from_wrapper_bytes": [
+        78
+      ],
+      "wrapper_exit_code_map": "parsed from the committed .github/scripts/run-ox-with-retry.sh bytes (sha256 5398375cc3bf7aedfbdd129b7c595cb726096c4195ab72fadcc73534d4094603): numeric literals [0,1,64,65,66,67,70,75,76,77] plus the $rc/$? passthroughs",
+      "exit_1_bounded_inference": "three candidate emission sites from committed step+wrapper bytes (step-script set -euo abort around mkdir; wrapper exit \"$rc\" child passthrough with no retry attempted; wrapper restore_overlay || exit 1); the 75 transient, 67 zero-delta, 64/65/66 registry, 76/77 model pre-flight and 78 quantum paths are ruled out by the observed code; only job logs (HTTP 403) could separate the three sites",
+      "caveat": "the wrapper re-executes origin/main's copy at run time, so the exit-code map describes the bytes committed in this checkout; the historical 78 has no literal in the current bytes"
+    },
+    "deliverable_verification": {
+      "page_contract": "node product/verify_query_page.js results/product/CYCLE_fixture_bundle.json -> PASS 152 assertions",
+      "answer_counter_coverage": "node product/answer_counter_coverage_probe.js -> 8/8 invariants (all_invariants=true)",
+      "content_family": "results/product/counter_content_family/CYCLE_53255122280.json (REPORTED-ONLY, 52 bundles / 5200 decisions / 64 verified / 0 verified+defective / 0 false rejects / sound row bstger_SK.2023.49 retained)",
+      "vertical_slice": "query -> OpenCaseLaw fixture retrieval/cache -> query result bundle -> sourced answer -> counter-authority pass -> clickable map remains locally runnable (progressive smoke re-run by the dossier)",
+      "frontier_mounts": "/tmp/lex_accepted/frontier was empty at dispatch (no portfolio entry with status=RUN), so no peer artifact was pending integration this cycle"
+    },
+    "audit_readiness_dossier": {
+      "path": "results/product/audit_readiness/CYCLE_53265857190_audit_readiness.json",
+      "overall_status": "PASS",
+      "failed_checks": 0,
+      "checks": 9
+    },
+    "adjudication": {
+      "status": "UNADJUDICATED",
+      "accepted_this_cycle": false,
+      "gate_minted": false,
+      "why": "requirement 4 needs an independent PASS gate on an audit ref AND an accept commit on lab/product; the audit ref for 53262036323 does not exist (its audit job failed at 'Independent audit'), and lab/product still carries the CYCLE_40284658455 accept"
+    },
+    "claim_ceiling": "Operational-resume diagnosis of an observed independent-audit step failure (exit 1, 16 s, logs HTTP 403, mechanism UNOBSERVED) plus a cross-run trend over 13 committed run/jobs snapshots and the committed wrapper's parsed exit-code map, plus re-verification of the preserved vertical slice from committed bytes. No retrieval, answer-quality, legal-usefulness, latency, frozen-bar, serve or acceptance claim; no gate minted; no run labelled accepted or rejected."
   }
 }

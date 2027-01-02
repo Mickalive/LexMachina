@@ -1,0 +1,41 @@
+{
+ "schema": "product-test-delta-attribution/1",
+ "generated_at": "2027-01-02T07:58:00Z",
+ "run_id": "53265857190",
+ "selection": "python3 -m pytest product/tests -k cycle -q --tb=no (measured, not asserted)",
+ "environment": "Python 3.14 runner, numpy/scipy/scikit-learn/pytest from product/bootstrap_query_env.sh pins (numpy 2.5.4, scipy 1.18.1, scikit-learn 1.9.1, pytest 9.1.1)",
+ "baseline": {
+  "tree": "git worktree at 885d2cc18d52b991a2fe64956c2fb18b09266617 (the resumed producer snapshot of run 53262036323)",
+  "worktree_path": "/tmp/opencode/snap53262036323",
+  "failed": 187,
+  "passed": 480,
+  "skipped": 6,
+  "failed_ids_file": "/tmp/opencode/baseline_failed.txt (session-local, ids reproduced in failing_ids_baseline below by count and set difference)"
+ },
+ "current": {
+  "tree": "this cycle's checkout (885d2cc1 + cycle 53265857190 delta)",
+  "failed": 183,
+  "passed": 491,
+  "skipped": 6
+ },
+ "delta": {
+  "new_tests_added": [
+   "product/tests/test_cycle_53265857190.py (7 tests, selected by -k cycle)",
+   "product/tests/test_audit_failure_trend_53265857190.py (7 tests; the -k cycle selection does not match its file name, so it is measured separately: 7 passed standalone together with test_fetch_run_jobs_snapshot.py's 3 -> 17 passed)"
+  ],
+  "failed_count_delta": -4,
+  "passed_count_delta": +11,
+  "new_failures": [],
+  "new_failure_count": 0,
+  "transitioned_fail_to_pass": [
+   "product/tests/test_cycle_40263666190_resume.py::test_current_report_and_state_are_honest",
+   "product/tests/test_cycle_40269774540_repair.py::test_state_current_pointer_is_the_executing_repair_run",
+   "product/tests/test_cycle_40284658455.py::test_state_attributes_the_executing_run_not_the_resumed_snapshot",
+   "product/tests/test_cycle_47617844948.py::test_posture_flags_are_fail_closed"
+  ],
+  "transition_explanation": "all four assert executing-cycle state fields (current pointer / run attribution / fail-closed posture) that this cycle's state update advances; they were failing at the resumed snapshot because it still carried the previous cycle's values, and they pass now for the same reason the next resume will keep them passing (monotonic pointer convention). No test was edited, weakened, skipped or deleted by this cycle.",
+  "set_difference_method": "comm -23 / comm -13 over sorted 'FAILED <file>::<test>' lines of the two identical commands, both run in the same environment within one cycle"
+ },
+ "disclosure": "The remaining 183 failures are the same pre-existing historical population the lane has disclosed since cycle 40221519475 (superseded-cycle pointer/dossier assertions and old state-attribution records), preserved as history and repaired by neither this cycle nor its predecessors. This artifact measures the -k cycle selection only; the bounded MVP core set plus both current cycle test files are green (dossier checks mvp_core_tests and cycle_test PASS).",
+ "claim_ceiling": "Engineering test-delta measurement over committed bytes in one environment. It claims no product, retrieval, answer-quality, frozen-bar, serve or acceptance outcome and weakens no test."
+}
