@@ -1,0 +1,57 @@
+{
+  "schema": "lex-evaluation-orchestration-diagnosis/1",
+  "lane": "evaluation",
+  "run_id": 53243919324,
+  "run_under_resume": 53239032157,
+  "direction_version": 68,
+  "generated_at_utc": "2027-01-02T03:59:30Z",
+  "evidence_source": {
+    "kind": "public GitHub Actions run HTML (unauthenticated), not the REST API",
+    "url": "https://github.com/Mickalive/LexMachina/actions/runs/53239032157",
+    "retrieved_at_utc": "2027-01-02T03:53:10Z",
+    "why_html": "the unauthenticated REST API quota for this runner IP was exhausted (rate_limit core remaining=0, reset 1798863076) at diagnosis time; the run HTML embeds the job annotations verbatim",
+    "job_log_note": "job LOGS still require a token and were NOT read; every mechanism statement below is either a quoted annotation string or an inference from the workflow file, labelled as such"
+  },
+  "verdict_history_chain": [
+    {"run": 53235743682, "team": "success", "audit": "failure at step 5 'Independent audit' after 58.0s", "verdict_issued": false, "evidence": "results/evaluation/orchestration/53239032157_jobs.json (public REST jobs JSON captured by the previous resume run)"},
+    {"run": 53237355821, "team": "success", "audit": "failure at step 5 'Independent audit' after 54.0s", "verdict_issued": false, "evidence": "results/evaluation/orchestration/53239032157_jobs.json"},
+    {"run": 53238252598, "team": "failure at step 9 'Enforce lane write scope' (exit 3)", "audit": "skipped, zero steps (gated on needs.team.result == success)", "verdict_issued": false, "evidence": "results/evaluation/orchestration/53239032157_jobs.json"},
+    {"run": 53239032157, "team": "failure at step 6 'Run lane cycle', process exit code 78", "audit": "skipped (gated on needs.team.result == success)", "verdict_issued": false, "evidence": "this record"}
+  ],
+  "root_cause_of_the_53239032157_failure": {
+    "classification": "ORCHESTRATION_WORK_QUANTUM_EXPIRED_RC_78",
+    "job": "team",
+    "job_id": 164869753713,
+    "failing_step": {"number": 6, "name": "Run lane cycle"},
+    "annotations_verbatim": [
+      "Process completed with exit code 78.",
+      "Agent quantum ended cleanly; workflow must snapshot and resume rather than hang.",
+      "LEX_WORK_QUANTUM_EXPIRED seconds=2700 pid=2561"
+    ],
+    "annotation_anchor": "https://github.com/Mickalive/LexMachina/actions/runs/53239032157/job/164869753713#step:6:5132",
+    "mechanism": {
+      "status": "INFERENCE from origin/main:.github/workflows/core-lane.yml and origin/main:.github/scripts/run-ox-with-retry.sh (both read this run); the job log line itself was not read",
+      "explanation": "run-ox-with-retry.sh enforces WORK_QUANTUM_SECONDS=2700 (LEX_AGENT_QUANTUM_SECONDS default) around the OpenCode agent: on expiry it kills the agent process group and returns 78, printing 'Agent quantum ended cleanly; workflow must snapshot and resume rather than hang'. A non-zero return from the 'Run lane cycle' step fails the team job.",
+      "steps_that_ran_after": ["10 Persist team snapshot (if: always(), so the durable snapshot 6ae5398e was still committed and force-pushed)"],
+      "steps_skipped_by_default_success_gate": ["7 Validate active MVP producer state", "9 Enforce lane write scope"],
+      "audit_job": "needs: team, if: needs.team.result == 'success' -> SKIPPED, therefore no gate file and no cycle/core/evaluation/53239032157/audit ref exist",
+      "integrate_job": "needs: audit with if: always() && needs.audit.result == success -> skipped"
+    },
+    "is_not": [
+      "not a product defect",
+      "not an evidence or claim defect (the snapshot's deliverable was verified byte-identical by the previous resume)",
+      "not a write-scope failure (step 9 never ran for this run)",
+      "not a human-gate or model-health problem"
+    ],
+    "control_plane_note": ".github/** is control-plane scope and is NOT edited from this lane; the 2700s quantum and the always()-guarded persist step are recorded here as the reason durable work survived the failure"
+  },
+  "what_this_run_does_not_do": [
+    "does not edit .github/** (control-plane scope)",
+    "does not adopt or re-issue any audit verdict; no independent audit verdict exists yet for any run in the chain",
+    "does not re-run the standing PRODUCT_FALSIFIED falsification as a new claim",
+    "does not re-run the ordered item-(2) re-measure (its preconditions are re-measured below and are still false)",
+    "does not edit any frozen bar, rubric, threshold, predicate, gate or verdict contract",
+    "issues no serve verdict, moves no posture flag and raises no owner decision"
+  ],
+  "claim_ceiling": "Orchestration diagnosis of one workflow-level failure (rc-78 work quantum) from public run annotations plus the control-plane workflow files. It makes no product, retrieval, label, geometry or serve claim."
+}
