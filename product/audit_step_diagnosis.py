@@ -261,7 +261,7 @@ def classify(snapshot: dict) -> dict:
                 f"Job logs were downloadable (HTTP "
                 f"{snapshot.get('logs_endpoint_status')}) and are committed "
                 "beside this diagnosis; the log-level cause is classified by "
-                "the lane-cycle log-evidence artifact."
+                "the committed job-log evidence artifact."
                 if logs_available else
                 "Job logs are not downloadable without admin rights, so no "
                 "provider, auth, timeout or token mechanism is claimed."

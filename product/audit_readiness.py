@@ -369,6 +369,56 @@ PROFILES: dict[str, dict[str, Any]] = {
                              / "self_minted_gate_40278460732_producer_"
                                "40283048553.QUARANTINED.json",
     },
+    "53231690662": {
+        "resumed_run_id": "53229956319",
+        "predecessor_run_id": "53228607311",
+        "raw": ORCH / "CYCLE_53229956319_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_53229956319_resume_diagnosis.json",
+        # The resumed snapshot's team ref is the zoom/pan work of 53228607311
+        # plus 24 side-effect query-cache rewrites; its own report of record
+        # is the inherited 53228607311 report, and the report of record for
+        # this resume is CYCLE_53231690662.md.
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_53228607311.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_53231690662.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        # Fifth real failure mode, observed on runs 53228607311 and
+        # 53229956319: the team job succeeded, but the audit job's
+        # "Independent audit" step failed in ~16-18 s (no work quantum
+        # reached) because the selected free-pool model (opencode/big-pickle)
+        # answered "Free usage limit reached" and the wrapper treated the
+        # exit as non-transient without retrying. Observed from the committed
+        # audit-job logs (HTTP 200), not inferred.
+        "mechanism_kind": "observed_audit_log",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "selected_model": "opencode/big-pickle",
+        "requested_model": "opencode/x-preview-f-free",
+        "audit_failure_class": "AUDIT_AGENT_MODEL_FREE_USAGE_LIMIT",
+        "audit_log_evidence": ORCH
+                              / "CYCLE_53231690662_audit_step_log_evidence.json",
+        # The resumed snapshot's own delta over its predecessor is 24 tracked
+        # query-cache files (live retrieval side effects) and nothing else:
+        # no code/test/report/state deliverable. Classified honestly as
+        # cache-only, never laundered into COMMITTED_DELTA.
+        "delta_kind": "cache_only",
+        "changed_files": 24,
+        "changed_paths_include": ("results/product/query_cache/",),
+        "cycle_test": "product/tests/test_cycle_53231690662.py",
+        "state_block": "cycle_53231690662_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
+    "53229956319": {"alias_of": "53231690662"},
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -645,6 +695,76 @@ def check_resumed_diagnosis() -> dict[str, Any]:
             problems.append("log_evidence_quantum_marker")
         if not evidence_path.is_file():
             problems.append("lane_cycle_log_evidence_missing")
+    elif mechanism_kind == "observed_audit_log":
+        # Fifth real failure mode, observed on runs 53228607311 and
+        # 53229956319: the team job succeeded but the audit job's
+        # "Independent audit" step failed in ~16-18 s (long before the 2700 s
+        # work quantum) because the selected free-pool model
+        # (opencode/big-pickle) refused with "Free usage limit reached" and
+        # the wrapper treated the exit as non-transient without retrying.
+        # Observed from the committed audit-job logs (HTTP 200), not inferred.
+        mechanism = orch.get("mechanism") or {}
+        quantum_seconds = None
+        exit_code = p("exit_code")
+        if mechanism.get("status") != "OBSERVED_LOGS_AVAILABLE_NO_QUANTUM":
+            problems.append("mechanism_status")
+        if mechanism.get("logs_available") is not True:
+            problems.append("logs_available")
+        if mechanism.get("logs_endpoint_status") != 200:
+            problems.append("logs_endpoint_status")
+        if mechanism.get("quantum_expired") is not False:
+            problems.append("quantum_expired")
+        if (orch.get("audit") or {}).get("gate_file_written") is not False:
+            problems.append("gate_file_written")
+        audit_block = orch.get("audit") or {}
+        if audit_block.get("failed_step") != "Independent audit":
+            problems.append("audit_failed_step")
+        secs = audit_block.get("independent_audit_step_seconds")
+        if not isinstance(secs, (int, float)) or secs > 120:
+            problems.append("audit_step_not_fast_failure")
+        if raw is not None and raw.is_file():
+            raw_doc = _load(raw)
+            jobs = {j.get("name"): j for j in raw_doc.get("jobs") or []}
+            team_job = jobs.get("team") or {}
+            audit_job = jobs.get("audit") or {}
+            team_steps = {s.get("name"): s.get("conclusion")
+                          for s in team_job.get("steps") or []}
+            audit_steps = {s.get("name"): s.get("conclusion")
+                           for s in audit_job.get("steps") or []}
+            if team_job.get("conclusion") != "success":
+                problems.append("raw_team_not_success")
+            if team_steps.get("Run lane cycle") != "success":
+                problems.append("raw_lane_cycle_not_success")
+            if audit_job.get("conclusion") != "failure":
+                problems.append("raw_audit_not_failure")
+            if audit_steps.get("Independent audit") != "failure":
+                problems.append("raw_audit_step_not_failure")
+            if audit_steps.get("Enforce audit scope and read gate") != "skipped":
+                problems.append("raw_gate_step_not_skipped")
+        else:
+            problems.append("raw_snapshot_missing")
+        ev_path = Path(p("audit_log_evidence", ""))
+        if not ev_path.is_file():
+            problems.append("audit_log_evidence_missing")
+        else:
+            ev = _load(ev_path)
+            entry = (ev.get("runs") or {}).get(resumed_id) or {}
+            if entry.get("classification") != p(
+                    "audit_failure_class", "AUDIT_AGENT_MODEL_FREE_USAGE_LIMIT"):
+                problems.append("audit_failure_class")
+            if (entry.get("model_pool") or {}).get("selected") != p(
+                    "selected_model", "opencode/big-pickle"):
+                problems.append("selected_model")
+            if (entry.get("model_pool") or {}).get("requested") != p(
+                    "requested_model", "opencode/x-preview-f-free"):
+                problems.append("requested_model")
+            if exit_code is not None and exit_code not in (
+                    entry.get("exit_codes") or []):
+                problems.append("audit_exit_codes")
+            if (entry.get("markers") or {}).get("free_usage_limit") is not True:
+                problems.append("free_usage_limit_marker")
+            if (entry.get("markers") or {}).get("quantum_expired") is not False:
+                problems.append("audit_log_quantum_marker")
     elif mechanism_kind == "observed_scope":
         # Fourth real failure mode, observed on run 40283048553: the
         # lane-cycle agent step SUCCEEDED and the team job died at the
@@ -713,6 +833,24 @@ def check_resumed_diagnosis() -> dict[str, Any]:
         if not delta.get("snapshot_head") or (
                 delta.get("snapshot_head") != delta.get("predecessor_head")):
             problems.append("snapshot_head_not_equal_predecessor")
+    elif delta_kind == "cache_only":
+        changed_files = p("changed_files", 24)
+        if delta.get("classification") != "CACHE_ONLY_DELTA_NO_DELIVERABLE":
+            problems.append("durable_delta")
+        if delta.get("changed_files") != changed_files:
+            problems.append("changed_files")
+        paths_sample = delta.get("changed_paths_sample") or []
+        if not paths_sample:
+            problems.append("changed_paths_sample_empty")
+        if not all(str(s).startswith("results/product/query_cache/")
+                   for s in paths_sample):
+            problems.append("changed_paths_not_cache_only")
+        for needle in p("changed_paths_include", ()):
+            if not any(str(needle) in str(s) for s in paths_sample):
+                problems.append(f"changed_paths_include:{needle}")
+        if not delta.get("snapshot_head") or (
+                delta.get("snapshot_head") == delta.get("predecessor_head")):
+            problems.append("snapshot_head_not_distinct_from_predecessor")
     else:
         changed_files = p("changed_files", 9)
         if delta.get("classification") != "COMMITTED_DELTA":
@@ -743,6 +881,16 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                    "on a producer-minted auditor-namespace gate file (no "
                    "work quantum reached, audit skipped), durable delta "
                    "present, run unadjudicated")
+    elif mechanism_kind == "observed_audit_log":
+        summary = (f"Resumed run {resumed_id}: team job succeeded, audit "
+                   "job failed at 'Independent audit' in ~16 s (no work "
+                   "quantum reached) with the selected free-pool model "
+                   f"{p('selected_model', 'opencode/big-pickle')} answering "
+                   "'Free usage limit reached' and the wrapper not retrying, "
+                   "no gate written, "
+                   + ("cache-only delta over predecessor (no deliverable), "
+                      if delta_kind == "cache_only" else "durable delta ")
+                   + "run unadjudicated")
     else:
         summary = (f"Resumed run {resumed_id}: raw run/jobs snapshot "
                    "unavailable (mechanism unobserved), team ref carries zero "
@@ -751,6 +899,10 @@ def check_resumed_diagnosis() -> dict[str, Any]:
     evidence.append(str(resume_diag.relative_to(ROOT)))
     if mechanism_kind == "observed_log":
         ev = Path(p("lane_cycle_log_evidence", LANE_CYCLE_LOG_EVIDENCE))
+        if ev.is_file():
+            evidence.append(str(ev.relative_to(ROOT)))
+    if mechanism_kind == "observed_audit_log":
+        ev = Path(p("audit_log_evidence", ""))
         if ev.is_file():
             evidence.append(str(ev.relative_to(ROOT)))
     return _check(
@@ -1142,6 +1294,24 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
         c1_artifacts = (
             ([str(raw.relative_to(ROOT))] if raw is not None else [])
             + [str(resume_diag.relative_to(ROOT))])
+    elif mechanism_kind == "observed_audit_log":
+        ev_path = Path(p("audit_log_evidence", ""))
+        c1_claim = (
+            f"Run {resumed_id}'s team job SUCCEEDED, but the audit job's "
+            "'Independent audit' step failed in "
+            f"{(resumed.get('orchestration') or {}).get('audit', {}).get('independent_audit_step_seconds')} s "
+            "(no work quantum reached): the audit agent's selected free-pool "
+            f"model ({p('selected_model', 'opencode/big-pickle')}) answered "
+            "'Free usage limit reached' and the wrapper classified the exit "
+            f"as non-transient (rc={p('exit_code', 1)}) without retrying or "
+            "switching models. The gate step was skipped, no gate was "
+            "written and integrate was skipped. Observed from the committed "
+            "audit-job log (logs endpoint HTTP 200), not inferred."
+        )
+        c1_artifacts = (
+            ([str(raw.relative_to(ROOT))] if raw is not None else [])
+            + [str(resume_diag.relative_to(ROOT))]
+            + ([str(ev_path.relative_to(ROOT))] if ev_path.is_file() else []))
     elif mechanism_kind == "observed":
         c1_claim = (
             f"Run {resumed_id}'s {who} agent ended on the workflow "
@@ -1191,13 +1361,20 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
              "artifacts": c1_artifacts},
             {"id": "C2",
              "claim": (
-                 f"Run {resumed_id} persisted an {delta_files}-file durable "
-                 f"delta over {predecessor} and is UNADJUDICATED."
-                 if delta_kind != "zero" else
                  f"Run {resumed_id}'s team ref is byte-identical to its "
                  f"predecessor {predecessor}'s team ref: the resumed producer "
                  "added nothing (ZERO_DURABLE_DELTA) and the run is "
                  "UNADJUDICATED."
+                 if delta_kind == "zero" else
+                 f"Run {resumed_id}'s team ref differs from {predecessor}'s "
+                 f"only by {delta_files} tracked query-cache files (live "
+                 "retrieval side effects; no code, test, report, diagnosis or "
+                 "state deliverable) and is UNADJUDICATED; the lane "
+                 f"deliverable is the inherited {predecessor} snapshot "
+                 "verified on this head."
+                 if delta_kind == "cache_only" else
+                 f"Run {resumed_id} persisted an {delta_files}-file durable "
+                 f"delta over {predecessor} and is UNADJUDICATED."
              ),
              "check": "resumed_diagnosis",
              "artifacts": [str(resume_diag.relative_to(ROOT))]},

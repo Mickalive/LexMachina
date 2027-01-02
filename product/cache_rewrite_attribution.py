@@ -387,8 +387,30 @@ def newest_snapshot() -> Path | None:
     return snaps[-1] if snaps else None
 
 
+def _entries_of(snapshot: Path) -> dict[str, str]:
+    """``{repo-relative path: sha256}`` from an arbitrary snapshot file."""
+    raw = snapshot.read_bytes()
+    payload = json.loads(raw.decode("utf-8"))
+    entries = payload.get("entries")
+    if not isinstance(entries, list):
+        raise MeasurementError(f"malformed snapshot (no entries list): {snapshot}")
+    return {str(entry["path"]): str(entry["sha256"]) for entry in entries}
+
+
 def snapshot_payload(supersedes: Path | None) -> dict[str, Any]:
-    """A new frozen snapshot of the CURRENT tree, superseding the old one."""
+    """A new frozen snapshot of the CURRENT tree, superseding the newest one.
+
+    ``supersedes`` defaults to ``newest_snapshot() or MANIFEST_PATH``: every
+    re-freeze must name the snapshot that was actually in force.  Earlier
+    versions always pointed the ``supersedes`` block at the ORIGINAL
+    38759730609 manifest and copied its old reason text, so a second re-freeze
+    would have published a false supersession chain (claiming to supersede a
+    snapshot that had itself already been superseded).  The drift list now
+    carries the commit that last changed each drifted path, so the re-freeze
+    is an attributable observation instead of a prose assertion.
+    """
+    base = supersedes if supersedes is not None else (
+        newest_snapshot() or MANIFEST_PATH)
     entries: list[dict[str, Any]] = []
     for path in sorted((REPO_ROOT / "results" / "product" / "query_cache")
                         .rglob("*.json")):
@@ -397,34 +419,52 @@ def snapshot_payload(supersedes: Path | None) -> dict[str, Any]:
             "path": rel,
             "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         })
-    drift = []
-    if supersedes is not None and supersedes.is_file():
-        old = manifest_entries()
+    drift: list[dict[str, Any]] = []
+    added = rewritten = removed = 0
+    if base.is_file():
+        old = _entries_of(base)
         old_paths = set(old)
         new_paths = {e["path"] for e in entries}
+        new_by_path = {e["path"]: e["sha256"] for e in entries}
+        drift_paths: list[tuple[str, str]] = []
         for path in sorted(old_paths - new_paths):
-            drift.append({"path": path, "kind": "removed_since_superseded"})
+            drift_paths.append((path, "removed_since_superseded"))
+            removed += 1
         for path in sorted(new_paths - old_paths):
-            drift.append({"path": path, "kind": "added_since_superseded"})
+            drift_paths.append((path, "added_since_superseded"))
+            added += 1
         for path in sorted(old_paths & new_paths):
-            if old[path] != next(e["sha256"] for e in entries if e["path"] == path):
-                drift.append({"path": path, "kind": "rewritten_since_superseded"})
+            if old[path] != new_by_path[path]:
+                drift_paths.append((path, "rewritten_since_superseded"))
+                rewritten += 1
+        attributed = {row["path"]: row
+                      for row in drift_attribution([p for p, _ in drift_paths])}
+        for path, kind in drift_paths:
+            row = {"path": path, "kind": kind}
+            row.update(attributed.get(path) or {})
+            drift.append(row)
+    old_name = base.name if base.is_file() else str(base)
     return {
         "schema": "product-cache-manifest/2",
         "n_entries": len(entries),
         "entries": entries,
         "supersedes": {
-            "path": str(supersedes.relative_to(REPO_ROOT)) if supersedes else None,
-            "sha256": (hashlib.sha256(supersedes.read_bytes()).hexdigest()
-                       if supersedes and supersedes.is_file() else None),
+            "path": str(base.relative_to(REPO_ROOT)) if base.is_file() else None,
+            "sha256": (hashlib.sha256(base.read_bytes()).hexdigest()
+                       if base.is_file() else None),
             "reason": (
-                "the 38759730609 frozen claim-cache manifest was superseded: "
-                "accepted commits e77733b and 128870a rewrote 15 of its "
-                "manifest-covered cache entries in place, so the snapshot no "
-                "longer described the working tree. The superseding snapshot "
-                "re-freezes the tree as it stands; every superseded entry is "
-                "listed with the commit that changed it."
+                f"the frozen snapshot {old_name} no longer described the "
+                f"working tree: {rewritten} of its entries were rewritten, "
+                f"{added} cache entries were added and {removed} were removed "
+                "since it was frozen. The superseding snapshot re-freezes the "
+                "tree as it stands; every drift entry is listed in "
+                "drift_since_superseded with the commit that last changed it."
             ),
+            "drift_counts": {
+                "rewritten": rewritten,
+                "added": added,
+                "removed": removed,
+            },
         },
         "drift_since_superseded": drift,
     }
@@ -506,13 +546,18 @@ def _main(argv: list[str] | None = None) -> int:
     if args.write_snapshot:
         target = (REPO_ROOT / "results" / "product" /
                   f"CYCLE_{args.run_id}_cache_manifest.json")
-        snapshot = snapshot_payload(MANIFEST_PATH)
+        candidates = [p for p in snapshot_manifests()
+                      if p != MANIFEST_PATH
+                      and p.resolve() != target.resolve()]
+        base = candidates[-1] if candidates else MANIFEST_PATH
+        snapshot = snapshot_payload(base)
         snapshot["run_id"] = int(args.run_id) if str(args.run_id).isdigit() \
             else args.run_id
         target.write_text(_canonical(snapshot), encoding="utf-8")
         print(f"[ok] wrote {target.relative_to(REPO_ROOT)} "
               f"({snapshot['n_entries']} entries, superseding "
-              f"{snapshot['supersedes']['path']})")
+              f"{snapshot['supersedes']['path']}; drift "
+              f"{snapshot['supersedes']['drift_counts']})")
 
     if args.check:
         code, problems = check_all()

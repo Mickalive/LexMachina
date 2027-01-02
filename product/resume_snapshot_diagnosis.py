@@ -107,9 +107,27 @@ def _delta(snapshot_ref: str, predecessor_ref: str) -> dict[str, Any]:
         )
         return out
     paths = _git("diff", "--name-only", pred, head).stdout.splitlines()
-    out["classification"] = "COMMITTED_DELTA"
     out["changed_files"] = len(paths)
     out["changed_paths_sample"] = paths[:20]
+    if paths and all(
+            path.startswith("results/product/query_cache/") for path in paths):
+        # A snapshot whose ONLY difference from its predecessor is tracked
+        # query-cache content carries NO deliverable: cache entries are live
+        # retrieval side effects of verification calls, not code, tests,
+        # reports, diagnosis or state.  It is a distinct class from both
+        # ZERO_DURABLE_DELTA (byte-identical refs) and COMMITTED_DELTA (a
+        # deliverable was added), and calling it either would misreport it.
+        out["classification"] = "CACHE_ONLY_DELTA_NO_DELIVERABLE"
+        out["meaning"] = (
+            "the team ref differs from its predecessor only by tracked "
+            "query-cache files (live retrieval side effects); no code, test, "
+            "report, diagnosis or state change was committed, so the snapshot "
+            "carries no deliverable of its own. The cache entries are "
+            "preserved as evidence and attributed by the frozen cache "
+            "manifest; the lane deliverable remains the predecessor's."
+        )
+        return out
+    out["classification"] = "COMMITTED_DELTA"
     out["meaning"] = (
         "the team ref carries a committed delta over its predecessor; the "
         "snapshot can be resumed and audited on its own bytes"
