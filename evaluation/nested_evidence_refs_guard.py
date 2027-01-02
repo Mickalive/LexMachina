@@ -86,6 +86,15 @@ DISCLOSURE_PARENT_KEYS = {
     # pointer and does not exist in this tree; it is disclosure evidence, not
     # a new unresolved artifact. Classified as a disclosed historical ref.
     "required_fixes_source",
+    # run 53231795446: `claim_ceiling` values are prose non-claim statements
+    # such as "state/report consistency validation only; not a product
+    # measurement". Their first whitespace-token ("state/report") accidentally
+    # matches the ref regex although it is prose, not an evidence pointer.
+    # Prior validation blocks carried this phrase and were reported as two
+    # false-positive UNRESOLVED hits; the key is disclosure prose, not a path.
+    # Pre-hygiene output is preserved under
+    # results/evaluation/operational_resume_53231795446/nested_refs/.
+    "claim_ceiling",
 }
 
 

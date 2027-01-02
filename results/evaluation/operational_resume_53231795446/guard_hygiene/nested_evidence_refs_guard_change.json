@@ -1,0 +1,48 @@
+{
+  "schema": "lex-evaluation-provenance-guard-hygiene/1",
+  "lane": "evaluation",
+  "run_id": 53231795446,
+  "guard": "evaluation/nested_evidence_refs_guard.py",
+  "before_sha256": "a4726b0792ae172d685e7eb044666b4120caefeb5564d14905ff2b83cf580919",
+  "after_sha256": "23fbb5f47533917dcdf16a4931b0d8b693f66940952a3c3b471f0cfec3790930",
+  "pre_hygiene_copy": "results/evaluation/operational_resume_53231795446/guard_hygiene/nested_evidence_refs_guard_pre_53231795446.py",
+  "change": "Added DISCLOSURE_PARENT_KEYS entry 'claim_ceiling' with explanatory comment.",
+  "reason": "Prose values under prior validation blocks' claim_ceiling key ('state/report consistency validation only; not a product measurement') have first token 'state/report', which matches the ref regex as a phantom path and was charged as 2 UNRESOLVED nested refs although it is not an evidence pointer. claim_ceiling is prose non-claim metadata, never an evidence_refs container.",
+  "pre_hygiene_output": {
+    "record": "results/evaluation/operational_resume_53231795446/nested_refs/53231795446_nested_evidence_refs_pre_guard_hygiene.json",
+    "sha256": "847471ee24dd3fa10c70827b5eb50816d898fa9c2947713de38b53fe7919ea7a",
+    "verdict": "UNRESOLVED_REFS_PRESENT",
+    "n_unresolved": 2,
+    "unresolved": [
+      {
+        "json_path": "$.validation_50370939399.claim_ceiling",
+        "value": "state/report consistency validation only; not a product measurement",
+        "token": "state/report",
+        "status": "UNRESOLVED",
+        "annotated": true
+      },
+      {
+        "json_path": "$.validation_53229679985.claim_ceiling",
+        "value": "state/report consistency validation only; not a product measurement",
+        "token": "state/report",
+        "status": "UNRESOLVED",
+        "annotated": true
+      }
+    ]
+  },
+  "post_hygiene_output_snapshot": {
+    "verdict": "NESTED_REFS_RESOLVED",
+    "n_unresolved": 0,
+    "n_top_level_unresolved": 0,
+    "resolution_counts": {
+      "RESOLVED_WORKTREE": 833,
+      "RESOLVED_CROSS_LANE_MOUNT": 20,
+      "RESOLVED_BRANCH_HISTORY": 2,
+      "DISCLOSED_HISTORICAL_REF": 5
+    },
+    "disclosed_historical_count": null
+  },
+  "precedent": "run 47052569794 added 'required_fixes_source' to the same set and documented it as provenance-guard hygiene, not a benchmark edit.",
+  "scope_statement": "No evidence_refs entry was added/removed/corrected; no frozen bar, rubric, threshold, predicate, verdict contract, benchmark input or claim-bearing artifact was edited; the guard still charges any real unresolved path under any key other than the disclosed prose parents.",
+  "diff": "diff --git a/evaluation/nested_evidence_refs_guard.py b/evaluation/nested_evidence_refs_guard.py\nindex ad09c7d3..cb3679a2 100644\n--- a/evaluation/nested_evidence_refs_guard.py\n+++ b/evaluation/nested_evidence_refs_guard.py\n@@ -86,6 +86,15 @@ DISCLOSURE_PARENT_KEYS = {\n     # pointer and does not exist in this tree; it is disclosure evidence, not\n     # a new unresolved artifact. Classified as a disclosed historical ref.\n     \"required_fixes_source\",\n+    # run 53231795446: `claim_ceiling` values are prose non-claim statements\n+    # such as \"state/report consistency validation only; not a product\n+    # measurement\". Their first whitespace-token (\"state/report\") accidentally\n+    # matches the ref regex although it is prose, not an evidence pointer.\n+    # Prior validation blocks carried this phrase and were reported as two\n+    # false-positive UNRESOLVED hits; the key is disclosure prose, not a path.\n+    # Pre-hygiene output is preserved under\n+    # results/evaluation/operational_resume_53231795446/nested_refs/.\n+    \"claim_ceiling\",\n }\n \n \n"
+}

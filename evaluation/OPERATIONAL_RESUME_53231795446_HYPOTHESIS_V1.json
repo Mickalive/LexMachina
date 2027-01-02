@@ -1,0 +1,71 @@
+{
+  "schema": "lex-evaluation-operational-resume-hypothesis/1",
+  "lane": "evaluation",
+  "run_id": 53231795446,
+  "resumed_run_id": 53229679985,
+  "direction_version": 68,
+  "frozen_before_verification_execution": true,
+  "frozen_at_utc": "2027-01-02T01:54:46Z",
+  "research_protocol_step": "3+4 (state hypothesis/baseline/decision, freeze before observing the verification result)",
+  "kind": "operational_resume_verification",
+  "claim_bearing_new_measurement": false,
+  "claim_ceiling": "Operational-resume diagnosis and verification only. This run preserves and re-verifies the committed v68 item-(2) operational precondition record of run 53229679985; it adds no quality measurement, moves no frozen bar, re-runs no standing falsifier, runs no universal-174k benchmark, issues no serve verdict, admits no packet and makes no jurist-utility or human-gate claim. Item (2) remains NOT_YET_DISCRIMINATING.",
+  "resume_base": {
+    "persisted_producer_snapshot_of_run": 53229679985,
+    "snapshot_commit_expected": "d1cb3dc5a37f14e5a500f0ed64af734fce8d2f3e",
+    "prior_snapshot_commit": "ad2568e62a43b13ba5f1f9f095377daaac462c4b",
+    "accepted_evaluation_run": 40258497460,
+    "product_mount": "/tmp/lex_accepted/product",
+    "product_mount_head": "dfd1d947c0bb7e78ffea1a6092a309c7f504ad6f",
+    "product_mount_state_sha256": "38c1d704987a4e2e04b3b76cbb945dd02d9861d6f21bd1f41ac19e4692e351f7",
+    "accepted_product_cycle_pointer": "CYCLE_40284658455",
+    "accepted_product_commit_pointer": "7be4480ed3ca623b77ea082404ca3b5b7ac5ee83"
+  },
+  "hypotheses": {
+    "H1_diagnosis_orchestration_audit_failure": {
+      "statement": "Run 53229679985 failed ONLY in its independent-audit job. The producer team job completed every step successfully (including Run lane cycle, Validate active MVP producer state, Clean generated junk, Enforce lane write scope and Persist team snapshot). The audit job failed at step 5 'Independent audit' after 16s (01:49:02Z -> 01:49:18Z), its step annotation reports process exit code 1, steps 6-7 were skipped, integrate was skipped, resilience succeeded, and no cycle/core/evaluation/53229679985/audit ref or audit gate exists. This is an orchestration/provider fast failure of the audit step, NOT work-quantum expiry (16s is far below the 2700s wrapper quantum), NOT a producer defect and NOT a gate verdict. Job logs are HTTP 403 unauthenticated; the exact internal crash cause is not inferred.",
+      "success_rule": "All of: team conclusion success; every producer step success; audit conclusion failure; failing step name 'Independent audit'; failing step duration ~16s and < 60s (not within 10s of the 2700s quantum); annotation message 'Process completed with exit code 1.'; 'Enforce audit scope and read gate' and 'Persist audit snapshot' skipped; integrate skipped; resilience success; no audit branch; no audit gate file for 53229679985; logs returned HTTP 403.",
+      "falsified_if": "A producer step failed, or the failing step is not 'Independent audit', or the audit branch/gate exists, or the duration matches the work quantum rather than a fast failure."
+    },
+    "H2_snapshot_and_prior_artifacts_preserved": {
+      "statement": "The resume base snapshot d1cb3dc5a37f14e5a500f0ed64af734fce8d2f3e (evaluation cycle 53229679985 repair 0) is intact, and this operational resume overwrites no prior claim-bearing artifact. Every pinned prior deliverable artifact (hypothesis, freeze, v4 instrument, result, report, contract test, reuse artifacts, lane-suite and state-gate records) keeps its committed sha256; the two prior frozen bars keep their pinned sha256; the two lane state files change additively only.",
+      "success_rule": "HEAD equals or descends from d1cb3dc5; all pinned artifact hashes match; frozen bars re-hash to 4457e971... and a7452748...; prior state blobs at d1cb3dc5 are preservable; after this run's state writes every prior key/ref/block remains and evidence_refs_n equals len(evidence_refs) in both state files.",
+      "falsified_if": "Any pinned artifact hash differs, a prior key/ref/block is removed, a frozen bar changes, or d1cb3dc5 is not an ancestor of HEAD."
+    },
+    "H3_deliverable_verification_reproduces_decision": {
+      "statement": "The committed deliverable of run 53229679985 is the v68 item-(2) operational precondition gate verdict NOT_YET_DISCRIMINATING (result results/evaluation/v68_item2_precondition_gate/53229679985.json, sha256 dd64db87...). A fresh verification replay of evaluation.v68_item2_precondition_gate_v4 into this run's namespace reproduces every decision-bearing field at the current mounted product bytes: verdict NOT_YET_DISCRIMINATING, exit_code 0, P1 true (rejection/incumbent leg landed), P2 false (frozen 15-member family not a per-role multiset subset of the post-repair inventory; server/served 3 vs 4, deficit 1; inventory 52 = 49 offline + 3 server), P3 false (packet-of-record 39319405429 vacuous with 0 counter candidates), all controls hold, pins all match. Only generated_at_utc/elapsed_s and the environment-dependent requirement4 accept-commit object-presence field may differ; the accepted pointer halves match and the commit object 7be4480e is confirmed via public commit metadata.",
+      "success_rule": "Fresh replay output written ONLY under results/evaluation/operational_resume_53231795446/; every decision-bearing field equal to the committed result; excluded field list limited to generated_at_utc, elapsed_s and requirement4_both_halves; replay verdict NOT_YET_DISCRIMINATING and failed_controls []; committed result bytes unchanged.",
+      "falsified_if": "Verdict/P1/P2/P3/relation/packet/controls differ, the replay overwrites the committed result, or the committed result hash changes."
+    },
+    "H4_state_scope_and_tests": {
+      "statement": "After this resume's additive state and report updates, the lane state is internally consistent and the write scope is clean: state_integrity_gate returns ALL_CHECKS_PASS; nested_evidence_refs_guard resolves every top-level and nested evidence_ref with 0 unresolved; write_scope returns SCOPE_CLEAN; lane_suite passes with --skip-pytest; the reused multilingual/provenance and FAST-MVP contract suites run under the disclosed no-pytest shim with all outcomes recorded (known pre-existing failures disclosed, never suppressed), and the disclosure-provenance side-effect file is restored byte-identically with its live re-exec re-homed under this run id.",
+      "success_rule": "state_integrity_gate verdict ALL_CHECKS_PASS and exit 0; nested guard verdict NESTED_REFS_RESOLVED and exit 0; write_scope exit 0/SCOPE_CLEAN; lane_suite overall_pass true; reused-suite record present with totals/failures disclosed; disclosure file restored to committed sha256 07dff416...; new operational-resume contract test passes.",
+      "falsified_if": "Any listed instrument fails, an evidence ref is unresolved, a write-scope violation exists, or the disclosure file hash changes."
+    },
+    "H5_posture_unchanged": {
+      "statement": "Standing posture and claim ceiling are unchanged: direction_version 68; accepted_run_id 40258497460 unchanged; continue_recommended false; accepted_as_evidence false; packet_admitted false; machine_gate_ready false; human_gate_ready false; ready_for_owner_session false; owner_decision_required false; item (2) remains NOT_YET_DISCRIMINATING; no new same-question cycle; no universal-174k benchmark rerun; no standing falsifier rerun; no audit gate file created by the producer for run 53231795446.",
+      "success_rule": "All named values observed exactly in both state files after the final update; results/audit/evaluation/CYCLE_53231795446_GATE.json absent; prior result unchanged; no benchmark/falsifier command in the pre-registered battery.",
+      "falsified_if": "Any posture value moves, a frozen bar is edited, an audit gate file is created in producer scope, or a benchmark/falsifier is executed."
+    }
+  },
+  "pre_registered_commands": [
+    "python3 -m evaluation.v68_item2_precondition_gate_v4 --out results/evaluation/operational_resume_53231795446/precondition_gate_replay_53229679985.json",
+    "python3 -m evaluation.state_integrity_gate --run-id 53231795446 --out results/evaluation/operational_resume_53231795446/state_integrity_gate_53231795446.json",
+    "python3 evaluation/nested_evidence_refs_guard.py --run-id 53231795446 --out-dir results/evaluation/operational_resume_53231795446/nested_refs",
+    "python3 -m evaluation.snapshot_audit.write_scope --lane evaluation --out results/evaluation/operational_resume_53231795446/write_scope_53231795446.json",
+    "python3 -m evaluation.lane_suite --skip-pytest --out results/evaluation/operational_resume_53231795446/lane_suite_53231795446.json",
+    "python3 evaluation/run_reused_multiling_prov_tests_53231795446.py",
+    "python3 -m evaluation.no_pytest_runner --run-id 53231795446 --test-file tests/evaluation/test_operational_resume_53231795446.py --out results/evaluation/operational_resume_53231795446/pytest_operational_resume_53231795446.json",
+    "python3 evaluation/state_update_53231795446.py",
+    "python3 evaluation/operational_resume_53231795446.py prepare",
+    "python3 evaluation/operational_resume_53231795446.py verify",
+    "python3 evaluation/operational_resume_53231795446.py finalize"
+  ],
+  "decision_unlocked": "Whether the persisted evaluation snapshot d1cb3dc5 of run 53229679985 is audit-ready now and why its independent-audit job produced no verdict, without opening a new same-question cycle or re-deriving any closed claim.",
+  "no_frozen_bar_movement": true,
+  "no_serve_verdict": true,
+  "no_new_same_question_cycle": true,
+  "no_universal_174k_rerun": true,
+  "no_standing_falsifier_rerun": true,
+  "owner_decision_required": false
+}

@@ -1,0 +1,228 @@
+{
+  "schema": "lex-evaluation-operational-resume-diagnosis/1",
+  "lane": "evaluation",
+  "run_id": 53231795446,
+  "resumed_run_id": 53229679985,
+  "generated_at_utc": "2027-01-02T02:06:57Z",
+  "verdict": "DIAGNOSIS_CONFIRMED",
+  "n_checks": 14,
+  "n_failed": 0,
+  "checks": [
+    {
+      "check": "team_job_success",
+      "passed": true,
+      "started_at": "2027-01-02T01:29:45Z",
+      "completed_at": "2027-01-02T01:48:24Z",
+      "seconds": 1119.0
+    },
+    {
+      "check": "all_producer_steps_success",
+      "passed": true,
+      "steps": {
+        "Validate lane and initialize working base": "success",
+        "Mount accepted peer evidence": "success",
+        "Install Ox/OpenCode": "success",
+        "Run lane cycle": "success",
+        "Validate active MVP producer state": "success",
+        "Clean generated junk": "success",
+        "Enforce lane write scope": "success",
+        "Persist team snapshot": "success"
+      }
+    },
+    {
+      "check": "audit_job_failure",
+      "passed": true,
+      "started_at": "2027-01-02T01:48:27Z",
+      "completed_at": "2027-01-02T01:49:19Z",
+      "seconds": 52.0
+    },
+    {
+      "check": "failing_step_is_independent_audit",
+      "passed": true,
+      "failing_step": "Independent audit",
+      "started_at": "2027-01-02T01:49:02Z",
+      "completed_at": "2027-01-02T01:49:18Z",
+      "seconds": 16.0
+    },
+    {
+      "check": "audit_step_fast_failure_under_60s",
+      "passed": true,
+      "audit_step_seconds": 16.0
+    },
+    {
+      "check": "not_work_quantum_expiry",
+      "passed": true,
+      "audit_step_seconds": 16.0,
+      "wrapper_quantum_seconds": 2700,
+      "delta_from_quantum_seconds": -2684.0
+    },
+    {
+      "check": "annotation_step_exit_code_1",
+      "passed": true,
+      "annotations": [
+        "Process completed with exit code 1."
+      ]
+    },
+    {
+      "check": "gate_and_persist_steps_skipped",
+      "passed": true,
+      "audit_steps": {
+        "Set up job": "success",
+        "Run actions/checkout@v6": "success",
+        "Checkout accepted base and mount team": "success",
+        "Install Ox/OpenCode": "success",
+        "Independent audit": "failure",
+        "Enforce audit scope and read gate": "skipped",
+        "Persist audit snapshot": "skipped",
+        "Post Run actions/checkout@v6": "success",
+        "Complete job": "success"
+      },
+      "skipped_steps": [
+        "Enforce audit scope and read gate",
+        "Persist audit snapshot"
+      ]
+    },
+    {
+      "check": "integrate_skipped",
+      "passed": true,
+      "conclusion": "skipped"
+    },
+    {
+      "check": "resilience_success",
+      "passed": true,
+      "started_at": "2027-01-02T01:49:22Z",
+      "completed_at": "2027-01-02T01:49:32Z"
+    },
+    {
+      "check": "no_audit_branch_for_resumed_run",
+      "passed": true,
+      "refs": [
+        "refs/heads/cycle/core/evaluation/53229679985/team",
+        "refs/heads/cycle/core/evaluation/53229679985/team-attempt-1"
+      ],
+      "audit_refs": []
+    },
+    {
+      "check": "no_audit_gate_for_resumed_run",
+      "passed": true,
+      "path": "results/audit/evaluation/CYCLE_53229679985_GATE.json"
+    },
+    {
+      "check": "logs_endpoint_unavailable_403",
+      "passed": true,
+      "status": "403",
+      "message": "Must have admin rights to Repository."
+    },
+    {
+      "check": "current_run_is_resilience_resume",
+      "passed": true,
+      "env_resume_from": "53229679985",
+      "current_run_id": 53231795446,
+      "current_run_status": "in_progress",
+      "current_team_job": "team",
+      "current_team_status": "in_progress"
+    }
+  ],
+  "classification": "ORCHESTRATION_AUDIT_STEP_FAST_FAILURE",
+  "failure_class_confidence": "high_at_orchestration_step_level_exact_internal_cause_not_log_quotable",
+  "failure_summary": "Run 53229679985 completed its producer team job successfully end to end (1119.0s; Run lane cycle + Validate active MVP producer state + Clean generated junk + Enforce lane write scope + Persist team snapshot all success) and persisted team snapshot d1cb3dc5. Its independent-audit job failed at step 5 'Independent audit' after 16.0s (2027-01-02T01:49:02Z -> 2027-01-02T01:49:18Z) with the check-run annotation 'Process completed with exit code 1.'; steps 'Enforce audit scope and read gate' and 'Persist audit snapshot' were skipped, no cycle/core/evaluation/53229679985/audit ref exists, no audit gate was written, integrate was skipped, and resilience succeeded and dispatched run 53231795446. The 16s audit step is far below the 2700s work-quantum boundary (so NOT quantum expiry), all producer steps are green, and no gate verdict was issued. GitHub job logs are HTTP 403 unauthenticated, so the exact internal crash line is not quoted or inferred; this is an orchestration/provider fast failure of the audit step, not a producer defect and not a gate REVISE/BLOCKED.",
+  "why_not_quantum": {
+    "audit_step_seconds": 16.0,
+    "wrapper_quantum_seconds": 2700,
+    "note": "A quantum kill occurs at ~2704s after the 2700s poll boundary; 16s is not that signature."
+  },
+  "why_not_log_quoted": {
+    "logs_http_status": "403",
+    "logs_message": "Must have admin rights to Repository.",
+    "auth": "GH_TOKEN unset; unauthenticated logs endpoint returns 403",
+    "annotation_available": [
+      "Process completed with exit code 1."
+    ]
+  },
+  "jobs_summary": {
+    "team": {
+      "conclusion": "success",
+      "started_at": "2027-01-02T01:29:45Z",
+      "completed_at": "2027-01-02T01:48:24Z",
+      "seconds": 1119.0,
+      "steps": {
+        "Set up job": "success",
+        "Run actions/checkout@v6": "success",
+        "Validate lane and initialize working base": "success",
+        "Mount accepted peer evidence": "success",
+        "Install Ox/OpenCode": "success",
+        "Run lane cycle": "success",
+        "Validate active MVP producer state": "success",
+        "Clean generated junk": "success",
+        "Enforce lane write scope": "success",
+        "Persist team snapshot": "success",
+        "Post Run actions/checkout@v6": "success",
+        "Complete job": "success"
+      }
+    },
+    "audit": {
+      "conclusion": "failure",
+      "started_at": "2027-01-02T01:48:27Z",
+      "completed_at": "2027-01-02T01:49:19Z",
+      "seconds": 52.0,
+      "steps": {
+        "Set up job": "success",
+        "Run actions/checkout@v6": "success",
+        "Checkout accepted base and mount team": "success",
+        "Install Ox/OpenCode": "success",
+        "Independent audit": "failure",
+        "Enforce audit scope and read gate": "skipped",
+        "Persist audit snapshot": "skipped",
+        "Post Run actions/checkout@v6": "success",
+        "Complete job": "success"
+      },
+      "failing_step": "Independent audit",
+      "failing_step_seconds": 16.0
+    },
+    "integrate": {
+      "conclusion": "skipped"
+    },
+    "resilience": {
+      "conclusion": "success",
+      "started_at": "2027-01-02T01:49:22Z",
+      "completed_at": "2027-01-02T01:49:32Z"
+    },
+    "current_run": {
+      "id": 53231795446,
+      "status": "in_progress",
+      "created_at": "2027-01-02T01:49:28Z",
+      "team_job_status": "in_progress"
+    }
+  },
+  "audit_branch_probe": {
+    "schema": "lex-evaluation-audit-branch-probe/1",
+    "run_probed": 53229679985,
+    "captured_at_utc": "2027-01-02T01:56:04Z",
+    "command": "git ls-remote --heads origin refs/heads/cycle/core/evaluation/53229679985/*",
+    "returncode": 0,
+    "stdout": "d1cb3dc5a37f14e5a500f0ed64af734fce8d2f3e\trefs/heads/cycle/core/evaluation/53229679985/team\nd1cb3dc5a37f14e5a500f0ed64af734fce8d2f3e\trefs/heads/cycle/core/evaluation/53229679985/team-attempt-1\n",
+    "stderr": "",
+    "refs": [
+      "refs/heads/cycle/core/evaluation/53229679985/team",
+      "refs/heads/cycle/core/evaluation/53229679985/team-attempt-1"
+    ],
+    "audit_refs": [],
+    "audit_branch_present": false
+  },
+  "audit_gate_exists_for_resumed_run": false,
+  "audit_gate_exists_for_current_run": false,
+  "control_plane_hardening_items_recorded_not_edited": [
+    "Job-log download requires repository admin (HTTP 403 unauthenticated); surface step failure diagnostics publicly or attach the failing log line to the job annotation so a 16s audit failure is diagnosable without admin rights.",
+    "An independent-audit failure short of the work quantum currently leaves no structured reason in public metadata beyond exit code 1; record the wrapper exit class in the step summary."
+  ],
+  "network_call_disclosure": {
+    "no_network_calls": false,
+    "calls": [
+      "HTTPS GET public unauthenticated GitHub REST run/jobs/check-run annotations/commit metadata for runs 53229679985 and 53231795446 and commit 7be4480e",
+      "git ls-remote --heads origin refs/heads/cycle/core/evaluation/53229679985/* (captured in audit_ref_probe_53229679985.json)",
+      "HTTPS GET job logs endpoint for audit job 164846007177 (HTTP 403 response captured in api/logs_endpoint_probe_164846007177.json)"
+    ],
+    "scope": "public GitHub metadata and ref-existence probes only; no OpenCaseLaw, retrieval corpus, model or benchmark-data call"
+  },
+  "claim_ceiling": "Orchestration diagnosis only. No product, gate, serve or admission claim."
+}
