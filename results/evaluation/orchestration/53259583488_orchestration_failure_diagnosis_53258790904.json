@@ -1,0 +1,178 @@
+{
+  "claim_ceiling": "One orchestration fact only: why run 53258790904 ended with no durable delta and no verdict, plus proof that its snapshot is the preserved base of this run. It measures no retrieval, counter-authority, label or geometry quantity, moves no bar, edits nothing frozen and issues no serve verdict.",
+  "controls": {
+    "C1_captures_present_and_hashed": true,
+    "C2_failed_step_is_run_lane_cycle": true,
+    "C3_annotations_match_rc67": true,
+    "C4_snapshot_unchanged": true,
+    "C5_audit_skipped_no_gate_claimed": true,
+    "C6_control_plane_sources_read_from_origin_main": true,
+    "C7_prior_committed_work_untouched": true
+  },
+  "correlated_observation_reported_only": {
+    "prior_audit_capture": "results/evaluation/orchestration/53256607735_jobs.json",
+    "prior_audit_capture_sha256": "8b6602b185d033c3868fdd4d69c683da0809d3e152d00bfc54fd4f4137cb1e4c",
+    "what": "the audit job of 53256607735 failed at step 5 'Independent audit' (2027-01-02T06:13:20Z -> 2027-01-02T06:14:19Z, exit code 1 per its own annotation) with steps 6/7 skipped and integrate skipped; no gate file exists for that run either. That failed audit is why this resume chain exists at all.",
+    "why_reported_only": "job logs are not readable from this public repository (HTTP 403), so the cause of the audit exit is NOT established here; a free-model health refresh (run 53258824188) completed 29s after that audit finished and reports 4 healthy models, but correlation is NOT causation and none is claimed."
+  },
+  "direction_version": 68,
+  "exit_code": 0,
+  "failure_class": "ZERO_DELTA_GUARD_RC_67_ON_OPERATIONAL_RESUME",
+  "generated_at_utc": "2027-01-02T06:41:30Z",
+  "lane": "evaluation",
+  "mechanism": {
+    "chain": [
+      {
+        "cited_as": "origin/main:.github/workflows/core-lane.yml",
+        "evidence_origin_main": {
+          "file": "/tmp/_lex_diag_workflow.yml",
+          "line": 160,
+          "text": "if [[ \"$LANE\" == \"product\" || \"$LANE\" == \"evaluation\" ]]; then"
+        },
+        "step": 1,
+        "what": "core-lane.yml sets LEX_REQUIRE_DELTA=1 for the product and evaluation lanes on EVERY dispatch (repair, resume and fresh), not only repairs"
+      },
+      {
+        "cited_as": "origin/main:.github/scripts/run-ox-with-retry.sh",
+        "evidence": {
+          "file": "/tmp/_lex_diag_wrapper.sh",
+          "line": 161,
+          "text": "[[ \"${LEX_REQUIRE_DELTA:-0}\" == 1 ]] && REPAIR_INTENT=true"
+        },
+        "step": 2,
+        "what": "run-ox-with-retry.sh turns LEX_REQUIRE_DELTA=1 into REPAIR_INTENT=true"
+      },
+      {
+        "cited_as": "origin/main:.github/scripts/run-ox-with-retry.sh",
+        "evidence": {
+          "file": "/tmp/_lex_diag_wrapper.sh",
+          "line": 216,
+          "text": "if [[ \"$cur\" == \"$START_HEAD\" && -z \"$delta\" ]]; then echo \"::error::LEX_ZERO_DELTA_REPAIR\"; exit 67; fi"
+        },
+        "step": 3,
+        "what": "after an rc-0 agent run the wrapper compares HEAD with START_HEAD and the porcelain status; both unchanged -> ::error::LEX_ZERO_DELTA_REPAIR; exit 67"
+      },
+      {
+        "cited_as": "origin/main:.github/workflows/core-lane.yml",
+        "evidence": {
+          "workflow_snapshot_push_step": {
+            "file": "/tmp/_lex_diag_workflow.yml",
+            "line": 235,
+            "text": "git commit -m \"$LANE cycle ${GITHUB_RUN_ID} repair ${{ inputs.repair_round }}\" || true"
+          }
+        },
+        "step": 4,
+        "what": "core-lane.yml treats the non-zero exit as a team-job failure, so state validation and write-scope steps are skipped and audit/integrate never run"
+      }
+    ],
+    "control_plane_source_pins": {
+      "note": "the wrapper re-executes the origin/main copy at run time (bootstrap re-exec block), so the origin/main digests are the operative ones; the worktree copies are the lab-branch checkout and are recorded for transparency, not as the operative code.",
+      "origin/main:.github/scripts/run-ox-with-retry.sh": "bd3cae6b903893d63abae8d634f94f97df90830db8e1f1dd711181d54707829e",
+      "origin/main:.github/workflows/core-lane.yml": "2bd0f49f2eb877abf4a8e080f15586168d773b780c3a531bd9bb05995efed1e1",
+      "worktree:.github/scripts/run-ox-with-retry.sh": "5398375cc3bf7aedfbdd129b7c595cb726096c4195ab72fadcc73534d4094603",
+      "worktree:.github/workflows/core-lane.yml": "64ffe9d50971e35c775cc5330b3e4da7e841fafc50387123cd7bd392c0290ed2"
+    },
+    "summary": "Run 53258790904 is an operational RESUME dispatch (resume_from_run_id=53256607735); its agent finished successfully (rc 0) but left HEAD unchanged and the worktree clean, so the wrapper's durable-delta guard fired and exited 67, failing step 6 before state validation (step 7) and write-scope enforcement (step 9). Snapshot persistence (step 10, if: always()) then re-pushed the UNCHANGED snapshot."
+  },
+  "posture": {
+    "human_gate_ready": false,
+    "machine_gate_ready": false,
+    "owner_decision_required": false,
+    "packet_admitted": false,
+    "ready_for_owner_session": false
+  },
+  "prior_cycle_of_the_snapshot": "53256607735",
+  "public_evidence": {
+    "annotations": {
+      "capture": "results/evaluation/orchestration/53259583488_public_run_annotations.json",
+      "capture_sha256": "125c2b40af592314d279a0c6b0e31fa1e0f60f5cfaf53a0d2b423aeebf428bbf",
+      "interpretation": "both annotations belong to the team job's step 6 'Run lane cycle': the wrapper printed LEX_ZERO_DELTA_REPAIR and the step ended with 'Process completed with exit code 67'.",
+      "messages": [
+        "Process completed with exit code 67.",
+        "LEX_ZERO_DELTA_REPAIR"
+      ],
+      "retrieval_method": "public run HTML page (https://github.com/Mickalive/LexMachina/actions/runs/53258790904), div.annotation--contracted",
+      "why_not_rest": "GET /actions/jobs/<id>/annotations returns 404 and GET /actions/jobs/<id>/logs returns 403 ('Must have admin rights to Repository') unauthenticated; job logs were NOT read (disclosed limitation)."
+    },
+    "jobs": {
+      "audit": {
+        "conclusion": "skipped",
+        "id": 164935238409,
+        "note": "skipped: needs.team.result != success, so no audit branch, no CYCLE_*_GATE.json and no verdict exists for this run"
+      },
+      "capture": "results/evaluation/orchestration/53258790904_jobs.json",
+      "capture_sha256": "52bfb65c6196e5f741c05653096f3b7437ec7ba7d3532b2b55ae75a1d007f354",
+      "integrate": "skipped",
+      "resilience": "success",
+      "team": {
+        "completed_at": "2027-01-02T06:21:54Z",
+        "conclusion": "failure",
+        "failed_step": {
+          "completed_at": "2027-01-02T06:21:47Z",
+          "conclusion": "failure",
+          "name": "Run lane cycle",
+          "number": 6,
+          "started_at": "2027-01-02T06:15:15Z",
+          "status": "completed"
+        },
+        "id": 164932807167,
+        "skipped_steps": [
+          "Validate active MVP producer state",
+          "Enforce lane write scope"
+        ],
+        "started_at": "2027-01-02T06:14:33Z"
+      }
+    },
+    "run": {
+      "api_url": "https://github.com/Mickalive/LexMachina/actions/runs/53258790904",
+      "capture": "results/evaluation/orchestration/53258790904_run_record.json",
+      "capture_sha256": "540cabb98b6e7acd1348ade563e1b49a010da25fbdb0df34d128662a74e64318",
+      "conclusion": "failure",
+      "created_at": "2027-01-02T06:14:27Z",
+      "event": "workflow_dispatch",
+      "head_sha": "4663c4b44b1a1c2088c57d6288dcec87a005f06f",
+      "id": 53258790904,
+      "name": "Core evaluation dirV68 repair0",
+      "status": "completed",
+      "updated_at": "2027-01-02T06:22:06Z"
+    }
+  },
+  "route_around": [
+    "factory-wide requirement 10: rc 67 means 'the producer found nothing to do', never 'the lane is broken'; it is not a product, evidence or human-gate problem",
+    "every operational resume must carry a CONCRETE deliverable that the previous snapshot does not already contain (this run: the rc-67 diagnosis of record, a freeze-first v68 item-(2) precondition record on the current mount replacing the two INTEGRITY_FAILURE attempts, and the dispatch-mandated reused multilingual/provenance test execution)",
+    "never re-dispatch the identical resume: the durable stop for an exhausted lane is the portfolio/state status field, not continue_recommended (factory-wide requirements 13/15, jq // dead code)",
+    ".github/** is control-plane scope and is recorded here, never edited by this lane; the concrete hardening item is that the durable-delta guard is armed on non-repair evaluation dispatches, so a resume whose predecessor already finalized the snapshot fails rc 67 by construction"
+  ],
+  "run_id": "53259583488",
+  "run_under_resume": "53258790904",
+  "schema": "lex-evaluation-orchestration-failure-diagnosis/1",
+  "snapshot_preservation_proof": {
+    "HEAD_equals_snapshot": true,
+    "HEAD_parent_commit": "2f1437ae454591b7e1b3f01bd0d87ccd91356fda",
+    "meaning": "run 53258790904 added NO commit of its own: the persisted snapshot it pushed is byte-identical to the previous cycle's commit (a8bd8f34c). All prior completed work is therefore preserved intact and this run builds on it instead of restarting.",
+    "porcelain_at_diagnosis_time": [
+      "?? evaluation/diagnose_orchestration_53259583488.py",
+      "?? results/evaluation/orchestration/53256607735_jobs.json",
+      "?? results/evaluation/orchestration/53256607735_run_record.json",
+      "?? results/evaluation/orchestration/53258790904_jobs.json",
+      "?? results/evaluation/orchestration/53258790904_run_record.json",
+      "?? results/evaluation/orchestration/53259583488_orchestration_failure_diagnosis_53258790904.json",
+      "?? results/evaluation/orchestration/53259583488_public_run_annotations.json"
+    ],
+    "prior_cycle_commit_date": "2027-01-02T06:12:12Z",
+    "prior_cycle_commit_subject": "evaluation cycle 53256607735 repair 0",
+    "snapshot_branch": "origin/cycle/core/evaluation/53258790904/team",
+    "snapshot_head": "a8bd8f34cfe6ec91d916ba6a3211a71ed9ec39ce",
+    "tracked_files_modified_vs_HEAD": [],
+    "untracked_entries_are_this_run_outputs": false,
+    "worktree_HEAD_at_entry": "a8bd8f34cfe6ec91d916ba6a3211a71ed9ec39ce"
+  },
+  "verdict_scope": "orchestration/validation diagnosis only: why run 53258790904 produced no durable delta and no gate. It is NOT a product verdict, NOT an evidence verdict, NOT a gate REVISE/BLOCKED and NOT a human-gate question.",
+  "what_this_is_not": [
+    "not a product defect: no product code, packet or bundle was touched",
+    "not an evidence verdict: no benchmark was re-run or re-scored",
+    "not a gate verdict: the audit job was skipped, so no CYCLE_53258790904_GATE.json exists and none is claimed",
+    "not a human-gate question: every posture flag stays FALSE",
+    "not a model-health verdict: the free-model pool was healthy at dispatch (state/model_health.json, run 53258824188, 4 healthy models, 2027-01-02T06:15:32Z)"
+  ]
+}
