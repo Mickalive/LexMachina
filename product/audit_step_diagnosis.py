@@ -40,6 +40,7 @@ AUDIT_JOB = "audit"
 AUDIT_STEP = "Independent audit"
 QUANTUM_RE = re.compile(r"LEX_WORK_QUANTUM_EXPIRED\s+seconds=(\d+)")
 EXIT_CODE_RE = re.compile(r"exit code\s+(\d+)", re.IGNORECASE)
+ZERO_DELTA_MARKER = "LEX_ZERO_DELTA_REPAIR"
 
 
 def _step(job: dict, name: str) -> dict | None:
@@ -97,7 +98,10 @@ def _failure_annotations(snapshot: dict, team: dict, audit: dict,
     quantum_seconds = None
     exit_code = None
     quantum_message = None
+    zero_delta_repair = False
     for message in messages:
+        if ZERO_DELTA_MARKER in message:
+            zero_delta_repair = True
         m = QUANTUM_RE.search(message)
         if m:
             quantum_seconds = int(m.group(1))
@@ -115,6 +119,7 @@ def _failure_annotations(snapshot: dict, team: dict, audit: dict,
         "quantum_expired": quantum_seconds is not None,
         "quantum_seconds": quantum_seconds,
         "quantum_message": quantum_message,
+        "zero_delta_repair": zero_delta_repair,
         "messages": messages,
     }
 
@@ -155,6 +160,7 @@ def classify(snapshot: dict) -> dict:
     )
     quantum_seconds = annotations.get("quantum_seconds")
     quantum_expired = bool(annotations.get("quantum_expired"))
+    zero_delta_repair = bool(annotations.get("zero_delta_repair"))
     # HTTP 200 on the run-jobs logs endpoint means the producing cycle (or a
     # later resume holding the producer token) actually downloaded the job
     # logs; "not downloadable" is then a false sentence, see the branch below.
@@ -203,6 +209,33 @@ def classify(snapshot: dict) -> dict:
                      "then published the tree it had."
             )
             + " No provider or auth cause is claimed."
+        )
+    elif not team_ok and zero_delta_repair:
+        # Sixth real failure mode, observed on run 53250911678 (and earlier
+        # policy-mandated zero-delta producer stops): the public check-run
+        # annotation names the workflow's own repair-intent zero-delta guard
+        # (LEX_ZERO_DELTA_REPAIR, exit code 67).  The agent finished and left
+        # HEAD unchanged with a clean tree, so the wrapper emitted rc 67 and
+        # the workflow's validation/write-scope steps were skipped while the
+        # always-run persist step published the unchanged tree.  This is an
+        # OBSERVED control-plane guard outcome, not a provider/auth/timeout
+        # mechanism; job logs are still HTTP 403 but are not needed to name it.
+        mechanism_status = "OBSERVED_ZERO_DELTA_REPAIR"
+        mechanism_claim = (
+            "The public check-run annotation reads "
+            f"{ZERO_DELTA_MARKER!r}"
+            + (f" with exit code {annotations.get('exit_code')}"
+               if annotations.get("exit_code") is not None else "")
+            + ". The workflow's repair-intent zero-delta guard stopped the "
+            "producer because HEAD was unchanged and `git status --porcelain` "
+            "was empty (the agent produced no diff). The guard runs after the "
+            "lane-cycle step, so the workflow's state-validation and "
+            "write-scope steps were skipped, and the always-run 'Persist team "
+            "snapshot' step concluded "
+            f"{(snapshot_step or {}).get('conclusion')!r}, publishing the "
+            "unchanged tree to the team ref. Job logs answer HTTP 403 (admin "
+            "rights required), but the guard is named by the public annotation "
+            "itself; no provider, auth or timeout cause is claimed."
         )
     elif not team_ok:
         # The mechanism block's vocabulary used to be binary: observed quantum
@@ -304,6 +337,21 @@ def classify(snapshot: dict) -> dict:
             "infer a REVISE, BLOCKED verdict or a product regression from a "
             "quantum expiry."
         )
+    elif zero_delta_repair:
+        control_plane_attention = (
+            "the workflow's repair-intent zero-delta guard stopped the "
+            "producer at rc 67 (LEX_ZERO_DELTA_REPAIR): the agent left the "
+            "tree unchanged, so the always-run persist step published a "
+            "snapshot with zero durable delta. This is an orchestration "
+            "outcome, not a product defect, a regression or a verdict; a "
+            "resume must define a concrete executable delta."
+        )
+        next_action = (
+            "Resume with a concrete product delta, verify the snapshot's "
+            "state against its predecessor (it is byte-identical), and make "
+            "the resuming snapshot audit-ready; do not infer a REVISE, a "
+            "BLOCKED verdict or a product regression from rc 67."
+        )
     elif team_ok:
         control_plane_attention = (
             "re-run the independent audit; no workflow change is identified "
@@ -390,6 +438,7 @@ def classify(snapshot: dict) -> dict:
             "annotations_available": annotations.get("annotations_available"),
             "quantum_expired": quantum_expired,
             "quantum_seconds": quantum_seconds,
+            "zero_delta_repair": zero_delta_repair,
             "exit_code": annotations.get("exit_code"),
             "claim": mechanism_claim,
         },

@@ -486,6 +486,44 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    "53251928971": {
+        "resumed_run_id": "53250911678",
+        "predecessor_run_id": "53248694092",
+        "raw": ORCH / "CYCLE_53250911678_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_53250911678_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_53248694092.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_53251928971.md",
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        # Sixth real failure mode, observed on run 53250911678: the team job
+        # failed at 'Run lane cycle'; public check-run annotations name the
+        # workflow's repair-intent zero-delta guard (LEX_ZERO_DELTA_REPAIR,
+        # exit code 67), validation/write-scope steps were skipped and the
+        # always-run persist step published a tree byte-identical to
+        # predecessor 53248694092 (ZERO_DURABLE_DELTA).  Logs HTTP 403, but
+        # the guard is observed by the annotation, so the "unobserved" kind
+        # would understate what the committed bytes show.
+        "mechanism_kind": "observed_zero_delta_repair",
+        "annotations_available": True,
+        "exit_code": 67,
+        "delta_kind": "zero",
+        "failed_job": "team",
+        "quantum_seconds": None,
+        "changed_files": 0,
+        "changed_paths_include": (),
+        "cycle_test": "product/tests/test_cycle_53251928971.py",
+        "state_block": "cycle_53251928971_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -806,6 +844,96 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                 problems.append("raw_scope_step_not_failure")
         else:
             problems.append("raw_snapshot_missing")
+    elif mechanism_kind == "observed_zero_delta_repair":
+        # Sixth real failure mode, observed on run 53250911678: the public
+        # run/jobs snapshot pins the team job failing at 'Run lane cycle'
+        # with state-validation and write-scope steps skipped, and the
+        # public check-run annotation names the workflow's repair-intent
+        # zero-delta guard (LEX_ZERO_DELTA_REPAIR, exit code 67).  The
+        # always-run persist step published a tree byte-identical to the
+        # predecessor (ZERO_DURABLE_DELTA).  Job logs answer HTTP 403, but
+        # the guard is directly observed by the annotation, so the
+        # "unobserved" kind would understate the evidence.
+        mechanism = orch.get("mechanism") or {}
+        quantum_seconds = None
+        exit_code = p("exit_code", 67)
+        if mechanism.get("status") != "OBSERVED_ZERO_DELTA_REPAIR":
+            problems.append("mechanism_status")
+        if mechanism.get("logs_available") is not False:
+            problems.append("logs_available")
+        if mechanism.get("logs_endpoint_status") != 403:
+            problems.append("logs_endpoint_status")
+        if mechanism.get("annotations_available") is not True:
+            problems.append("annotations_available")
+        if mechanism.get("quantum_expired") is not False:
+            problems.append("quantum_expired")
+        if mechanism.get("quantum_seconds") is not None:
+            problems.append("quantum_seconds")
+        if mechanism.get("exit_code") != exit_code:
+            problems.append("exit_code")
+        if mechanism.get("zero_delta_repair") is not True:
+            problems.append("zero_delta_repair")
+        observed = orch.get("observed_failure") or {}
+        if (observed.get("zero_delta_repair") is not True
+                or observed.get("exit_code") != exit_code
+                or observed.get("annotations_available") is not True):
+            problems.append("observed_failure")
+        team = orch.get("team") or {}
+        if team.get("conclusion") != "failure":
+            problems.append("team_conclusion")
+        if team.get("failed_step") != "Run lane cycle":
+            problems.append("failed_step")
+        if team.get("team_snapshot_persisted") is not True:
+            problems.append("team_snapshot_persisted")
+        if team.get("team_snapshot_persisted_after_failed_team_job") is not True:
+            problems.append("team_snapshot_persisted_after_failed_team_job")
+        if team.get("producer_state_validation_step_conclusion") != "skipped":
+            problems.append("producer_state_validation")
+        if team.get("write_scope_step_conclusion") != "skipped":
+            problems.append("write_scope")
+        audit = orch.get("audit") or {}
+        if audit.get("conclusion") != "skipped":
+            problems.append("audit_not_skipped")
+        if audit.get("gate_file_written") is not False:
+            problems.append("gate_file_written")
+        # Cross-check the raw snapshot the profile names: the team failure,
+        # skipped validation/scope steps, always-run persist success, skipped
+        # audit and the annotation marker must all read there too.
+        if raw is not None and raw.is_file():
+            raw_doc = _load(raw)
+            jobs = {j.get("name"): j for j in raw_doc.get("jobs") or []}
+            raw_team = jobs.get("team") or {}
+            if raw_team.get("conclusion") != "failure":
+                problems.append("raw_team_not_failure")
+            team_steps = {s.get("name"): s.get("conclusion")
+                          for s in raw_team.get("steps") or []}
+            if team_steps.get("Run lane cycle") != "failure":
+                problems.append("raw_lane_cycle_step_not_failure")
+            if team_steps.get("Validate active MVP producer state") != "skipped":
+                problems.append("raw_validation_step_not_skipped")
+            if team_steps.get("Enforce lane write scope") != "skipped":
+                problems.append("raw_scope_step_not_skipped")
+            if team_steps.get("Persist team snapshot") != "success":
+                problems.append("raw_persist_step_not_success")
+            if (jobs.get("audit") or {}).get("conclusion") != "skipped":
+                problems.append("raw_audit_not_skipped")
+            raw_ann = raw_doc.get("annotations") or {}
+            team_id = str(raw_team.get("id"))
+            ann_msgs = []
+            if isinstance(raw_ann, dict):
+                ann_msgs = [
+                    str(a.get("message") or "")
+                    for a in raw_ann.get(team_id, [])
+                    if isinstance(a, dict)
+                ]
+            if not any("LEX_ZERO_DELTA_REPAIR" in m for m in ann_msgs):
+                problems.append("raw_annotation_zero_delta_marker")
+            if not any(f"exit code {exit_code}" in m for m in ann_msgs):
+                problems.append("raw_annotation_exit_code")
+            if raw_doc.get("logs_endpoint_status") != 403:
+                problems.append("raw_logs_endpoint_status")
+        else:
+            problems.append("raw_snapshot_missing")
     elif mechanism_kind == "unobserved_logs_unavailable":
         # Fifth real failure mode, observed on run 53241185772 (and again on
         # 53242568284): the public run/jobs snapshot IS available and pins the
@@ -937,6 +1065,14 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                    "on a producer-minted auditor-namespace gate file (no "
                    "work quantum reached, audit skipped), durable delta "
                    "present, run unadjudicated")
+    elif mechanism_kind == "observed_zero_delta_repair":
+        summary = (f"Resumed run {resumed_id}: public run/jobs snapshot "
+                   "shows the team job failing at 'Run lane cycle' with "
+                   "public annotation LEX_ZERO_DELTA_REPAIR / exit 67 "
+                   "(repair-intent zero-delta guard observed, logs HTTP 403), "
+                   "validation/scope skipped and the always-run persist step "
+                   "publishing a tree byte-identical to its predecessor "
+                   "(ZERO_DURABLE_DELTA), run unadjudicated")
     elif mechanism_kind == "unobserved_logs_unavailable":
         summary = (f"Resumed run {resumed_id}: public run/jobs snapshot "
                    "shows the audit job failing at 'Independent audit' "
@@ -1301,7 +1437,30 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
     # modes this dossier has now measured are a work-quantum expiry, an
     # unobserved stop, and a model-gateway request rejection.  Wording all
     # three as "work quantum" would misreport the last one.
-    if mechanism_kind == "observed_log":
+    if mechanism_kind == "observed_zero_delta_repair":
+        step_seconds = (
+            (((resumed.get("orchestration") or {}).get("team") or {})
+             .get("failed_step_seconds")))
+        c1_claim = (
+            f"Run {resumed_id}'s team job failed at 'Run lane cycle'"
+            + (f" after {step_seconds} s" if step_seconds else "")
+            + ", with its state-validation and write-scope steps skipped; "
+            "the always-run 'Persist team snapshot' step still concluded "
+            "success and published a tree byte-identical to predecessor "
+            f"{predecessor} (ZERO_DURABLE_DELTA). A public check-run "
+            "annotation records LEX_ZERO_DELTA_REPAIR with exit code "
+            f"{p('exit_code', 67)}: the workflow's repair-intent zero-delta "
+            "guard stopped the producer because it left HEAD unchanged with "
+            "a clean working tree. The job-logs endpoint answers HTTP 403 "
+            "(admin rights required), but the guard is named by the "
+            "annotation itself, so the mechanism is observed; no "
+            "provider/auth/timeout cause is asserted, audit and integrate "
+            "were skipped, and no gate was written."
+        )
+        c1_artifacts = (
+            ([str(raw.relative_to(ROOT))] if raw is not None else [])
+            + [str(resume_diag.relative_to(ROOT))])
+    elif mechanism_kind == "observed_log":
         log_ev_path = Path(p("lane_cycle_log_evidence",
                              LANE_CYCLE_LOG_EVIDENCE))
         c1_claim = (

@@ -192,6 +192,14 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
       <option value="outlier">Outliers</option>
     </select>
     <select id="langFilter"><option value="all">Toutes langues</option><option value="de">DE</option><option value="fr">FR</option><option value="it">IT</option><option value="und">Langue non déterminée</option></select>
+    <!-- Counter-authority emphasis (MVP §9 "toggle / emphasis for
+         counter-authorities").  Unlike the counterFilter select, which
+         REMOVES non-counter rows from the map, this toggle keeps every point
+         and dims only the rows carrying no contrary signal (qualified
+         counter-authority, adversarial discovery or counter-surface mark),
+         so contrary authority can be spotted in context without losing the
+         jurisprudence around it.  Display-only state. -->
+    <button id="counterEmphasis" aria-pressed="false" title="Atténuer les points sans signal contraire (contre-autorité, découverte contradictoire ou surface contraire), sans en retirer aucun">Contre-autorités en évidence</button>
     <button id="fit">Ajuster</button>
     <!-- View control (MVP §9 "reset / fit view").  The wheel and a drag pan
          drive the same transform; these buttons and the ×readout give the
@@ -210,7 +218,7 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
          affordances a mouse user reaches by hover/click must be reachable with
          arrows + Enter (FAST-MVP accessibility path). -->
     <canvas id="cv" tabindex="0" aria-label="Carte des décisions : flèches pour parcourir les points, Entrée pour ouvrir le détail, Échap pour effacer"></canvas><div id="tooltip"></div><div id="detail"></div>
-    <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic · survolez un point pour l’aperçu de la preuve · molette ou ± = zoom, glisser = déplacer, « Ajuster » = vue initiale · clavier : ← → ↑ ↓ parcourir, Entrée ouvrir le détail, Échap effacer</div>
+    <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic · survolez un point pour l’aperçu de la preuve · molette ou ± = zoom, glisser = déplacer, « Ajuster » = vue initiale · clavier : ← → ↑ ↓ parcourir, Entrée ouvrir le détail, Échap effacer · « Contre-autorités en évidence » atténue les points sans signal contraire sans en retirer aucun</div>
     <!-- Relation-channel disclosure. MVP §7 asks for "citation/relation edges
          available on selection". When the channel is genuinely empty the jurist
          must be told WHY at the point of use, with the measured counts — an
@@ -309,6 +317,13 @@ const FOCUS_DIM_ALPHA=0.12;
    This is a DISPLAY state only: geometry, cluster ids and the bundle are never
    changed, and it resets on every new bundle. */
 let SELECTED_ID=null;
+/* Counter-authority emphasis state (MVP §9 "toggle / emphasis for
+   counter-authorities").  Display-only: it never filters rows out and never
+   mutates the bundle; it dims points that carry no contrary signal, composing
+   with cluster focus (a point stays dimmed if either constraint excludes it).
+   It resets with every new question like the other query-specific controls,
+   and survives same-query bundle expansions like the toolbar filters. */
+let COUNTER_EMPHASIS=false;
 const REL_EDGE="#3b5bdb";   /* selected relation edge (non-contract colour) */
 const SELECT_RING="#111318";/* selected point ring */
 /* Keyboard focus (FAST-MVP accessibility path).  The canvas is a keyboard stop
@@ -641,6 +656,8 @@ window.addEventListener("resize",fit);document.getElementById("fit").onclick=fit
    implementation to test. */
 document.getElementById("zoomIn").addEventListener("click",()=>zoomCenter(VIEW_ZOOM_STEP));
 document.getElementById("zoomOut").addEventListener("click",()=>zoomCenter(1/VIEW_ZOOM_STEP));
+const counterEmphasisBtn=document.getElementById("counterEmphasis");
+if(counterEmphasisBtn)counterEmphasisBtn.addEventListener("click",()=>setCounterEmphasis(!COUNTER_EMPHASIS));
 ["filter","counterFilter","langFilter"].forEach(id=>document.getElementById(id).addEventListener(id==="filter"?"input":"change",draw));
 
 function screenPos(p){
@@ -657,6 +674,22 @@ function clusterIsFocused(cid){
 function focusDimmed(d){
   if(!focusActive())return false;
   const c=Number(d&&d.cluster_id);return !Number.isFinite(c)||c!==FOCUS_CLUSTER;
+}
+/* Contrary signal = any row the page already marks as counter-authority,
+   adversarial discovery or heuristic counter surface.  Emphasis uses the same
+   predicates the cards/pills use, so a point can never be dimmed as a
+   non-signal while its own card calls it contrary (or vice versa). */
+function contrarySignal(d){return isCounter(d)||isAdversarial(d)||hasSurface(d)}
+function emphasisDimmed(d){return COUNTER_EMPHASIS&&!contrarySignal(d)}
+function setCounterEmphasis(on){
+  COUNTER_EMPHASIS=!!on;
+  const btn=document.getElementById("counterEmphasis");
+  if(btn)btn.setAttribute("aria-pressed",COUNTER_EMPHASIS?"true":"false");
+  draw();
+  const hit=PTS.filter(contrarySignal).length;
+  status(COUNTER_EMPHASIS
+    ? "Signaux contraires en évidence : "+hit+" / "+PTS.length+" décision(s) — les autres points sont atténués, aucun retiré"
+    : "Mise en évidence des signaux contraires désactivée","carte");
 }
 /* The edges a selection should paint: every bundle relation incident to
    SELECTED_ID whose BOTH endpoints survive the current filter (so an edge is
@@ -817,7 +850,7 @@ function draw(){
   for(const p of PTS){
     const s={x:p._px,y:p._py};
     const r=p.counter_status==="cited"?7:5;
-    const isDim=focusDimmed(p);
+    const isDim=focusDimmed(p)||emphasisDimmed(p);
     ctx.globalAlpha=isDim?FOCUS_DIM_ALPHA:(p.is_outlier?.48:.88);
     ctx.beginPath();ctx.arc(s.x,s.y,r,0,Math.PI*2);
     ctx.fillStyle=colorFor(p.cluster_id);ctx.fill();
@@ -1297,6 +1330,9 @@ function clearDetailPanel(){
    run() setting BUNDLE=null before draw().  Display state only. */
 function resetQueryPanels(){
   clearDetailPanel();
+  COUNTER_EMPHASIS=false;
+  const em=document.getElementById("counterEmphasis");
+  if(em)em.setAttribute("aria-pressed","false");
   FOCUS_CLUSTER=null;PRE_FOCUS_STATUS=null;
   KB_ID=null;PRE_KB_STATUS=null;HOVER_ID=null;HOVER_ANCHOR=null;
   const dash=id=>{const el=document.getElementById(id);if(el)el.innerHTML="—"};

@@ -1092,6 +1092,69 @@ setTimeout(async () => {
           "starting a new query resets the filter controls and the map view");
   }
 
+  /* 18. Counter-authority emphasis toggle (MVP §9): unlike the counterFilter
+   *     select, which removes non-counter rows from the map, the emphasis
+   *     toggle keeps every point and dims only rows with no contrary signal
+   *     (qualified counter-authority, adversarial discovery or counter-surface
+   *     marker).  It publishes its state through aria-pressed and its live
+   *     count in the status line, and toggles back to the full-contrast map. */
+  const emDecisions = [
+    {decision_id: "em-sig-counter", court: "BGER", language: "de", rank: 1, score: 1.0,
+     provenance: {}, snippet: "s", cluster_id: 0, x: 0.0, y: 0.0,
+     counter_status: "candidate-limiting", counter_evidence: "Die Ausnahme greift.",
+     counter_evidence_verified: true, canonical_url: "https://example.com/em1", citation: ""},
+    {decision_id: "em-sig-adv", court: "BGER", language: "fr", rank: 2, score: 0.9,
+     provenance: {}, snippet: "s", cluster_id: 0, x: 0.1, y: 0.1,
+     counter_status: "none", channels: ["adversarial.minority"],
+     canonical_url: "https://example.com/em2", citation: ""},
+    {decision_id: "em-sig-surface", court: "BGER", language: "it", rank: 3, score: 0.8,
+     provenance: {}, snippet: "s", cluster_id: 0, x: 0.2, y: 0.2,
+     counter_status: "none", counter_surface_signal: {heuristic_status: "candidate"},
+     canonical_url: "https://example.com/em3", citation: ""},
+    {decision_id: "em-plain", court: "BGE", language: "de", rank: 4, score: 0.7,
+     provenance: {}, snippet: "s", cluster_id: 0, x: 0.3, y: 0.3,
+     counter_status: "none", canonical_url: "https://example.com/em4", citation: ""},
+  ];
+  const emSynth = {
+    query: "emphase", query_variants: [],
+    answer: {status: "ready", prose: "", cited_decision_ids: []},
+    decisions: emDecisions,
+    clusters: [{cluster_id: 0, size: 4, label: "emphase"}],
+    relations: [], provenance: {},
+  };
+  const emBtn = documentShim.getElementById("counterEmphasis");
+  check(!!emBtn && shippedHtml.indexOf('id="counterEmphasis" aria-pressed="false"') !== -1,
+        "toolbar exposes the counter-emphasis toggle (aria-pressed=false)");
+  page.evaluate("renderBundle(" + JSON.stringify(emSynth) + ");fit();");
+  page.evaluate("draw();");
+  const emInitial = page.evaluate(
+    "(function(){return {on:COUNTER_EMPHASIS,pts:PTS.length,"
+    + "dimmed:PTS.filter(emphasisDimmed).map(function(p){return p.decision_id;})};})()");
+  check(emInitial.on === false && emInitial.pts === 4 && emInitial.dimmed.length === 0,
+        "emphasis starts off and every point keeps full contrast");
+  emBtn.click();
+  const emOn = page.evaluate(
+    "(function(){return {on:COUNTER_EMPHASIS,pts:PTS.length,"
+    + "signals:PTS.filter(contrarySignal).map(function(p){return p.decision_id;}),"
+    + "dimmed:PTS.filter(emphasisDimmed).map(function(p){return p.decision_id;})};})()");
+  check(emOn.on === true && emBtn.getAttribute("aria-pressed") === "true",
+        "clicking the emphasis toggle sets its pressed state");
+  check(emOn.pts === 4,
+        "emphasis keeps every decision on the map (no row removed)");
+  check(emOn.signals.length === 3 && emOn.signals.indexOf("em-plain") === -1
+        && emOn.dimmed.length === 1 && emOn.dimmed[0] === "em-plain",
+        "emphasis classifies qualified/adversarial/surface rows as signals and dims only the plain row");
+  const emStatus = (statusEl.innerHTML || "");
+  check(emStatus.indexOf("3 / 4") !== -1 && emStatus.indexOf("aucun retiré") !== -1,
+        "emphasis discloses its live signal count and that nothing was removed");
+  emBtn.click();
+  const emOff = page.evaluate(
+    "(function(){return {on:COUNTER_EMPHASIS,dimmed:PTS.filter(emphasisDimmed).length};})()");
+  check(emOff.on === false && emBtn.getAttribute("aria-pressed") === "false"
+        && emOff.dimmed === 0,
+        "clicking again restores the full-contrast map");
+  page.evaluate("renderBundle(__TEST_BUNDLE__);fit();");
+
   let failed = 0;
   for (const a of assertions) {
     if (!a.ok) failed += 1;
