@@ -615,6 +615,56 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    "53262036323": {
+        "resumed_run_id": "53261357998",
+        "predecessor_run_id": "53259815360",
+        "raw": ORCH / "CYCLE_53261357998_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_53261357998_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_53259815360.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_53262036323.md",
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        # Ninth observed stop, and the FIRST one with no product work left to
+        # do: run 53261357998's team job failed at 'Run lane cycle' after
+        # 271 s with public annotation LEX_ZERO_DELTA_REPAIR / exit code 67
+        # (the workflow's repair-intent zero-delta guard), validation and
+        # write-scope skipped, always-run persist publishing b291fec9
+        # byte-identical to predecessor 53259815360's team ref
+        # (ZERO_DURABLE_DELTA), audit/integrate skipped, logs HTTP 403.
+        # The chain never gated for a SEPARATE observed reason recorded in
+        # predecessor_gate_diagnosis: 53259815360's team job was green but
+        # its independent-audit job failed at 'Independent audit' (exit 1,
+        # logs 403, mechanism UNOBSERVED), so no audit ref or gate exists.
+        "mechanism_kind": "observed_zero_delta_repair",
+        "annotations_available": True,
+        "exit_code": 67,
+        "quantum_seconds": None,
+        "delta_kind": "zero",
+        "failed_job": "team",
+        "changed_files": 0,
+        "changed_paths_include": (),
+        "cycle_test": "product/tests/test_cycle_53262036323.py",
+        "state_block": "cycle_53262036323_operational_resume",
+        # No new counter-content family this cycle (the predecessor's repair
+        # run already published the 52-bundle fixed-path measurement):
+        # consume those REPORTED-ONLY pins unchanged.
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_53255122280.json",
+        "content_family_expected": {
+            "n_bundles": 52,
+            "n_decisions": 5200,
+            "n_verified": 64,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+        # Why the accepted pointer did not move: the predecessor's own audit
+        # half, diagnosed from its public run/jobs snapshot this cycle.
+        "predecessor_gate_diagnosis": ORCH
+            / "CYCLE_53259815360_resume_diagnosis.json",
+        "predecessor_audit_diagnosis": ORCH
+            / "CYCLE_53259815360_audit_step_diagnosis.json",
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -1296,6 +1346,41 @@ def check_claim_artifacts() -> dict[str, Any]:
     )
 
 
+def _probe_in_fresh_interpreter() -> dict[str, Any] | None:
+    """Probe the query runtime in a NEW interpreter process.
+
+    ``bootstrap_query_env.sh`` installs into the current interpreter's user
+    site, and the user site is added to ``sys.path`` only at interpreter
+    startup.  A dossier process that bootstraps mid-run therefore still
+    reports the modules missing even though the install succeeded — observed
+    on a fresh runner in cycle 53262036323, where the bootstrap logged
+    ``query fast-path runtime: OK`` while the same process's re-probe still
+    read ``missing: [numpy, sklearn]``.  A fresh child sees the environment
+    exactly the way the next workflow step will, so the post-bootstrap probe
+    must run there instead of in the process that just installed.
+    """
+    code = (
+        "import json,sys;"
+        "sys.path.insert(0, '.');"
+        "from product import query_env;"
+        "print(json.dumps({'probe': query_env.probe(), "
+        "'pytest': query_env.installed_version('pytest')}))"
+    )
+    try:
+        proc = subprocess.run([sys.executable, "-c", code], cwd=str(ROOT),
+                              capture_output=True, text=True, timeout=120,
+                              check=False)
+    except (OSError, subprocess.SubprocessError):  # pragma: no cover
+        return None
+    if proc.returncode != 0 or not proc.stdout.strip():
+        return None
+    try:
+        parsed = json.loads(proc.stdout)
+    except json.JSONDecodeError:  # pragma: no cover - defensive
+        return None
+    return parsed if isinstance(parsed, dict) else None
+
+
 def check_runtime_preflight(auto_bootstrap: bool = True) -> dict[str, Any]:
     """Fail closed on the fresh-runner dependency gap before running re-checks.
 
@@ -1304,18 +1389,26 @@ def check_runtime_preflight(auto_bootstrap: bool = True) -> dict[str, Any]:
     ``ModuleNotFoundError: No module named 'numpy'`` (see
     ``results/product/reality_check/*missing-deps*.json``), which looks like a
     product defect to an auditor.  This check records the probe, applies the
-    lane's own pinned bootstrap when needed, and re-probes.  It never weakens a
-    test or a frozen bar; it only makes the runtime explicit.
+    lane's own pinned bootstrap when needed, and re-probes **in a fresh
+    interpreter** so a first-ever bootstrap on a clean runner is not reported
+    as a failure.  It never weakens a test or a frozen bar; it only makes the
+    runtime explicit.
     """
     before = query_env.probe()
     pytest_before = query_env.installed_version("pytest")
     action: dict[str, Any] | None = None
     after = before
     pytest_after = pytest_before
+    fresh: dict[str, Any] | None = None
     if (not before["ok"] or pytest_before is None) and auto_bootstrap:
         action = _run(["bash", "product/bootstrap_query_env.sh"], 600)
-        after = query_env.probe()
-        pytest_after = query_env.installed_version("pytest")
+        fresh = _probe_in_fresh_interpreter()
+        if fresh and isinstance(fresh.get("probe"), dict):
+            after = fresh["probe"]
+            pytest_after = fresh.get("pytest")
+        else:  # pragma: no cover - fall back to the in-process probe
+            after = query_env.probe()
+            pytest_after = query_env.installed_version("pytest")
     ok = bool(after["ok"]) and pytest_after is not None
     return _check(
         "runtime_preflight",
@@ -1330,6 +1423,9 @@ def check_runtime_preflight(auto_bootstrap: bool = True) -> dict[str, Any]:
                       "installed": after["installed"],
                       "pytest": pytest_after},
             "bootstrap": action,
+            "post_bootstrap_probe": (
+                "fresh_interpreter" if fresh else
+                ("in_process" if action else "not_run")),
             "pins": dict(query_env.PINNED),
             "remedy": query_env.REMEDY,
             "workflow_gap": after["workflow_gap"],
@@ -1743,6 +1839,12 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
             "current_report": str(Path(
                 p("current_report", CURRENT_REPORT)).relative_to(ROOT)),
             "current_cycle_test": f"python3 -m pytest {cycle_test} -q",
+            "predecessor_gate_diagnosis": (
+                str(Path(p("predecessor_gate_diagnosis")).relative_to(ROOT))
+                if p("predecessor_gate_diagnosis") else None),
+            "predecessor_audit_diagnosis": (
+                str(Path(p("predecessor_audit_diagnosis")).relative_to(ROOT))
+                if p("predecessor_audit_diagnosis") else None),
             "not_required": (
                 "Do not re-derive accepted evaluation 40070818687 / "
                 "40068038783 / 40105794124 or the D2 profile 40089391202; "

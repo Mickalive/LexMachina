@@ -368,7 +368,16 @@ def test_audit_readiness_profile_is_pinned_and_dossier_is_green():
 def test_state_records_the_resume_and_keeps_fail_closed_posture():
     st = _load(STATE)
     assert st["direction_version"] == 68
-    assert st["current_cycle_run_id"] == RUN
+    # ``current_cycle_run_id`` names the EXECUTING cycle and advances on every
+    # run, so a superseded cycle's test asserts monotonicity instead of
+    # ownership (the convention already used by test_cycle_40263666190,
+    # test_cycle_40269774540 and test_cycle_40284658455).  An equality
+    # assertion here would turn every later resume into a false failure; it
+    # still fails if the pointer ever regresses below this cycle.
+    pointer = int(st["current_cycle_run_id"])
+    assert pointer >= int(RUN), (
+        "current_cycle_run_id regressed below this cycle's run",
+        st["current_cycle_run_id"], RUN)
     assert st["continue_recommended"] is True
     for flag in ("human_gate_ready", "machine_gate_ready",
                  "packet_admitted", "ready_for_owner_session"):
