@@ -189,7 +189,7 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
          affordances a mouse user reaches by hover/click must be reachable with
          arrows + Enter (FAST-MVP accessibility path). -->
     <canvas id="cv" tabindex="0" aria-label="Carte des décisions : flèches pour parcourir les points, Entrée pour ouvrir le détail, Échap pour effacer"></canvas><div id="tooltip"></div><div id="detail"></div>
-    <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic · survolez un point pour l’aperçu de la preuve · clavier : ← → ↑ ↓ parcourir, Entrée ouvrir le détail, Échap effacer</div>
+    <div id="legend">couleur = cluster · gris = contexte non regroupé (hors cluster) · contour rouge = contre-autorité étayée · contour pointillé ambré = non étayée (conservée pour visibilité) · or = citée · anneau cyan = trouvée par la passe contradictoire indépendante (provenance de recherche, pas une qualification) · anneau violet = surface contraire heuristique (marqueur limitatif du texte, exploration uniquement, jamais une qualification) · point pâle = outlier · « référence seule » = décision sans extrait local, source ouverte au clic · survolez un point pour l’aperçu de la preuve · clavier : ← → ↑ ↓ parcourir, Entrée ouvrir le détail, Échap effacer, + / − zoom, 0 vue initiale · molette = zoom · glisser = déplacer</div>
     <!-- Relation-channel disclosure. MVP §7 asks for "citation/relation edges
          available on selection". When the channel is genuinely empty the jurist
          must be told WHY at the point of use, with the measured counts — an
@@ -218,6 +218,14 @@ function colorFor(clusterId){
 }
 const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
 let BUNDLE=null,PTS=[],RUN_ID=null,VIEW={scale:1,ox:0,oy:0};
+/* Map viewport (FAST-MVP map navigation).  A query map holds 100-300 points, so
+   a jurist must be able to zoom into a dense region and pan across it.  This is
+   a pure DISPLAY transform of the already-drawn bundle: point data, cluster ids,
+   ranks, geometry and the bundle are never changed.  scale=1/ox=0/oy=0 is the
+   identity transform, so every pre-existing coordinate assertion at rest is
+   unchanged, and fit()/renderBundle() reset the view. */
+const MIN_ZOOM=0.5,MAX_ZOOM=8,ZOOM_STEP=1.15,DRAG_THRESHOLD=4;
+let DRAG=null,DRAG_MOVED=false;
 /* Cluster focus (FAST-MVP map legibility): clicking a cluster card isolates
    that branch on the same map without re-querying.  It is a DISPLAY state only
    — geometry, cluster ids and the bundle are never changed — and it resets on
@@ -474,14 +482,45 @@ function revealOnMap(id){
 
 function fit(){
   const r=cv.parentElement.getBoundingClientRect();cv.width=Math.max(320,r.width);cv.height=Math.max(240,r.height);
-  VIEW={scale:1,ox:0,oy:0};draw();
+  VIEW={scale:1,ox:0,oy:0};DRAG=null;DRAG_MOVED=false;draw();
 }
 window.addEventListener("resize",fit);document.getElementById("fit").onclick=fit;
 ["filter","counterFilter","langFilter"].forEach(id=>document.getElementById(id).addEventListener(id==="filter"?"input":"change",draw));
 
-function screenPos(p){
+/* Untransformed plot position of a data coordinate (the pre-zoom mapping). */
+function basePos(p){
   const pad=46,W=cv.width-2*pad,H=cv.height-2*pad;
   return{x:pad+(p.x+1)/2*W,y:pad+(1-(p.y+1)/2)*H};
+}
+/* Viewport transform around the canvas centre.  At scale=1, ox=oy=0 it reduces
+   to basePos exactly, so the resting map is byte-identical to the accepted one. */
+function screenPos(p){
+  const b=basePos(p),cx=cv.width/2,cy=cv.height/2,s=VIEW.scale;
+  return{x:(b.x-cx)*s+cx+VIEW.ox,y:(b.y-cy)*s+cy+VIEW.oy};
+}
+/* Zoom about a screen point, keeping the base coordinate under (mx,my) fixed so
+   the region the jurist points at stays put.  Clamped to [MIN_ZOOM, MAX_ZOOM]. */
+function zoomAt(mx,my,factor){
+  const old=VIEW.scale;
+  const s=Math.max(MIN_ZOOM,Math.min(MAX_ZOOM,old*factor));
+  if(s===old)return false;
+  const cx=cv.width/2,cy=cv.height/2;
+  const bx=(mx-cx-VIEW.ox)/old+cx;
+  const by=(my-cy-VIEW.oy)/old+cy;
+  VIEW.scale=s;
+  VIEW.ox=mx-cx-(bx-cx)*s;
+  VIEW.oy=my-cy-(by-cy)*s;
+  return true;
+}
+function zoomCenter(factor){
+  if(!zoomAt(cv.width/2,cv.height/2,factor))return false;
+  draw();
+  return true;
+}
+function resetView(){
+  VIEW={scale:1,ox:0,oy:0};DRAG=null;DRAG_MOVED=false;
+  draw();
+  return false;
 }
 /* Focus predicates are pure so the canvas probe can assert the actual paint:
    a focused cluster keeps its normal alpha, every other point is dimmed (never
@@ -582,8 +621,42 @@ function showTooltipAt(p,mx,my){
   HOVER_ID=p.decision_id;HOVER_ANCHOR={x:mx,y:my};
   paintTooltip();
 }
+/* Wheel = zoom about the cursor (clamped); drag = pan; a drag never selects the
+   point the pointer happens to end on.  Both are display-only viewport changes. */
+cv.addEventListener("wheel",e=>{
+  if(!BUNDLE)return;
+  e.preventDefault();
+  const r=cv.getBoundingClientRect();
+  const mx=(e.clientX!=null?e.clientX:0)-(r.left||0),my=(e.clientY!=null?e.clientY:0)-(r.top||0);
+  const delta=Number(e.deltaY||0);
+  if(!delta)return;
+  if(zoomAt(mx,my,delta>0?1/ZOOM_STEP:ZOOM_STEP))draw();
+});
+cv.addEventListener("mousedown",e=>{
+  if(!BUNDLE)return;
+  if(e.button!=null&&e.button!==0)return;
+  const r=cv.getBoundingClientRect();
+  DRAG={x:(e.clientX!=null?e.clientX:0)-(r.left||0),y:(e.clientY!=null?e.clientY:0)-(r.top||0),
+    ox:VIEW.ox,oy:VIEW.oy,moved:false};
+  DRAG_MOVED=false;
+});
+function endDrag(){DRAG=null}
+cv.addEventListener("mouseup",endDrag);
+window.addEventListener("mouseup",endDrag);
 cv.addEventListener("mousemove",e=>{
   const r=cv.getBoundingClientRect();
+  const mx=e.clientX-r.left,my=e.clientY-r.top;
+  if(DRAG){
+    const dx=mx-DRAG.x,dy=my-DRAG.y;
+    if(!DRAG.moved&&Math.sqrt(dx*dx+dy*dy)>=DRAG_THRESHOLD)DRAG.moved=true;
+    if(DRAG.moved){
+      DRAG_MOVED=true;
+      VIEW.ox=DRAG.ox+dx;VIEW.oy=DRAG.oy+dy;
+      HOVER_ID=null;HOVER_ANCHOR=null;hideTooltipElement();
+      draw();
+      return;
+    }
+  }
   const p=pointAt(e.clientX-r.left,e.clientY-r.top);
   if(!p){hideTooltip();return}
   showTooltipAt(p,e.clientX-r.left,e.clientY-r.top);
@@ -670,6 +743,7 @@ function draw(){
   paintTooltip();
 }
 cv.onclick=e=>{
+  if(DRAG_MOVED){DRAG_MOVED=false;return}
   const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
   let best=null,dist=Infinity;for(const p of PTS){const d=(p._px-mx)**2+(p._py-my)**2;if(d<dist){dist=d;best=p}}
   if(best&&dist<28*28)showDetail(best.decision_id);
@@ -720,6 +794,9 @@ cv.addEventListener("keydown",e=>{
     if(KB_ID){showDetail(KB_ID);status("Détail ouvert : "+KB_ID,"carte clavier")}
     return;
   }
+  if(k==="+"||k==="="){e.preventDefault();if(zoomCenter(ZOOM_STEP))status("Zoom "+(Math.round(VIEW.scale*100))+" %","carte");return}
+  if(k==="-"){e.preventDefault();if(zoomCenter(1/ZOOM_STEP))status("Zoom "+(Math.round(VIEW.scale*100))+" %","carte");return}
+  if(k==="0"){e.preventDefault();resetView();status("Vue réinitialisée","carte");return}
   if(k==="Escape"){
     e.preventDefault();
     const panel=document.getElementById("detail");
@@ -734,6 +811,7 @@ cv.addEventListener("keydown",e=>{
 
 function renderBundle(b){
   BUNDLE=b;FOCUS_CLUSTER=null;PRE_FOCUS_STATUS=null;SELECTED_ID=null;
+  VIEW={scale:1,ox:0,oy:0};DRAG=null;DRAG_MOVED=false;
   KB_ID=null;PRE_KB_STATUS=null;HOVER_ID=null;HOVER_ANCHOR=null;
   SEARCH_INDEX=new Map();
   for(const d of (b.decisions||[]))if(d&&d.decision_id!=null)SEARCH_INDEX.set(d.decision_id,evidenceText(d));

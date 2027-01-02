@@ -883,6 +883,68 @@ setTimeout(async () => {
         "a decision with no answer excerpt shows no fabricated answer evidence");
   page.evaluate("renderBundle(__TEST_BUNDLE__);");
 
+  /* 15. Map viewport navigation (FAST-MVP): a query map holds 100-300 points,
+   *     so the jurist must be able to zoom into a dense region and pan across
+   *     it, and reset the view.  VIEW is a pure DISPLAY transform: the resting
+   *     map is the identity, wheel zooms about the cursor (clamped), drag pans
+   *     without opening a decision, a clean click still selects, Ajuster/Fit
+   *     resets, and no bundle row changes. */
+  const zCv = documentShim.getElementById("cv");
+  page.evaluate("renderBundle(__TEST_BUNDLE__);fit();");
+  const zBase = JSON.parse(page.evaluate("JSON.stringify({s:VIEW.scale,ox:VIEW.ox,oy:VIEW.oy})"));
+  const zBaseCoords = page.evaluate("JSON.stringify(PTS.map(p=>[p.decision_id,p._px,p._py]))");
+  const zBundle = page.evaluate("JSON.stringify(__TEST_BUNDLE__.decisions||[])");
+  check(zBase.s === 1 && zBase.ox === 0 && zBase.oy === 0,
+        "map viewport starts at the identity transform (Ajuster/Fit is a real reset)");
+  const zAnchor = JSON.parse(page.evaluate(
+    "(function(){const p=PTS[0];return JSON.stringify({id:p.decision_id,x:p._px,y:p._py})})()"));
+  zCv.dispatchEvent("wheel", { clientX: zAnchor.x, clientY: zAnchor.y, deltaY: -100 });
+  const zScale = page.evaluate("VIEW.scale");
+  check(zScale > 1, "wheel over the map zooms the query map");
+  const zAnchorAfter = JSON.parse(page.evaluate(
+    "(function(){const p=PTS.find(p=>p.decision_id===" + JSON.stringify(zAnchor.id) + ");" +
+    "return JSON.stringify({x:p._px,y:p._py})})()"));
+  check(Math.abs(zAnchorAfter.x - zAnchor.x) < 1e-6
+        && Math.abs(zAnchorAfter.y - zAnchor.y) < 1e-6,
+        "zoom keeps the point under the cursor fixed");
+  const zAfterCoords = JSON.parse(page.evaluate("JSON.stringify(PTS.map(p=>[p.decision_id,p._px,p._py]))"));
+  const zBeforeCoords = JSON.parse(zBaseCoords);
+  const zAnyMoved = zAfterCoords.some((row, i) =>
+    row[2] !== zBeforeCoords[i][2] || row[1] !== zBeforeCoords[i][1]);
+  /* A degenerate bundle whose points all coincide with the zoom anchor has no
+     point that can move; only require visible motion when a distinct point exists. */
+  const zDistinct = zBeforeCoords.some((row) =>
+    row[1] !== zBeforeCoords[0][1] || row[2] !== zBeforeCoords[0][2]);
+  check(zAfterCoords.length === zBeforeCoords.length && (!zDistinct || zAnyMoved),
+        "zoom transforms drawn coordinates without dropping points");
+  zCv.dispatchEvent("mousedown", { clientX: 400, clientY: 300, button: 0 });
+  zCv.dispatchEvent("mousemove", { clientX: 450, clientY: 320 });
+  zCv.dispatchEvent("mouseup", {});
+  const zPan = JSON.parse(page.evaluate("JSON.stringify({ox:VIEW.ox,oy:VIEW.oy})"));
+  check(Math.abs(zPan.ox) > 0 || Math.abs(zPan.oy) > 0,
+        "drag pans the query map");
+  page.evaluate("clearSelection();");
+  const zFirst = JSON.parse(page.evaluate(
+    "(function(){const p=PTS[0];return JSON.stringify({x:p._px,y:p._py})})()"));
+  zCv.onclick({ clientX: zFirst.x, clientY: zFirst.y });
+  check(page.evaluate("SELECTED_ID") === null,
+        "the click after a drag does not open a decision");
+  zCv.dispatchEvent("mousedown", { clientX: zFirst.x, clientY: zFirst.y, button: 0 });
+  zCv.dispatchEvent("mouseup", {});
+  zCv.onclick({ clientX: zFirst.x, clientY: zFirst.y });
+  check(page.evaluate("SELECTED_ID") !== null,
+        "a clean click still opens the decision under the cursor");
+  page.evaluate("clearSelection();fit();");
+  const zReset = JSON.parse(page.evaluate("JSON.stringify({s:VIEW.scale,ox:VIEW.ox,oy:VIEW.oy})"));
+  const zResetCoords = page.evaluate("JSON.stringify(PTS.map(p=>[p.decision_id,p._px,p._py]))");
+  check(zReset.s === 1 && zReset.ox === 0 && zReset.oy === 0 && zResetCoords === zBaseCoords,
+        "Ajuster/Fit resets the viewport to the identity map");
+  check(page.evaluate("JSON.stringify(__TEST_BUNDLE__.decisions||[])") === zBundle,
+        "zoom/pan mutate no bundle row (display-only viewport)");
+  check(/molette\s*=\s*zoom/.test(page.html) && /glisser\s*=\s*déplacer/.test(page.html),
+        "the legend documents zoom and pan");
+  page.evaluate("renderBundle(__TEST_BUNDLE__);");
+
   let failed = 0;
   for (const a of assertions) {
     if (!a.ok) failed += 1;

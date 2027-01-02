@@ -200,7 +200,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 53075608384 (this cycle). WHAT THIS CYCLE DID: the answer panel now renders the bundle's own answer.statements (the per-claim verbatim supporting excerpts, each bound to a retrieved decision_id) beside the prose, with upstream <mark> tags stripped for display only, long excerpts bounded at 420 chars and the list at 12 rows with explicit truncation disclosure, cited decisions lacking an excerpt named honestly, unknown statement ids shown but never linked, and the same excerpt(s) shown inside the cited decision's detail panel to close the answer -> evidence -> map audit loop; raw bundle rows/answer bytes/geometry unchanged. 19/19 probe invariants (12 synthetic + 7 real), 13 new tests incl. 5 discrimination controls, 137 UI/map tests and 91 map/server/contract tests pass; page contract 109 assertions PASS on fixture and on the fresh rent-default offline slice (server slice 110). NEXT: keep shipping FAST-MVP deltas reusing the shipped server/UI/clustering; consume Evaluation conditional full-family re-measure when it lands; adopt Frontier mounts when /tmp/lex_accepted/frontier carries an artifact. No human gate while both frozen bars are unmet.",
+  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 53228607311 (this cycle). WHAT THIS CYCLE DID: the query map now has a real viewport — the previously dead VIEW transform (scale=1/ox=0/oy=0 is the identity, so the resting map matches the pre-existing coordinate formula exactly) is consumed by screenPos(), giving wheel zoom about the cursor (anchored, clamped to [0.5, 8]), drag pan, click-suppression after a drag (a clean click still opens the decision), fit()/Ajuster reset, + / - / 0 keyboard zoom, cursor/canvas/map reset on a new bundle, and selected relation edges plus hover/keyboard focus that track the transformed points; raw bundle rows, ranks, cluster ids and geometry are never mutated. 21/21 probe invariants true on the fixture bundle (105 decisions, 8 clusters) and on all four offline slice bundles; 18 new tests incl. 5 discrimination controls, 137 adjacent UI/map tests and 120 map/server/contract tests pass; page contract 119 assertions PASS on fixture and on the fresh rent-default offline slice (server slice 120, total 1.09s; offline slice enriched/geometry preserved). NEXT: keep shipping FAST-MVP deltas reusing the shipped server/UI/clustering; consume Evaluation conditional full-family re-measure when it lands; adopt Frontier mounts when /tmp/lex_accepted/frontier carries an artifact. No human gate while both frozen bars are unmet.",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -1086,9 +1086,9 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": "53075608384",
+  "current_cycle_run_id": "53228607311",
   "last_repair_round": 0,
-  "last_updated": "2027-01-01T00:00:00Z",
+  "last_updated": "2027-01-02T00:00:00Z",
   "cycle_47617844948_cluster_label_legibility": {
     "run_id": 47617844948,
     "direction_version": 68,
@@ -1320,6 +1320,14 @@
       "audit_gate": "NONE_YET",
       "summary": "Answer panel now renders answer.statements (per-claim verbatim supporting excerpts bound to retrieved decision_ids) beside the prose, strips upstream <mark> tags for display only, bounds each excerpt at 420 chars and the list at 12 rows with explicit disclosure, names cited decisions that carry no excerpt, shows unknown statement ids unlinked, and repeats the excerpt(s) in the cited decision's detail panel; bundle rows/answer/geometry unchanged. Probe artifact results/product/answer_evidence/CYCLE_53075608384.json (19/19 invariants synthetic+real, 5 discrimination controls); page contract 109 assertions PASS on fixture and on fresh rent-default offline slice; 13 new tests, 137 UI/map tests and 91 map/server/contract tests pass. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
       "date": "2027-01-01T00:00:00Z"
+    },
+    {
+      "run_id": 53228607311,
+      "repair_round": 0,
+      "status": "FAST_MVP_MAP_ZOOM_PAN",
+      "audit_gate": "NONE_YET",
+      "summary": "Query map now consumes VIEW as a display-only viewport transform: wheel zoom anchored at the cursor and clamped [0.5, 8], drag pan, post-drag click suppression with clean-click selection preserved, fit()/Ajuster and 0-key and new-bundle reset, keyboard +/- zoom, relation edges and hover/keyboard focus tracking the transform; bundle rows/ranks/cluster ids/geometry unchanged. Probe artifact results/product/map_zoom_pan/CYCLE_53228607311.json (21/21 invariants true on fixture + 4 offline slice bundles); page contract 119 assertions PASS on fixture and fresh rent-default slice (server slice 120); 18 new tests incl. 5 discrimination controls, 137 UI/map tests and 120 map/server/contract tests pass. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
+      "date": "2027-01-02T00:00:00Z"
     }
   ],
   "cycle_40247041354_resume": {
@@ -2442,6 +2450,71 @@
     "tests": "product/tests/test_answer_evidence_display_53075608384.py (13 tests inc. 5 discrimination controls)",
     "page_contract_assertions": 109,
     "server_slice_page_contract_assertions": 110,
+    "posture": {
+      "continue_recommended": true,
+      "human_gate_ready": false,
+      "machine_gate_ready": false,
+      "packet_admitted": false,
+      "ready_for_owner_session": false
+    }
+  },
+  "cycle_53228607311_map_zoom_pan": {
+    "run_id": 53228607311,
+    "direction_version": 68,
+    "mode": "FAST-MVP producer cycle; deterministic model-free map-viewport navigation delta",
+    "status": "COMPLETE",
+    "adjudication": "UNADJUDICATED pending independent audit (no /audit ref and no accept commit exist for this run)",
+    "deliverable": "The query map now applies the previously unused VIEW state as a pure display transform in screenPos(): wheel zooms about the cursor (anchored, clamped to [MIN_ZOOM=0.5, MAX_ZOOM=8]); mousedown+drag pans; the click fired after a drag is suppressed while a clean click still selects; fit()/« Ajuster », the 0 key and renderBundle() reset the viewport; + / - keyboard zoom; selected relation edges, hover and keyboard focus follow the transformed points. Bundle rows, ranks, cluster ids and geometry are never mutated; resting scale=1/ox=0/oy=0 reproduces the pre-existing coordinate mapping exactly.",
+    "why_it_is_not_cosmetic": "MVP §7/§9 require an interactive query-specific map of roughly 100-300 decisions with a reset/fit view. Before this delta VIEW was declared and reset by fit() but never read by screenPos(), so the map could not be zoomed or panned, the « Ajuster » reset had nothing to reset, and overlapping points in dense regions could not be separated in place.",
+    "probe": "product/map_zoom_pan_probe.js -> results/product/map_zoom_pan/CYCLE_53228607311.json",
+    "probe_measurement": {
+      "bundle": "results/product/CYCLE_fixture_bundle.json",
+      "decisions": 105,
+      "clusters": 8,
+      "constants": {
+        "min_zoom": 0.5,
+        "max_zoom": 8,
+        "zoom_step": 1.15
+      },
+      "max_formula_err": 0.0,
+      "zoom_in_scale": 1.15,
+      "anchor_err": 0.0,
+      "max_distance_ratio_err": 4.474198789239381e-13,
+      "pan_offset": {
+        "ox": 60,
+        "oy": 30
+      },
+      "max_pan_err": 5.684341886080802e-14,
+      "relation_checked": true,
+      "min_clamp_scale": 0.5,
+      "max_clamp_scale": 8.0,
+      "invariants": {
+        "default_view_identity": true,
+        "default_coords_match_base_formula": true,
+        "wheel_zoom_changes_scale": true,
+        "zoom_anchors_cursor": true,
+        "zoom_scales_relative_distances": true,
+        "zoom_preserves_point_set": true,
+        "painted_strokes_on_transformed_points": true,
+        "hover_works_after_zoom": true,
+        "kb_after_zoom_ok": true,
+        "zoom_clamps_min": true,
+        "zoom_clamps_max": true,
+        "fit_resets_view": true,
+        "pan_shifts_points": true,
+        "pan_checked": true,
+        "drag_click_suppressed": true,
+        "clean_click_still_selects": true,
+        "relation_edges_follow_transform": true,
+        "drag_threshold_prevents_jitter_pan": true,
+        "keyboard_zoom_and_reset": true,
+        "new_bundle_resets_view": true,
+        "geometry_identical": true
+      }
+    },
+    "tests": "product/tests/test_map_zoom_pan_53228607311.py (18 tests inc. 5 discrimination controls)",
+    "page_contract_assertions": 119,
+    "server_slice_page_contract_assertions": 120,
     "posture": {
       "continue_recommended": true,
       "human_gate_ready": false,
