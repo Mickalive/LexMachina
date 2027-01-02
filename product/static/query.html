@@ -82,6 +82,15 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
     <button class="primary" id="run">Rechercher</button>
   </div>
   <div id="status">Prêt.</div>
+  <!-- Search within the current result set (QUERY_MAP_MVP §9). The toolbar
+       filter already reduces the map to the matching points and the toolbar
+       counts them, but a count does not NAME the matches: the jurist had to
+       hunt the surviving canvas points one by one. This list enumerates the
+       same matches in retrieval order, one click from the decision panel.
+       Display-only: rendered from the very PTS draw() just computed, so the
+       list can never disagree with the map, and it disappears entirely when
+       the filter returns to neutral. -->
+  <div id="filterResults" class="muted"></div>
   <h3>Réponse</h3>
   <div id="prose">La carte apparaîtra avant la réponse : LEX récupère d’abord les décisions, puis audite la réponse séparément.</div>
   <div id="answerMeta"></div>
@@ -466,6 +475,44 @@ function filtered(){
   const v=filterValues();
   return BUNDLE.decisions.filter(d=>matchesFilters(d,v));
 }
+/* Search within the current result set (MVP §9), rendered as a list.
+   PTS is already the match set draw() paints, so this panel reads PTS and
+   nothing else: the enumerated rows, the count and the map can never drift
+   apart. Neutral filter => empty panel, i.e. the sidebar is exactly the
+   pre-filter layout. Display-state only: rows, ranks, clusters, geometry
+   and bundle bytes are never mutated. */
+const FILTER_HITS_LIMIT = 40;
+function filterNeutral(){
+  const v=filterValues();
+  return !v.q && v.cf==="all" && v.lf==="all";
+}
+function filterHitRow(p){
+  const marks=[];
+  if(counterEvidenced(p))marks.push('<span class="pill red">'+esc(p.counter_status)+'</span>');
+  else if(isCounter(p))marks.push('<span class="pill amber">non étayée</span>');
+  if(isAdversarial(p))marks.push('<span class="pill disc">passe contradictoire</span>');
+  if(p.is_outlier)marks.push('<span class="pill">outlier</span>');
+  return '<li class="member-row"><a href="#" data-hit-id="'+esc(p.decision_id)+'" onclick="return openFilterHit(this.dataset.hitId)">'+esc(p.decision_id)+'</a> '+rankPill(p)+marks.join("")+'</li>';
+}
+function renderFilterResults(){
+  const el=document.getElementById("filterResults");
+  if(!el)return false;
+  if(!BUNDLE||filterNeutral()){el.innerHTML="";return true}
+  const total=PTS.length,shown=PTS.slice(0,FILTER_HITS_LIMIT);
+  let html='<h3>Résultats du filtre · '+total+'</h3>';
+  if(!total)html+='<div class="muted">Aucune décision ne correspond au filtre actif.</div>';
+  else{
+    html+='<div class="cluster-members filter-hits"><ul>'+shown.map(filterHitRow).join("")+'</ul></div>';
+    if(total>shown.length){
+      const rest=total-shown.length;
+      html+='<div class="muted">… '+rest+' autre'+(rest>1?'s':'')+' résultat'+(rest>1?'s':'')
+        +' non listé'+(rest>1?'s':'')+' (liste limitée à '+FILTER_HITS_LIMIT+' ; affinez le filtre).</div>';
+    }
+  }
+  el.innerHTML=html;
+  return true;
+}
+function openFilterHit(id){if(!id)return false;showDetail(id);status("Filtre : "+id,"filtre");return false}
 /* Which toolbar controls, on their own, exclude this decision?  Tested against
    the other controls set to neutral, so combined exclusions are attributed
    exactly without clearing controls the user did not use to hide the row. */
@@ -715,6 +762,10 @@ function draw(){
   const rcEl=document.getElementById("resultCount");
   if(rcEl)rcEl.textContent=BUNDLE?(PTS.length+" / "+((BUNDLE.decisions||[]).length)+" décisions visibles"):"—";
   updateViewReadout();
+  /* Enumerate the SAME matches draw() just painted (MVP §9 "search within
+     current result set"): called here, never from its own listener, so the
+     list, the count and the canvas are one computation per frame. */
+  renderFilterResults();
   if(KB_ID&&!PTS.some(p=>p.decision_id===KB_ID))KB_ID=null;
   /* Relation edges paint UNDER the points so a point is never hidden by its
      own edge.  Only while a decision is selected; a plain map is unchanged. */

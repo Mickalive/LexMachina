@@ -938,6 +938,49 @@ setTimeout(async () => {
           "\"Ajuster\" restores the identity view and the ×readout");
   }
 
+  /* 16. Search within the current result set (MVP §9): the toolbar filter
+   *     must NAME its matches, not only reduce the canvas to them.  The list
+   *     is rendered from the very PTS draw() computed, so the enumerated
+   *     rows, the published count and the map can never drift apart, and a
+   *     neutral filter leaves the sidebar exactly as it shipped. */
+  const filterResultsEl = documentShim.getElementById("filterResults");
+  check(!!filterResultsEl, "the sidebar exposes a filter-results panel");
+  page.evaluate(
+    "renderBundle(__TEST_BUNDLE__);fit();" +
+    'document.getElementById("filter").value="";' +
+    'document.getElementById("counterFilter").value="all";' +
+    'document.getElementById("langFilter").value="all";draw();');
+  check(((filterResultsEl && filterResultsEl.innerHTML) || "") === "",
+        "neutral filters render no result list (sidebar unchanged)");
+  const hasFilterHits = page.evaluate("(PTS||[]).length>0");
+  if (filterResultsEl && hasFilterHits) {
+    const hitId = page.evaluate("PTS[0].decision_id");
+    page.evaluate(
+      'document.getElementById("filter").value=' + JSON.stringify(String(hitId).toLowerCase()) +
+      ";draw();");
+    const hitHtml = filterResultsEl.innerHTML || "";
+    const hitPts = page.evaluate("PTS.length");
+    check(hitPts >= 1 && hitHtml.indexOf('data-hit-id="' + hitId + '"') !== -1,
+          "the filter lists the decision the map still shows");
+    check(hitHtml.indexOf("Résultats du filtre · " + hitPts) !== -1,
+          "the list publishes the same match count the map paints");
+    check(hitHtml.indexOf("openFilterHit(this.dataset.hitId)") !== -1,
+          "a listed hit is wired into the decision panel");
+    page.evaluate("openFilterHit(" + JSON.stringify(hitId) + ");");
+    check(page.evaluate("SELECTED_ID") === hitId,
+          "a listed hit opens the same decision panel a map click opens");
+    page.evaluate(
+      'document.getElementById("filter").value="zzz-aucune-decision-ne-correspond";draw();');
+    const emptyHtml = filterResultsEl.innerHTML || "";
+    check(page.evaluate("PTS.length") === 0
+          && emptyHtml.indexOf("Aucune décision ne correspond au filtre actif.") !== -1,
+          "a matchless filter discloses zero matches instead of a stale list");
+    page.evaluate(
+      'document.getElementById("filter").value="";draw();clearSelection();fit();');
+    check((filterResultsEl.innerHTML || "") === "",
+          "clearing the filter removes the list again");
+  }
+
   let failed = 0;
   for (const a of assertions) {
     if (!a.ok) failed += 1;

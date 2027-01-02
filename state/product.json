@@ -179,7 +179,16 @@
     "product/tests/test_detail_evidence_52431781119.py (8 tests, incl. mark-cleaner and local-text discrimination controls)",
     "product/static/query.html (displayText, localEvidenceSections, SEARCH_INDEX/evidenceText, #resultCount in draw, detail-panel local evidence sections)",
     "product/verify_query_page.js (section 11 local-evidence assertions; page contract 85 assertions)",
-    "reports/product/CYCLE_52431781119.md"
+    "reports/product/CYCLE_52431781119.md",
+    "results/product/orchestration/CYCLE_53241185772_run_jobs_raw.json",
+    "results/product/orchestration/CYCLE_53241185772_audit_step_diagnosis.json",
+    "results/product/orchestration/CYCLE_53241185772_resume_diagnosis.json",
+    "product/filter_match_list_probe.js -> results/product/filter_match_list/CYCLE_53242568284.json",
+    "product/tests/test_cycle_53242568284.py",
+    "product/static/query.html (filterResults panel, renderFilterResults inside draw, openFilterHit)",
+    "product/verify_query_page.js (section 16 filter match-list assertions; page contract 128 assertions)",
+    "reports/product/CYCLE_53242568284.md",
+    "product/audit_readiness.py -> results/product/audit_readiness/CYCLE_53242568284_audit_readiness.json"
   ],
   "evidence_tier": "REPRODUCED",
   "human_gate_ready": false,
@@ -200,7 +209,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, operational resume run 53241185772 of snapshot 53236763303. WHAT THIS CYCLE DID: diagnosed the failed audit job from the committed public run/jobs snapshot (team job succeeded and persisted a two-commit 8-file delta a01720e9 over dfd1d947; audit job failed at 'Independent audit' after 16 s with exit code 1, gate/persist steps skipped, no audit ref and no gate; job logs HTTP 403 so mechanism UNOBSERVED and no provider/auth/timeout is claimed); classified the snapshot UNADJUDICATED; re-verified the prior map-view and reveal deliverables; shipped a small display-only fix so revealOnMap() recomputes PTS before showDetail() and an authority revealed from under a filter during zoom/pan lands on the visible canvas via the existing ensureOnScreen(). MEASURED: reveal_view_probe 6/6 on synthetic, fixture and four offline slices; discrimination control removing the one recompute line fails reveal_brings_point_on_screen; map_view_probe 10/10, detail_reveal_probe green, page contract PASS 120; new cycle test product/tests/test_cycle_53241185772_resume.py. Posture fail-closed, accepted pointer unchanged (CYCLE_40284658455 / 7be4480e, both halves). NEXT: keep executing FAST-MVP deltas; adopt any artifact that appears in /tmp/lex_accepted/frontier; the product still cannot set human_gate_ready=true while both frozen bars are unmet.",
+  "next_recommendation": "Direction v68 / FAST MVP, operational resume run 53242568284 of snapshot 53241185772. WHAT THIS CYCLE DID: diagnosed the failed audit job of the resumed run from its committed public run/jobs snapshot (team job succeeded and persisted a committed 9-file delta 83531e0b over a01720e9; audit job failed at 'Independent audit' after 16 s with gate/persist steps skipped; job logs HTTP 403 so mechanism UNOBSERVED and no provider/auth/timeout is claimed); classified the snapshot UNADJUDICATED; re-verified the prior reveal->map, map-view and detail-reveal deliverables; shipped the MVP §9 search-within-result-set leg (filter match list rendered from the PTS draw() paints, one click to the decision panel, neutral/empty/truncation disclosures) with probe 8/8 on synthetic+fixture+four offline slices, a discrimination control, and page contract 128. MEASURED: filter_match_list_probe 8/8; reveal_view_probe 6/6; map_view_probe 10/10; detail_reveal green; page contract PASS 128; new cycle test product/tests/test_cycle_53242568284.py. Audit-readiness dossier PASS 9/9 (results/product/audit_readiness/CYCLE_53242568284_audit_readiness.json, fifth mechanism kind unobserved_logs_unavailable). Posture fail-closed, accepted pointer unchanged (CYCLE_40284658455 / 7be4480e, both halves). NEXT: keep executing FAST-MVP deltas on the clickable slice; adopt any artifact that appears in /tmp/lex_accepted/frontier; the product still cannot set human_gate_ready=true while both frozen bars are unmet.",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -1086,9 +1095,9 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": "53241185772",
+  "current_cycle_run_id": "53242568284",
   "last_repair_round": 0,
-  "last_updated": "2027-01-02T03:27:17Z",
+  "last_updated": "2027-01-02T04:20:00Z",
   "cycle_47617844948_cluster_label_legibility": {
     "run_id": 47617844948,
     "direction_version": 68,
@@ -1335,6 +1344,14 @@
       "status": "OPERATIONAL_RESUME_REVEAL_VIEW_LANDING",
       "audit_gate": "NONE_YET",
       "summary": "Operational resume of snapshot 53236763303 (team job success; audit job failed at 'Independent audit' after 16 s exit 1; logs 403 so mechanism UNOBSERVED; no gate/audit ref). Preserved its two-commit 8-file durable delta. Shipped display-only fix so revealing a filter-hidden authority under an active zoom/pan recomputes PTS before showDetail() and lands the point on the visible canvas; probe results/product/reveal_view/CYCLE_53241185772.json (6/6 invariants synthetic + fixture + four offline slices, discrimination control), prior map-view (10/10) and detail-reveal probes plus page contract 120 re-verified; no frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
+      "date": "2027-01-02T00:00:00Z"
+    },
+    {
+      "run_id": 53242568284,
+      "repair_round": 0,
+      "status": "OPERATIONAL_RESUME_FILTER_MATCH_LIST",
+      "audit_gate": "NONE_YET",
+      "summary": "Operational resume of snapshot 53241185772 (team job success; audit job failed at 'Independent audit' after 16 s; logs 403 so mechanism UNOBSERVED; no gate/audit ref). Preserved its committed 9-file durable delta. Shipped the MVP §9 search-within-result-set leg: the toolbar filter now enumerates its matches from the same PTS draw() paints, one click from the decision panel (probe results/product/filter_match_list/CYCLE_53242568284.json, 8/8 invariants synthetic + fixture + four offline slices, discrimination control removing the one render call); page contract 128 assertions (was 120); prior reveal/map-view/detail-reveal probes re-verified. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
       "date": "2027-01-02T00:00:00Z"
     }
   ],
@@ -2555,5 +2572,89 @@
     },
     "claim_ceiling": "Resume diagnosis + display-state reveal->map landing only; no retrieval, legal-usefulness, frozen-bar, serve or acceptance claim",
     "predecessor_run_id": 53075608384
+  },
+  "cycle_53242568284_operational_resume": {
+    "run_id": 53242568284,
+    "direction_version": 68,
+    "mode": "OPERATIONAL RESUME from persisted producer snapshot of run 53241185772 (resumed run 53242568284)",
+    "resumed_snapshot": {
+      "run_id": 53241185772,
+      "team_ref_head": "83531e0bf20fec2a428ffda2876fa1ea7b96040b",
+      "predecessor_run_id": 53236763303,
+      "predecessor_head": "a01720e9667f93c6fa98ead98a271d1db8e5c744",
+      "failure": "team job succeeded (state validation + write-scope steps PASS; snapshot persisted 83531e0b, a committed 9-file delta over a01720e9); audit job failed at 'Independent audit' after 16 s (03:32:11Z -> 03:32:27Z, exit code annotation unavailable) with gate/persist steps skipped; job logs HTTP 403, so the mechanism is UNOBSERVED"
+    },
+    "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+    "failed_job": "audit",
+    "mechanism": "UNOBSERVED",
+    "raw_snapshot": "results/product/orchestration/CYCLE_53241185772_run_jobs_raw.json",
+    "diagnosis": "results/product/orchestration/CYCLE_53241185772_resume_diagnosis.json",
+    "audit_step_diagnosis": "results/product/orchestration/CYCLE_53241185772_audit_step_diagnosis.json",
+    "durable_delta": {
+      "classification": "COMMITTED_DELTA",
+      "snapshot_head": "83531e0bf20fec2a428ffda2876fa1ea7b96040b",
+      "predecessor_head": "a01720e9667f93c6fa98ead98a271d1db8e5c744",
+      "changed_files": 9
+    },
+    "preserved_valid_work": [
+      "83531e0b product cycle 53241185772: operational resume of 53236763303 + reveal-on-map landing under active view (reveal_view_probe 6/6, page contract 120)",
+      "a01720e9 product cycle 53236763303: live fixture end-to-end slice evidence (query -> answer -> counter -> map)",
+      "99b1f269 product cycle 53236763303: query-map view control (zoom / pan / fit-as-reset)"
+    ],
+    "this_cycle_delta": {
+      "deliverable": "Search within the current result set (QUERY_MAP_MVP §9): product/static/query.html gains a #filterResults panel rendered by renderFilterResults() inside draw() from the very PTS draw() just computed, so the enumerated rows, the published match count and the painted map are one computation per frame and can never drift; rows are wired to openFilterHit() -> the same showDetail() a map click opens; neutral filters render an empty panel (sidebar unchanged), a matchless filter discloses zero matches, and >40 matches list 40 with an explicit truncation disclosure; display-only, bundle rows/geometry/ranks untouched",
+      "probe": "product/filter_match_list_probe.js -> results/product/filter_match_list/CYCLE_53242568284.json",
+      "invariants": [
+        "no_list_without_filter",
+        "filter_names_exact_matches",
+        "hit_opens_the_detail_panel",
+        "list_agrees_with_map_count",
+        "neutral_filter_clears_list",
+        "empty_result_disclosure",
+        "truncation_disclosure",
+        "filter_preserves_bundle_bytes"
+      ],
+      "tests": "product/tests/test_cycle_53242568284.py",
+      "verification": "filter_match_list_probe 8/8 on synthetic + fixture (105 decisions) + four committed offline slices; discrimination control removing the one renderFilterResults() call fails the four list-leg invariants while the vacuous neutral checks stay true; page contract PASS 128 (was 120, section 16 adds the list); prior reveal_view (6/6), map_view (10/10) and detail_reveal probes re-verified green"
+    },
+    "adjudication": {
+      "status": "UNADJUDICATED",
+      "accepted": false,
+      "accepted_this_cycle": false,
+      "gate_minted": false,
+      "audit_ref_present": false,
+      "accept_commit": null,
+      "why": "requirement 4 needs BOTH an independent PASS gate on the audit ref AND an accept commit on lab/product; neither exists for 53241185772 or this resume run"
+    },
+    "audit_namespace_written": false,
+    "posture": {
+      "human_gate_ready": false,
+      "machine_gate_ready": false,
+      "packet_admitted": false,
+      "ready_for_owner_session": false,
+      "continue_recommended": true
+    },
+    "claim_ceiling": "Resume diagnosis + display-state search-within-result-set leg only; no retrieval, legal-usefulness, frozen-bar, serve or acceptance claim",
+    "predecessor_run_id": 53236763303,
+    "audit_readiness_dossier": {
+      "path": "results/product/audit_readiness/CYCLE_53242568284_audit_readiness.json",
+      "overall_status": "PASS",
+      "failed_checks": [],
+      "skipped_checks": [],
+      "checks": [
+        "runtime_preflight",
+        "state_contract",
+        "posture",
+        "resumed_diagnosis",
+        "claim_artifacts",
+        "cycle_test",
+        "progressive_smoke",
+        "mvp_core_tests",
+        "audit_namespace"
+      ],
+      "mechanism_kind": "unobserved_logs_unavailable",
+      "mechanism_kind_note": "fifth first-class failure mode added to product/audit_readiness.py: the public run/jobs snapshot IS available and pins team success + the audit job's 'Independent audit' step failure, but the job-logs endpoint answers HTTP 403, so the mechanism stays UNOBSERVED; the raw-free unobserved kind would reject the raw snapshot and the quantum/gateway kinds would invent a cause",
+      "post_dossier_note": "dossier re-run after this state/report finalization so its recorded sha256 hashes match the committed bytes"
+    }
   }
 }
