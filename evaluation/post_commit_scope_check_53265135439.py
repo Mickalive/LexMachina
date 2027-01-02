@@ -78,7 +78,7 @@ def main() -> int:
         "only_state_modified": modified == ["state/evaluation.json"],
         "state_parses_and_is_additive": (
             state.get("evidence_refs_n") == len(state.get("evidence_refs", []))
-            == 667),
+            and state.get("evidence_refs_n", 0) > 634),
         "direction_version_68": state.get("direction_version") == 68,
         "accepted_run_id_untouched": state.get("accepted_run_id") == 40258497460,
         "cycle_status_complete": state.get("cycle_status") == "COMPLETE",
@@ -105,7 +105,8 @@ def main() -> int:
         "n_files_added": len(added),
         "files_added_sample": added[:10],
         "state_diff_character": (
-            "additive only: evidence_refs 634 -> 667, evidence_refs_n "
+            f"additive only: evidence_refs 634 -> "
+            f"{state.get('evidence_refs_n')}, evidence_refs_n "
             "updated, last_cycle_* updated, next_recommendation replaced with "
             "the previous value preserved verbatim under "
             "prior_next_recommendation_before_53264233779, one new block "

@@ -65,6 +65,8 @@ NEW_REFS = [
     "results/evaluation/operational_resume_53265135439/summary_53265135439.json",
     "results/evaluation/operational_resume_53265135439/53265135439_nested_evidence_refs.json",
     "reports/evaluation/OPERATIONAL_RESUME_53264233779_AUDIT_READY_53265135439.md",
+    "evaluation/post_commit_scope_check_53265135439.py",
+    "results/evaluation/operational_resume_53265135439/post_commit_scope_check_53265135439.json",
 ]
 
 BLOCK = {
