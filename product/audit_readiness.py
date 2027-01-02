@@ -41,6 +41,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -567,6 +568,53 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    "53259815360": {
+        "resumed_run_id": "53255122280",
+        "predecessor_run_id": "53254249635",
+        "raw": ORCH / "CYCLE_53255122280_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_53255122280_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_53255122280.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_53259815360.md",
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        # Eighth observed stop, and the first with a real committed delta:
+        # run 53255122280's team job failed at 'Run lane cycle' after 2705 s
+        # with public check-run annotation LEX_WORK_QUANTUM_EXPIRED
+        # seconds=2700 / exit code 78; validation and write-scope steps were
+        # skipped; the always-run persist step published the agent's
+        # uncommitted 13-file tree 5663dcba (COMMITTED_DELTA over predecessor
+        # 0582417d); audit/integrate skipped, no gate/audit ref, logs HTTP 403.
+        # The committed snapshot also carried a validation defect: its own
+        # audit-readiness dossier recorded overall_status FAIL / cycle_test
+        # because check_cycle_test ran a cycle test asserting that same
+        # dossier was PASS (self-referential).  This resume diagnoses both,
+        # fixes the circularity, and verifies the preserved coverage leg.
+        "mechanism_kind": "observed",
+        "annotations_available": True,
+        "exit_code": 78,
+        "quantum_seconds": 2700,
+        "delta_kind": "committed",
+        "failed_job": "team",
+        "changed_files": 13,
+        "changed_paths_include": (
+            "product/answer_counter_coverage_probe.js",
+            "product/audit_readiness.py",
+            "product/tests/test_cycle_53255122280.py",
+            "state/product.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_53259815360.py",
+        "state_block": "cycle_53259815360_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_53255122280.json",
+        "content_family_expected": {
+            "n_bundles": 52,
+            "n_decisions": 5200,
+            "n_verified": 64,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -641,11 +689,12 @@ def _sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def _run(cmd: list[str], timeout: int) -> dict[str, Any]:
+def _run(cmd: list[str], timeout: int,
+         env: dict[str, str] | None = None) -> dict[str, Any]:
     started = time.monotonic()
     try:
         proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True,
-                              text=True, timeout=timeout, check=False)
+                              text=True, timeout=timeout, check=False, env=env)
         return {
             "command": " ".join(cmd),
             "exit_code": proc.returncode,
@@ -1292,13 +1341,27 @@ def check_runtime_preflight(auto_bootstrap: bool = True) -> dict[str, Any]:
     )
 
 
-def check_cycle_test(cycle_test: str) -> dict[str, Any]:
+#: Set only for the pytest child spawned by check_cycle_test.  A cycle test
+#: whose profile pins this run will assert that the committed dossier is green;
+#: while the dossier is being written that assertion would be self-referential
+#: (the file about to contain the result is the file being read).  The test
+#: checks this exact value and defers only its on-disk dossier assertion; a
+#: standalone run (no env) still asserts the dossier in full.
+CYCLE_TEST_GENERATION_ENV = "LEX_AUDIT_READINESS_GENERATING"
+
+
+def check_cycle_test(cycle_test: str, run_id: str = "") -> dict[str, Any]:
     """Run the cycle test the snapshot's own report claims it added.
 
     A report that names a test file that was never committed is an
     audit-readiness defect: the next auditor spends its quantum discovering
     the path is absent.  This check proves the path exists and the test is
     green on the snapshot's own bytes.
+
+    ``run_id`` is exported to the child as ``CYCLE_TEST_GENERATION_ENV`` so a
+    test that asserts the dossier for this run can defer that single
+    self-referential assertion while the dossier is being generated.  The
+    committed dossier records ``generation_mode: true`` in this check.
     """
     path = ROOT / cycle_test
     if not path.is_file():
@@ -1310,7 +1373,11 @@ def check_cycle_test(cycle_test: str) -> dict[str, Any]:
             [cycle_test],
         )
     cmd = [sys.executable, "-m", "pytest", cycle_test, "-q", "--maxfail=1"]
-    run = _run(cmd, 300)
+    env = None
+    if run_id:
+        env = dict(os.environ)
+        env[CYCLE_TEST_GENERATION_ENV] = str(run_id)
+    run = _run(cmd, 300, env=env)
     text = run["stdout_tail"] + "\n" + run["stderr_tail"]
     passed = int((_PASSED_RE.search(text) or [0, 0])[1] or 0)
     failed = int((_FAILED_RE.search(text) or [0, 0])[1] or 0)
@@ -1322,7 +1389,9 @@ def check_cycle_test(cycle_test: str) -> dict[str, Any]:
         ok,
         {"path": cycle_test, "present": True, "passed": passed,
          "failed": failed, "errors": errors,
-         "timed_out": run["timed_out"]},
+         "timed_out": run["timed_out"],
+         "generation_mode": bool(run_id),
+         "generation_env": CYCLE_TEST_GENERATION_ENV if run_id else None},
         [cycle_test], run["command"], run["seconds"],
     )
 
@@ -1444,7 +1513,7 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
         check_claim_artifacts(),
     ]
     if include_tests:
-        checks.append(check_cycle_test(str(p("cycle_test", ""))))
+        checks.append(check_cycle_test(str(p("cycle_test", "")), run_id=run_id))
     else:
         checks.append(_skip("cycle_test",
                             "Cycle test exists and is green",
