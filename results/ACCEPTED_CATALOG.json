@@ -6289,7 +6289,7 @@
         },
         "lane": "product",
         "machine_gate_ready": false,
-        "next_recommendation": "Direction v68 / FAST MVP, producer cycle 53075608384 (this cycle). WHAT THIS CYCLE DID: the answer panel now renders the bundle's own answer.statements (the per-claim verbatim supporting excerpts, each bound to a retrieved decision_id) beside the prose, with upstream <mark> tags stripped for display only, long excerpts bounded at 420 chars and the list at 12 rows with explicit truncation disclosure, cited decisions lacking an excerpt named honestly, unknown statement ids shown but never linked, and the same excerpt(s) shown inside the cited decision's detail panel to close the answer -> evidence -> map audit loop; raw bundle rows/answer bytes/geometry unchanged. 19/19 probe invariants (12 synthetic + 7 real), 13 new tests incl. 5 discrimination controls, 137 UI/map tests and 91 map/server/contract tests pass; page contract 109 assertions PASS on fixture and on the fresh rent-default offline slice (server slice 110). NEXT: keep shipping FAST-MVP deltas reusing the shipped server/UI/clustering; consume Evaluation conditional full-family re-measure when it lands; adopt Frontier mounts when /tmp/lex_accepted/frontier carries an artifact. No human gate while both frozen bars are unmet.",
+        "next_recommendation": "Direction v68 / FAST MVP, producer cycle 53236763303 (this cycle). WHAT THIS CYCLE DID: the query map now has a working view - one display-only screen-space transform (applyView inside screenPos, identity fast path returns the pre-zoom formula unchanged) driven by a cursor-anchored wheel zoom (x1.25, clamped 1..8), drag-to-pan with drag-release never selecting, +/-/0 keys and toolbar +/- buttons calling the same zoomAt(), an xN.NN readout updated in draw(), and fit()/\"Ajuster\" restoring the exact identity view; showDetail() now pans an authority the view left off-canvas back into the canvas so the answer -> map audit loop lands on a visible point. MEASURED: map_view_probe 10/10 invariants on synthetic + fixture + the four committed 40247189361 offline slices (identity max_delta 0, wheel anchor_delta 0, pan max_delta 5.7e-14, clamps 8/1, bytes unchanged); page contract PASS 120 assertions (was 109) on fixture and three offline slices; server_slice page_contract_assertions 121 (was 110); 14 new tests incl. 5 one-line discrimination controls; UI/map batch 131 passed, extended batch 202 passed + 1 pre-existing failure (test_cycle_40154120551, reproduced with this delta stashed), map/server/contract batch 97 passed; cycle_verify 72/78 with the same 6 pre-existing state/hygiene FAILs. Artifact results/product/map_view/CYCLE_53236763303.json. NEXT: keep shipping FAST-MVP deltas reusing the shipped server/UI/clustering; wire revealOnMap() through ensureOnScreen(); consume Evaluation conditional full-family re-measure when it lands; adopt Frontier mounts when /tmp/lex_accepted/frontier carries an artifact (it was empty this cycle). No human gate while both frozen bars are unmet.",
         "not_claimed": [
           "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
           "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -7175,9 +7175,9 @@
           "audit_namespace_written": false,
           "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
         },
-        "current_cycle_run_id": "53075608384",
+        "current_cycle_run_id": "53236763303",
         "last_repair_round": 0,
-        "last_updated": "2027-01-01T00:00:00Z",
+        "last_updated": "2027-01-02T00:00:00Z",
         "cycle_47617844948_cluster_label_legibility": {
           "run_id": 47617844948,
           "direction_version": 68,
@@ -7409,6 +7409,14 @@
             "audit_gate": "NONE_YET",
             "summary": "Answer panel now renders answer.statements (per-claim verbatim supporting excerpts bound to retrieved decision_ids) beside the prose, strips upstream <mark> tags for display only, bounds each excerpt at 420 chars and the list at 12 rows with explicit disclosure, names cited decisions that carry no excerpt, shows unknown statement ids unlinked, and repeats the excerpt(s) in the cited decision's detail panel; bundle rows/answer/geometry unchanged. Probe artifact results/product/answer_evidence/CYCLE_53075608384.json (19/19 invariants synthetic+real, 5 discrimination controls); page contract 109 assertions PASS on fixture and on fresh rent-default offline slice; 13 new tests, 137 UI/map tests and 91 map/server/contract tests pass. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
             "date": "2027-01-01T00:00:00Z"
+          },
+          {
+            "run_id": 53236763303,
+            "repair_round": 0,
+            "status": "FAST_MVP_MAP_VIEW_CONTROL",
+            "audit_gate": "NONE_YET",
+            "summary": "Query map gains a working view: cursor-anchored wheel zoom, drag pan (release never selects), +/-/0 keys and toolbar +/- through the single zoomAt(), xN.NN readout, fit()/\"Ajuster\" restoring the byte-identical identity view, and showDetail() panning an off-canvas authority back on-screen. Display-only: geometry, cluster ids, ranks and bundle bytes unchanged (bundle_bytes_unchanged on all six probed bundles). Probe results/product/map_view/CYCLE_53236763303.json (10/10 invariants synthetic + fixture + four committed offline slices); page contract 120 assertions PASS (was 109); server slice 121 (was 110); 14 new tests incl. 5 discrimination controls; UI/map 131 and map/server/contract 97 tests pass. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
+            "date": "2027-01-02T00:00:00Z"
           }
         ],
         "cycle_40247041354_resume": {
@@ -8537,6 +8545,35 @@
             "machine_gate_ready": false,
             "packet_admitted": false,
             "ready_for_owner_session": false
+          }
+        },
+        "cycle_53236763303_map_view_control": {
+          "run_id": 53236763303,
+          "direction_version": 68,
+          "mode": "FAST-MVP producer cycle; deterministic model-free query-map view control (zoom / pan / fit-as-reset)",
+          "status": "COMPLETE",
+          "adjudication": "UNADJUDICATED pending independent audit (no /audit ref and no accept commit exist for this run)",
+          "deliverable": "product/static/query.html applies one display-only screen-space transform (applyView, called only from screenPos, identity fast path byte-identical to the pre-zoom formula): cursor-anchored wheel zoom (VIEW_MIN 1 / VIEW_MAX 8 / step 1.25, non-passive with preventDefault), drag-to-pan whose release never selects (DRAG_MOVED reset on every mousedown), +/-/0 keyboard path and toolbar +/- buttons through the same zoomAt()/zoomCenter(), #viewZoom xN.NN readout refreshed in draw(), fit()/\"Ajuster\" restoring the identity view and announcing only a change, legend + grab cursor documentation, and showDetail() -> ensureOnScreen() panning an off-canvas authority back into the canvas (identity view never moves).",
+          "why_it_is_not_cosmetic": "QUERY_MAP_MVP §9 lists \"reset / fit view\" as a required control and §7 makes proximity the carrier of query-conditioned relation on a 100-300 decision map. Before this leg VIEW was written by fit() and read by nothing: no wheel, no drag, no zoom buttons, no zoom keys existed, overlapping points could not be separated and \"Ajuster\" reset an unchanging value.",
+          "probe": "product/map_view_probe.js -> results/product/map_view/CYCLE_53236763303.json",
+          "invariants": "identity_default, wheel_anchor_invariant, drag_pan_translation, drag_not_a_click, zoomed_hit_test_opens_that_decision, fit_resets_view, zoom_button_clamps, keyboard_zoom_and_reset, detail_brings_point_on_screen, bundle_bytes_unchanged",
+          "tests": "product/tests/test_map_view_53236763303.py (14 tests incl. 5 one-line discrimination controls)",
+          "page_contract_assertions": 120,
+          "server_slice_page_contract_assertions": 121,
+          "frontier_mounts_at_cycle_start": "/tmp/lex_accepted/frontier empty - no artifact to adopt; Product implemented the leg itself",
+          "posture": {
+            "continue_recommended": true,
+            "human_gate_ready": false,
+            "machine_gate_ready": false,
+            "packet_admitted": false,
+            "ready_for_owner_session": false
+          },
+          "live_end_to_end": {
+            "mode": "fixture: product/query_app.py --fixture, zero external spend",
+            "pipeline": "start -> expand done -> enrich done -> bundle ready",
+            "bundle": "100 decisions / 8 clusters / answer ready (generative_audit_llm_v2) / 2 cited ids / 2 statements / 1 counter-authority row",
+            "served_page_contract": "PASS 13 assertions against the live base URL",
+            "artifact": "results/product/map_view/CYCLE_53236763303_live.json"
           }
         }
       }
