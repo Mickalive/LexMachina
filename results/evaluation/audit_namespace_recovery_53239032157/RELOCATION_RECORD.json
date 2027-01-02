@@ -1,0 +1,47 @@
+{
+ "accepted_base_consistency": {
+  "accepted_base_sha": "ad2568e62a43b13ba5f1f9f095377daaac462c4b",
+  "accepted_ref": "origin/lab/evaluation",
+  "files_present_on_accepted_base": [
+   "reports/audit/evaluation/CYCLE_53238252598.md",
+   "results/audit/evaluation/CYCLE_53238252598_GATE.json"
+  ],
+  "note": "Neither file exists on origin/lab/evaluation (verified with git cat-file -e this run), so both were out-of-scope ADDITIONS by an unaccepted producer run; removing them restores reports/audit/evaluation/ and results/audit/evaluation/ to the accepted-base tree, so the team snapshot adds nothing to the auditor namespace."
+ },
+ "action": "RELOCATION_NOT_DELETION",
+ "direction_version": 68,
+ "generated_at_utc": "2027-01-02T03:18:43Z",
+ "lane": "evaluation",
+ "moved": [
+  {
+   "added_by_commit": "12c33cf53466de8ecc8d4989f38116c86a8b65f9|lex-evaluation-team|evaluation cycle 53238252598 repair 0",
+   "bytes_identical": true,
+   "from": "reports/audit/evaluation/CYCLE_53238252598.md",
+   "from_sha256_at_snapshot": "79c864cd75572481f37fe355fd09e1113c2c22d35c4ce7cdcc5eb8928aabbdad",
+   "independent_auditor_authored": false,
+   "to": "results/evaluation/audit_namespace_recovery_53239032157/CYCLE_53238252598.md",
+   "to_sha256_after_move": "79c864cd75572481f37fe355fd09e1113c2c22d35c4ce7cdcc5eb8928aabbdad"
+  },
+  {
+   "added_by_commit": "12c33cf53466de8ecc8d4989f38116c86a8b65f9|lex-evaluation-team|evaluation cycle 53238252598 repair 0",
+   "bytes_identical": true,
+   "from": "results/audit/evaluation/CYCLE_53238252598_GATE.json",
+   "from_sha256_at_snapshot": "9a61f8618e2cbe5fba4dc3dca6be3e853e27097888ae3f810b16ab737f3d3475",
+   "independent_auditor_authored": false,
+   "to": "results/evaluation/audit_namespace_recovery_53239032157/CYCLE_53238252598_GATE.json",
+   "to_sha256_after_move": "9a61f8618e2cbe5fba4dc3dca6be3e853e27097888ae3f810b16ab737f3d3475"
+  }
+ ],
+ "not_an_audit_rewriting": "No gate verdict, required_fix, frozen bar, rubric, threshold, predicate, verdict contract, accepted result or posture flag is changed by this relocation. Nothing historical is overwritten: both files are byte-identical copies of the snapshot bytes, and this run submits its own snapshot to the independent audit job as run 53239032157.",
+ "nothing_deleted": true,
+ "provenance": {
+  "authoring_commit": "12c33cf53466de8ecc8d4989f38116c86a8b65f9|lex-evaluation-team|evaluation cycle 53238252598 repair 0",
+  "finding": "No commit authored by lex-independent-auditor ever touched either file and run 53238252598 never had an audit job run, so the embedded gate=PASS/safe_to_integrate=true is PRODUCER-AUTHORED and is NOT adopted as an audit verdict. The files are preserved verbatim for provenance and are explicitly not an independent audit report or gate.",
+  "independent_auditor_commits_for_either_file": [],
+  "jobs_evidence": "results/evaluation/orchestration/53239032157_jobs.json (run 53238252598 audit job conclusion=skipped, zero steps)"
+ },
+ "reason": "reports/audit/evaluation/ and results/audit/evaluation/ are the INDEPENDENT AUDITOR namespace. The producer write scope in origin/main:.github/workflows/core-lane.yml allows only evaluation/*, tests/evaluation/*, results/evaluation/*, reports/evaluation/*, state/evaluation.json and data/evaluation/*. Producer run 53238252598 committed two files there, step \"Enforce lane write scope\" exited 3, the team job failed, the audit job (gated on needs.team.result == success) was SKIPPED and integrate was skipped - that is the orchestration failure this operational resume diagnoses and repairs. The lane may neither keep nor delete files in that namespace during its own run, so both files are moved into the lane namespace with their bytes preserved exactly.",
+ "run_id": 53239032157,
+ "run_under_resume": 53238252598,
+ "schema": "lex-evaluation-audit-namespace-relocation/1"
+}
