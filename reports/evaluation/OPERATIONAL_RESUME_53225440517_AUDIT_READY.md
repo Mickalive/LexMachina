@@ -90,7 +90,7 @@ Reused-suite failures (all four disclosed, non-regressions of this run; the new 
 
 ## 7. State sync and posture
 
-`evaluation/state_update_53225440517.py` (idempotent, additive) updates both `state/evaluation.json` (467 refs) and `evaluation/state/evaluation.json` (374 refs): refs appended only when each file exists; `evidence_refs_n` re-derived; `github_run` and `proposed_run_id` = 53225440517; prior `next_recommendation` archived verbatim under `prior_next_recommendation_53225440517`; no key, ref or prior block removed. New blocks: `operational_resume_53225440517`, `validation_53225440517`, `state_update_53225440517`.
+`evaluation/state_update_53225440517.py` (idempotent, additive) updates both `state/evaluation.json` (477 refs) and `evaluation/state/evaluation.json` (384 refs): refs appended only when each file exists; `evidence_refs_n` re-derived; `github_run` and `proposed_run_id` = 53225440517; prior `next_recommendation` archived verbatim under `prior_next_recommendation_53225440517`; no key, ref or prior block removed. New blocks: `operational_resume_53225440517`, `validation_53225440517`, `state_update_53225440517`.
 
 Posture unchanged: `accepted_run_id=40258497460`, `direction_version=68`, `audit_status=PENDING_INDEPENDENT_AUDIT`, `current_cycle_audit_status=PENDING_INDEPENDENT_AUDIT`, `accepted_as_evidence=false`, `continue_recommended=false`; `packet_admitted=false`, `machine_gate_ready=false`, `human_gate_ready=false`, `ready_for_owner_session=false`, `owner_decision_required=false`. Snapshot is audit-ready pending independent audit.
 
