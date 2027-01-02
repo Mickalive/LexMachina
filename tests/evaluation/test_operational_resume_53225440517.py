@@ -16,7 +16,9 @@ SNAP_COMMIT = "026a51d6b931bfecbcbf068f66059cb4b952d46d"
 SNAP_WRAPPER = REPO / "results/evaluation/minimal_ca_falsify_benchmark/53224933813.json"
 SNAP_ENGINE = REPO / "results/evaluation/minimal_ca_falsify_benchmark/53224933813_engine_mapping_free_recall_falsifier.json"
 SNAP_REPORT = REPO / "reports/evaluation/RETRIEVAL_CA_BENCHMARK_53224933813.md"
-FREEZE = REPO / "evaluation/OPERATIONAL_RESUME_53225440517_FREEZE_V1.json"
+FREEZE = REPO / "evaluation/OPERATIONAL_RESUME_53225440517_FREEZE_V2.json"
+FREEZE_V1 = REPO / "evaluation/OPERATIONAL_RESUME_53225440517_FREEZE_V1.json"
+AMENDMENT = REPO / "evaluation/OPERATIONAL_RESUME_53225440517_FREEZE_V1_1_AMENDMENT.json"
 HYPOTHESIS = REPO / "evaluation/OPERATIONAL_RESUME_53225440517_HYPOTHESIS_V1.json"
 CORRECTION_JSON = REPO / "results/evaluation/operational_resume_53225440517/correction_of_record_53224933813.json"
 CORRECTION_MD = REPO / "reports/evaluation/CORRECTION_OF_RECORD_53224933813.md"
@@ -61,6 +63,11 @@ def test_freeze_record_pins_hypothesis_and_instrument():
         p = REPO / rel
         assert frz[key]["path"] == rel
         assert frz[key]["sha256"] == _sha(p), f"freeze pin mismatch for {key}"
+    assert FREEZE_V1.is_file(), "pre-execution V1 freeze must be preserved"
+    amend = json.loads(AMENDMENT.read_text(encoding="utf-8"))
+    assert amend["amends"] == "evaluation/OPERATIONAL_RESUME_53225440517_FREEZE_V1.json"
+    assert amend["hypothesis_sha256_unchanged"] == _sha(HYPOTHESIS)
+    assert amend["instrument_sha256_after"] == _sha(REPO / "evaluation/operational_resume_53225440517.py")
 
 
 def test_snapshot_engine_record_valid_and_wrapper_projection_defect_characterized():

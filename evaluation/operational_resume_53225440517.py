@@ -50,7 +50,7 @@ OUT = REPO / "results/evaluation/operational_resume_53225440517"
 API = OUT / "api"
 REPLAY_DIR = OUT / "replay"
 HYPOTHESIS = REPO / "evaluation/OPERATIONAL_RESUME_53225440517_HYPOTHESIS_V1.json"
-FREEZE = REPO / "evaluation/OPERATIONAL_RESUME_53225440517_FREEZE_V1.json"
+FREEZE = REPO / "evaluation/OPERATIONAL_RESUME_53225440517_FREEZE_V2.json"
 INSTRUMENT = REPO / "evaluation/operational_resume_53225440517.py"
 TEST_FILE = REPO / "tests/evaluation/test_operational_resume_53225440517.py"
 
@@ -437,7 +437,7 @@ def diagnosis_stage(api_run: dict, api_jobs: dict, replay_cmp: dict) -> dict:
         check("run_53224933813_metadata", run_env.get("id") == int(RESUMED_RUN_ID)
               and run_env.get("conclusion") == "failure",
               run_id=run_env.get("id"), conclusion=run_env.get("conclusion"),
-              name=run_env.get("name"), event=run_env.get("event"),
+              run_name=run_env.get("name"), event=run_env.get("event"),
               head_sha=run_env.get("head_sha")),
         check("team_job_succeeded", team.get("conclusion") == "success",
               conclusion=team.get("conclusion"),
