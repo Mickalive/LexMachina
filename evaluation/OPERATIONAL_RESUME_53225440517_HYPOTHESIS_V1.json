@@ -1,0 +1,74 @@
+{
+  "schema": "lex-evaluation-operational-resume-hypothesis/1",
+  "lane": "evaluation",
+  "run_id": "53225440517",
+  "resumed_run_id": "53224933813",
+  "direction_version": 68,
+  "snapshot_commit": "026a51d6b931bfecbcbf068f66059cb4b952d46d",
+  "prior_snapshot_commit": "ad2568e62a43b13ba5f1f9f095377daaac462c4b",
+  "ordered_work_item": "OPERATIONAL RESUME from the persisted producer snapshot of run 53224933813. Preserve all valid completed work. Diagnose the orchestration/validation failure, finish or verify the lane deliverable, and make the snapshot audit-ready. Do not restart from scratch merely because the prior workflow failed.",
+  "question": "Is the persisted snapshot of run 53224933813 (commit 026a51d6) an intact, verifiable evaluation deliverable whose failure is an orchestration/audit-job failure rather than a producer or product failure, and can its defects (non-conformant wrapper projection, unsupported report provenance claim, stale lane state) be corrected append-only so the snapshot becomes audit-ready, with NO new same-question cycle, NO new claim-bearing measurement, NO re-run of the standing falsification as new evidence, NO bar movement, NO frozen edit and NO serve verdict?",
+  "hypotheses": {
+    "H1_orchestration_failure": {
+      "claim": "Run 53224933813's producer team job SUCCEEDED end to end (lane cycle, state validation, junk clean, write-scope enforcement, snapshot persistence all success). Its failure is the audit job at step 5 'Independent audit' (~16s), after which steps 6-7 and integrate were skipped. No audit branch or gate exists, so no independent verdict was issued. Logs are unavailable unauthenticated (HTTP 403), so the exact audit-agent failure mechanism is UNDETERMINED; it is classified ORCHESTRATION_AUDIT_JOB_FAILURE_MECHANISM_UNDETERMINED, not a producer, product, write-scope or work-quantum failure.",
+      "decision_rule": "Confirmed iff public run/jobs metadata show team=success, audit=failure at Independent audit with duration < 60s, steps 6-7 skipped, integrate skipped, no audit ref, snapshot write-scope repro SCOPE_CLEAN, and no in-tree audit gate for run 53224933813."
+    },
+    "H2_deliverable_valid_but_projection_defective": {
+      "claim": "The committed engine record 53224933813_engine_mapping_free_recall_falsifier.json is schema-conformant and records PRODUCT_FALSIFIED on packet-of-record 39319405429 (3 questions, 18 gates: 11 passed / 4 failed / 3 reported, input drift empty, mount head dfd1d947c0bb7e78ffea1a6092a309c7f504ad6f). The committed wrapper record 53224933813.json is NOT a conformant lex-evaluation-minimal-ca-falsify-benchmark/1 wrapper output: it is a 34-key lossy projection missing 14 wrapper fields (including frozen_hypothesis, freeze_record, rehash_before_execution, rehash_after_execution, wrapper_instrument, drift_guard, engine_record_path, reuse_declaration, analyst_mapping_not_consumed, retraction_provenance), changes failed_gates from measured objects to bare strings, and adds three non-schema keys (falsification_proven, failed_gates_detail, reason). The snapshot report's claim 'full provenance layer restored, audit F5' is unsupported by that committed record. A post-freeze verification replay of the committed wrapper on current bytes reproduces the committed engine record exactly on every measurement/provenance field except run_id, generated_at_utc and the platform string in numeric_environment.",
+      "decision_rule": "Confirmed iff snapshot engine record is schema-conformant, the official replay exit is 1 with PRODUCT_FALSIFIED, and all measurement/provenance fields of the snapshot engine record equal the replay engine record modulo run_id/generated_at_utc/numeric_environment."
+    },
+    "H3_additive_correction_and_state_parity": {
+      "claim": "The snapshot updated root state/evaluation.json (github_run/proposed_run_id=53224933813, evidence_refs_n=442) but left evaluation/state/evaluation.json stale (github_run/proposed_run_id=50370939399, evidence_refs_n=346); the committed state-integrity gate therefore fails only root_lane_parity@both. This resume can repair the parity additively (both state files synced to run 53225440517, accumulated evidence refs appended only when each file exists, no key/ref/block removed, accepted_run_id stays 40258497460, direction_version stays 68, audit_status stays PENDING_INDEPENDENT_AUDIT, accepted_as_evidence stays false) and pass all 11 state-integrity checks without editing any snapshot artifact.",
+      "decision_rule": "Confirmed iff pre-fix gate fails exactly root_lane_parity@both, post-fix gate reports ALL_CHECKS_PASS 11/11, and all snapshot artifacts remain byte-identical to their committed hashes."
+    },
+    "H4_item2_remains_not_yet_discriminating": {
+      "claim": "On the current mounted product bytes (head dfd1d947c0bb7e78ffea1a6092a309c7f504ad6f), v68 ordered item (2) remains NOT_YET_DISCRIMINATING: P1 rejection/incumbent leg is LANDED, but P2 full flagship family regeneration is unmet (post-repair multiset server/served count 3 < frozen 4, deficit 1) and P3 packet-of-record 39319405429 remains VACUOUS (0 scored counter candidates). The snapshot's additional falsifier run is therefore operational repeat verification, not the item-(2) conditional re-measure, and no new same-question cycle or item-(2) re-measure is executed by this resume.",
+      "decision_rule": "Confirmed iff read-only set counts on the current mount equal those recorded by precondition gate 50370939399 and the packet leg returns VACUOUS."
+    }
+  },
+  "what_this_is_not": [
+    "NOT a new same-question evaluation cycle and NOT a re-derivation of the frozen content bench, D2 profile or bypass diagnosis",
+    "NOT execution of the v68 item-(2) conditional re-measure (preconditions P2/P3 remain unmet)",
+    "NOT a new claim-bearing measurement: the replay is an operational verification of already-committed bytes and does not supersede the standing falsification of record",
+    "NOT an edit, overwrite or deletion of any snapshot artifact, historical result, report, frozen bar, rubric, threshold or verdict contract",
+    "NOT a serve verdict, packet admission, posture flag change, human-gate claim or universal-174k rerun"
+  ],
+  "planned_protocol": [
+    "capture public run/jobs API envelopes for 53224933813 and 53225440517 under the run results directory",
+    "re-execute the committed write-scope classifier on the snapshot commit pair ad2568e6 -> 026a51d6",
+    "verify snapshot artifact hashes and summarize the wrapper-schema non-conformance and report overclaim",
+    "execute one verification replay of the committed wrapper into the operational-resume replay directory with this run id",
+    "compare the replay engine record against the committed snapshot engine record; compare shared fields against the lossy wrapper projection",
+    "read-only set-relation check of v68 item-(2) preconditions on the current mount (no classifier, no scoring)",
+    "run lane_suite --skip-pytest, reused multilingual/provenance/FAST-MVP suites (pytest absent; shim upper bound), nested evidence-refs guard, write-scope check",
+    "update both state files additively via evaluation/state_update_53225440517.py, prove state_integrity_gate ALL_CHECKS_PASS, and emit an audit-ready report plus correction-of-record"
+  ],
+  "freeze_pins_frozen_before_execution": {
+    "snapshot_commit": "026a51d6b931bfecbcbf068f66059cb4b952d46d",
+    "snapshot_parent_commit": "ad2568e62a43b13ba5f1f9f095377daaac462c4b",
+    "snapshot_wrapper_record": "results/evaluation/minimal_ca_falsify_benchmark/53224933813.json",
+    "snapshot_engine_record": "results/evaluation/minimal_ca_falsify_benchmark/53224933813_engine_mapping_free_recall_falsifier.json",
+    "snapshot_report": "reports/evaluation/RETRIEVAL_CA_BENCHMARK_53224933813.md",
+    "wrapper_instrument": "evaluation/minimal_ca_falsify_benchmark.py",
+    "engine_instrument": "evaluation/mapping_free_recall_falsifier.py",
+    "engine_hypothesis": "evaluation/MAPPING_FREE_RECALL_FALSIFIER_HYPOTHESIS_V1.json",
+    "engine_freeze_record": "evaluation/MAPPING_FREE_RECALL_FALSIFIER_FREEZE_RECORD.json",
+    "frozen_rules_label": "evaluation/frozen_bars/RULES_LABEL.json",
+    "frozen_rules_geometry": "evaluation/frozen_bars/RULES_GEOMETRY.json",
+    "frozen_retrieval_spec": "evaluation/retrieval_gate/frozen_retrieval_benchmark.json",
+    "state_integrity_spec": "evaluation/STATE_INTEGRITY_GATE_SPEC_V1.json"
+  },
+  "pre_freeze_disclosure": "Before this freeze, read-only reconnaissance was performed: (a) the two state files were inspected and `state_integrity_gate` was run once, recording the pre-fix failure at results/evaluation/operational_resume_53225440517/pre_state_integrity_gate.json (root_lane_parity@both); (b) `snapshot_audit.write_scope --repro-from-git ad2568e6 026a51d6` was run once, recording SCOPE_CLEAN at results/evaluation/operational_resume_53225440517/write_scope_repro_53224933813.json; (c) one CLI smoke probe of the committed wrapper was run into /tmp (not committed and NOT used as evidence) to confirm the wrapper and mount are executable. Those reconnaissance observations are disclosed; all committed verification artifacts are produced only after this hypothesis and its freeze record are committed, and the official replay runs after the freeze commit.",
+  "posture": {
+    "packet_admitted": false,
+    "machine_gate_ready": false,
+    "human_gate_ready": false,
+    "ready_for_owner_session": false,
+    "owner_decision_required": false
+  },
+  "claim_ceiling": "Operational-resume diagnosis, append-only correction-of-record, verification replay of already-committed bytes, and additive state-hygiene repair ONLY. No new product measurement, no same-question cycle, no bar movement, no frozen edit, no packet admission, no serve verdict, no jurist-utility claim, no universal-174k benchmark.",
+  "exit_codes": {
+    "0": "resume verification completed and all instrumented checks passed or were explicitly disclosed",
+    "2": "integrity failure: a frozen pin or expected snapshot artifact did not match; never a quiet pass"
+  }
+}
