@@ -979,6 +979,43 @@ setTimeout(async () => {
       'document.getElementById("filter").value="";draw();clearSelection();fit();');
     check((filterResultsEl.innerHTML || "") === "",
           "clearing the filter removes the list again");
+
+    /* A list row must show the evidence that matched, not only the id: the
+     * excerpt is bounded, strips upstream <mark> tags, and escapes markup. */
+    const excerptSynth = {
+      query: "loyer", query_variants: [],
+      answer: {status: "ready", prose: "", cited_decision_ids: []},
+      decisions: [
+        {decision_id: "ex-1", court: "BGER", language: "fr", rank: 1, score: 0.9,
+         snippet: "remplissage remplissage remplissage <script>alert(1)</script> "
+           + "<mark>loyer</mark> abusif " + "suite ".repeat(30),
+         regeste: "", full_text: "", title: "", cluster_id: 0, x: 0, y: 0,
+         counter_status: "none", provenance: {}, canonical_url: "https://example.com/ex-1", citation: ""},
+        {decision_id: "ex-2", court: "BGER", language: "de", rank: 2, score: 0.8,
+         snippet: "autre contenu", regeste: "", full_text: "", title: "", cluster_id: 0,
+         x: 0.1, y: 0.1, counter_status: "none", provenance: {},
+         canonical_url: "https://example.com/ex-2", citation: ""},
+      ],
+      clusters: [{cluster_id: 0, size: 2, label: "ex"}], relations: [], provenance: {},
+    };
+    page.evaluate(
+      "renderBundle(" + JSON.stringify(excerptSynth) + ");fit();" +
+      'document.getElementById("filter").value="loyer";draw();');
+    const exHtml = (filterResultsEl && filterResultsEl.innerHTML) || "";
+    const exMatch = exHtml.match(/<div class="hit-excerpt">([\s\S]*?)<\/div>/);
+    const exText = exMatch ? exMatch[1] : "";
+    check(exHtml.indexOf('data-hit-id="ex-1"') !== -1
+          && exHtml.indexOf('data-hit-id="ex-2"') === -1
+          && exText.toLowerCase().indexOf("loyer") !== -1,
+          "a filter match row shows the matched evidence excerpt (" + exText.length + " chars)");
+    check(exText.indexOf("<mark") === -1 && exText.indexOf("<script") === -1
+          && exText.indexOf("&lt;script&gt;") !== -1,
+          "the filter excerpt strips highlight markup and escapes HTML");
+    const exPlain = exText.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+    check(exPlain.indexOf("…") !== -1 && exPlain.length <= 165,
+          "the filter excerpt is bounded with an ellipsis on long evidence (" + exPlain.length + ")");
+    page.evaluate(
+      'document.getElementById("filter").value="";renderBundle(__TEST_BUNDLE__);fit();');
   }
 
   let failed = 0;

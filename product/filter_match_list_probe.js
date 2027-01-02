@@ -139,6 +139,79 @@ function bootPage(bundle, html) {
   return { page, rec };
 }
 
+/* Excerpt leg (MVP §9): a listed hit must show the bounded local evidence that
+ * matched, with upstream <mark> tags stripped and all markup escaped.  This
+ * dedicated fixture pins the three display invariants independently of the
+ * bundle being probed; the probe adds a per-bundle presence check as well. */
+function excerptCases(html) {
+  const longSnippet = "remplissage ".repeat(3)
+    + "<script>alert(1)</script> <mark>loyer</mark> abusif " + "suite ".repeat(30);
+  const bundle = {
+    query: "loyer", query_variants: [],
+    answer: { status: "ready", prose: "", cited_decision_ids: [] },
+    decisions: [
+      { decision_id: "ex-1", court: "BGER", language: "fr", docket_number: "4A_1/2026",
+        rank: 1, score: 0.9, snippet: longSnippet, regeste: "", full_text: "", title: "",
+        cluster_id: 0, x: 0, y: 0, counter_status: "none", provenance: {},
+        canonical_url: "https://example.com/ex-1", citation: "" },
+      { decision_id: "ex-2", court: "BGER", language: "de", docket_number: "4A_2/2026",
+        rank: 2, score: 0.8, snippet: "autre contenu sans le terme", regeste: "",
+        full_text: "", title: "", cluster_id: 0, x: 0.1, y: 0.1,
+        counter_status: "none", provenance: {},
+        canonical_url: "https://example.com/ex-2", citation: "" },
+    ],
+    clusters: [{ cluster_id: 0, size: 2, label: "ex", member_ids: ["ex-1", "ex-2"] }],
+    relations: [], provenance: {},
+  };
+  const { page } = bootPage(bundle, html);
+  const filter = page.registry.get("filter");
+  const results = page.registry.get("filterResults");
+  filter.value = "loyer";
+  page.evaluate("draw();");
+  const htmlOut = (results && results.innerHTML) || "";
+  const m = htmlOut.match(/<div class="hit-excerpt">([\s\S]*?)<\/div>/);
+  const excerpt = m ? m[1] : "";
+  const plain = excerpt.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  const inv = {};
+  const st = {};
+  inv.hit_excerpt_shows_matched_term =
+    htmlOut.indexOf('data-hit-id="ex-1"') !== -1 &&
+    htmlOut.indexOf('data-hit-id="ex-2"') === -1 &&
+    excerpt.toLowerCase().indexOf("loyer") !== -1;
+  st.hit_excerpt_shows_matched_term = {
+    excerpt_len: plain.length,
+    has_term: excerpt.toLowerCase().indexOf("loyer") !== -1,
+    ex2_listed: htmlOut.indexOf('data-hit-id="ex-2"') !== -1,
+  };
+  inv.hit_excerpt_strips_markup_and_escapes_html =
+    excerpt.indexOf("<mark") === -1 &&
+    excerpt.indexOf("<script") === -1 &&
+    excerpt.indexOf("&lt;script&gt;") !== -1 &&
+    excerpt.indexOf("&lt;/script&gt;") !== -1;
+  st.hit_excerpt_strips_markup_and_escapes_html = {
+    raw_mark: excerpt.indexOf("<mark") !== -1,
+    raw_script: excerpt.indexOf("<script") !== -1,
+    escaped_script: excerpt.indexOf("&lt;script&gt;") !== -1,
+  };
+  inv.hit_excerpt_bounds_long_evidence =
+    plain.length <= 165 &&
+    excerpt.indexOf("…") !== -1 &&
+    excerpt.trim().indexOf("…") === 0 &&
+    /…\s*$/.test(excerpt.trim());
+  st.hit_excerpt_bounds_long_evidence = {
+    plain_len: plain.length,
+    leading_ellipsis: excerpt.trim().indexOf("…") === 0,
+    trailing_ellipsis: /…\s*$/.test(excerpt.trim()),
+  };
+  return { invariants: inv, states: st };
+}
+
+function hasLocalEvidenceText(row) {
+  return [row.snippet, row.regeste, row.title, row.full_text, row.counter_evidence]
+    .map((v) => String(v == null ? "" : v).replace(/<\/?mark\b[^>]*>/gi, "").trim())
+    .some((v) => v.length > 0);
+}
+
 function measure(options) {
   const opts = options || {};
   const bundle = opts.bundle || syntheticBundle();
@@ -200,6 +273,16 @@ function measure(options) {
     listHtml().indexOf('onclick="return openFilterHit(this.dataset.hitId)"') !== -1,
     { listed: ids, heading: headingCount(), pts: ptsLen(), target: other });
 
+  /* ---- excerpt: a listed hit shows bounded local evidence ------------- */
+  const targetRow = (bundle.decisions || []).find((d) => d.decision_id === other);
+  const targetRowHtml = (() => {
+    const m = listHtml().match(new RegExp('<li[^>]*>[\\s\\S]*?data-hit-id="'
+      + String(other).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + '[\\s\\S]*?</li>'));
+    return m ? m[0] : "";
+  })();
+  const expectExcerpt = targetRow ? hasLocalEvidenceText(targetRow) : false;
+  const targetExcerpt = (targetRowHtml.match(/<div class="hit-excerpt">([\s\S]*?)<\/div>/) || ["", ""])[1];
+
   /* ---- 4: the hit opens the same detail panel a map click opens -------- */
   page.evaluate("openFilterHit(" + JSON.stringify(other) + ");");
   ok("hit_opens_the_detail_panel",
@@ -253,7 +336,19 @@ function measure(options) {
     bytesOf() === beforeBytes && geometryOf() === beforeGeometry,
     { bytes_equal: bytesOf() === beforeBytes, geometry_equal: geometryOf() === beforeGeometry });
 
-  const failed = Object.keys(invariants).filter((k) => !invariants[k]);
+  const excerpt = excerptCases(html);
+  excerpt.invariants.hit_excerpt_matches_local_evidence =
+    expectExcerpt
+      ? (targetExcerpt.length > 0 && targetExcerpt.indexOf("<mark") === -1)
+      : targetExcerpt.length === 0;
+  excerpt.states.hit_excerpt_matches_local_evidence = {
+    target: other,
+    expected: expectExcerpt,
+    rendered_len: targetExcerpt.length,
+    raw_mark: targetExcerpt.indexOf("<mark") !== -1,
+  };
+  const allInvariants = Object.assign({}, invariants, excerpt.invariants);
+  const failed = Object.keys(allInvariants).filter((k) => !allInvariants[k]);
   return {
     schema: "product-filter-match-list-probe/1",
     n_decisions: (bundle.decisions || []).length,
@@ -261,10 +356,12 @@ function measure(options) {
     other,
     all_invariants: failed.length === 0,
     invariants,
+    excerpt_invariants: excerpt.invariants,
     failed_invariants: failed,
     states,
+    excerpt_states: excerpt.states,
     claim_ceiling:
-      "Display-state only: asserts that the toolbar filter enumerates the same matches the map paints, one click from the decision panel. No retrieval, legal-usefulness, frozen-bar or serve claim.",
+      "Display-state only: asserts that the toolbar filter enumerates the same matches the map paints, one click from the decision panel, and shows bounded escaped evidence excerpts for the matches. No retrieval, legal-usefulness, frozen-bar or serve claim.",
   };
 }
 

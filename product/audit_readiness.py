@@ -410,6 +410,44 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    "53247297093": {
+        "resumed_run_id": "53242568284",
+        "predecessor_run_id": "53241185772",
+        "raw": ORCH / "CYCLE_53242568284_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_53242568284_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_53242568284.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_53247297093.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        # The fifth real failure mode again (audit job failed at 'Independent
+        # audit', logs HTTP 403, mechanism UNOBSERVED), now with the public
+        # check-run annotation captured in this cycle's raw snapshot: exit
+        # code 1 observed, cause still unobserved.
+        "mechanism_kind": "unobserved_logs_unavailable",
+        "annotations_available": True,
+        "exit_code": 1,
+        "delta_kind": "committed",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "changed_files": 12,
+        "changed_paths_include": (
+            "product/static/query.html",
+            "product/filter_match_list_probe.js",
+            "product/audit_readiness.py",
+        ),
+        "cycle_test": "product/tests/test_cycle_53247297093.py",
+        "state_block": "cycle_53247297093_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -731,32 +769,42 @@ def check_resumed_diagnosis() -> dict[str, Any]:
         else:
             problems.append("raw_snapshot_missing")
     elif mechanism_kind == "unobserved_logs_unavailable":
-        # Fifth real failure mode, observed on run 53241185772: the public
-        # run/jobs snapshot IS available and pins the team success and the
-        # audit job's 'Independent audit' step failure, but the job-logs
-        # endpoint answers HTTP 403 (admin rights required), so the
-        # provider/auth/timeout mechanism stays UNOBSERVED.  The raw-free
-        # "unobserved" kind would reject the raw snapshot this dossier has;
-        # the quantum and gateway kinds would invent a cause the committed
+        # Fifth real failure mode, observed on run 53241185772 (and again on
+        # 53242568284): the public run/jobs snapshot IS available and pins the
+        # team success and the audit job's 'Independent audit' step failure,
+        # but the job-logs endpoint answers HTTP 403 (admin rights required),
+        # so the provider/auth/timeout mechanism stays UNOBSERVED.  The
+        # raw-free "unobserved" kind would reject the raw snapshot this dossier
+        # has; the quantum and gateway kinds would invent a cause the committed
         # bytes cannot show.  All three would misreport, so this kind is
-        # first-class: observed job facts, unobserved mechanism.
+        # first-class: observed job facts, unobserved mechanism.  A profile may
+        # additionally pin a public check-run annotation (exit code only, no
+        # cause) when the snapshot captured one.
         mechanism = orch.get("mechanism") or {}
         quantum_seconds = None
-        exit_code = None
+        want_annotations = bool(p("annotations_available", False))
+        want_exit = p("exit_code")
+        exit_code = want_exit
         if mechanism.get("status") != "UNOBSERVED":
             problems.append("mechanism_status")
         if mechanism.get("logs_available") is not False:
             problems.append("logs_available")
         if mechanism.get("logs_endpoint_status") != 403:
             problems.append("logs_endpoint_status")
-        if mechanism.get("annotations_available") is not False:
+        if mechanism.get("annotations_available") is not want_annotations:
             problems.append("annotations_available")
         if mechanism.get("quantum_expired") is not False:
             problems.append("quantum_expired")
         if mechanism.get("quantum_seconds") is not None:
             problems.append("quantum_seconds")
-        if mechanism.get("exit_code") is not None:
+        if mechanism.get("exit_code") != want_exit:
             problems.append("exit_code")
+        if want_annotations:
+            observed = orch.get("observed_failure") or {}
+            if observed.get("annotations_available") is not True:
+                problems.append("observed_failure_annotations")
+            if observed.get("exit_code") != want_exit:
+                problems.append("observed_failure_exit_code")
         audit = orch.get("audit") or {}
         if audit.get("failed_step") != "Independent audit":
             problems.append("failed_step")
@@ -782,6 +830,19 @@ def check_resumed_diagnosis() -> dict[str, Any]:
                 problems.append("raw_audit_step_not_failure")
             if audit_steps.get("Enforce audit scope and read gate") != "skipped":
                 problems.append("raw_gate_step_not_skipped")
+            if want_annotations:
+                raw_ann = raw_doc.get("annotations") or {}
+                audit_id = str((jobs.get("audit") or {}).get("id"))
+                ann_msgs = []
+                if isinstance(raw_ann, dict):
+                    ann_msgs = [
+                        str(a.get("message") or "")
+                        for a in raw_ann.get(audit_id, [])
+                        if isinstance(a, dict)
+                    ]
+                if want_exit is None or not any(
+                        f"exit code {want_exit}" in m for m in ann_msgs):
+                    problems.append("raw_annotation_exit_code")
         else:
             problems.append("raw_snapshot_missing")
     else:
@@ -1265,8 +1326,15 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
             "gate was written; observed from the public run/jobs snapshot, "
             "not inferred. The job-logs endpoint answers HTTP 403 (admin "
             "rights required), so the provider/auth/timeout mechanism is "
-            "UNOBSERVED: no cause, exit code or work-quantum claim is "
-            "asserted.")
+            "UNOBSERVED: ")
+        if p("annotations_available", False) and p("exit_code") is not None:
+            c1_claim += (
+                "a public check-run annotation records exit code "
+                f"{p('exit_code')} and no work-quantum expiry, but no cause "
+                "is asserted.")
+        else:
+            c1_claim += (
+                "no cause, exit code or work-quantum claim is asserted.")
         c1_artifacts = (
             ([str(raw.relative_to(ROOT))] if raw is not None else [])
             + [str(resume_diag.relative_to(ROOT))])

@@ -47,6 +47,11 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
 .cluster-members .member-row{margin:2px 0}
 .cluster-members a{color:#2459a8;text-decoration:none}
 .cluster-members a:hover{text-decoration:underline}
+/* Matched-evidence excerpt in the filter match list (FAST-MVP §9): naming a
+   hit is not enough when the jurist searched for a term - show the bounded
+   context that actually matched, from the row's own verbatim local evidence.
+   Display-only, markup-stripped and escaped. */
+.filter-hits .hit-excerpt{margin:2px 0 5px;color:#59616d;font-size:11px;line-height:1.4;overflow-wrap:anywhere}
 #toolbar{height:54px;background:#fff;border-bottom:1px solid #e2e5ea;display:flex;gap:7px;align-items:center;padding:9px 12px}
 #toolbar input{border:1px solid #d7dbe2;border-radius:7px;padding:7px;width:220px}#toolbar select{border:1px solid #d7dbe2;border-radius:7px;padding:7px}
 #mapWrap{position:relative;flex:1;min-height:0}canvas{width:100%;height:100%;display:block;background:#fafbfc;cursor:grab}canvas:active{cursor:grabbing}
@@ -486,23 +491,55 @@ function filterNeutral(){
   const v=filterValues();
   return !v.q && v.cf==="all" && v.lf==="all";
 }
-function filterHitRow(p){
+/* Bounded display excerpt for a filter hit (MVP §9 "search within current
+   result set").  Prefer the local field that actually contains the typed term
+   and centre the window on the first match, so the jurist sees WHY the row
+   matched rather than only its id.  When the filter is not textual (lang,
+   counter, cluster...) fall back to the first available local field.  All
+   reads are display-only; <mark> highlight tags are stripped by displayText()
+   and the caller escapes the result. */
+const FILTER_HIT_CHARS=150;
+function filterHitExcerpt(d,q){
+  const fields=[d.snippet,d.regeste,d.title,d.full_text,d.counter_evidence]
+    .map(v=>displayText(v).trim()).filter(Boolean);
+  if(!fields.length)return "";
+  const term=String(q||"").trim().toLowerCase();
+  let text=null,idx=-1;
+  if(term){
+    for(const f of fields){
+      const at=f.toLowerCase().indexOf(term);
+      if(at!==-1){text=f;idx=at;break}
+    }
+  }
+  if(text===null){text=fields[0];idx=0}
+  if(text.length<=FILTER_HIT_CHARS)return text;
+  let start=idx>50?idx-50:0;
+  let end=start+FILTER_HIT_CHARS;
+  if(end>text.length){end=text.length;start=Math.max(0,end-FILTER_HIT_CHARS)}
+  const body=text.slice(start,end).trim();
+  return (start>0?"… ":"")+body+(end<text.length?" …":"");
+}
+function filterHitRow(p,q){
   const marks=[];
   if(counterEvidenced(p))marks.push('<span class="pill red">'+esc(p.counter_status)+'</span>');
   else if(isCounter(p))marks.push('<span class="pill amber">non étayée</span>');
   if(isAdversarial(p))marks.push('<span class="pill disc">passe contradictoire</span>');
+  if(surfaceOnly(p))marks.push('<span class="pill disc">surface contraire</span>');
   if(p.is_outlier)marks.push('<span class="pill">outlier</span>');
-  return '<li class="member-row"><a href="#" data-hit-id="'+esc(p.decision_id)+'" onclick="return openFilterHit(this.dataset.hitId)">'+esc(p.decision_id)+'</a> '+rankPill(p)+marks.join("")+'</li>';
+  const ex=filterHitExcerpt(p,q);
+  return '<li class="member-row"><a href="#" data-hit-id="'+esc(p.decision_id)+'" onclick="return openFilterHit(this.dataset.hitId)">'+esc(p.decision_id)+'</a> '+rankPill(p)+marks.join("")
+    +(ex?'<div class="hit-excerpt">'+esc(ex)+'</div>':"")+'</li>';
 }
 function renderFilterResults(){
   const el=document.getElementById("filterResults");
   if(!el)return false;
   if(!BUNDLE||filterNeutral()){el.innerHTML="";return true}
   const total=PTS.length,shown=PTS.slice(0,FILTER_HITS_LIMIT);
+  const q=filterValues().q;
   let html='<h3>Résultats du filtre · '+total+'</h3>';
   if(!total)html+='<div class="muted">Aucune décision ne correspond au filtre actif.</div>';
   else{
-    html+='<div class="cluster-members filter-hits"><ul>'+shown.map(filterHitRow).join("")+'</ul></div>';
+    html+='<div class="cluster-members filter-hits"><ul>'+shown.map(p=>filterHitRow(p,q)).join("")+'</ul></div>';
     if(total>shown.length){
       const rest=total-shown.length;
       html+='<div class="muted">… '+rest+' autre'+(rest>1?'s':'')+' résultat'+(rest>1?'s':'')
