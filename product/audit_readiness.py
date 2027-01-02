@@ -524,6 +524,49 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    "53255122280": {
+        "resumed_run_id": "53254249635",
+        "predecessor_run_id": "53251928971",
+        "raw": ORCH / "CYCLE_53254249635_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_53254249635_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_53251928971.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_53255122280.md",
+        "classification": "TEAM_JOB_LANE_CYCLE_STEP_FAILED_NO_GATE",
+        # The same repair-intent zero-delta guard again (seventh observed
+        # instance factory-wide), now on run 53254249635: team failure at
+        # 'Run lane cycle' after 391 s, public annotations
+        # LEX_ZERO_DELTA_REPAIR / exit code 67, validation and write-scope
+        # steps skipped, always-run persist publishing 0582417d identical to
+        # predecessor 53251928971 (ZERO_DURABLE_DELTA), audit and integrate
+        # skipped, logs HTTP 403.  The predecessor's delta had been committed
+        # two minutes before the run started, so the repair dispatch had no
+        # remaining diff; this profile's cycle answers it with a concrete
+        # deliverable instead of an identical re-dispatch.
+        "mechanism_kind": "observed_zero_delta_repair",
+        "annotations_available": True,
+        "exit_code": 67,
+        "delta_kind": "zero",
+        "failed_job": "team",
+        "quantum_seconds": None,
+        "changed_files": 0,
+        "changed_paths_include": (),
+        "cycle_test": "product/tests/test_cycle_53255122280.py",
+        "state_block": "cycle_53255122280_operational_resume",
+        # This cycle's own REPORTED-ONLY re-probe of committed bytes under the
+        # frozen D1-D4 predicates (52 fixed-path bundles), published instead
+        # of restating the v68 deliverable as prose.
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_53255122280.json",
+        "content_family_expected": {
+            "n_bundles": 52,
+            "n_decisions": 5200,
+            "n_verified": 64,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original

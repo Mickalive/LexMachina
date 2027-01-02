@@ -1155,6 +1155,74 @@ setTimeout(async () => {
         "clicking again restores the full-contrast map");
   page.evaluate("renderBundle(__TEST_BUNDLE__);fit();");
 
+  /* 19. Answer <-> counter-authority coverage (MVP §8): the answer must
+   *     "mention material counter-authorities / exceptions surfaced by the
+   *     adversarial pass" and hand over "links / identifiers so the user can
+   *     inspect the underlying decision".  The page cannot rewrite the model's
+   *     prose, so it states the set relation the bundle already carries —
+   *     qualified counter-authorities (isCounter) versus the ids the answer
+   *     cites — lists exactly the uncited rows one click from the decision
+   *     panel, discloses the all-cited case explicitly, and stays silent
+   *     before the answer exists.  Display-only. */
+  const covEl = documentShim.getElementById("answerCounterCoverage");
+  check(!!covEl && shippedHtml.indexOf('id="answerCounterCoverage"') !== -1,
+        "answer panel exposes the counter-authority coverage section");
+  page.evaluate("renderBundle(__TEST_BUNDLE__);fit();");
+  const covData = page.evaluate(
+    "(function(){const c=answerCounterCoverageData();"
+    + "return {answered:c.answered,n:c.qualified.length,nc:c.cited.length,"
+    + "nu:c.uncited.length,"
+    + "uncited:c.uncited.map(function(d){return d.decision_id;}),"
+    + "cited:c.cited.map(function(d){return d.decision_id;})};})()");
+  const covHtml = documentShim.getElementById("answerCounterCoverage").innerHTML || "";
+  const covRegionAt = covHtml.indexOf('id="answerCounterUncited"');
+  const covRegion = covRegionAt === -1 ? "" : covHtml.slice(covRegionAt);
+  if (!(covData.answered && covData.n > 0)) {
+    /* No answered result and no qualified counter row: the section must be
+     * empty rather than publish a coverage verdict the bundle cannot
+     * support.  A bundle with nothing to report is a passing contract, not a
+     * failing one. */
+    check(covHtml === "",
+          "coverage stays empty when the bundle has no answered result with a qualified counter-authority");
+  } else {
+    check(covData.n > 0 && covData.nu === covData.n - covData.nc,
+          "coverage counts qualified, cited and uncited rows from the bundle itself");
+    check(covHtml.indexOf(covData.n + " contre-autorité") !== -1
+          && covHtml.indexOf(covData.nc + " citée") !== -1
+          && covHtml.indexOf(covData.nu + " non citée") !== -1,
+          "coverage discloses the qualified/cited/uncited counts in the answer panel");
+    check(covData.nu > 0 && covData.uncited.every(
+            (id) => covRegion.indexOf('data-id="' + id + '"') !== -1),
+          "every uncited qualified counter-authority is named in the coverage list");
+    check(covData.cited.every(
+            (id) => covRegion.indexOf('data-id="' + id + '"') === -1),
+          "a counter-authority the answer cites is never listed as uncited");
+  }
+  check(shippedHtml.indexOf("openCoverageDecision(a.dataset.id)") !== -1
+        && (function () {
+          const wanted = covData.uncited[0] || covData.cited[0] || "";
+          page.evaluate("openCoverageDecision(" + JSON.stringify(wanted) + ");");
+          const openId = page.evaluate("SELECTED_ID");
+          const panel = documentShim.getElementById("detail");
+          page.evaluate("clearSelection();");
+          return !wanted || (openId === wanted
+            && (panel.innerHTML || "").indexOf(wanted) !== -1);
+        })(),
+        "a coverage row opens the same decision panel every other link opens");
+  const covBytesBefore = JSON.stringify(page.evaluate("BUNDLE"));
+  page.evaluate("renderAnswerCounterCoverage();");
+  check(JSON.stringify(page.evaluate("BUNDLE")) === covBytesBefore,
+        "rendering the coverage leaves the bundle bytes untouched");
+  page.evaluate(
+    "(function(){BUNDLE.answer={status:'pending',prose:'',"
+    + "cited_decision_ids:[],statements:[]};renderAnswerCounterCoverage();})()");
+  check((documentShim.getElementById("answerCounterCoverage").innerHTML || "") === "",
+        "coverage stays silent until the answer has actually arrived");
+  page.evaluate("resetQueryPanels();");
+  check((documentShim.getElementById("answerCounterCoverage").innerHTML || "") === "",
+        "starting a new query clears the coverage section");
+  page.evaluate("renderBundle(__TEST_BUNDLE__);fit();");
+
   let failed = 0;
   for (const a of assertions) {
     if (!a.ok) failed += 1;

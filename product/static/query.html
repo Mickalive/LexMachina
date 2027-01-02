@@ -104,6 +104,15 @@ button.cluster[aria-pressed="true"]{border-color:#17191f;box-shadow:0 0 0 1px #1
        shows them beside the prose so the jurist can audit the sourcing claim
        by claim instead of trusting a ranked list or a bare citation. -->
   <div id="answerEvidence"></div>
+  <!-- MVP §8: the sourced answer must "mention material counter-authorities /
+       exceptions surfaced by the adversarial pass".  The page never rewrites
+       the model's prose, but it can state, from the bundle it already holds,
+       exactly which qualified counter-authorities the answer engages with and
+       which it leaves out — so a jurist reads the gap instead of inferring it
+       from two panels that never meet.  Display-only: rendered from
+       answer.cited_decision_ids and the rows isCounter() already qualifies;
+       no row, rank, cluster id, geometry or bundle byte is mutated. -->
+  <div id="answerCounterCoverage"></div>
   <h3>Contre-autorités / exceptions</h3>
   <div id="counterList" class="muted">—</div>
   <h3>Passe contradictoire indépendante</h3>
@@ -1110,6 +1119,88 @@ function renderAnswerEvidence(){
   el.innerHTML=h;
   document.querySelectorAll("#answerEvidence a[data-id]").forEach(a=>a.onclick=e=>{e.preventDefault();openCited(a.dataset.id)});
 }
+/* MVP §8 answer <-> counter-authority coverage.
+   The answer prose is whatever the model produced; what the page CAN state
+   without inventing anything is the set relation it already holds: the rows
+   the product qualifies as counter-authorities (isCounter, the ONE predicate)
+   versus the ids the answer cites.  Three outcomes, all explicit:
+     - no qualified row            -> the section stays empty (no verdict);
+     - answer not arrived yet      -> the section stays empty (citing silence
+                                      before an answer exists would be a claim
+                                      the bundle cannot support);
+     - every qualified row cited   -> the page SAYS so, so silence is never
+                                      ambiguous;
+     - otherwise                   -> the uncited rows are listed one click
+                                      from the decision panel, bounded with a
+                                      disclosure that names where the rest
+                                      live.  Display-only: reads the bundle,
+                                      mutates nothing. */
+const ANSWER_COUNTER_MAX=12;
+/* The one entry point the coverage links call, named so the probe and the
+   page contract can prove the panel's target is the SAME decision panel every
+   other affordance opens (the shim does not replay per-node handlers). */
+function openCoverageDecision(id){if(id)showDetail(id);return false;}
+function answerCounterCoverageData(){
+  const a=BUNDLE?.answer||{};
+  const answered=a.status==="ready"||a.status==="degraded";
+  const citedSet=new Set((Array.isArray(a.cited_decision_ids)
+    ?a.cited_decision_ids:[]).filter(x=>typeof x==="string"));
+  const qualified=(BUNDLE?.decisions||[]).filter(isCounter);
+  return {
+    answered:answered,
+    qualified:qualified,
+    cited:qualified.filter(d=>citedSet.has(d.decision_id)),
+    uncited:qualified.filter(d=>!citedSet.has(d.decision_id)),
+  };
+}
+function renderAnswerCounterCoverage(){
+  const el=document.getElementById("answerCounterCoverage");if(!el)return;
+  const c=answerCounterCoverageData();
+  if(!c.answered||!c.qualified.length){el.innerHTML="";return;}
+  const n=c.qualified.length,nu=c.uncited.length,nc=c.cited.length;
+  let h='<div class="card"><b>Réponse et contre-autorités</b> · '
+    +n+' contre-autorité'+(n>1?'s':'')+' qualifiée'+(n>1?'s':'')
+    +' · '+nc+' citée'+(nc>1?'s':'')+' dans la réponse · '
+    +nu+' non citée'+(nu>1?'s':'')+'</div>';
+  if(nc){
+    const citedShown=c.cited.slice(0,ANSWER_COUNTER_MAX);
+    const citedHidden=c.cited.length-citedShown.length;
+    h+='<div class="muted">Citées dans la réponse : '
+      +citedShown.map(d=>'<a href="#" data-id="'+esc(d.decision_id)+'">'
+        +esc(d.decision_id)+'</a>').join(" · ")
+      +(citedHidden>0?' <span class="pill">+'+citedHidden+' non affichée'
+        +(citedHidden>1?'s':'')+'</span>':"")+'</div>';
+  }
+  if(!nu){
+    h+='<div class="muted">Toutes les contre-autorités qualifiées de ce '
+      +'résultat sont citées dans la réponse.</div>';
+    el.innerHTML=h;
+    document.querySelectorAll("#answerCounterCoverage a[data-id]").forEach(a=>{
+      a.onclick=e=>{e.preventDefault();openCoverageDecision(a.dataset.id)};
+    });
+    return;
+  }
+  const shown=c.uncited.slice(0,ANSWER_COUNTER_MAX),hidden=c.uncited.length-shown.length;
+  h+='<div id="answerCounterUncited">';
+  for(const d of shown){
+    const cr=counterUnevidencedReason(d),cu=counterUncertainty(d);
+    h+='<div class="card counter"><a href="#" data-id="'+esc(d.decision_id)+'">'
+      +esc(d.decision_id)+'</a> <b>'+esc(d.counter_status)+'</b> '+rankPill(d)
+      +(counterEvidenced(d)?'':' <span class="pill amber">non étayée · conservée pour visibilité</span>')
+      +(cr?' <span class="pill amber">raison '+esc(cr)+'</span>':"")
+      +(cu!==null?' <span class="pill">incertitude '+esc(cu)+'</span>':"")
+      +'<br>'+esc(counterEvidenceDisplay(d).slice(0,260))+'</div>';
+  }
+  h+='</div>';
+  if(hidden>0)h+='<div class="muted">… '+hidden+' autre'+(hidden>1?'s':'')
+    +' contre-autorité'+(hidden>1?'s':'')+' non citée'+(hidden>1?'s':'')
+    +' non affichée'+(hidden>1?'s':'')+' ici — elle reste dans le panneau '
+    +'« Contre-autorités / exceptions ».</div>';
+  el.innerHTML=h;
+  document.querySelectorAll("#answerCounterCoverage a[data-id]").forEach(a=>{
+    a.onclick=e=>{e.preventDefault();openCoverageDecision(a.dataset.id)};
+  });
+}
 function detailAnswerEvidenceHtml(id){
   const rows=answerStatementRows(BUNDLE?.answer||{}).filter(r=>r.decision_id===id);
   if(!rows.length)return "";
@@ -1142,6 +1233,7 @@ function renderAnswer(){
   }
   document.getElementById("answerMeta").innerHTML=meta;
   renderAnswerEvidence();
+  renderAnswerCounterCoverage();
 }
 /* v55: the owner card states how many of this session's counter rows are
    unevidenced — the count is disclosed, never silently dropped. */
@@ -1339,7 +1431,8 @@ function resetQueryPanels(){
   const empty=id=>{const el=document.getElementById(id);if(el)el.innerHTML=""};
   dash("counterList");dash("adversarialList");dash("clusterList");
   empty("contentCoverage");empty("relationChannel");
-  empty("answerMeta");empty("answerEvidence");empty("filterResults");
+  empty("answerMeta");empty("answerEvidence");empty("answerCounterCoverage");
+  empty("filterResults");
   const prose=document.getElementById("prose");if(prose)prose.innerHTML="";
   const tip=document.getElementById("tooltip");
   if(tip){tip.style.display="none";tip.innerHTML=""}
