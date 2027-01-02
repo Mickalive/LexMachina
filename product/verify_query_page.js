@@ -1018,6 +1018,80 @@ setTimeout(async () => {
       'document.getElementById("filter").value="";renderBundle(__TEST_BUNDLE__);fit();');
   }
 
+  /* 17. Query isolation: a new query result set (or a new search) must not
+   *     display any panel, detail card, filter or zoom/pan from the previous
+   *     query.  The detail panel used to linger after renderBundle() even
+   *     though SELECTED_ID had been reset; run() cleared only prose/meta/
+   *     evidence while leaving counter, adversarial, cluster, coverage,
+   *     relation and detail panels from the previous question. */
+  const isoId = page.evaluate("(PTS&&PTS[0])?PTS[0].decision_id:null");
+  const oldClusterLabel = page.evaluate(
+    "(BUNDLE&&BUNDLE.clusters&&BUNDLE.clusters[0]&&BUNDLE.clusters[0].label)?String(BUNDLE.clusters[0].label):''"
+  );
+  if (isoId) {
+    page.evaluate("showDetail(" + JSON.stringify(isoId) + ");focusCluster(1);"
+      + 'document.getElementById("filter").value="' + String(isoId).toLowerCase().slice(0, 6) + '";draw();');
+    const isoNext = {
+      query: "question suivante", query_variants: [],
+      answer: { status: "ready", prose: "prose-next", cited_decision_ids: ["next-1"],
+        statements: [{ decision_id: "next-1", text: "excerpt-next" }] },
+      decisions: [
+        { decision_id: "next-1", court: "BGER", language: "fr", rank: 1, score: 0.9,
+          snippet: "snippet-next", regeste: "", full_text: "", title: "", cluster_id: 0,
+          x: 0, y: 0, counter_status: "none", provenance: {},
+          canonical_url: "https://example.com/next-1", citation: "" },
+      ],
+      clusters: [{ cluster_id: 0, size: 1, label: "cluster-next" }],
+      relations: [], provenance: {},
+    };
+    page.evaluate("renderBundle(" + JSON.stringify(isoNext) + ");");
+    const isoDetailEl = documentShim.getElementById("detail");
+    check(page.evaluate("SELECTED_ID") === null
+          && (isoDetailEl.style.display || "") === "none"
+          && (isoDetailEl.innerHTML || "") === ""
+          && (isoDetailEl.innerHTML || "").indexOf(isoId) === -1,
+          "replacing the result bundle closes the previous decision detail panel");
+    const isoClusterHtml = (documentShim.getElementById("clusterList").innerHTML || "");
+    check(isoClusterHtml.indexOf("cluster-next") !== -1
+          && (!oldClusterLabel || isoClusterHtml.indexOf(oldClusterLabel) === -1),
+          "replacing the result bundle rebuilds the cluster panel for the new query");
+    page.evaluate("showDetail('next-1');focusCluster(0);"
+      + 'document.getElementById("q").value="question nouvelle";'
+      + 'document.getElementById("filter").value="next";'
+      + 'document.getElementById("counterFilter").value="counter";'
+      + 'document.getElementById("langFilter").value="fr";zoomAt(400,300,2);');
+    page.evaluate("window.__LEX_VERIFY_RUN__ = run(); 1;");
+    const isoAfterRun = {
+      counter: documentShim.getElementById("counterList").innerHTML || "",
+      adversarial: documentShim.getElementById("adversarialList").innerHTML || "",
+      clusters: documentShim.getElementById("clusterList").innerHTML || "",
+      coverage: documentShim.getElementById("contentCoverage").innerHTML || "",
+      relation: documentShim.getElementById("relationChannel").innerHTML || "",
+      evidence: documentShim.getElementById("answerEvidence").innerHTML || "",
+      prose: documentShim.getElementById("prose").innerHTML || "",
+      detailDisplay: documentShim.getElementById("detail").style.display || "",
+      detailHtml: documentShim.getElementById("detail").innerHTML || "",
+      selected: page.evaluate("SELECTED_ID"),
+      view: JSON.parse(page.evaluate("JSON.stringify(VIEW)")),
+      zoomReadout: (documentShim.getElementById("viewZoom").textContent || ""),
+      filter: documentShim.getElementById("filter").value,
+      counterFilter: documentShim.getElementById("counterFilter").value,
+      langFilter: documentShim.getElementById("langFilter").value,
+    };
+    check(isoAfterRun.counter === "—" && isoAfterRun.adversarial === "—"
+          && isoAfterRun.clusters === "—" && isoAfterRun.coverage === ""
+          && isoAfterRun.relation === "" && isoAfterRun.evidence === ""
+          && isoAfterRun.prose === "" && isoAfterRun.selected === null,
+          "starting a new query clears the previous query's result panels and prose");
+    check(isoAfterRun.detailDisplay === "none" && isoAfterRun.detailHtml === "",
+          "starting a new query closes the previous decision detail panel");
+    check(isoAfterRun.filter === "" && isoAfterRun.counterFilter === "all"
+          && isoAfterRun.langFilter === "all"
+          && isoAfterRun.view.scale === 1 && isoAfterRun.view.ox === 0
+          && isoAfterRun.view.oy === 0 && isoAfterRun.zoomReadout === "×1.00",
+          "starting a new query resets the filter controls and the map view");
+  }
+
   let failed = 0;
   for (const a of assertions) {
     if (!a.ok) failed += 1;

@@ -448,6 +448,44 @@ PROFILES: dict[str, dict[str, Any]] = {
             "false_reject_count": 0,
         },
     },
+    "53248694092": {
+        "resumed_run_id": "53247297093",
+        "predecessor_run_id": "53242568284",
+        "raw": ORCH / "CYCLE_53247297093_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_53247297093_resume_diagnosis.json",
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_53247297093.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_53248694092.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        # The fifth failure mode again (team green, audit job failed at
+        # 'Independent audit' after 16 s, logs HTTP 403, mechanism
+        # UNOBSERVED) with the public check-run annotation captured in this
+        # cycle's raw snapshot: exit code 1 observed, cause still unobserved.
+        "mechanism_kind": "unobserved_logs_unavailable",
+        "annotations_available": True,
+        "exit_code": 1,
+        "delta_kind": "committed",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "changed_files": 12,
+        "changed_paths_include": (
+            "product/static/query.html",
+            "product/audit_readiness.py",
+            "product/verify_query_page.js",
+        ),
+        "cycle_test": "product/tests/test_cycle_53248694092.py",
+        "state_block": "cycle_53248694092_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original

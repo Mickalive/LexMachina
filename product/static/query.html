@@ -944,8 +944,12 @@ cv.addEventListener("keydown",e=>{
 });
 
 function renderBundle(b){
-  BUNDLE=b;FOCUS_CLUSTER=null;PRE_FOCUS_STATUS=null;SELECTED_ID=null;
+  BUNDLE=b;FOCUS_CLUSTER=null;PRE_FOCUS_STATUS=null;
   KB_ID=null;PRE_KB_STATUS=null;HOVER_ID=null;HOVER_ANCHOR=null;
+  /* A new bundle replaces the query-specific result set; the detail panel
+     that showed a decision from the previous set must close with it instead
+     of lingering over a map that no longer contains that decision. */
+  clearDetailPanel();
   SEARCH_INDEX=new Map();
   for(const d of (b.decisions||[]))if(d&&d.decision_id!=null)SEARCH_INDEX.set(d.decision_id,evidenceText(d));
   renderAnswer();renderCounters();renderAdversarial();renderClusters();renderContentCoverage();renderRelationChannel();draw();
@@ -1278,6 +1282,32 @@ function renderRelationChannel(){
   const note=relationChannelNote();
   el.innerHTML=note?'<div class="card">'+esc(note)+"</div>":"";
 }
+function clearDetailPanel(){
+  SELECTED_ID=null;
+  const panel=document.getElementById("detail");
+  if(panel){panel.style.display="none";panel.innerHTML=""}
+}
+/* New-query reset (FAST-MVP query isolation).  Every result panel on the page
+   is query-specific: the sourced answer, its evidence excerpts, the counter,
+   adversarial, cluster and coverage panels, the filter match list, the detail
+   panel and the filter/view state all belong to the previous query.  A slow
+   start or a failed /api/query/start must never leave them on screen as if
+   they described the new question.  This restores the page to the exact
+   initial placeholders declared in the markup; the map itself is cleared by
+   run() setting BUNDLE=null before draw().  Display state only. */
+function resetQueryPanels(){
+  clearDetailPanel();
+  FOCUS_CLUSTER=null;PRE_FOCUS_STATUS=null;
+  KB_ID=null;PRE_KB_STATUS=null;HOVER_ID=null;HOVER_ANCHOR=null;
+  const dash=id=>{const el=document.getElementById(id);if(el)el.innerHTML="—"};
+  const empty=id=>{const el=document.getElementById(id);if(el)el.innerHTML=""};
+  dash("counterList");dash("adversarialList");dash("clusterList");
+  empty("contentCoverage");empty("relationChannel");
+  empty("answerMeta");empty("answerEvidence");empty("filterResults");
+  const prose=document.getElementById("prose");if(prose)prose.innerHTML="";
+  const tip=document.getElementById("tooltip");
+  if(tip){tip.style.display="none";tip.innerHTML=""}
+}
 function clearSelection(){
   SELECTED_ID=null;
   const panel=document.getElementById("detail");if(panel)panel.style.display="none";
@@ -1390,9 +1420,14 @@ async function waitJob(name,onTick){
 }
 async function run(){
   const q=document.getElementById("q").value.trim(),n=document.getElementById("n").value;if(!q)return;
-  document.getElementById("run").disabled=true;RUN_ID=null;BUNDLE=null;draw();
-  document.getElementById("prose").textContent="";document.getElementById("answerMeta").innerHTML="";
-  document.getElementById("answerEvidence").innerHTML="";
+  document.getElementById("run").disabled=true;RUN_ID=null;BUNDLE=null;
+  /* A new question starts from the neutral result view: no previous query's
+     panels, detail, selection, cluster focus, filter or zoom/pan may survive
+     into it.  Only the new bundle's own renderBundle() repopulates them. */
+  resetQueryPanels();
+  for(const c of FILTER_CONTROLS){const el=document.getElementById(c.id);if(el)el.value=c.neutral}
+  VIEW={scale:1,ox:0,oy:0};
+  draw();
   status("Première page OpenCaseLaw…","1/3");
   try{
     const first=await getJSON("/api/query/start?q="+encodeURIComponent(q)+"&n="+n);
