@@ -50,7 +50,7 @@ OUT = REPO / "results/evaluation/operational_resume_53225440517"
 API = OUT / "api"
 REPLAY_DIR = OUT / "replay"
 HYPOTHESIS = REPO / "evaluation/OPERATIONAL_RESUME_53225440517_HYPOTHESIS_V1.json"
-FREEZE = REPO / "evaluation/OPERATIONAL_RESUME_53225440517_FREEZE_V2.json"
+FREEZE = REPO / "evaluation/OPERATIONAL_RESUME_53225440517_FREEZE_V3.json"
 INSTRUMENT = REPO / "evaluation/operational_resume_53225440517.py"
 TEST_FILE = REPO / "tests/evaluation/test_operational_resume_53225440517.py"
 
@@ -299,21 +299,46 @@ def compare_records(replay: dict) -> dict:
 
     snap_pq = {x.get("qid"): x for x in (snap_w.get("per_question") or [])}
     rep_pq = {x.get("qid"): x for x in (rep_w.get("per_question") or [])}
-    pq_fields = ["qid", "concepts", "concepts_with_zero_rows", "n_concepts",
-                 "n_zero", "admitted_pairs", "admissibility_n_admissible",
-                 "admissibility_n_enumerated"]
+    # Fields common to both schemas (the snapshot projection carries a different
+    # per-question row shape than the committed wrapper contract).
+    pq_common_fields = ["qid", "concepts", "concepts_with_zero_rows"]
     pq_diffs = []
     for qid, srow in snap_pq.items():
         rrow = rep_pq.get(qid) or {}
-        for f in pq_fields:
+        for f in pq_common_fields:
             if srow.get(f) != rrow.get(f):
                 pq_diffs.append({"qid": qid, "field": f,
                                  "snapshot": srow.get(f), "replay": rrow.get(f)})
+
+    snap_pq_only = sorted(
+        set().union(*[set(r) for r in snap_pq.values()])
+        - set().union(*[set(r) for r in rep_pq.values()]))
+    rep_pq_only = sorted(
+        set().union(*[set(r) for r in rep_pq.values()])
+        - set().union(*[set(r) for r in snap_pq.values()]))
 
     snap_adm = snap_w.get("admissibility") or {}
     rep_adm = rep_w.get("admissibility") or {}
     adm_scalar_same = all(snap_adm.get(k) == rep_adm.get(k) for k in
                           ("rule", "n_pairs_enumerated", "n_pairs_admissible"))
+
+    # The snapshot projection's per-question rows add derived/global aggregates;
+    # verify they are internally consistent with the shared arrays and the
+    # global admissibility counts rather than pretending they are wrapper keys.
+    pq_derived_diffs = []
+    for qid, srow in snap_pq.items():
+        expected = {
+            "n_concepts": len(srow.get("concepts") or []),
+            "n_zero": len(srow.get("concepts_with_zero_rows") or []),
+            "admitted_pairs": rep_adm.get("n_pairs_admissible"),
+            "admissibility_n_admissible": rep_adm.get("n_pairs_admissible"),
+            "admissibility_n_enumerated": rep_adm.get("n_pairs_enumerated"),
+        }
+        for f, val in expected.items():
+            if srow.get(f) != val:
+                pq_derived_diffs.append({"qid": qid, "field": f,
+                                          "snapshot": srow.get(f),
+                                          "expected_from_shared": val})
 
     checks = [
         check("replay_process_exit_is_1", replay.get("returncode") == 1,
@@ -343,8 +368,13 @@ def compare_records(replay: dict) -> dict:
               snapshot=snap_failed_names, replay=rep_failed_names),
         check("gate_identity_and_status_match", snap_gate_pairs == rep_gate_pairs,
               n_gates_snapshot=len(snap_gate_pairs), n_gates_replay=len(rep_gate_pairs)),
-        check("per_question_core_fields_match", not pq_diffs,
-              n_questions=len(snap_pq), diffs=pq_diffs[:10]),
+        check("per_question_common_fields_match", not pq_diffs,
+              n_questions=len(snap_pq), compared_fields=pq_common_fields,
+              diffs=pq_diffs[:10],
+              snapshot_only_fields=snap_pq_only,
+              replay_only_fields=rep_pq_only),
+        check("snapshot_per_question_derived_aggregates_consistent",
+              not pq_derived_diffs, diffs=pq_derived_diffs[:10]),
         check("admissibility_scalar_counts_match", adm_scalar_same,
               snapshot={k: snap_adm.get(k) for k in ("n_pairs_enumerated", "n_pairs_admissible")},
               replay={k: rep_adm.get(k) for k in ("n_pairs_enumerated", "n_pairs_admissible")}),
@@ -373,6 +403,8 @@ def compare_records(replay: dict) -> dict:
         "excluded_fields_with_reason": excluded_engine,
         "missing_wrapper_fields": missing,
         "extra_snapshot_wrapper_fields": extra,
+        "snapshot_per_question_only_fields": snap_pq_only,
+        "replay_per_question_only_fields": rep_pq_only,
         "snapshot_failed_gates_representation": "list[str]",
         "replay_failed_gates_representation": "list[dict] with measured/detail",
         "checks": checks,

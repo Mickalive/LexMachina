@@ -1,0 +1,21 @@
+{
+  "schema": "lex-evaluation-freeze-amendment/1",
+  "lane": "evaluation",
+  "run_id": "53225440517",
+  "resumed_run_id": "53224933813",
+  "direction_version": 68,
+  "amends": "evaluation/OPERATIONAL_RESUME_53225440517_FREEZE_V1.json",
+  "amended_by_freeze": "evaluation/OPERATIONAL_RESUME_53225440517_FREEZE_V3.json",
+  "supersedes_amendment_only_for_pins": "evaluation/OPERATIONAL_RESUME_53225440517_FREEZE_V1_1_AMENDMENT.json",
+  "reason": "POST-FREEZE COMPARISON-LOGIC FIX, DISCLOSED. The second execution completed without crashing (diagnosis CONFIRMED, item2 NOT_YET_DISCRIMINATING) but exited 1 because the replay-comparison check 'per_question_core_fields_match' compared snapshot-projection-only aggregate fields (n_concepts, n_zero, admitted_pairs, admissibility_n_admissible, admissibility_n_enumerated) against the committed wrapper's per_question schema, which does not carry them. The shared fields (qid, concepts, concepts_with_zero_rows) match exactly; the snapshot-only aggregates are internally consistent with the shared arrays and global admissibility counts. The fix compares shared fields and adds a separate derived-aggregate consistency check. No hypothesis, pin, decision rule, measurement or verdict vocabulary is changed; the hypothesis digest is unchanged.",
+  "count_correction_disclosure": "The frozen hypothesis H2 narrative says the snapshot wrapper record is 'missing 14 wrapper fields'; the measured exact diff is 17 missing wrapper-contract fields and 3 extra non-schema fields (34 keys vs 48). The hypothesis's decision rule does not use the count (it requires schema conformance, replay exit 1 PRODUCT_FALSIFIED, and equal measurement/provenance fields), and the frozen instrument expected exact 17 from the start; the narrative number was an undercount and is corrected here, with the hypothesis left unmodified.",
+  "instrument_sha256_before": "cc7ebf3a67dd22d610a6ed4eceedd39f47749a44c03be505c8d7849232bef301",
+  "instrument_sha256_after": "9ff3e626a1ecfe2baad5475ad6f81c709a7afbe7708a5793331519c7e1e1c125",
+  "contract_test_sha256_before": "6d3ef3121b9de7df9ef8edd456ab57a88a5445650b415c1ffb138cd57bf8bd96",
+  "contract_test_sha256_after": "6e0e2164e5e16255423427de15f0bb24ac56ea6840c752fe3ac98e1d45e70aa4",
+  "hypothesis_sha256_unchanged": "cafb02ea421076ebcbd5b023df50d54edd815c7e50fb58974f1c7f6925ebd288",
+  "post_freeze_test_edit": "The contract test now also asserts the V1_2 amendment is preserved and its instrument_sha256_after matches the current instrument; all existing snapshot/frozen-input pins are unchanged.",
+  "second_execution_record": "results/evaluation/operational_resume_53225440517/_second_execution_before_amendment/first_execution_failure_record.json",
+  "second_execution_artifacts_preserved_under": "results/evaluation/operational_resume_53225440517/_second_execution_before_amendment/",
+  "declaration": "The V3-pinned instrument is re-executed from scratch; prior first- and second-execution artifacts are preserved append-only (never overwritten). The observed values were used only to detect the comparison-schema assumption error, not to select a favorable verdict."
+}

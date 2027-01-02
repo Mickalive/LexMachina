@@ -1,0 +1,21 @@
+{
+  "schema": "lex-evaluation-operational-resume-execution-failure/1",
+  "lane": "evaluation",
+  "run_id": "53225440517",
+  "generated_at_utc": "2027-01-02T01:10:00Z",
+  "what": "Second execution of the V2-frozen amended instrument completed without crashing (diagnosis DIAGNOSIS_CONFIRMED, item2 NOT_YET_DISCRIMINATING) but exited 1 because the comparison check per_question_core_fields_match compared snapshot-projection-only aggregate fields (n_concepts, n_zero, admitted_pairs, admissibility_n_*) against the committed wrapper's per_question schema, which does not carry them; replay_comparison became REPLAY_COMPARISON_FAILED and deliverable verification was consequently INCOMPLETE.",
+  "root_cause": "Instrument comparison assumption, not a data discrepancy: replay wrapper per_question rows contain qid, concepts, concepts_with_zero_rows, concept_row_counts, packet, bundle_sha256, admissibility_sha256, whereas the snapshot projection rows contain qid, concepts, concepts_with_zero_rows plus derived/global aggregates n_concepts, n_zero, admitted_pairs, admissibility_n_admissible, admissibility_n_enumerated. Shared fields match; derived aggregates match amounts implied by shared arrays and global admissibility counts.",
+  "disposition": "Fixed comparison to compare shared fields and separately check derived-aggregate consistency; amended freeze V3; prior artifacts preserved here.",
+  "stages_produced_in_this_run": [
+    "freeze_check",
+    "api capture",
+    "replay",
+    "replay comparison (failed on wrong assumption)",
+    "diagnosis (confirmed)",
+    "deliverable verification (incomplete)",
+    "correction_of_record",
+    "item2_precondition_check",
+    "summary"
+  ],
+  "preserved_under": "results/evaluation/operational_resume_53225440517/_second_execution_before_amendment/"
+}
