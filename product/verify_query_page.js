@@ -28,6 +28,10 @@
  *      found it, one click opens it, the map filter isolates it, and the page
  *      states on every card that this is retrieval provenance and not a legal
  *      qualification.
+ *   8. the map view is controllable (MVP §9 "reset / fit view"): the wheel zooms
+ *      about the cursor, a drag pans, the transform reaches selection (a click at
+ *      a zoomed point's screen position opens that decision), and "Ajuster"
+ *      restores the exact identity view the map shipped with.
  *
  * It is a smoke test of the clickable slice, not a claim about legal usefulness.
  *
@@ -51,6 +55,9 @@ const bundle = JSON.parse(fs.readFileSync(bundlePath, "utf8"));
  * behavioural contract against a mutated page.  A real check reads the shipped
  * page. */
 const html = fs.readFileSync(process.argv[4] || HTML_PATH, "utf8");
+/* Unshadowed copy of the page source: the list-switch block below redeclares
+   `html` as the rendered list markup inside its own scope. */
+const shippedHtml = html;
 /* Optional deep link (?q=&n=&run_id=), the per-question link the gate packet
  * hands the owner.  With one, the page is EXPECTED to ask the server for that
  * run: "no network call" only holds for the plain, deep-link-free boot. */
@@ -882,6 +889,54 @@ setTimeout(async () => {
   check(aeUncitedHtml.indexOf("l’appui de la réponse") === -1,
         "a decision with no answer excerpt shows no fabricated answer evidence");
   page.evaluate("renderBundle(__TEST_BUNDLE__);");
+
+  /* 15. Map view control (FAST-MVP; MVP §9 "reset / fit view").  The map holds
+   *     100-300 query-specific decisions, so the page must let the jurist zoom
+   *     and pan, and "Ajuster" must restore the exact view the map shipped
+   *     with.  The transform has to reach SELECTION, not only the paint: a
+   *     click at a zoomed point's screen position opens that decision. */
+  const cvEl = documentShim.getElementById("cv");
+  const zoomInEl = documentShim.getElementById("zoomIn");
+  const zoomOutEl = documentShim.getElementById("zoomOut");
+  const viewZoomEl = documentShim.getElementById("viewZoom");
+  check(!!zoomInEl && !!zoomOutEl, "toolbar exposes zoom in/out controls");
+  check(!!viewZoomEl, "toolbar publishes the current zoom level");
+  check(shippedHtml.indexOf("molette") !== -1 && shippedHtml.indexOf("Ajuster") !== -1,
+        "the legend documents the view controls");
+  page.evaluate("fit();");
+  const viewAtStart = JSON.parse(page.evaluate("JSON.stringify(VIEW)"));
+  check(viewAtStart.scale === 1 && viewAtStart.ox === 0 && viewAtStart.oy === 0,
+        "the shipped map starts in the identity view");
+  const viewHasPoints = page.evaluate("(PTS||[]).length>0");
+  if (cvEl && viewHasPoints) {
+    const first = JSON.parse(page.evaluate(
+      "JSON.stringify({id:PTS[0].decision_id,x:PTS[0]._px,y:PTS[0]._py})"));
+    cvEl.dispatchEvent("wheel", { clientX: first.x, clientY: first.y, deltaY: -100 });
+    const zoomed = JSON.parse(page.evaluate("JSON.stringify(VIEW)"));
+    const atAnchor = JSON.parse(page.evaluate("JSON.stringify({x:PTS[0]._px,y:PTS[0]._py})"));
+    check(zoomed.scale > 1, "wheel zoom changes the view scale (" + zoomed.scale + ")");
+    check(Math.abs(atAnchor.x - first.x) < 1e-6 && Math.abs(atAnchor.y - first.y) < 1e-6,
+          "wheel zoom keeps the point under the cursor fixed");
+    check((viewZoomEl.textContent || "").indexOf("×" + zoomed.scale.toFixed(2)) === 0,
+          "the zoom readout follows the view");
+    cvEl.dispatchEvent("mousedown", { clientX: 100, clientY: 100, button: 0 });
+    cvEl.dispatchEvent("mousemove", { clientX: 150, clientY: 140, button: 0 });
+    cvEl.dispatchEvent("mouseup", { clientX: 150, clientY: 140, button: 0 });
+    const panned = JSON.parse(page.evaluate("JSON.stringify({x:PTS[0]._px,y:PTS[0]._py})"));
+    check(Math.abs((panned.x - atAnchor.x) - 50) < 1e-6 && Math.abs((panned.y - atAnchor.y) - 40) < 1e-6,
+          "dragging pans the map by exactly the drag delta");
+    cvEl.onclick({ clientX: 150, clientY: 140 });
+    check(page.evaluate("SELECTED_ID") === null,
+          "the release of a drag does not select a decision");
+    cvEl.onclick({ clientX: panned.x, clientY: panned.y });
+    check(page.evaluate("SELECTED_ID") === first.id,
+          "a click at a zoomed point's screen position opens that decision");
+    page.evaluate("clearSelection();fit();");
+    const viewAfterFit = JSON.parse(page.evaluate("JSON.stringify(VIEW)"));
+    check(viewAfterFit.scale === 1 && viewAfterFit.ox === 0 && viewAfterFit.oy === 0
+          && (viewZoomEl.textContent || "") === "×1.00",
+          "\"Ajuster\" restores the identity view and the ×readout");
+  }
 
   let failed = 0;
   for (const a of assertions) {
