@@ -15,6 +15,7 @@ snapshot audit-ready.
 
 - Base snapshot: `6824c9c6` / `6824c9c69b337159d693e99be143eb1faf89ea19`
 - Resumed run: `53265135439`
+- This run's commits: `99ac12ec` (main artifacts + additive state update) and `421944f3` (final validation records; post-commit scope check at `99ac12ec` PASS 14/14, final diff `6824c9c6..HEAD`: M = `state/evaluation.json` only, D = empty, 30 files added)
 - Direction: version `68` (item (1) report-only correction; item (2) conditional re-measure
   only if Core Product lands the rejection/incumbent leg AND regenerates the full 15-bundle
   flagship family)
