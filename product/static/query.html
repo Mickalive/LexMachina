@@ -932,6 +932,104 @@ function renderCounters(){
    are exactly the ones a ranked list hides, so they are listed here with the
    channel that found them and with their qualification state stated per row. */
 function advRows(){return (BUNDLE?.decisions||[]).filter(isAdversarial)}
+/* Independent adversarial pass STATE (FAST-MVP audit leg).  The bundle already
+   publishes provenance.adversarial_retrieval.  A pass that was skipped, degraded
+   or run off-line must never read as "no contrary authority exists": the v62
+   doctrine is explicit that an empty counter set can mean "not measured".  This
+   is a DISPLAY read of the published provenance; rows, provenance and geometry
+   are never mutated. */
+function adversarialPassProvenance(){
+  const p=BUNDLE&&BUNDLE.provenance&&BUNDLE.provenance.adversarial_retrieval;
+  return (p&&typeof p==="object"&&!Array.isArray(p))?p:null;
+}
+function adversarialNum(v){
+  const n=Number(v);
+  return (v!=null&&v!==""&&Number.isFinite(n))?n:null;
+}
+function adversarialFirstFailure(failures){
+  if(!Array.isArray(failures)||!failures.length)return "";
+  const f=failures[0]||{};
+  return [f.stage?String(f.stage):"",f.error?String(f.error):""].filter(Boolean).join(": ")
+    ||"échec enregistré";
+}
+function adversarialPassState(){
+  const p=adversarialPassProvenance();
+  if(!p)return {state:"unknown",published:false,failures:0};
+  const status=String(p.adversarial_status||"");
+  const failures=Array.isArray(p.failures)?p.failures:[];
+  const writerAbort=/ABORT/i.test(status)||/WRITER_ABORT/.test(String(p.degradation_code||""));
+  const degraded=p.degraded===true||/DEGRADED/i.test(status)||writerAbort
+    ||(typeof p.error==="string"&&p.error.trim().length>0);
+  const skipped=p.skipped===true;
+  const mode=String(p.mode||"");
+  const nProbes=Array.isArray(p.probes)?p.probes.length:null;
+  const network=adversarialNum(p.request_summary&&p.request_summary.network_calls);
+  const nNew=adversarialNum(p.n_new_rows);
+  const nCand=adversarialNum(p.n_candidates);
+  const nCounter=adversarialNum(p.n_counter_rows);
+  const neverSeen=adversarialNum(p.pool_never_seen_rate);
+  let state="measured";
+  if(degraded)state="degraded";
+  else if(skipped)state="skipped";
+  else if(failures.length)state="partial_failure";
+  else if(mode==="offline"&&(nProbes===0||network===0))state="offline";
+  else if(p.attempted===true||status==="MEASURED"||(nProbes!==null&&nProbes>0))state="measured";
+  else if(p.attempted===false)state="measured_empty";
+  return {state,published:true,status,writer_abort:writerAbort,failures:failures.length,
+    failure_summary:adversarialFirstFailure(failures),mode,n_probes:nProbes,network,
+    n_new:nNew,n_candidates:nCand,n_counter:nCounter,never_seen:neverSeen,
+    skip_reason:String(p.skip_reason||""),degradation_code:String(p.degradation_code||""),
+    error:String(p.error||"")};
+}
+function adversarialPassNote(){
+  const st=adversarialPassState();
+  const tail=" — l’absence de ligne ou une liste vide ne prouve pas l’absence d’autorité contraire.";
+  let cls="card",body="";
+  if(st.state==="unknown"){
+    body='<b>Passe contradictoire : état non publié</b> — ce bundle ne publie pas la provenance de la passe contradictoire.'
+      +tail;
+  } else if(st.state==="degraded"){
+    cls="warn";
+    const code=st.degradation_code||(st.writer_abort?st.status:"");
+    const detail=[code?("code "+code):"",st.error].filter(Boolean).join(" · ");
+    body='<b>Passe contradictoire : DÉGRADÉE</b>'
+      +(st.writer_abort?' (écrivain génératif interrompu)':"")
+      +(detail?' — '+esc(detail):"")
+      +(st.failures?' · '+st.failures+' échec(s) enregistré(s)':"")
+      +'. Un ensemble contre vide signifie « non mesuré »'+tail;
+  } else if(st.state==="skipped"){
+    cls="warn";
+    body='<b>Passe contradictoire : NON EXÉCUTÉE</b>'
+      +(st.skip_reason?' — '+esc(st.skip_reason):"")
+      +'. Ce bundle n’a pas exécuté de passe contradictoire'+tail;
+  } else if(st.state==="partial_failure"){
+    cls="warn";
+    body='<b>Passe contradictoire : ÉCHECS PARTIELS</b> — '+st.failures+' échec(s) enregistré(s)'
+      +(st.failure_summary?' (ex. '+esc(st.failure_summary)+')':"")
+      +(st.n_probes!==null?' · '+st.n_probes+' sonde(s)':'')
+      +(st.n_new!==null?' · '+st.n_new+' nouvelle(s) ligne(s)':'')+'.'+tail;
+  } else if(st.state==="offline"){
+    body='<b>Passe contradictoire : HORS LIGNE</b> (mode '+esc(st.mode||"offline")
+      +(st.network!==null?' · '+st.network+' requête(s) réseau':'')
+      +')'
+      +(st.n_probes!==null?' · '+st.n_probes+' sonde(s) enregistrée(s)':'')
+      +(st.n_new!==null?' · '+st.n_new+' nouvelle(s) ligne(s)':'')
+      +' — mesure hors ligne, pas une passe contradictoire en direct.'+tail;
+  } else {
+    const parts=[];
+    if(st.mode)parts.push('mode '+esc(st.mode));
+    if(st.network!==null)parts.push(st.network+' requête(s) réseau');
+    if(st.n_probes!==null)parts.push(st.n_probes+' sonde(s)');
+    if(st.n_candidates!==null)parts.push(st.n_candidates+' candidat(s)');
+    if(st.n_new!==null)parts.push(st.n_new+' nouvelle(s) ligne(s)');
+    if(st.n_counter!==null&&st.n_counter>0)parts.push(st.n_counter+' ligne(s) contre');
+    if(st.never_seen!==null)parts.push('taux jamais vu '+esc(st.never_seen));
+    body='<b>Passe contradictoire : MESURÉE</b>'
+      +(parts.length?' ('+parts.join(' · ')+')':'')+'.'+tail;
+  }
+  return '<div class="'+cls+' pass-state" id="adversarialPassState" data-state="'+esc(st.state)+'">'
+    +body+'</div>';
+}
 /* The panel names every discovered authority: the map filter alone is not
    reachability, and a silently truncated list under-reports the very pass the
    product exists to run.  Beyond this bound the remainder is DISCLOSED and
@@ -952,7 +1050,13 @@ function advState(d){
 }
 function renderAdversarial(){
   const rows=advRows(),head=advHead(),shown=rows.slice(0,ADV_LIST_MAX),hidden=rows.length-shown.length;
-  document.getElementById("adversarialList").innerHTML=(head?'<div class="muted" style="margin-bottom:6px">'+esc(head)+"</div>":"")
+  const pass=adversarialPassState();
+  const measured=pass.state==="measured"||pass.state==="measured_empty";
+  const emptyText=measured
+    ?'<span class="muted">Aucune autorité découverte par la passe contradictoire (passe mesurée ; voir l’état ci-dessus).</span>'
+    :'<span class="muted">Aucune autorité découverte n’est listée dans ce bundle ; la passe contradictoire n’est pas mesurée ici (voir l’état ci-dessus).</span>';
+  document.getElementById("adversarialList").innerHTML=adversarialPassNote()
+    +(head?'<div class="muted" style="margin-bottom:6px">'+esc(head)+"</div>":"")
     +(shown.length?shown.map(d=>{
         const st=advState(d);
         return '<div class="card disc"><a href="#" data-id="'+esc(d.decision_id)+'" onclick="return openDiscovered(this.dataset.id)">'+esc(d.decision_id)+"</a> "+rankPill(d)+" "
@@ -960,7 +1064,7 @@ function renderAdversarial(){
           +(st.cls?'<span class="pill '+st.cls+'">'+esc(st.txt)+"</span>":'<span class="pill">'+esc(st.txt)+"</span>")
           +"<br>"+esc(displayText(d.snippet||"").slice(0,240))+"</div>";
       }).join("")
-      :'<span class="muted">La passe contradictoire n’a trouvé aucune autorité nouvelle à ce stade.</span>')
+      :emptyText)
     +(hidden?'<div class="muted">… '+hidden+' autre'+(hidden>1?"s":"")+' découverte'+(hidden>1?"s":"")
       +', accessible'+(hidden>1?"s":"")+' via le filtre « passe contradictoire ».</div>':"");
 }

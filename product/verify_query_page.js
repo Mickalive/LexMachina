@@ -513,7 +513,8 @@ setTimeout(async () => {
     cfEl.value = "all";
     page.evaluate("draw();");
   } else {
-    check(advHtml.indexOf("n’a trouvé aucune autorité nouvelle") !== -1,
+    check(advHtml.indexOf('id="adversarialPassState"') !== -1
+          && advHtml.indexOf("ne prouve pas l’absence d’autorité contraire") !== -1,
           "a bundle with no adversarial finding says so instead of inventing one");
     check(true, "bundle carries no adversarially discovered authority (nothing to list)");
   }
