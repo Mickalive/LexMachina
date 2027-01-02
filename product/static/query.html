@@ -525,6 +525,12 @@ function revealOnMap(id){
     if(PRE_FOCUS_STATUS){LAST_STATUS=PRE_FOCUS_STATUS;PRE_FOCUS_STATUS=null}
   }
   renderClusters();
+  /* Recompute PTS under the reset controls BEFORE showDetail(): its
+     ensureOnScreen() looks the point up in the previous frame's PTS, which
+     could not contain a filter-hidden row, so a zoom/pan that left the
+     authority off-canvas would reveal the card around an invisible point.
+     Revealing a filter-hidden authority must land on the map like any other. */
+  draw();
   /* Rebuild the panel against the NEW visible map so a stale hiding notice
      never describes the post-reveal state.  showDetail sets SELECTED_ID and
      repaints the selection ring on the now-visible point. */

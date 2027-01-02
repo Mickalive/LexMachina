@@ -200,7 +200,7 @@
   },
   "lane": "product",
   "machine_gate_ready": false,
-  "next_recommendation": "Direction v68 / FAST MVP, producer cycle 53236763303 (this cycle). WHAT THIS CYCLE DID: the query map now has a working view - one display-only screen-space transform (applyView inside screenPos, identity fast path returns the pre-zoom formula unchanged) driven by a cursor-anchored wheel zoom (x1.25, clamped 1..8), drag-to-pan with drag-release never selecting, +/-/0 keys and toolbar +/- buttons calling the same zoomAt(), an xN.NN readout updated in draw(), and fit()/\"Ajuster\" restoring the exact identity view; showDetail() now pans an authority the view left off-canvas back into the canvas so the answer -> map audit loop lands on a visible point. MEASURED: map_view_probe 10/10 invariants on synthetic + fixture + the four committed 40247189361 offline slices (identity max_delta 0, wheel anchor_delta 0, pan max_delta 5.7e-14, clamps 8/1, bytes unchanged); page contract PASS 120 assertions (was 109) on fixture and three offline slices; server_slice page_contract_assertions 121 (was 110); 14 new tests incl. 5 one-line discrimination controls; UI/map batch 131 passed, extended batch 202 passed + 1 pre-existing failure (test_cycle_40154120551, reproduced with this delta stashed), map/server/contract batch 97 passed; cycle_verify 72/78 with the same 6 pre-existing state/hygiene FAILs. Artifact results/product/map_view/CYCLE_53236763303.json. NEXT: keep shipping FAST-MVP deltas reusing the shipped server/UI/clustering; wire revealOnMap() through ensureOnScreen(); consume Evaluation conditional full-family re-measure when it lands; adopt Frontier mounts when /tmp/lex_accepted/frontier carries an artifact (it was empty this cycle). No human gate while both frozen bars are unmet.",
+  "next_recommendation": "Direction v68 / FAST MVP, operational resume run 53241185772 of snapshot 53236763303. WHAT THIS CYCLE DID: diagnosed the failed audit job from the committed public run/jobs snapshot (team job succeeded and persisted a two-commit 8-file delta a01720e9 over dfd1d947; audit job failed at 'Independent audit' after 16 s with exit code 1, gate/persist steps skipped, no audit ref and no gate; job logs HTTP 403 so mechanism UNOBSERVED and no provider/auth/timeout is claimed); classified the snapshot UNADJUDICATED; re-verified the prior map-view and reveal deliverables; shipped a small display-only fix so revealOnMap() recomputes PTS before showDetail() and an authority revealed from under a filter during zoom/pan lands on the visible canvas via the existing ensureOnScreen(). MEASURED: reveal_view_probe 6/6 on synthetic, fixture and four offline slices; discrimination control removing the one recompute line fails reveal_brings_point_on_screen; map_view_probe 10/10, detail_reveal_probe green, page contract PASS 120; new cycle test product/tests/test_cycle_53241185772_resume.py. Posture fail-closed, accepted pointer unchanged (CYCLE_40284658455 / 7be4480e, both halves). NEXT: keep executing FAST-MVP deltas; adopt any artifact that appears in /tmp/lex_accepted/frontier; the product still cannot set human_gate_ready=true while both frozen bars are unmet.",
   "not_claimed": [
     "No live OpenCaseLaw latency measured (fixture mode only; upstream measured separately in earlier live artifacts)",
     "No live-answer reliability re-measurement; accepted 0.857 figure not restated",
@@ -1086,9 +1086,9 @@
     "audit_namespace_written": false,
     "claim_ceiling": "OPERATIONAL-RESUME AND AUDIT-READINESS EVIDENCE ONLY. No live retrieval, legal usefulness, frozen bar, serve verdict, acceptance or human-gate readiness is asserted."
   },
-  "current_cycle_run_id": "53236763303",
+  "current_cycle_run_id": "53241185772",
   "last_repair_round": 0,
-  "last_updated": "2027-01-02T00:00:00Z",
+  "last_updated": "2027-01-02T03:27:17Z",
   "cycle_47617844948_cluster_label_legibility": {
     "run_id": 47617844948,
     "direction_version": 68,
@@ -1327,6 +1327,14 @@
       "status": "FAST_MVP_MAP_VIEW_CONTROL",
       "audit_gate": "NONE_YET",
       "summary": "Query map gains a working view: cursor-anchored wheel zoom, drag pan (release never selects), +/-/0 keys and toolbar +/- through the single zoomAt(), xN.NN readout, fit()/\"Ajuster\" restoring the byte-identical identity view, and showDetail() panning an off-canvas authority back on-screen. Display-only: geometry, cluster ids, ranks and bundle bytes unchanged (bundle_bytes_unchanged on all six probed bundles). Probe results/product/map_view/CYCLE_53236763303.json (10/10 invariants synthetic + fixture + four committed offline slices); page contract 120 assertions PASS (was 109); server slice 121 (was 110); 14 new tests incl. 5 discrimination controls; UI/map 131 and map/server/contract 97 tests pass. No frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
+      "date": "2027-01-02T00:00:00Z"
+    },
+    {
+      "run_id": 53241185772,
+      "repair_round": 0,
+      "status": "OPERATIONAL_RESUME_REVEAL_VIEW_LANDING",
+      "audit_gate": "NONE_YET",
+      "summary": "Operational resume of snapshot 53236763303 (team job success; audit job failed at 'Independent audit' after 16 s exit 1; logs 403 so mechanism UNOBSERVED; no gate/audit ref). Preserved its two-commit 8-file durable delta. Shipped display-only fix so revealing a filter-hidden authority under an active zoom/pan recomputes PTS before showDetail() and lands the point on the visible canvas; probe results/product/reveal_view/CYCLE_53241185772.json (6/6 invariants synthetic + fixture + four offline slices, discrimination control), prior map-view (10/10) and detail-reveal probes plus page contract 120 re-verified; no frozen bar, serve verdict, packet admission or human gate. UNADJUDICATED pending independent audit.",
       "date": "2027-01-02T00:00:00Z"
     }
   ],
@@ -2486,5 +2494,66 @@
       "served_page_contract": "PASS 13 assertions against the live base URL",
       "artifact": "results/product/map_view/CYCLE_53236763303_live.json"
     }
+  },
+  "cycle_53241185772_operational_resume": {
+    "run_id": 53241185772,
+    "direction_version": 68,
+    "mode": "OPERATIONAL RESUME from persisted producer snapshot of run 53236763303 (resumed run 53241185772)",
+    "resumed_snapshot": {
+      "run_id": 53236763303,
+      "team_ref_head": "a01720e9667f93c6fa98ead98a271d1db8e5c744",
+      "predecessor_run_id": 53075608384,
+      "predecessor_head": "dfd1d947c0bb7e78ffea1a6092a309c7f504ad6f",
+      "failure": "team job succeeded (state validation + write-scope steps PASS) and persisted a two-commit 8-file delta; audit job failed at 'Independent audit' after 16 s (exit 1) with gate/persist steps skipped; job logs HTTP 403, so the mechanism is UNOBSERVED"
+    },
+    "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+    "failed_job": "audit",
+    "mechanism": "UNOBSERVED",
+    "raw_snapshot": "results/product/orchestration/CYCLE_53236763303_run_jobs_raw.json",
+    "diagnosis": "results/product/orchestration/CYCLE_53236763303_resume_diagnosis.json",
+    "audit_step_diagnosis": "results/product/orchestration/CYCLE_53236763303_audit_step_diagnosis.json",
+    "durable_delta": {
+      "classification": "COMMITTED_DELTA",
+      "snapshot_head": "a01720e9667f93c6fa98ead98a271d1db8e5c744",
+      "predecessor_head": "dfd1d947c0bb7e78ffea1a6092a309c7f504ad6f",
+      "changed_files": 8
+    },
+    "preserved_valid_work": [
+      "99b1f269 product cycle 53236763303: query-map view control (zoom / pan / fit-as-reset; map_view_probe 10/10, page contract 120)",
+      "a01720e9 product cycle 53236763303: live fixture end-to-end slice evidence (query -> answer -> counter -> map)"
+    ],
+    "this_cycle_delta": {
+      "deliverable": "revealOnMap() recomputes PTS (draw()) before showDetail(), so showDetail()'s ensureOnScreen() finds the freshly restored filter-hidden row and pans it onto the visible canvas; display-only, geometry/rows untouched",
+      "probe": "product/reveal_view_probe.js -> results/product/reveal_view/CYCLE_53241185772.json",
+      "invariants": [
+        "hidden_after_pan",
+        "reveal_brings_point_on_screen",
+        "reveal_pans_without_zooming",
+        "reveal_keeps_selection_and_clears_notice",
+        "identity_reveal_keeps_identity_view",
+        "reveal_preserves_bundle_bytes"
+      ],
+      "tests": "product/tests/test_cycle_53241185772_resume.py",
+      "verification": "reveal_view_probe 6/6 on synthetic + fixture + four offline slices; discrimination control removing the recompute line fails reveal_brings_point_on_screen; prior map_view_probe 10/10 and detail_reveal_probe green; page contract PASS 120"
+    },
+    "adjudication": {
+      "status": "UNADJUDICATED",
+      "accepted": false,
+      "accepted_this_cycle": false,
+      "gate_minted": false,
+      "audit_ref_present": false,
+      "accept_commit": null,
+      "why": "requirement 4 needs BOTH an independent PASS gate on the audit ref AND an accept commit on lab/product; neither exists for 53236763303 or this resume run"
+    },
+    "audit_namespace_written": false,
+    "posture": {
+      "human_gate_ready": false,
+      "machine_gate_ready": false,
+      "packet_admitted": false,
+      "ready_for_owner_session": false,
+      "continue_recommended": true
+    },
+    "claim_ceiling": "Resume diagnosis + display-state reveal->map landing only; no retrieval, legal-usefulness, frozen-bar, serve or acceptance claim",
+    "predecessor_run_id": 53075608384
   }
 }
