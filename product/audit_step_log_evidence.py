@@ -26,6 +26,12 @@ match the literal sentence "Free usage limit reached", so the wrapper treats
 the exit as non-transient, does not retry or switch models, and exits 1; the
 gate step is skipped and no gate exists.
 
+Operational resume 53234030647 observed the same refusal for run 53231690662,
+whose audit job selected a different free slot
+(``opencode/nemotron-3.5-lightning-free``, index 1) after the pool rotated:
+the parser is unchanged and the evidence builder now derives its control-plane
+wording from whichever run/model the logs actually show.
+
 Design notes
 ------------
 * ``parse_audit_log`` is a **pure function** of log text: no network, no
@@ -82,34 +88,60 @@ FREE_USAGE_LIMIT_RE = (
 )
 UPSTREAM_RE = r"Upstream request failed: \[(?P<signature>[^\]]+)\]\s*(?P<detail>.*)"
 
-CONTROL_PLANE_ITEMS = (
-    {
-        "item": "free_model_pool_quota_not_measured_by_health_probe",
-        "owner": "control-plane (state/model_health.json + model-health workflow)",
-        "detail": (
-            "state/model_health.json reported opencode/big-pickle among the "
-            "healthy free models at 01:25:11Z, yet the audit agent's selected "
-            "pool slot opencode/big-pickle refused the request at 01:31:42Z "
-            "and again at 01:48:02Z with 'Free usage limit reached'. The "
-            "health probe checks catalog presence/tool invocation, not the "
-            "remaining free-tier quota, so a pool slot marked healthy can "
-            "exhaust its usage quota between probes."
-        ),
-    },
-    {
-        "item": "wrapper_does_not_retry_free_usage_limit",
-        "owner": "control-plane (.github/scripts/run-ox-with-retry.sh)",
-        "detail": (
-            "The wrapper's NETWORK_RE matches 'too many requests' and "
-            "'rate.?limit' but NOT the literal sentence 'Free usage limit "
-            "reached', so it prints 'OpenCode failed without transient/auth "
-            "signature (rc=1)' and exits 1 on attempt 1 of 8 without "
-            "retrying or rotating to another model in the pool. Recording "
-            "only: .github/** is control-plane scope and is never edited from "
-            "a lane."
-        ),
-    },
-)
+def _control_plane_items(runs: dict[str, Any]) -> list[dict[str, Any]]:
+    """Name the control-plane gaps visible in *these* observed audit logs.
+
+    Derived from the parsed runs instead of a hard-coded model name: the free
+    model pool rotates between runs (53228607311/53229956319 selected
+    ``opencode/big-pickle`` at index 2; 53231690662 selected
+    ``opencode/nemotron-3.5-lightning-free`` at index 1), and the finding
+    holds for whichever free slot the wrapper lands on.
+    """
+    observed: list[str] = []
+    for run_id, entry in runs.items():
+        if not isinstance(entry, dict) or not entry.get("present"):
+            continue
+        pool = entry.get("model_pool") or {}
+        if not pool.get("selected"):
+            continue
+        observed.append(
+            f"run {run_id} selected {pool.get('selected')} "
+            f"(index {pool.get('index') or '?'}, requested "
+            f"{pool.get('requested') or '?'})"
+        )
+    observed_text = "; ".join(observed) if observed else (
+        "no audit-job log was available for this evidence set")
+    return [
+        {
+            "item": "free_model_pool_quota_not_measured_by_health_probe",
+            "owner": (
+                "control-plane (state/model_health.json + model-health "
+                "workflow)"
+            ),
+            "detail": (
+                "The model-health probe reports free models healthy based on "
+                "catalog presence/tool invocation, not remaining free-tier "
+                "quota; yet " + observed_text + " refused the request with "
+                "'Free usage limit reached'. A pool slot marked healthy can "
+                "exhaust its free-tier quota between probes, and the pool "
+                "composition can rotate between runs, so a different healthy "
+                "free slot can hit the same refusal."
+            ),
+        },
+        {
+            "item": "wrapper_does_not_retry_free_usage_limit",
+            "owner": "control-plane (.github/scripts/run-ox-with-retry.sh)",
+            "detail": (
+                "The wrapper's NETWORK_RE matches 'too many requests' and "
+                "'rate.?limit' but NOT the literal sentence 'Free usage limit "
+                "reached', so it prints 'OpenCode failed without "
+                "transient/auth signature (rc=1)' and exits 1 on attempt 1 of "
+                "8 without retrying or rotating to another model in the pool. "
+                "Recording only: .github/** is control-plane scope and is "
+                "never edited from a lane."
+            ),
+        },
+    ]
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -230,11 +262,11 @@ def build(logs_dir: Path, run_ids: list[str], *,
         "logs_endpoint_status": int(logs_endpoint_status),
         "runs": runs,
         "observed_failure_classes": classes,
-        "control_plane_items": [dict(i) for i in CONTROL_PLANE_ITEMS],
+        "control_plane_items": _control_plane_items(runs),
         "meaning": (
-            "Observed evidence from the committed audit-job logs of the two "
-            "consecutive product runs that died at the 'Independent audit' "
-            "step. It names a free-model-pool quota exhaustion plus a wrapper "
+            "Observed evidence from the committed audit-job log(s) of the "
+            "product run(s) that died at the 'Independent audit' step. It "
+            "names a free-model-pool quota exhaustion plus a wrapper "
             "retry-classification gap: a control-plane failure, not a product "
             "verdict. No gate is written, no run is labelled accepted or "
             "rejected, and no frozen bar, rubric or threshold is touched."

@@ -319,7 +319,10 @@ def test_state_is_honest_and_fail_closed():
     st = _load(STATE)
     assert st["direction_version"] == 68
     assert st["cycle_status"] == "COMPLETE"
-    assert int(st["current_cycle_run_id"]) == int(EXECUTING_RUN_ID)
+    # Later operational resumes legitimately advance current_cycle_run_id to
+    # the executing run; this cycle's claim is that 53231690662 was named when
+    # it was the executing run, never that future cycles cannot advance it.
+    assert int(st["current_cycle_run_id"]) >= int(EXECUTING_RUN_ID)
     assert st["continue_recommended"] is True
     assert st["human_gate_ready"] is False
     assert st["machine_gate_ready"] is False

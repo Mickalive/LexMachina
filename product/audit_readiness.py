@@ -419,6 +419,55 @@ PROFILES: dict[str, dict[str, Any]] = {
         },
     },
     "53229956319": {"alias_of": "53231690662"},
+    "53234030647": {
+        "resumed_run_id": "53231690662",
+        "predecessor_run_id": "53229956319",
+        "raw": ORCH / "CYCLE_53231690662_run_jobs_raw.json",
+        "resume_diag": ORCH / "CYCLE_53231690662_resume_diagnosis.json",
+        # The resumed snapshot is 53231690662's audit-readiness repair over
+        # 53229956319; its report of record is the inherited 53231690662
+        # report, and the report of record for this resume is
+        # CYCLE_53234030647.md.
+        "inherited_report": ROOT / "reports" / "product"
+                            / "CYCLE_53231690662.md",
+        "current_report": ROOT / "reports" / "product"
+                          / "CYCLE_53234030647.md",
+        "classification": "AUDIT_JOB_INDEPENDENT_AUDIT_STEP_FAILED_NO_GATE",
+        # Third consecutive audit-step refusal in this chain.  The team job
+        # succeeded and persisted a real 17-file repair snapshot (0c21ad95);
+        # the audit job's "Independent audit" step then failed in 16 s (no
+        # work quantum reached) because the pool had rotated and the newly
+        # selected free slot (opencode/nemotron-3.5-lightning-free, index 1)
+        # answered "Free usage limit reached" and the wrapper did not retry.
+        "mechanism_kind": "observed_audit_log",
+        "failed_job": "audit",
+        "quantum_seconds": None,
+        "exit_code": 1,
+        "selected_model": "opencode/nemotron-3.5-lightning-free",
+        "requested_model": "opencode/x-preview-f-free",
+        "audit_failure_class": "AUDIT_AGENT_MODEL_FREE_USAGE_LIMIT",
+        "audit_log_evidence": ORCH
+                              / "CYCLE_53234030647_audit_step_log_evidence.json",
+        # Unlike the previous resumed snapshot (cache-only), 53231690662's
+        # team ref adds a real repair deliverable over its predecessor.
+        "delta_kind": "committed",
+        "changed_files": 17,
+        "changed_paths_include": (
+            "product/audit_step_log_evidence.py",
+            "results/product/CYCLE_53231690662_cache_manifest.json",
+        ),
+        "cycle_test": "product/tests/test_cycle_53234030647.py",
+        "state_block": "cycle_53234030647_operational_resume",
+        "content_family": ROOT / "results" / "product" / "counter_content_family"
+                          / "CYCLE_40257275384.json",
+        "content_family_expected": {
+            "n_bundles": 49,
+            "n_decisions": 4900,
+            "n_verified": 55,
+            "n_verified_defective": 0,
+            "false_reject_count": 0,
+        },
+    },
 }
 
 # Active profile; empty means "the module constants above" (the original
@@ -696,13 +745,16 @@ def check_resumed_diagnosis() -> dict[str, Any]:
         if not evidence_path.is_file():
             problems.append("lane_cycle_log_evidence_missing")
     elif mechanism_kind == "observed_audit_log":
-        # Fifth real failure mode, observed on runs 53228607311 and
-        # 53229956319: the team job succeeded but the audit job's
-        # "Independent audit" step failed in ~16-18 s (long before the 2700 s
-        # work quantum) because the selected free-pool model
-        # (opencode/big-pickle) refused with "Free usage limit reached" and
-        # the wrapper treated the exit as non-transient without retrying.
-        # Observed from the committed audit-job logs (HTTP 200), not inferred.
+        # Fifth real failure mode, observed on runs 53228607311,
+        # 53229956319 and 53231690662: the team job succeeded but the audit
+        # job's "Independent audit" step failed in ~16-18 s (long before the
+        # 2700 s work quantum) because the selected free-pool model refused
+        # with "Free usage limit reached" and the wrapper treated the exit as
+        # non-transient without retrying.  The first two runs selected
+        # opencode/big-pickle (index 2); 53231690662 selected the rotated slot
+        # opencode/nemotron-3.5-lightning-free (index 1).  The profile pins
+        # which model/run each dossier expects; observed from the committed
+        # audit-job logs (HTTP 200), not inferred.
         mechanism = orch.get("mechanism") or {}
         quantum_seconds = None
         exit_code = p("exit_code")
@@ -1373,8 +1425,8 @@ def run(run_id: str, direction_version: int = DIRECTION_VERSION,
                  f"deliverable is the inherited {predecessor} snapshot "
                  "verified on this head."
                  if delta_kind == "cache_only" else
-                 f"Run {resumed_id} persisted an {delta_files}-file durable "
-                 f"delta over {predecessor} and is UNADJUDICATED."
+                 f"Run {resumed_id} persisted {delta_files} committed files "
+                 f"as a durable delta over {predecessor} and is UNADJUDICATED."
              ),
              "check": "resumed_diagnosis",
              "artifacts": [str(resume_diag.relative_to(ROOT))]},
